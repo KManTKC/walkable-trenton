@@ -184,7 +184,7 @@ function ground(ms=650){
  }
  function fail(){
   if(id!==walkId||!moving)return;
-  exitWalk();say('Could not reach street level. Tap a clear road in Fly to retry.',true)
+  exitWalk();viewMode='fly';renderMode();say('Could not reach street level here. Tap a street, then Walk here, to try again.',true)
  }
  map.addEventListener('gmp-animationend',done);
  settle=setTimeout(done,ms+2500);
