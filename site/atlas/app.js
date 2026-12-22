@@ -2,14 +2,14 @@
 {
 const $=id=>document.getElementById(id),F=Ask.F,BIT=Ask.BIT,esc=Ask.esc,money=Ask.money;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let saved=store.get('atlas.saved',[]),recent=store.get('atlas.recent',[]),current=null,lastAnswer=null,ready=false,view='ask';
+let projects=store.get('atlas.projects',[]),scope='properties',saved=store.get('atlas.saved',[]),recent=store.get('atlas.recent',[]),current=null,lastAnswer=null,ready=false,view='ask';
 const SUGGEST=['Vacant City-owned lots on Broad Street','Office buildings over 10,000 sq ft','What’s at 226 W State St?','Commercial property near the train station','What’s for sale?','Grants for small manufacturers'];
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 
 // ---------- views ----------
 function show(v){
- view=v;for(const id of ['ask','map','walk'])$(id).hidden=id!==v;
+ view=v;for(const id of ['ask','map','walk','explore','project'])$(id).hidden=id!==v;closeMenu();
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v)));
  document.body.classList.remove('side-open');
  if(v==='map')initMap();
@@ -18,7 +18,7 @@ function show(v){
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
 $('menu').onclick=()=>document.body.classList.add('side-open');$('scrim').onclick=()=>document.body.classList.remove('side-open');
 $('newq').onclick=()=>{$('col').innerHTML='';$('col').append(hello);show('ask');$('q').focus()};
-$('signin').onclick=()=>toast('Member sign-in connects when this moves into Atlas.');
+
 
 // ---------- ask ----------
 const hello=$('hello');
@@ -33,7 +33,7 @@ function run(text){
  show('ask');
  if(!ready){toast('Atlas data is still loading…');return}
  hello.remove();
- const a=Ask.ask(text);if(!a)return;lastAnswer=a;
+ const a=scopedAsk(text);if(!a)return;lastAnswer=a;
  recent=[text,...recent.filter(x=>x!==text)].slice(0,8);store.set('atlas.recent',recent);renderLists();
  const col=$('col'),qa=document.createElement('div');
  qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div><div class="a">'+answerHTML(a)+'</div>';
@@ -42,6 +42,7 @@ function run(text){
  qa.querySelector('[data-map]')?.addEventListener('click',()=>{plot(a);show('map')});
  qa.querySelector('[data-walk]')?.addEventListener('click',()=>{plot(a);goWalk(a.rows[0])});
  qa.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>run(b.dataset.ask));
+ qa.querySelectorAll('[data-street]').forEach(b=>b.onclick=()=>{scope='properties';setScope();run('properties on '+b.dataset.street)});
  qa.scrollIntoView({behavior:'smooth',block:'start'});
  if(a.kind==='property')openProfile(a.row);
  if(a.kind==='props'&&a.rows.length)plot(a);
@@ -54,6 +55,8 @@ function card(r){
 function answerHTML(a){
  if(a.kind==='none')return '<p class="lead">'+a.lead+'</p><div class="more">'+SUGGEST.slice(0,3).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>';
  if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div><div class="more"><button data-walk class="primary">See it in 3D</button></div>';
+ if(a.kind==='soon')return '<p class="lead">'+a.lead+'</p><ul class="quality" style="padding-left:18px">'+a.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="more"><button data-ask="'+esc(SUGGEST[0])+'">Try a property question</button></div>';
+ if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p><div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more"><button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div><p class="src">Sources: '+esc(a.sources.join(' · '))+'</p>';
  if(a.kind==='programs')return '<p class="lead">'+a.lead+'</p><div class="results">'+a.programs.map(p=>'<div class="prog"><b>'+esc(p.n)+'</b><small>'+esc(p.by)+' · '+esc(p.ty)+'</small><div>'+esc(p.t)+'</div>'+(p.u?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">Program source ↗</a>':'')+'</div>').join('')+'</div><p class="src">'+esc(a.sources.join(' · '))+'</p>';
  const top=a.rows.slice(0,8).map(card).join('');
  return '<p class="lead">'+a.lead+'</p>'+(a.quality?'<p class="quality">'+esc(a.quality)+'</p>':'')+(top?'<div class="results">'+top+'</div>':'')
@@ -74,7 +77,7 @@ function openProfile(r){
  $('pcrumb').textContent=type;
  $('pbody').innerHTML='<div class="eyebrow">'+esc(type)+(Ask.has(r,BIT.listed)?' · FOR SALE':'')+'</div><h2>'+esc(r[F.addr]||'Address not on record')+'</h2>'
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(r[F.year]?' · built about '+r[F.year]:'')+'</p>'
-  +'<div class="actions"><button class="primary" id="pWalk">Walk here in 3D</button><button id="pSave" aria-pressed="'+isSaved+'">'+(isSaved?'Saved':'Save')+'</button><button id="pShare">Share</button><a href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a></div>'
+  +'<div class="actions"><button class="primary" id="pWalk">Walk here in 3D</button><button id="pSave" aria-pressed="'+isSaved+'">'+(isSaved?'Saved':'Save')+'</button><button id="pProj">Add to project</button><button id="pCap">Capture</button><button id="pShare">Share</button><a href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a></div>'
   +'<div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas','wide'):'')
   +fact('Building size',sizeVal,sizeNote,'wide')
@@ -86,10 +89,10 @@ function openProfile(r){
   +'</div>'
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +'<div class="psec"><h3>Sources</h3><ul>'+sources(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
-  +'<div class="member"><b>Members see more.</b> Save to a project, request an introduction, add documents and notes, and see verified contacts. These connect when this moves into Atlas.</div>';
+  +'<div class="member"><b>Members see more.</b> Request an introduction, see verified contacts and documents, and share projects with your team. These connect when this moves into Atlas.</div>';
  $('pWalk').onclick=()=>goWalk(r);
  $('pSave').onclick=()=>{const id=r[F.id];saved=saved.includes(id)?saved.filter(x=>x!==id):[id,...saved].slice(0,50);store.set('atlas.saved',saved);renderLists();openProfile(r);toast(saved.includes(id)?'Saved':'Removed from saved')};
- $('pShare').onclick=()=>share(r);
+ $('pShare').onclick=()=>share(r);$('pProj').onclick=()=>addToProject(r);$('pCap').onclick=()=>openCapture(r);
  $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');
  selectOnMap(r);
  try{history.replaceState(null,'','#p/'+encodeURIComponent(r[F.id]))}catch(e){}
@@ -125,9 +128,14 @@ async function share(r){
 
 // ---------- side lists ----------
 function renderLists(){
- const sl=saved.map(id=>Ask.byId(id)).filter(Boolean);
+ const term=($('sideSearch').value||'').toLowerCase(),okT=t=>!term||String(t).toLowerCase().includes(term);
+ const pl=projects.filter(p=>okT(p.name));
+ $('projectList').innerHTML=pl.length?pl.map(p=>'<li><button data-pid="'+esc(p.id)+'">'+esc(p.name)+' <span style="color:var(--muted)">· '+p.props.length+'</span></button></li>').join(''):'<li class="empty">'+(term?'No matching projects.':'Group properties, notes and captures.')+'</li>';
+ $('projectList').querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>openProject(b.dataset.pid));
+ const sl=saved.map(id=>Ask.byId(id)).filter(r=>r&&okT(r[F.addr]));
  $('savedList').innerHTML=sl.length?sl.map(r=>'<li><button data-sid="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</button></li>').join(''):'<li class="empty">Properties you save appear here.</li>';
- $('recentList').innerHTML=recent.length?recent.map(t=>'<li><button data-rq="'+esc(t)+'">'+esc(t)+'</button></li>').join(''):'<li class="empty">Your questions appear here.</li>';
+ const rl=recent.filter(okT);
+ $('recentList').innerHTML=rl.length?rl.map(t=>'<li><button data-rq="'+esc(t)+'">'+esc(t)+'</button></li>').join(''):'<li class="empty">'+(term?'No matching questions.':'Your questions appear here.')+'</li>';
  $('savedList').querySelectorAll('[data-sid]').forEach(b=>b.onclick=()=>{openProfile(Ask.byId(b.dataset.sid));document.body.classList.remove('side-open')});
  $('recentList').querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>run(b.dataset.rq));
 }
@@ -190,10 +198,121 @@ addEventListener('message',e=>{
  if(e.data.type==='atlas:open'){const r=Ask.byId(e.data.id);if(r)openProfile(r);else toast('That property is not in the Atlas records loaded here.')}
 });
 
+// ---------- scopes (what Atlas covers) ----------
+const SCOPES=[
+ {id:'properties',name:'Properties',icon:'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6',desc:'Every parcel in Trenton: building, size, value, ownership type, incentives and listings.',ready:true},
+ {id:'development',name:'Development',icon:'M4 20h16M6 20V10l6-4 6 4v10M10 20v-5h4v5',desc:'Corridor scorecards: how many properties, vacant lots, City-owned sites and zone coverage along a street.',ready:true},
+ {id:'capital',name:'Capital and incentives',icon:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',desc:'Grants, loans, tax credits and zone benefits that may fit a project or a business.',ready:true},
+ {id:'businesses',name:'Businesses',icon:'M3 9h18l-1.5-5h-15L3 9zm1 0v11h16V9M9 20v-6h6v6',desc:'Trenton businesses by sector and location, with source-backed details.',ready:false,items:['Who operates in a corridor or sector','Business counts and mix by street','Links from a business to the property it occupies']},
+ {id:'professionals',name:'Professionals',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',desc:'Architects, lawyers, lenders and other experts who work on Trenton projects.',ready:false,items:['Experts by specialty with evidenced project experience','Who has worked on similar sites','Introductions through Trenton Forward (members)']},
+ {id:'workforce',name:'Workforce',icon:'M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',desc:'Training programs, providers and talent pipelines serving Trenton employers.',ready:false,items:['Training programs by occupation and provider','Programs near a site','Employer partnerships and hiring pipelines']}
+];
+const svg=d=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+const scopeObj=()=>SCOPES.find(x=>x.id===scope)||SCOPES[0];
+function setScope(){$('scopeName').textContent=scopeObj().name;q.placeholder=scope==='properties'?'Ask about Trenton…':'Ask about '+scopeObj().name.toLowerCase()+'…'}
+function scopedAsk(text){
+ const sc=scopeObj();
+ if(!sc.ready)return {kind:'soon',lead:'<b>'+esc(sc.name)+'</b> is part of Atlas and connects when this moves into the Atlas app. It will answer questions like:',items:sc.items};
+ if(sc.id==='capital'){const a=Ask.ask(/grant|loan|credit|financ|fund|program|incentive/i.test(text)?text:text+' programs');return a&&a.kind==='programs'?a:Ask.ask('programs '+text)}
+ if(sc.id==='development')return corridor(text);
+ return Ask.ask(text)
+}
+function corridor(text){
+ const st=text.toLowerCase().replace(/\b(corridor|scorecard|street|st|avenue|ave|blvd|road|rd|the|on|along|for|how|is|doing|what|about)\b/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ if(!st)return {kind:'none',lead:'Name a street to see its corridor scorecard, for example "Broad Street" or "Hamilton Ave".'};
+ const a=Ask.ask('properties on '+st);if(!a||a.kind!=='props'||!a.total)return {kind:'none',lead:'I could not find a corridor named '+esc(st)+' in Atlas records.'};
+ const rows=a.rows,n=rows.length,c=k=>rows.filter(k).length,pct=x=>Math.round(100*x/n)+'%';
+ const vac=c(Ask.isVacant),city=c(r=>Ask.has(r,BIT.city)),uez=c(r=>Ask.has(r,BIT.uez)),com=c(r=>/Commercial|Office|Retail|Mixed|Industrial/.test(Ask.typeOf(r))),listed=c(r=>Ask.has(r,BIT.listed)),doc=c(r=>r[F.sqft]);
+ const av=rows.map(r=>r[F.av]).filter(x=>x>0).sort((x,y)=>x-y),med=av.length?av[Math.floor(av.length/2)]:null;
+ const name=st.replace(/\b\w/g,x=>x.toUpperCase());
+ return {kind:'corridor',street:st,rows,total:n,title:'properties on '+name,lead:'<b>'+esc(name)+' corridor</b>: '+n.toLocaleString('en-US')+' properties in Atlas records.',
+  stats:[['Vacant or no building',vac.toLocaleString('en-US'),pct(vac)+' of the corridor'],['City-owned',city.toLocaleString('en-US'),pct(city)],['Commercial and industrial',com.toLocaleString('en-US'),pct(com)],['In the Urban Enterprise Zone',uez.toLocaleString('en-US'),pct(uez)],['Median assessed value',money(med),'Across '+av.length.toLocaleString('en-US')+' assessed properties'],['Listed for sale',listed.toLocaleString('en-US'),doc.toLocaleString('en-US')+' with documented building size']],
+  sources:[Ask.SRC.atlas,Ask.SRC.tax,Ask.SRC.city,Ask.SRC.uez]}
+}
+function renderExplore(){
+ const counts={properties:Ask.rows().length.toLocaleString('en-US')+' properties',capital:'9 programs',development:'Every street in Trenton'};
+ $('cats').innerHTML=SCOPES.map(x=>'<button class="cat" data-scope="'+x.id+'"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st'+(x.ready?'':' soon')+'">'+(x.ready?counts[x.id]||'Ready':'Connects with the Atlas app')+'</span></button>').join('')
+  +'<button class="cat" data-go="walk"><span class="ic">'+svg('M3 21V9l5-4 5 4v12M13 21v-8l4-3 4 3v8M3 21h18')+'</span><b>Walk Trenton</b><p>Fly over and walk the real city in 3D. Tap any building for its profile.</p><span class="st">Photorealistic 3D</span></button>'
+  +'<button class="cat" data-go="map"><span class="ic">'+svg('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14')+'</span><b>Map</b><p>See answers on the map and tap any parcel. Layers for City-owned and vacant land.</p><span class="st">Citywide</span></button>';
+ $('cats').querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;setScope();show('ask');q.focus();if(!scopeObj().ready)run('What will '+scopeObj().name+' cover?')});
+ $('cats').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+}
+document.querySelectorAll('[data-view="explore"]').forEach(b=>b.addEventListener('click',renderExplore));
+
+// ---------- menus ----------
+function openMenu(anchor,items){
+ const m=$('menuBox');m.innerHTML=items.map((it,i)=>'<button data-i="'+i+'"'+(it.sel?' class="sel"':'')+'>'+(it.icon?svg(it.icon):'')+'<span><b>'+esc(it.title)+'</b>'+(it.sub?'<small>'+esc(it.sub)+'</small>':'')+'</span></button>').join('');
+ m.hidden=false;const r=anchor.getBoundingClientRect(),mh=m.offsetHeight,mw=m.offsetWidth;
+ m.style.left=Math.max(8,Math.min(r.left,innerWidth-mw-8))+'px';m.style.top=(r.top-mh-8>8?r.top-mh-8:r.bottom+8)+'px';
+ m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{closeMenu();items[+b.dataset.i].run()});
+ setTimeout(()=>addEventListener('pointerdown',outside,{once:true}),0)
+}
+function outside(e){if(!$('menuBox').contains(e.target))closeMenu();else addEventListener('pointerdown',outside,{once:true})}
+function closeMenu(){$('menuBox').hidden=true}
+$('scope').onclick=e=>openMenu(e.currentTarget,SCOPES.map(x=>({title:x.name,sub:x.ready?x.desc:'Connects with the Atlas app',icon:x.icon,sel:x.id===scope,run:()=>{scope=x.id;setScope();q.focus()}})));
+$('plus').onclick=e=>openMenu(e.currentTarget,[
+ {title:'Capture an observation',sub:'A note, with an optional photo, kept private',icon:'M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',run:()=>openCapture(current)},
+ {title:'Attach a photo or file',sub:'Adds it to a capture',icon:'M21 12.5 12.5 21a5 5 0 0 1-7-7L14 5.5a3.5 3.5 0 0 1 5 5L10.5 19a2 2 0 0 1-3-3L15 8.5',run:()=>{openCapture(current);setTimeout(()=>$('capFile').click(),50)}},
+ {title:'Start a project',sub:'Group properties, notes and captures',icon:'M3 7h6l2 2h10v11H3z',run:()=>newProject()}]);
+$('me').onclick=e=>openMenu(e.currentTarget,[
+ {title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
+ {title:'Membership',sub:'What members get',icon:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z',run:()=>toast('Members: introductions, shared projects, documents and verified contacts.')},
+ {title:'How Atlas answers',sub:'From Atlas records, with sources. No AI.',icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>{show('ask');hello.remove();const d=document.createElement('div');d.className='a';d.innerHTML='<p class="lead"><b>How Atlas answers.</b> Your question is matched to Atlas records: property type, street, size, City ownership, zones, listings, value and year built. Every number is counted from those records, sources are listed, and anything unknown is said plainly. No AI writes the answers.</p>';$('col').append(d);d.scrollIntoView({behavior:'smooth'})}},
+ {title:'Clear this device',sub:'Saved, projects and recent questions',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(!window.confirm||confirm('Clear saved properties, projects and recent questions on this device?')){saved=[];recent=[];projects=[];store.set('atlas.saved',[]);store.set('atlas.recent',[]);store.set('atlas.projects',[]);renderLists();toast('Cleared')}}}]);
+$('sideSearch').oninput=renderLists;
+
+// ---------- dictation ----------
+let rec=null;
+$('mic').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast('Dictation is not available in this browser. Use the keyboard microphone instead.');return}
+ if(rec){rec.stop();return}
+ rec=new SR();rec.lang='en-US';rec.interimResults=true;const base=q.value?q.value+' ':'';
+ rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;q.value=base+t;q.oninput()};
+ rec.onend=()=>{rec=null;$('mic').classList.remove('on')};rec.onerror=()=>toast('Dictation stopped.');
+ try{rec.start();$('mic').classList.add('on')}catch(e){rec=null}
+};
+
+// ---------- projects and captures (kept on this device in the prototype) ----------
+const saveProjects=()=>{store.set('atlas.projects',projects);renderLists()};
+const proj=id=>projects.find(p=>p.id===id);
+function newProject(name,stay){const p={id:'p'+Date.now().toString(36),name:name||'Untitled project',props:[],notes:'',caps:[],created:new Date().toLocaleDateString('en-US')};projects=[p,...projects];saveProjects();if(!stay)openProject(p.id);return p}
+$('newProject').onclick=()=>newProject();
+let openPid=null;
+function openProject(id){
+ const p=proj(id);if(!p)return;openPid=id;show('project');
+ $('pname').value=p.name;$('pnotes').value=p.notes||'';
+ $('pmeta').textContent='Created '+p.created+' · '+p.props.length+' properties · '+p.caps.length+' captures · kept on this device in the prototype';
+ const rows=p.props.map(Ask.byId).filter(Boolean);
+ $('pprops').innerHTML=rows.length?rows.map(card).join(''):'<p class="quality">No properties yet. Open any property and choose “Add to project”.</p>';
+ $('pprops').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
+ $('pcaps').innerHTML=p.caps.length?p.caps.map(c=>'<div class="cap">'+esc(c.text)+'<small>'+esc(c.when)+(c.prop?' · '+esc(c.prop):'')+(c.file?' · 📎 '+esc(c.file):'')+'</small></div>').join(''):'<p class="quality">Use + in the question box, or Capture on a property, to add observations.</p>'
+}
+$('pname').onchange=()=>{const p=proj(openPid);if(p){p.name=$('pname').value.trim()||'Untitled project';saveProjects()}};
+$('pnotes').oninput=()=>{const p=proj(openPid);if(p){p.notes=$('pnotes').value;store.set('atlas.projects',projects)}};
+$('pdelete').onclick=()=>{if(window.confirm&&!confirm('Delete this project?'))return;projects=projects.filter(p=>p.id!==openPid);saveProjects();show('ask')};
+function fillProjects(sel,withNew){sel.innerHTML=(withNew?'<option value="">+ New project</option>':'<option value="">No project</option>')+projects.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')}
+function addToProject(r){
+ fillProjects($('projSel'),true);if(projects.length)$('projSel').value=projects[0].id;
+ $('projTitle').textContent='Add '+r[F.addr]+' to a project';$('projNew').value='';$('projNewWrap').hidden=!!$('projSel').value;
+ $('projSel').onchange=()=>$('projNewWrap').hidden=!!$('projSel').value;
+ $('projDlg').onclose=()=>{if($('projDlg').returnValue!=='ok')return;let p=proj($('projSel').value);if(!p)p=newProject($('projNew').value.trim()||'Untitled project',true);if(!p.props.includes(r[F.id]))p.props.push(r[F.id]);saveProjects();toast('Added to '+p.name);openProfile(r)};
+ $('projDlg').returnValue='';$('projDlg').showModal()
+}
+function openCapture(r){
+ fillProjects($('capProject'),false);const home=r?projects.find(p=>p.props.includes(r[F.id])):null;if(home)$('capProject').value=home.id;else if(openPid)$('capProject').value=openPid;
+ $('capText').value='';$('capFile').value='';$('capAbout').textContent=r?'About: '+r[F.addr]:'';
+ $('capDlg').onclose=()=>{if($('capDlg').returnValue!=='ok')return;const text=$('capText').value.trim();if(!text)return;
+  const c={text,when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}),prop:r?r[F.addr]:'',file:$('capFile').files[0]?.name||''};
+  let p=proj($('capProject').value);if(!p){p=projects.find(x=>x.name==='Captures')||newProject('Captures',true)}
+  p.caps.unshift(c);if(r&&!p.props.includes(r[F.id]))p.props.push(r[F.id]);saveProjects();toast('Capture saved to '+p.name)};
+ $('capDlg').returnValue='';$('capDlg').showModal()
+}
+
 // ---------- start ----------
 renderLists();
 Ask.load().then(info=>{
- ready=true;Parcels.index(Ask.rows());
+ ready=true;Parcels.index(Ask.rows());renderExplore();setScope();
  $('dataNote').textContent=info.count.toLocaleString('en-US')+' Trenton properties from Atlas public records, as of Dec 22, 2026. Owner names are never shown.';
  const h=decodeURIComponent(location.hash.slice(1));
  if(h.startsWith('p/'))openProfile(Ask.byId(h.slice(2)));
