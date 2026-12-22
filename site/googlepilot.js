@@ -32,6 +32,7 @@ $('start').addEventListener('submit',async e=>{
   await loadScript(key);
   const {Map3DElement,AltitudeMode,Polygon3DElement}=await google.maps.importLibrary("maps3d"); groundMode=AltitudeMode?.RELATIVE_TO_GROUND||groundMode;Shape3D=Polygon3DElement||null;
   map=new Map3DElement({center:{lat:sites.city.lat,lng:sites.city.lng,altitude:25},range:sites.city.range,heading:sites.city.heading,tilt:52,mode:'SATELLITE',description:'Photorealistic 3D imagery of Trenton'});
+  try{map.defaultUIHidden=true;map.defaultUIDisabled=true}catch(e){}
   map.addEventListener('gmp-error',()=>mapError('Google could not initialize this 3D map. Check key eligibility, daily quota and browser compatibility.'));
   map.addEventListener('gmp-steadychange', ev=>{if(ev.isSteady&&ready&&!low){clearTimeout(timer);airHint();const c=map.center;if(c)refreshLayers(c.lat,c.lng)}});
   $('setup').hidden=true;$('live').hidden=false;document.body.classList.add('app');$('view').append(map);ready=true;
@@ -99,6 +100,20 @@ function facing(bearing=heading){
   const score=d*(2-cos);if(score<aheadScore){aheadScore=score;ahead=r}
  }
  return ahead?{row:ahead,label:'Facing'}:near?{row:near,label:'Near'}:null
+}
+// Nearest spot outside the parcel at (lat,lng) – usually the street in front – and the heading back toward it.
+function curb(lat,lng){
+ const p=Parcels.at(lat,lng);if(!p)return {lat,lng,h:map?.heading||0};
+ let best=null;
+ for(let b=0;b<360;b+=15){
+  const a=b*Math.PI/180;
+  for(let d=4;d<=90;d+=3){
+   const y=lat+Math.cos(a)*d/111100,x=lng+Math.sin(a)*d/85000,q=Parcels.at(y,x);
+   if(q===undefined)break;
+   if(q===null){if(!best||d<best.d)best={d,lat:y+Math.cos(a)*2/111100,lng:x+Math.sin(a)*2/85000,h:(b+180)%360};break}
+  }
+ }
+ return best||{lat,lng,h:map?.heading||0}
 }
 // Show a chosen parcel (or a street) in the card. Walking only starts from the Walk here button.
 function pick(p,lat,lng,go){
@@ -268,7 +283,7 @@ function initWalk(){
  const opt=document.createElement('option');opt.value='';opt.textContent='Dropped point';opt.disabled=true;$('location').append(opt);
  map.addEventListener('gmp-click',async e=>{
   if(!ready||low||!e.position)return;interacted=true;
-  const {lat,lng}=e.position,go=()=>{$('walkHere').hidden=true;viewMode='street';walk(lat,lng,map.heading||0,true)};
+  const {lat,lng}=e.position,go=()=>{$('walkHere').hidden=true;viewMode='street';const q=curb(lat,lng);walk(q.lat,q.lng,q.h,true)};
   let p=Parcels.ready()?Parcels.at(lat,lng):null;
   if(p===undefined){say('Finding the property…');await Parcels.ensure(lat,lng);p=Parcels.at(lat,lng)}
   if(p===undefined){await Parcels.ensure(lat,lng);p=Parcels.at(lat,lng)}
