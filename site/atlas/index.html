@@ -325,6 +325,31 @@ dialog textarea{min-height:110px}
 .field{display:grid;gap:6px;margin:10px 0}.field span{font-size:12.5px;font-weight:600;color:var(--muted)}
 </style>
 <div class="menu" id="menuBox" hidden role="menu"></div>
+<style>
+.teach{margin-top:14px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--muted)}
+.teach b{color:var(--ink)}.teach button{display:block;margin-top:8px;border:1px solid var(--gold);background:var(--gold-soft);color:var(--gold-ink);border-radius:10px;padding:7px 12px;min-height:38px;font-weight:700}
+.pend{font-size:11px;font-weight:700;color:var(--gold-ink);background:var(--gold-soft);border-radius:5px;padding:1px 6px;margin-left:4px}
+.tog{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.tog input{width:22px;height:22px;margin-top:2px;accent-color:#b69a61;flex:none}
+.tog b{display:block;font-size:14.5px}.tog small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.45}
+#dcList{list-style:none;padding:0;margin:6px 0 0;max-height:220px;overflow:auto;font-size:13px}#dcList li{border-top:1px solid var(--line);padding:7px 0}#dcList small{display:block;color:var(--muted)}.empty2{color:var(--muted)}
+.rules{font-size:12.5px;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px 12px;margin:8px 0}
+</style>
+<dialog id="sgDlg"><form method="dialog"><h2 id="sgTitle">Suggest a fact</h2><p id="sgAbout"></p>
+ <label class="field"><span>What are you telling us about?</span><select id="sgField"></select></label>
+ <label class="field"><span>The fact</span><textarea id="sgValue" required placeholder="e.g. Ground floor has been vacant since March 2026; about 2,400 sq ft retail space"></textarea></label>
+ <label class="field"><span>Source (link, document or how you know)</span><input type="text" id="sgSource" placeholder="e.g. listing link, City notice, or 'I manage this building'"></label>
+ <label class="field"><span>Attach proof (optional)</span><input type="file" id="sgFile" accept="image/*,.pdf"></label>
+ <label class="field"><span>Your connection to this</span><select id="sgRel"></select></label>
+ <label class="tog"><input type="checkbox" id="sgShare"><span><b>Credit me if this is published</b><small>Off by default. Your name is never shown unless you turn this on.</small></span></label>
+ <div class="rules">Suggestions are private. Trenton Forward checks each one against its source before it changes any record, and keeps the previous value. Please don’t include personal information about residents.</div>
+ <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Send for review</button></div></form></dialog>
+<dialog id="dcDlg"><form method="dialog"><h2>Data controls</h2><p>Atlas gets smarter when people share what they know. You decide what you share.</p>
+ <label class="tog"><input type="checkbox" id="dcShare"><span><b>Help improve Atlas for everyone</b><small>Share your questions anonymously, including the ones Atlas couldn’t answer, so Trenton Forward knows what to add and fix next. No name or account is attached. Off by default.</small></span></label>
+ <label class="tog"><input type="checkbox" id="dcQuestions"><span><b>Credit me when a fact I suggest is published</b><small>Facts and corrections you send are always reviewed against their source first, and the previous value is kept. Your name appears only if you turn this on. Off by default.</small></span></label>
+ <div class="tog" style="display:block"><b>Always your choice, always private</b><small>A fact is only sent when you press “Send for review”. Projects, notes, captures and saved properties are never shared, whatever these settings say.</small></div>
+ <h3 style="font:600 14px Inter,sans-serif;margin:10px 0 0">Your contributions</h3><p id="dcCounts" style="margin:2px 0 0"></p><ul id="dcList"></ul>
+ <div class="drow"><button type="button" id="dcCopy">Copy my contributions</button><button type="button" id="dcDelete">Delete my contributions</button><button class="primary" value="ok">Done</button></div></form></dialog>
 <dialog id="capDlg"><form method="dialog" id="capForm"><h2>Capture an observation</h2><p>Note what you saw, heard or found. Captures stay private to you and can be attached to a project.</p>
  <label class="field"><span>What did you notice?</span><textarea id="capText" required placeholder="e.g. Ground-floor storefront at 226 W State looks vacant; 'For lease' sign with phone number"></textarea></label>
  <label class="field"><span>Photo or file (optional)</span><input type="file" id="capFile" accept="image/*,.pdf,.doc,.docx"></label>
@@ -338,8 +363,8 @@ dialog textarea{min-height:110px}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="../parcels.js?v=29"></script>
-<script src="ask.js?v=29"></script>
-<script src="app.js?v=29"></script>
+<script src="../parcels.js?v=30"></script>
+<script src="ask.js?v=30"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>

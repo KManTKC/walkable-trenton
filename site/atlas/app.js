@@ -36,7 +36,7 @@ function run(text){
  show('ask');
  if(!ready){toast('Atlas data is still loading…');return}
  hello.remove();
- const eff=refine(text),a=scopedAsk(eff);if(!a)return;lastAnswer=a;
+ lastQ=text;const eff=refine(text),a=scopedAsk(eff);if(!a)return;lastAnswer=a;
  ctx.q=(a.kind==='props'&&['properties','navigator'].includes(scope)&&!a.address)?eff:(a.kind==='props'?ctx.q:null);
  recent=[text,...recent.filter(x=>x!==text)].slice(0,8);store.set('atlas.recent',recent);renderLists();
  const col=$('col'),qa=document.createElement('div');
@@ -44,6 +44,7 @@ function run(text){
  col.append(qa);
  qa.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  qa.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow));
+ qa.querySelectorAll('[data-teach]').forEach(b=>b.onclick=()=>suggest(null,{question:b.dataset.teach}));
  qa.querySelectorAll('[data-cmp3]').forEach(b=>b.onclick=()=>{cmp=b.dataset.cmp3.split('|');renderTray();openCompare()});
  qa.querySelectorAll('[data-brief]').forEach(b=>b.onclick=()=>siteBrief(Ask.byId(b.dataset.brief)));
  qa.querySelector('[data-map]')?.addEventListener('click',()=>{plot(a);show('map')});
@@ -61,7 +62,7 @@ function card(r){
  return '<button class="res" data-id="'+esc(r[F.id])+'"><b>'+esc(r[F.addr]||'Address not on record')+'</b><span class="num">'+right+'</span><small>'+tags+esc(Ask.typeOf(r))+(r[F.bldg]?' · '+esc(r[F.bldg]):'')+'</small></button>'
 }
 function answerHTML(a,eff){
- if(a.kind==='none')return '<p class="lead">'+a.lead+'</p><div class="more">'+SUGGEST.slice(0,3).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>';
+ if(a.kind==='none'){logUnanswered(lastQ);return '<p class="lead">'+a.lead+'</p><div class="teach"><b>Know the answer?</b> Teach Atlas. What you share goes to Trenton Forward for review before anyone else sees it.<button data-teach="'+esc(lastQ)+'">Teach Atlas</button></div><div class="more">'+SUGGEST.slice(0,3).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>'}
  if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div><div class="more"><button data-brief="'+esc(a.row[F.id])+'" class="primary">Make a site brief</button><button data-walk>See it in 3D</button></div>';
  if(a.kind==='path')return pathHTML(a);
  if(a.kind==='soon')return '<p class="lead">'+a.lead+'</p><ul class="quality" style="padding-left:18px">'+a.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="more"><button data-ask="'+esc(SUGGEST[0])+'">Try a property question</button></div>';
@@ -174,8 +175,9 @@ function openProfile(r){
   +'</div>'
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +'<div class="psec"><h3>Sources</h3><ul>'+sources(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
+  +mySuggestions(r)+'<div class="teach"><b>See something wrong or missing?</b> Suggest a fact or correction, with a source if you have one. Trenton Forward reviews it before it changes the record.<button id="pSuggest">Suggest a fact</button></div>'
   +'<div class="member"><b>Members see more.</b> Request an introduction, see verified contacts and documents, and share projects with your team. These connect when this moves into Atlas.</div>';
- $('pWalk').onclick=()=>goWalk(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);
+ $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);
  $('pSave').onclick=()=>{const id=r[F.id];saved=saved.includes(id)?saved.filter(x=>x!==id):[id,...saved].slice(0,50);store.set('atlas.saved',saved);renderLists();openProfile(r);toast(saved.includes(id)?'Saved':'Removed from saved')};
  $('pShare').onclick=()=>share(r);$('pProj').onclick=()=>addToProject(r);$('pCap').onclick=()=>openCapture(r);
  $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');
@@ -415,6 +417,7 @@ $('me').onclick=e=>openMenu(e.currentTarget,[
  {title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
  {title:'Membership',sub:'What members get',icon:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z',run:()=>toast('Members: introductions, shared projects, documents and verified contacts.')},
  {title:'How Atlas answers',sub:'From Atlas records, with sources. No AI.',icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>{show('ask');hello.remove();const d=document.createElement('div');d.className='a';d.innerHTML='<p class="lead"><b>How Atlas answers.</b> Your question is matched to Atlas records: property type, street, size, City ownership, zones, listings, value and year built. Every number is counted from those records, sources are listed, and anything unknown is said plainly. No AI writes the answers.</p>';$('col').append(d);d.scrollIntoView({behavior:'smooth'})}},
+ {title:'Data controls',sub:'Help improve Atlas · your contributions',icon:'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z',run:dataControls},
  {title:'Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme],sub:'Tap to switch light, dark or automatic',icon:'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',run:()=>{theme=({auto:'light',light:'dark',dark:'auto'})[theme];store.set('atlas.theme',theme);applyTheme();toast('Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme])}},
  {title:'Clear this device',sub:'Saved, projects and recent questions',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(!window.confirm||confirm('Clear saved properties, projects and recent questions on this device?')){saved=[];recent=[];projects=[];store.set('atlas.saved',[]);store.set('atlas.recent',[]);store.set('atlas.projects',[]);renderLists();toast('Cleared')}}}]);
 $('sideSearch').oninput=renderLists;
@@ -546,6 +549,38 @@ function openCompare(){
 $('cClose').onclick=()=>{$('compareView').hidden=true};
 $('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmpBody').innerText);toast('Comparison copied')}catch(e){toast('Copy is not available here.')}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('compareView').hidden)$('compareView').hidden=true});
+
+// ---------- contributions: suggest facts, teach Atlas, and data controls (like "improve the model for everyone") ----------
+let lastQ='',contrib=store.get('atlas.contrib',[]),unanswered=store.get('atlas.unanswered',[]),consent=store.get('atlas.consent',{improve:false,credit:false,asked:false});
+const FIELDS=[['use','Current use or occupancy'],['vacancy','Vacant or available'],['listing','For sale or lease (price, contact)'],['size','Building size'],['year','Year built'],['condition','Condition or recent work'],['owner','Owner type (business owners only)'],['incentive','Incentive or program information'],['other','Something else']];
+const REL=[['owner','Owner or owner’s representative'],['broker','Broker or listing agent'],['tenant','Tenant or business here'],['city','City, County or State staff'],['resident','Resident or neighbor'],['other','Other']];
+function logUnanswered(q){if(!q||!consent.improve)return;unanswered=[{q,when:new Date().toISOString().slice(0,10)},...unanswered.filter(x=>x.q!==q)].slice(0,100);store.set('atlas.unanswered',unanswered)}
+function mySuggestions(r){const mine=contrib.filter(c=>c.id===r[F.id]);if(!mine.length)return '';return '<div class="psec"><h3>Your suggestions</h3><ul>'+mine.map(c=>'<li>'+esc(c.label)+': '+esc(c.value)+' <span class="pend">'+esc(c.status)+'</span></li>').join('')+'</ul></div>'}
+function suggest(r,opt={}){
+ $('sgTitle').textContent=r?'Suggest a fact for '+r[F.addr]:opt.question?'Teach Atlas':'Suggest a fact';
+ $('sgAbout').textContent=opt.question?'Question: “'+opt.question+'”':r?'Atlas ID '+r[F.id]:'';
+ $('sgField').innerHTML=(opt.question?'<option value="answer">Answer to this question</option>':'')+FIELDS.map(([v,l])=>'<option value="'+v+'">'+esc(l)+'</option>').join('');
+ $('sgRel').innerHTML='<option value="">Choose one</option>'+REL.map(([v,l])=>'<option value="'+v+'">'+esc(l)+'</option>').join('');
+ $('sgValue').value='';$('sgSource').value='';$('sgFile').value='';$('sgShare').checked=!!consent.credit;
+ $('sgDlg').onclose=()=>{
+  if($('sgDlg').returnValue!=='ok')return;const value=$('sgValue').value.trim();if(!value)return;
+  const f=$('sgField'),c={ref:'s'+Date.now().toString(36),id:r?r[F.id]:null,addr:r?r[F.addr]:null,question:opt.question||null,field:f.value,label:f.options[f.selectedIndex].text,value,source:$('sgSource').value.trim(),relationship:$('sgRel').value,file:$('sgFile').files[0]?.name||'',shareCredit:$('sgShare').checked,when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}),status:'Pending review'};
+  contrib=[c,...contrib];store.set('atlas.contrib',contrib);
+  if(!consent.asked){consent.asked=true;store.set('atlas.consent',consent)}
+  toast('Thanks. Sent for review: it changes the record only after Trenton Forward verifies it.');
+  if(r)openProfile(r)
+ };
+ $('sgDlg').returnValue='';$('sgDlg').showModal()
+}
+function dataControls(){
+ $('dcShare').checked=!!consent.improve;$('dcQuestions').checked=!!consent.credit;
+ $('dcCounts').textContent=contrib.length+' suggestion'+(contrib.length===1?'':'s')+' · '+unanswered.length+' unanswered question'+(unanswered.length===1?'':'s')+' logged on this device';
+ $('dcList').innerHTML=contrib.length?contrib.map(c=>'<li><b>'+esc(c.addr||c.question||'General')+'</b> · '+esc(c.label)+': '+esc(c.value)+'<small>'+esc(c.when)+' · '+esc(c.status)+(c.source?' · source given':'')+'</small></li>').join(''):'<li class="empty2">No suggestions yet. Use “Suggest a fact” on any property, or “Teach Atlas” when Atlas can’t answer.</li>';
+ $('dcDlg').onclose=()=>{consent.improve=$('dcShare').checked;consent.credit=$('dcQuestions').checked;consent.asked=true;store.set('atlas.consent',consent);if(!consent.improve){unanswered=[];store.set('atlas.unanswered',[])}};
+ $('dcDlg').showModal()
+}
+$('dcCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({suggestions:contrib,unanswered},null,2));toast('Your contributions copied')}catch(e){toast('Copy is not available here.')}};
+$('dcDelete').onclick=()=>{contrib=[];unanswered=[];store.set('atlas.contrib',[]);store.set('atlas.unanswered',[]);$('dcDlg').close();toast('Your contributions on this device were deleted')};
 
 // ---------- start ----------
 renderLists();
