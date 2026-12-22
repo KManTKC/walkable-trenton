@@ -20,3 +20,8 @@ No AI calls in navigation. No stored copies of Google imagery. Keep Google and O
 
 ## Atlas front door prototype (`site/atlas/`)
 A Claude-style Atlas home: one Ask box answered from Atlas records without AI (`ask.js`), a Map tab (Leaflet + CARTO basemap), and Walk Trenton (the 3D viewer embedded with `?embed=1`). Tapping a property anywhere opens the same full profile. Data: `props.json`, a read-only Atlas export (25,983 properties, Dec 22 2026, no owner names); `programs.json`, funding programs.
+
+### Reliability (site/atlas)
+- **Was this right?** on every answer. A thumbs-down asks what was wrong and goes to review as a pending suggestion.
+- **Source dates on every fact.** `SOURCES` in app.js gives each source a date and a maximum age. Facts past it show "May be out of date"; unknown dates say "Date not recorded". Programs carry `checked` in programs.json (null until Trenton Forward verifies them).
+- **Golden questions** in `golden.json`, run from the account menu (Atlas health check) or `AtlasHealth()` in the console. Same code path as the Ask box. Add a test whenever a bug is fixed.

@@ -36,15 +36,15 @@ function run(text){
  show('ask');
  if(!ready){toast('Atlas data is still loading…');return}
  hello.remove();
- lastQ=text;const eff=refine(text),a=scopedAsk(eff);if(!a)return;lastAnswer=a;
- ctx.q=(a.kind==='props'&&['properties','navigator'].includes(scope)&&!a.address)?eff:(a.kind==='props'?ctx.q:null);
+ lastQ=text;const {eff,a}=answerFor(text);if(!a)return;lastAnswer=a;
  recent=[text,...recent.filter(x=>x!==text)].slice(0,8);store.set('atlas.recent',recent);renderLists();
  const col=$('col'),qa=document.createElement('div');
- qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a">'+answerHTML(a,eff)+'</div>';
+ qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a">'+answerHTML(a,eff)+(a.kind!=='none'?fbHTML():'')+'</div>';
  col.append(qa);
  qa.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  qa.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow));
  qa.querySelectorAll('[data-teach]').forEach(b=>b.onclick=()=>suggest(null,{question:b.dataset.teach}));
+ qa.querySelectorAll('.fb').forEach(el=>wireFb(el,text,eff,a));
  qa.querySelectorAll('[data-cmp3]').forEach(b=>b.onclick=()=>{cmp=b.dataset.cmp3.split('|');renderTray();openCompare()});
  qa.querySelectorAll('[data-brief]').forEach(b=>b.onclick=()=>siteBrief(Ask.byId(b.dataset.brief)));
  qa.querySelector('[data-map]')?.addEventListener('click',()=>{plot(a);show('map')});
@@ -61,17 +61,22 @@ function card(r){
  const right=r[F.ask]?'<strong>'+money(r[F.ask])+'</strong>asking':s?('<strong>'+(s.kind==='estimate'?'~':'')+s.v.toLocaleString('en-US')+' sq ft</strong>'+(s.kind==='estimate'?'estimated':'documented')):r[F.av]?'<strong>'+money(r[F.av])+'</strong>assessed':'';
  return '<button class="res" data-id="'+esc(r[F.id])+'"><b>'+esc(r[F.addr]||'Address not on record')+'</b><span class="num">'+right+'</span><small>'+tags+esc(Ask.typeOf(r))+(r[F.bldg]?' · '+esc(r[F.bldg]):'')+'</small></button>'
 }
+function answerFor(text){
+ const eff=refine(text),a=scopedAsk(eff);if(!a)return {eff,a};
+ ctx.q=(a.kind==='props'&&['properties','navigator'].includes(scope)&&!a.address)?eff:(a.kind==='props'?ctx.q:null);
+ return {eff,a}
+}
 function answerHTML(a,eff){
  if(a.kind==='none'){logUnanswered(lastQ);return '<p class="lead">'+a.lead+'</p><div class="teach"><b>Know the answer?</b> Teach Atlas. What you share goes to Trenton Forward for review before anyone else sees it.<button data-teach="'+esc(lastQ)+'">Teach Atlas</button></div><div class="more">'+SUGGEST.slice(0,3).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>'}
  if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div><div class="more"><button data-brief="'+esc(a.row[F.id])+'" class="primary">Make a site brief</button><button data-walk>See it in 3D</button></div>';
  if(a.kind==='path')return pathHTML(a);
  if(a.kind==='soon')return '<p class="lead">'+a.lead+'</p><ul class="quality" style="padding-left:18px">'+a.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="more"><button data-ask="'+esc(SUGGEST[0])+'">Try a property question</button></div>';
- if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p><div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more"><button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div><p class="src">Sources: '+esc(a.sources.join(' · '))+'</p>';
- if(a.kind==='programs')return '<p class="lead">'+a.lead+'</p><div class="results">'+a.programs.map(p=>'<div class="prog"><b>'+esc(p.n)+'</b><small>'+esc(p.by)+' · '+esc(p.ty)+'</small><div>'+esc(p.t)+'</div>'+(p.u?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">Program source ↗</a>':'')+'</div>').join('')+'</div><p class="src">'+esc(a.sources.join(' · '))+'</p>';
+ if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p><div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more"><button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div>'+srcLine(a.sources);
+ if(a.kind==='programs')return '<p class="lead">'+a.lead+'</p><div class="results">'+a.programs.map(p=>'<div class="prog"><b>'+esc(p.n)+'</b><small>'+esc(p.by)+' · '+esc(p.ty)+'</small><div>'+esc(p.t)+'</div>'+(p.u?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">Program source ↗</a>':'')+progFresh(p)+'</div>').join('')+'</div>'+srcLine(a.sources);
  const top=a.rows.slice(0,8).map(card).join('');
  return '<p class="lead">'+a.lead+'</p>'+confBar(a.rows)+(a.quality&&/left out/.test(a.quality)?'<p class="quality">Properties with no size on record are left out of size filters.</p>':'')+(top?'<div class="results">'+top+'</div>':'')
   +(a.total?'<div class="more"><button data-map class="primary">Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-walk>See them in 3D</button></div>':'')
-  +followHTML(a,eff)+'<p class="src">Sources: '+esc(a.sources.join(' · '))+'</p>'
+  +followHTML(a,eff)+srcLine(a.sources)
 }
 
 // ---------- follow-ups: a new question can build on the last one ----------
@@ -165,16 +170,16 @@ function openProfile(r){
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(r[F.year]?' · built about '+r[F.year]:'')+'</p>'
   +trustChips(r)+'<div class="actions"><button class="primary" id="pBrief">Site brief</button><button id="pCmp" aria-pressed="'+cmp.includes(r[F.id])+'">'+(cmp.includes(r[F.id])?'In compare':'Compare')+'</button><button id="pWalk">Walk here in 3D</button><button id="pSave" aria-pressed="'+isSaved+'">'+(isSaved?'Saved':'Save')+'</button><button id="pProj">Add to project</button><button id="pCap">Capture</button><button id="pShare">Share</button><a href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a></div>'
   +'<div class="facts">'
-  +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas','wide'):'')
-  +fact('Building size',sizeVal,sizeNote,'wide')
-  +fact('Assessed value',money(r[F.av]),r[F.land]!=null?'Land '+money(r[F.land])+' · building '+money(r[F.impr]):'')
-  +fact('Estimated tax',tax?money(tax)+'/yr':Ask.exempt(r)?'Exempt':'—',tax?'2025 Trenton rate 5.890 × assessment':Ask.exempt(r)?'Tax-exempt class':'')
-  +fact('Ownership',owner,Ask.has(r,BIT.city)?'Atlas City-ownership records':'Owner names are not shown')
+  +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
+  +fact('Building size',sizeVal,sizeNote+asof(r[F.sqft]?(r[F.src]===1?'sr1a':'tax'):r[F.lo]?'est':null),'wide')
+  +fact('Assessed value',money(r[F.av]),(r[F.land]!=null?'Land '+money(r[F.land])+' · building '+money(r[F.impr]):'')+asof('tax'))
+  +fact('Estimated tax',tax?money(tax)+'/yr':Ask.exempt(r)?'Exempt':'—',(tax?'2025 Trenton rate 5.890 × assessment'+asof('rate'):Ask.exempt(r)?'Tax-exempt class'+asof('tax'):''))
+  +fact('Ownership',owner,(Ask.has(r,BIT.city)?'Atlas City-ownership records':'Owner names are not shown')+asof(Ask.has(r,BIT.city)?'city':'tax'))
   +fact('Block and lot',esc(r[F.block]||'—')+' · '+esc(r[F.lot]||'—'),esc(r[F.id]))
-  +fact('Location incentives',incentives.length?esc(incentives.join(', ')):'None found',incentives.length?'Confirm eligibility with each program':'Checked: UEZ, historic districts, flood zones','wide')
+  +fact('Location incentives',incentives.length?esc(incentives.join(', ')):'None found',(incentives.length?'Confirm eligibility with each program':'Checked: UEZ, historic districts, flood zones')+asof('maps'),'wide')
   +'</div>'
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
-  +'<div class="psec"><h3>Sources</h3><ul>'+sources(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
+  +'<div class="psec"><h3>Sources and dates</h3><ul class="srcs">'+srcKeys(r).map(srcItem).join('')+'</ul></div>'
   +mySuggestions(r)+'<div class="teach"><b>See something wrong or missing?</b> Suggest a fact or correction, with a source if you have one. Trenton Forward reviews it before it changes the record.<button id="pSuggest">Suggest a fact</button></div>'
   +'<div class="member"><b>Members see more.</b> Request an introduction, see verified contacts and documents, and share projects with your team. These connect when this moves into Atlas.</div>';
  $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);
@@ -385,7 +390,7 @@ function pathDevelop(text){
 function pathHTML(a){
  return '<p class="lead">'+a.lead+'</p><div class="path">'+a.steps.map((x,i)=>'<div class="step'+(x.later?' later':'')+'"><span class="n">'+(i+1)+'</span><div><h4>'+esc(x.h)+'</h4>'+(x.p?'<p>'+esc(x.p)+'</p>':'')
   +(x.opts?'<div class="opts">'+x.opts.map(o=>'<button data-ask="'+esc(o.q)+'" data-scope="'+o.sc+'">'+esc(o.label)+'</button>').join('')+'</div>':'')
-  +(x.programs?'<div class="results">'+x.programs.map(p=>'<div class="prog"><b>'+esc(p.n)+'</b><small>'+esc(p.by)+' · '+esc(p.ty)+'</small><div>'+esc(p.t)+'</div>'+(p.u?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">Program source ↗</a>':'')+'</div>').join('')+'</div>':'')
+  +(x.programs?'<div class="results">'+x.programs.map(p=>'<div class="prog"><b>'+esc(p.n)+'</b><small>'+esc(p.by)+' · '+esc(p.ty)+'</small><div>'+esc(p.t)+'</div>'+(p.u?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">Program source ↗</a>':'')+progFresh(p)+'</div>').join('')+'</div>':'')
   +(x.save?'<div class="opts"><button data-saveproj>Save as a project</button></div>':'')+'</div></div>').join('')+'</div><p class="src">Built from Atlas records and program sources. Counts are live from the records; no AI is used.</p>'
 }
 function renderExplore(){
@@ -417,6 +422,7 @@ $('me').onclick=e=>openMenu(e.currentTarget,[
  {title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
  {title:'Membership',sub:'What members get',icon:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z',run:()=>toast('Members: introductions, shared projects, documents and verified contacts.')},
  {title:'How Atlas answers',sub:'From Atlas records, with sources. No AI.',icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>{show('ask');hello.remove();const d=document.createElement('div');d.className='a';d.innerHTML='<p class="lead"><b>How Atlas answers.</b> Your question is matched to Atlas records: property type, street, size, City ownership, zones, listings, value and year built. Every number is counted from those records, sources are listed, and anything unknown is said plainly. No AI writes the answers.</p>';$('col').append(d);d.scrollIntoView({behavior:'smooth'})}},
+ {title:'Atlas health check',sub:'Run the golden questions',icon:'M22 12h-4l-3 9L9 3l-3 9H2',run:showHealth},
  {title:'Data controls',sub:'Help improve Atlas · your contributions',icon:'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z',run:dataControls},
  {title:'Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme],sub:'Tap to switch light, dark or automatic',icon:'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',run:()=>{theme=({auto:'light',light:'dark',dark:'auto'})[theme];store.set('atlas.theme',theme);applyTheme();toast('Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme])}},
  {title:'Clear this device',sub:'Saved, projects and recent questions',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(!window.confirm||confirm('Clear saved properties, projects and recent questions on this device?')){saved=[];recent=[];projects=[];store.set('atlas.saved',[]);store.set('atlas.recent',[]);store.set('atlas.projects',[]);renderLists();toast('Cleared')}}}]);
@@ -574,13 +580,108 @@ function suggest(r,opt={}){
 }
 function dataControls(){
  $('dcShare').checked=!!consent.improve;$('dcQuestions').checked=!!consent.credit;
- $('dcCounts').textContent=contrib.length+' suggestion'+(contrib.length===1?'':'s')+' · '+unanswered.length+' unanswered question'+(unanswered.length===1?'':'s')+' logged on this device';
+ $('dcCounts').textContent=feedback.length+' answer rating'+(feedback.length===1?'':'s')+' · '+contrib.length+' suggestion'+(contrib.length===1?'':'s')+' · '+unanswered.length+' unanswered question'+(unanswered.length===1?'':'s')+' logged on this device';
  $('dcList').innerHTML=contrib.length?contrib.map(c=>'<li><b>'+esc(c.addr||c.question||'General')+'</b> · '+esc(c.label)+': '+esc(c.value)+'<small>'+esc(c.when)+' · '+esc(c.status)+(c.source?' · source given':'')+'</small></li>').join(''):'<li class="empty2">No suggestions yet. Use “Suggest a fact” on any property, or “Teach Atlas” when Atlas can’t answer.</li>';
  $('dcDlg').onclose=()=>{consent.improve=$('dcShare').checked;consent.credit=$('dcQuestions').checked;consent.asked=true;store.set('atlas.consent',consent);if(!consent.improve){unanswered=[];store.set('atlas.unanswered',[])}};
  $('dcDlg').showModal()
 }
-$('dcCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({suggestions:contrib,unanswered},null,2));toast('Your contributions copied')}catch(e){toast('Copy is not available here.')}};
-$('dcDelete').onclick=()=>{contrib=[];unanswered=[];store.set('atlas.contrib',[]);store.set('atlas.unanswered',[]);$('dcDlg').close();toast('Your contributions on this device were deleted')};
+$('dcCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({suggestions:contrib,ratings:feedback,unanswered},null,2));toast('Your contributions copied')}catch(e){toast('Copy is not available here.')}};
+$('dcDelete').onclick=()=>{contrib=[];unanswered=[];feedback=[];store.set('atlas.contrib',[]);store.set('atlas.unanswered',[]);store.set('atlas.feedback',[]);$('dcDlg').close();toast('Your contributions on this device were deleted')};
+
+// ---------- freshness: every fact says where it came from and when ----------
+// asOf is the date of the information; maxDays is how old it may get before Atlas marks it "may be out of date".
+// A null asOf means the date was never recorded: Atlas says so instead of guessing.
+const TODAY=new Date();
+const SOURCES={
+ atlas:{name:'Trenton Forward Atlas records',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:45},
+ tax:{name:'NJ MOD-IV tax list (assessment, class, building, year built)',asOf:'2026-01-01',label:'2026 tax year',maxDays:540},
+ rate:{name:'Trenton general tax rate (5.890 per $100)',asOf:'2025-01-01',label:'2025 tax year',maxDays:365,stale:'a newer rate may apply'},
+ sr1a:{name:'NJ SR1A sale record (documented building size)',asOf:'2026-12-22',label:'via Atlas, Dec 22, 2026',maxDays:540,note:'Sale date not in this export'},
+ est:{name:'Atlas building-size estimate (a range, not a measurement)',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:365},
+ city:{name:'Atlas City-ownership records',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:90},
+ maps:{name:'UEZ map (NJ DCA), historic districts (NJDEP), flood zones (FEMA via NJDEP)',asOf:null,label:'via Atlas, Dec 22, 2026',note:'Original map dates not recorded'},
+ listing:{name:'Reported listing, as published in Atlas',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:30}
+};
+function fresh(k){const s=SOURCES[k];if(!s||!s.asOf)return 'unknown';return (TODAY-new Date(s.asOf))/864e5>s.maxDays?'stale':'ok'}
+const FRESHTXT={ok:'Current',stale:'May be out of date',unknown:'Date not recorded'};
+function asof(k){if(!k||!SOURCES[k])return '';const f=fresh(k),s=SOURCES[k];return '<em class="asof f-'+f+'">'+esc(s.label)+(f==='stale'?' · '+esc(s.stale||'may be out of date'):f==='unknown'&&s.note?' · '+esc(s.note.toLowerCase()):'')+'</em>'}
+function srcItem(k){const s=SOURCES[k],f=fresh(k);return '<li><span>'+esc(s.name)+'<small>'+esc(s.label)+(s.note?' · '+esc(s.note):'')+(f==='stale'&&s.stale?' · '+esc(s.stale):'')+'</small></span><i class="fchip f-'+f+'">'+FRESHTXT[f]+'</i></li>'}
+function srcKeys(r){const k=['atlas','tax'];if(r[F.av]&&!Ask.exempt(r))k.push('rate');if(r[F.src]===1)k.push('sr1a');if(r[F.lo]&&!r[F.sqft])k.push('est');if(Ask.has(r,BIT.city))k.push('city');k.push('maps');if(Ask.has(r,BIT.listed))k.push('listing');return k}
+function srcLine(list){
+ const map=[[/Atlas, records/,'atlas'],[/MOD-IV/,'tax'],[/SR1A/,'sr1a'],[/estimate/,'est'],[/City-ownership/,'city'],[/Enterprise|historic|flood/i,'maps']];
+ return '<p class="src">Sources: '+list.map(x=>{const m=map.find(([re])=>re.test(x)),k=m&&m[1];return esc(x)+(k&&!/Dec 22, 2026|2026 tax/.test(x)?' ('+esc(SOURCES[k].label)+')':'')}).join(' · ')+'</p>'
+}
+function progFresh(p){return p.checked?'<em class="asof f-'+((TODAY-new Date(p.checked))/864e5>120?'stale':'ok')+'">Last verified '+esc(new Date(p.checked+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))+'</em>':'<em class="asof f-unknown">Not yet verified by Trenton Forward · confirm terms and deadlines with '+esc(p.by)+'</em>'}
+
+// ---------- "Was this right?" on every answer ----------
+let feedback=store.get('atlas.feedback',[]);
+function fbHTML(){return '<div class="fb"><span>Was this right?</span><button type="button" data-v="up" aria-label="Yes, this was right">'+svg('M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 18.4 21H7V10l4-8a2.9 2.9 0 0 1 4 3.9z')+'</button><button type="button" data-v="down" aria-label="No, something was wrong">'+svg('M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-2-2.3l1.4-7A2 2 0 0 1 5.6 3H17v11l-4 8a2.9 2.9 0 0 1-4-3.9z')+'</button></div>'}
+function wireFb(el,text,eff,a){
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.v==='up'){record(text,eff,a,'up');el.innerHTML='<span>Thanks. That tells Atlas this answer works.</span>';return}
+  $('fbQ').textContent='“'+text+'”';$('fbNote').value='';$('fbFix').value='';$('fbDlg').querySelectorAll('input[name=fbr]').forEach(x=>x.checked=false);
+  $('fbDlg').onclose=()=>{
+   if($('fbDlg').returnValue!=='ok')return;
+   const why=[...$('fbDlg').querySelectorAll('input[name=fbr]:checked')].map(x=>x.value);
+   if(!why.length&&!$('fbNote').value.trim()&&!$('fbFix').value.trim()){toast('Pick what was wrong, or add a note.');return}
+   record(text,eff,a,'down',why,$('fbNote').value.trim(),$('fbFix').value.trim());
+   el.innerHTML='<span>Thanks. Sent for review: nothing changes until Trenton Forward checks it.</span>'
+  };
+  $('fbDlg').returnValue='';$('fbDlg').showModal()
+ })
+}
+function record(text,eff,a,v,why=[],note='',fix=''){
+ const item={ref:'f'+Date.now().toString(36),q:text,understood:eff!==text?eff:'',kind:a.kind,total:a.total??null,v,why,note,fix,when:new Date().toISOString().slice(0,16).replace('T',' ')};
+ feedback=[item,...feedback].slice(0,200);store.set('atlas.feedback',feedback);
+ if(v==='down'){contrib=[{ref:item.ref,id:a.row?a.row[F.id]:null,addr:a.row?a.row[F.addr]:null,question:text,field:'feedback',label:'Answer was wrong'+(why.length?' ('+why.join(', ')+')':''),value:[note,fix&&('Right answer: '+fix)].filter(Boolean).join(' · ')||'(no note)',source:'',relationship:'',file:'',shareCredit:!!consent.credit,when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}),status:'Pending review'},...contrib];store.set('atlas.contrib',contrib)}
+}
+
+// ---------- golden questions: Atlas checks its own answers ----------
+// golden.json lists real questions with what a correct answer must look like. It runs the same code path as the Ask box.
+const checks={
+ city:r=>Ask.has(r,BIT.city),uez:r=>Ask.has(r,BIT.uez),hist:r=>Ask.has(r,BIT.hist),flood:r=>Ask.has(r,BIT.flood),noflood:r=>!Ask.has(r,BIT.flood),
+ listed:r=>Ask.has(r,BIT.listed),notListed:r=>!Ask.has(r,BIT.listed),vacant:r=>Ask.isVacant(r),
+ commercial:r=>/Commercial/.test(Ask.typeOf(r)),industrial:r=>/Industrial/.test(Ask.typeOf(r)),
+ over10k:r=>(Ask.size(r)?.v||0)>=10000, // the size shown on the card: documented, or the middle of an estimated range
+ onState:r=>/\bstate\b/i.test(r[F.addr]),onBroad:r=>/\bbroad\b/i.test(r[F.addr]),onHamilton:r=>/\bhamilton\b/i.test(r[F.addr]),
+ zip08608:r=>String(r[F.zip]).startsWith('08608'),before1900:r=>r[F.year]>0&&r[F.year]<1900,
+ noOwnerNames:r=>r.length===20&&!r.some(v=>typeof v==='string'&&/\b(LLC|INC|CORP|TRUST|ESTATE)\b/.test(v)&&v!==r[F.addr]&&v!==r[F.bldg])
+};
+async function healthCheck(){
+ const G=await fetch('golden.json?'+Date.now()).then(r=>r.json());
+ const keep={scope,q:ctx.q},out=[];
+ for(const t of G.tests){
+  scope=t.scope||'navigator';ctx.q=null;let a=null,eff='';const res={id:t.id,q:t.steps.join(' → '),status:'pass',got:'',why:[]};
+  try{for(const step of t.steps)({eff,a}=answerFor(step))}catch(e){res.status='fail';res.why.push('Error: '+e.message);out.push(res);continue}
+  const x=t.expect,total=a?(a.total??(a.programs?a.programs.length:null)):null;
+  res.got=(a?a.kind:'no answer')+(total!=null?' · '+total.toLocaleString('en-US'):'')+(a&&a.row?' · '+a.row[F.addr]:'')+(a&&a.title&&a.kind==='path'?' · '+a.title:'');
+  const fail=m=>{res.status='fail';res.why.push(m)};
+  if(!a)fail('No answer');
+  else{
+   if(x.kind&&a.kind!==x.kind)fail('Expected a “'+x.kind+'” answer');
+   if(x.address&&!(a.row&&a.row[F.addr].toLowerCase().includes(x.address.toLowerCase())))fail('Expected '+x.address);
+   if(x.programs){const ids=(a.programs||[]).map(p=>p.id);x.programs.forEach(id=>{if(!ids.includes(id))fail('Missing program '+id)})}
+   if(x.title&&!(a.title||'').toLowerCase().includes(x.title.toLowerCase()))fail('Expected the “'+x.title+'” pathway');
+   if(x.min!=null&&!(total>=x.min))fail('Expected at least '+x.min);
+   if(x.max!=null&&!(total<=x.max))fail('Expected at most '+x.max);
+   if(x.sorted==='size'&&a.rows){const v=a.rows.slice(0,20).map(r=>Ask.size(r)?.v||0);if(v.some((n,i)=>i&&n>v[i-1]))fail('Not sorted largest first')}
+   (x.every||[]).forEach(rule=>{const bad=(a.rows||[]).filter(r=>!checks[rule](r));if(bad.length)fail(bad.length+' results break “'+rule+'”, e.g. '+bad[0][F.addr])});
+   if(res.status==='pass'&&x.baseline!=null&&total!=null&&Math.abs(total-x.baseline)>Math.max(2,x.baseline*0.1)){res.status='changed';res.why.push('baseline '+x.baseline.toLocaleString('en-US')+': check whether the data or the logic changed')}
+  }
+  out.push(res)
+ }
+ scope=keep.scope;setScope();ctx.q=keep.q;
+ return {asOf:G.asOf,results:out,pass:out.filter(r=>r.status==='pass').length,changed:out.filter(r=>r.status==='changed').length,fail:out.filter(r=>r.status==='fail').length}
+}
+window.AtlasHealth=healthCheck;
+async function showHealth(){
+ $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
+ try{const h=await healthCheck();
+  $('hcBody').innerHTML='<p class="hcsum"><b class="ok">'+h.pass+' passed</b> · <b class="ch">'+h.changed+' changed</b> · <b class="no">'+h.fail+' failed</b><small>'+h.results.length+' golden questions, written against Atlas records of '+esc(h.asOf)+'. “Changed” means the answer still works but its count moved more than 10% from the baseline.</small></p><ul class="hcl">'
+   +h.results.map(r=>'<li class="s-'+r.status+'"><i>'+({pass:'Pass',changed:'Changed',fail:'Fail'})[r.status]+'</i><span><b>'+esc(r.q)+'</b><small>'+esc(r.got)+(r.why.length?' · '+esc(r.why.join('; ')):'')+'</small></span></li>').join('')+'</ul>'
+ }catch(e){$('hcBody').innerHTML='<p>The health check could not run: '+esc(e.message)+'</p>'}
+}
+$('hcRun').onclick=showHealth;
 
 // ---------- start ----------
 renderLists();

@@ -344,6 +344,34 @@ dialog textarea{min-height:110px}
  <label class="tog"><input type="checkbox" id="sgShare"><span><b>Credit me if this is published</b><small>Off by default. Your name is never shown unless you turn this on.</small></span></label>
  <div class="rules">Suggestions are private. Trenton Forward checks each one against its source before it changes any record, and keeps the previous value. Please don’t include personal information about residents.</div>
  <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Send for review</button></div></form></dialog>
+<style>
+.fb{display:flex;align-items:center;gap:6px;margin-top:14px;color:var(--muted);font-size:13px}
+.fb button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:9px;width:40px;height:36px;display:grid;place-items:center}
+.fb button:hover{color:var(--ink);border-color:var(--gold)}
+.asof{display:block;font-style:normal;font-size:11.5px;margin-top:3px;color:var(--muted)}
+.asof::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:#3f8f5f}
+.asof.f-stale::before{background:#c98a1b}.asof.f-unknown::before{background:#9aa3ad}.asof.f-stale{color:#9a6a12}
+.srcs{list-style:none;padding:0}.srcs li{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.srcs small{display:block;color:var(--muted);font-size:12px}
+.fchip{font-style:normal;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap;background:#e3f1e8;color:#25643f}
+.fchip.f-stale{background:#fbefd6;color:#8a5a08}.fchip.f-unknown{background:var(--bg);color:var(--muted)}
+.chk{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.chk input{width:20px;height:20px;accent-color:#b69a61}
+.hcsum small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}.hcsum .ok{color:#25643f}.hcsum .ch{color:#8a5a08}.hcsum .no{color:#b3261e}
+.hcl{list-style:none;padding:0;max-height:52vh;overflow:auto;margin:8px 0 0}.hcl li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.hcl i{font-style:normal;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;height:fit-content;min-width:58px;text-align:center;background:#e3f1e8;color:#25643f}
+.hcl .s-changed i{background:#fbefd6;color:#8a5a08}.hcl .s-fail i{background:#fde4e1;color:#b3261e}.hcl small{display:block;color:var(--muted)}
+#hcDlg{max-width:640px;width:calc(100% - 24px)}
+</style>
+<dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
+ <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
+ <label class="chk"><input type="checkbox" name="fbr" value="wrong fact">A fact or number is wrong</label>
+ <label class="chk"><input type="checkbox" name="fbr" value="out of date">It’s out of date</label>
+ <label class="chk"><input type="checkbox" name="fbr" value="missing">Something is missing</label>
+ <label class="field"><span>Tell us more (optional)</span><textarea id="fbNote" placeholder="e.g. This building sold in November and isn’t for sale anymore"></textarea></label>
+ <label class="field"><span>What’s the right answer, if you know it? (optional)</span><input type="text" id="fbFix"></label>
+ <div class="rules">Goes to Trenton Forward for review. Nothing changes until it’s checked. Please don’t include personal information about residents.</div>
+ <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Send</button></div></form></dialog>
+<dialog id="hcDlg"><form method="dialog"><h2>Atlas health check</h2><div id="hcBody"></div><div class="drow"><button type="button" id="hcRun">Run again</button><button class="primary" value="ok">Done</button></div></form></dialog>
 <dialog id="dcDlg"><form method="dialog"><h2>Data controls</h2><p>Atlas gets smarter when people share what they know. You decide what you share.</p>
  <label class="tog"><input type="checkbox" id="dcShare"><span><b>Help improve Atlas for everyone</b><small>Share your questions anonymously, including the ones Atlas couldn’t answer, so Trenton Forward knows what to add and fix next. No name or account is attached. Off by default.</small></span></label>
  <label class="tog"><input type="checkbox" id="dcQuestions"><span><b>Credit me when a fact I suggest is published</b><small>Facts and corrections you send are always reviewed against their source first, and the previous value is kept. Your name appears only if you turn this on. Off by default.</small></span></label>
@@ -363,8 +391,8 @@ dialog textarea{min-height:110px}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="../parcels.js?v=30"></script>
-<script src="ask.js?v=30"></script>
-<script src="app.js?v=30"></script>
+<script src="../parcels.js?v=31"></script>
+<script src="ask.js?v=31"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>

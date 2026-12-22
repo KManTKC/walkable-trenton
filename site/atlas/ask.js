@@ -48,7 +48,9 @@ const Ask=(()=>{
   // a specific address?
   const am=t.match(/(?:^\s*|\b(?:at|is|about|of|for)\s+)(\d+[a-z]?(?:-\d+)?)\s+((?:[nsew]\.?\s+)?[a-z][a-z .']+?(?:\s(?:st|street|ave|avenue|blvd|boulevard|rd|road|pl|place|dr|drive|ln|lane|ct|court|ter|terrace|way|alley|aly))\b)/);
   if(am&&!/\b(sq|square|sf|feet|ft|k)\b/.test(am[2].split(' ')[0]))f.address=am[1]+' '+am[2];
-  for(const [re,test,label] of TYPES)if(re.test(t)){if(label==='vacant lots')f.vacant=true;else f.type=test;f.typeLabel=label;break}
+  // landmark names ("State House", "War Memorial") must not be read as property types ("house" is not a home here)
+  const tt=Object.keys(LAND).reduce((x,n)=>x.split(n).join(' '),t);
+  for(const [re,test,label] of TYPES)if(re.test(tt)){if(label==='vacant lots')f.vacant=true;else f.type=test;f.typeLabel=label;break}
   if(/\bcity[- ]?owned|owned by the city|city property|city's\b/.test(t)){f.city=true;f.quals.push('owned by the City')}
   if(/\b(uez|enterprise zone)\b/.test(t)){f.uez=true;f.quals.push('in the Urban Enterprise Zone')}
   if(/\bhistoric\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.hist=true;f.quals.push('in a historic district')}

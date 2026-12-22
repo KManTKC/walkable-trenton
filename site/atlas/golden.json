@@ -1,0 +1,363 @@
+{
+ "asOf": "Dec 22, 2026",
+ "note": "Golden questions: real questions with what a correct answer must look like. Add one whenever a bug is fixed, so it can never come back.",
+ "tests": [
+  {
+   "id": "Address lookup",
+   "steps": [
+    "What's at 226 W State St?"
+   ],
+   "expect": {
+    "kind": "property",
+    "address": "226 W State"
+   }
+  },
+  {
+   "id": "Address inside a number range",
+   "steps": [
+    "439 S Broad St"
+   ],
+   "expect": {
+    "kind": "property",
+    "address": "439-447 S Broad"
+   }
+  },
+  {
+   "id": "Street + type",
+   "steps": [
+    "commercial on State"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "onState"
+    ],
+    "baseline": 171,
+    "min": 1
+   }
+  },
+  {
+   "id": "Follow-up chain",
+   "steps": [
+    "commercial on State",
+    "in the enterprise zone",
+    "over 10,000 sq ft"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "onState",
+     "uez",
+     "over10k"
+    ],
+    "baseline": 30,
+    "min": 1
+   }
+  },
+  {
+   "id": "Follow-up: largest",
+   "steps": [
+    "commercial on State",
+    "in the enterprise zone",
+    "largest"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "onState",
+     "uez"
+    ],
+    "sorted": "size",
+    "baseline": 145
+   }
+  },
+  {
+   "id": "Not for sale + UEZ",
+   "steps": [
+    "Not for sale in the uez"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "uez",
+     "notListed"
+    ],
+    "baseline": 9079
+   }
+  },
+  {
+   "id": "Vacant City-owned on a street",
+   "steps": [
+    "Vacant City-owned lots on Broad Street"
+   ],
+   "expect": {
+    "kind": "props",
+    "every": [
+     "vacant",
+     "city",
+     "onBroad"
+    ],
+    "baseline": 10,
+    "min": 1
+   }
+  },
+  {
+   "id": "Size filter",
+   "steps": [
+    "Office buildings over 10,000 sq ft"
+   ],
+   "expect": {
+    "kind": "props",
+    "every": [
+     "over10k"
+    ],
+    "baseline": 139,
+    "min": 1
+   }
+  },
+  {
+   "id": "Type + not in flood zone",
+   "steps": [
+    "industrial properties not in a flood zone"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "industrial",
+     "noflood"
+    ],
+    "baseline": 82,
+    "min": 1
+   }
+  },
+  {
+   "id": "Historic + year built",
+   "steps": [
+    "historic properties built before 1900"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "hist",
+     "before1900"
+    ],
+    "baseline": 3
+   }
+  },
+  {
+   "id": "ZIP code",
+   "steps": [
+    "properties in 08608"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "zip08608"
+    ],
+    "baseline": 398,
+    "min": 1
+   }
+  },
+  {
+   "id": "For sale",
+   "steps": [
+    "properties for sale"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "listed"
+    ],
+    "baseline": 20,
+    "min": 1
+   }
+  },
+  {
+   "id": "Landmark is not a property type",
+   "steps": [
+    "city-owned property near the State House"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "city"
+    ],
+    "min": 1
+   }
+  },
+  {
+   "id": "Near a landmark",
+   "steps": [
+    "warehouses near the train station"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "industrial"
+    ],
+    "min": 0
+   }
+  },
+  {
+   "id": "A year is not an address",
+   "steps": [
+    "1900 on Hamilton"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "onHamilton"
+    ]
+   }
+  },
+  {
+   "id": "Vacant in the UEZ",
+   "steps": [
+    "vacant lots in the enterprise zone"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "vacant",
+     "uez"
+    ],
+    "baseline": 1135,
+    "min": 1
+   }
+  },
+  {
+   "id": "Never shows owner names",
+   "steps": [
+    "all properties on State Street"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "noOwnerNames"
+    ],
+    "min": 1
+   }
+  },
+  {
+   "id": "Goal: open a business",
+   "steps": [
+    "I want to open a restaurant"
+   ],
+   "expect": {
+    "kind": "path",
+    "title": "Open a business"
+   }
+  },
+  {
+   "id": "Goal: develop",
+   "steps": [
+    "I want to develop a site"
+   ],
+   "expect": {
+    "kind": "path",
+    "title": "Develop a site"
+   }
+  },
+  {
+   "id": "Goal: funding",
+   "steps": [
+    "I need funding for my business"
+   ],
+   "expect": {
+    "kind": "path",
+    "title": "Find funding"
+   }
+  },
+  {
+   "id": "Grants question in Navigator",
+   "steps": [
+    "grants for a restaurant"
+   ],
+   "expect": {
+    "kind": "path",
+    "title": "Find funding"
+   }
+  },
+  {
+   "id": "Capital: historic rehab",
+   "steps": [
+    "funding for historic rehab"
+   ],
+   "scope": "capital",
+   "expect": {
+    "kind": "programs",
+    "programs": [
+     "hprp"
+    ]
+   }
+  },
+  {
+   "id": "Capital: brownfields",
+   "steps": [
+    "brownfield funding"
+   ],
+   "scope": "capital",
+   "expect": {
+    "kind": "programs",
+    "programs": [
+     "bif"
+    ]
+   }
+  },
+  {
+   "id": "Capital: small business loans",
+   "steps": [
+    "loans for a small business"
+   ],
+   "scope": "capital",
+   "expect": {
+    "kind": "programs",
+    "min": 1
+   }
+  },
+  {
+   "id": "Corridor scorecard",
+   "steps": [
+    "Broad Street"
+   ],
+   "scope": "development",
+   "expect": {
+    "kind": "corridor",
+    "baseline": 510,
+    "min": 1
+   }
+  },
+  {
+   "id": "Not ready yet says so",
+   "steps": [
+    "accountants who work with startups"
+   ],
+   "scope": "network",
+   "expect": {
+    "kind": "soon"
+   }
+  },
+  {
+   "id": "Says it can't answer, never guesses",
+   "steps": [
+    "where can I get pizza"
+   ],
+   "expect": {
+    "kind": "none"
+   }
+  }
+ ]
+}
