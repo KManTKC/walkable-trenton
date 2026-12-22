@@ -1,0 +1,17 @@
+# Walkable Trenton
+
+Photorealistic, walkable 3D Trenton connected to Trenton Forward Atlas property intelligence.
+Prototype only: independent of production Atlas until integration is approved.
+
+## Run locally
+    python3 -m http.server 8080 --directory site
+Open http://localhost:8080/ and paste a Google Maps key that allows this origin.
+Keys are never committed. Live Street View inside the app needs a Maps Embed (later: Maps JavaScript Street View) key with billing.
+
+## Layout
+- `site/` — the app that is served. `index.html` + `googlepilot.js` (3D navigation), `panorama.js` (Street View), `brief.js` (Atlas brief), `motion.js` (building collision), `points.json` (Atlas snapshot, 25,963 parcels, Nov 26 2026, no owner names), `city.json` (downtown OpenStreetMap footprints, ODbL).
+- `site/legacy/` — earlier artificial-city experiments, kept for reference, not loaded by the app.
+- `docs/` — V12 handoff notes, baseline checklist, V13 plan.
+
+## Rules
+No AI calls in navigation. No stored copies of Google imagery. Keep Google and OpenStreetMap attribution. No owner names. Nothing public, no paid services and no production Atlas changes without owner approval. Building heights/LiDAR belong to Aarav's workstream.
