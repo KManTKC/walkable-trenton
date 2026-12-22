@@ -15,7 +15,11 @@ function brief(a,opts={}){
   +'<a target="_blank" rel="noreferrer" href="'+panorama(a)+'">Street View ↗</a>'
   +'<p style="font-size:12px">Atlas · public-record snapshot (Nov 26, 2026; City ownership Dec 21, 2026). Assessment is not a market price. Members can open the full Atlas profile. Google opens the nearest available panorama, which may face another building.</p>'
 }
+// Inside the Atlas app (embedded), a tap opens the full Atlas profile in the parent instead of this small brief.
+const EMBED=new URLSearchParams(location.search).get('embed')==='1'&&window.parent!==window;
+if(EMBED)document.documentElement.classList.add('embed');
 function openBrief(a,opts={}){
+ if(EMBED){try{parent.postMessage({type:'atlas:open',id:a[1]},location.origin)}catch(e){}return}
  $('content').innerHTML=brief(a,opts);
  if(opts.walk)$('walkHere').onclick=opts.walk;
  $('sheet').showModal()

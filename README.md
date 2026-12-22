@@ -17,3 +17,6 @@ Keys are never committed. Live Street View inside the app needs a Maps Embed (la
 
 ## Rules
 No AI calls in navigation. No stored copies of Google imagery. Keep Google and OpenStreetMap attribution. No owner names. Nothing public, no paid services and no production Atlas changes without owner approval. Building heights/LiDAR belong to Aarav's workstream.
+
+## Atlas front door prototype (`site/atlas/`)
+A Claude-style Atlas home: one Ask box answered from Atlas records without AI (`ask.js`), a Map tab (Leaflet + CARTO basemap), and Walk Trenton (the 3D viewer embedded with `?embed=1`). Tapping a property anywhere opens the same full profile. Data: `props.json`, a read-only Atlas export (25,983 properties, Dec 22 2026, no owner names); `programs.json`, funding programs.

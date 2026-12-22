@@ -1,0 +1,164 @@
+'use strict';
+// Atlas "Ask": turns a plain question into filters over Atlas records and writes the answer from the data.
+// No AI. Every number in an answer is counted from the records; anything unknown is said plainly.
+const Ask=(()=>{
+ const F={id:0,addr:1,block:2,lot:3,lat:4,lng:5,zip:6,type:7,av:8,year:9,bldg:10,stories:11,sqft:12,src:13,lo:14,hi:15,flags:16,ask:17,land:18,impr:19};
+ const BIT={city:1,uez:2,hist:4,flood:8,listed:16};
+ let D=null,rows=[],types=[],programs=[],addrIndex=[];
+ const EXEMPT=/^(Public property|Public school property|Other school property|Church and charitable property|Other exempt property|Cemeteries and graveyards)$/;
+ const ABBR={street:'st',avenue:'ave',av:'ave',boulevard:'blvd',road:'rd',place:'pl',drive:'dr',lane:'ln',court:'ct',terrace:'ter',parkway:'pkwy',north:'n',south:'s',east:'e',west:'w',martin:'mrtn',luther:'luther'};
+ const norm=s=>(s||'').toLowerCase().replace(/[.,#']/g,' ').replace(/\s+/g,' ').trim().split(' ').map(w=>ABBR[w]||w).join(' ');
+ const LAND={'train station':[40.2178,-74.7546,650],'transit center':[40.2178,-74.7546,650],'state house':[40.2206,-74.7699,450],'downtown':[40.2196,-74.7660,700],'war memorial':[40.2187,-74.7695,400],'mercer county community college':[40.2216,-74.7638,350],'mccc':[40.2216,-74.7638,350],'waterfront':[40.2128,-74.7676,700],'river':[40.2128,-74.7676,700],'trenton makes bridge':[40.2069,-74.7637,500],'cadwalader park':[40.2280,-74.7880,500]};
+
+ async function load(){
+  const [p,g]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json').then(r=>r.json()).catch(()=>[])]);
+  D=p;rows=p.rows;types=p.types;programs=g;
+  addrIndex=rows.map(r=>{const n=norm(r[F.addr]),m=n.match(/^(\d+)(?:[a-z])?(?:-(\d+))?\s+(.*)$/);return m?{lo:+m[1],hi:+(m[2]||m[1]),street:m[3]}:{lo:NaN,hi:NaN,street:n}});
+  return {count:rows.length,asOf:p.asOf}
+ }
+ const typeOf=r=>types[r[F.type]]||'Unknown';
+ const has=(r,b)=>(r[F.flags]&b)===b;
+ const size=r=>r[F.sqft]?{v:r[F.sqft],kind:'documented'}:(r[F.lo]&&r[F.hi])?{v:Math.round((r[F.lo]+r[F.hi])/2),kind:'estimate'}:null;
+ const exempt=r=>EXEMPT.test(typeOf(r));
+ // vacant = recorded as vacant land, or no building on record (many City-owned lots are classed as public property)
+ const isVacant=r=>/Vacant land|Development land/.test(typeOf(r))||r[F.bldg]==='No building on record';
+ const tax=r=>(!exempt(r)&&r[F.av]>0)?Math.round(r[F.av]*5.890/100):null;
+ const money=n=>n==null?'—':'$'+Math.round(n).toLocaleString('en-US');
+ const dist=(a,b,c,d)=>Math.hypot((a-c)*111100,(b-d)*85000);
+
+ // ---- understanding the question ----
+ const TYPES=[
+  [/\b(vacant|empty lots?|undeveloped|land)\b/,t=>/Vacant land|Development land/.test(t),'vacant lots'],
+  [/\b(offices?)\b/,t=>/Office|Commercial/.test(t),'office and commercial properties'],
+  [/\b(retail|stores?|shops?|storefronts?|restaurants?)\b/,t=>/Retail|Shopping|Commercial/.test(t),'retail and commercial properties'],
+  [/\b(commercial)\b/,t=>/Commercial|Office|Retail|Shopping|Mixed-use|Automotive/.test(t),'commercial properties'],
+  [/\b(industrial|warehouses?|manufactur\w*|factor(y|ies)|flex|logistics)\b/,t=>/Industrial/.test(t),'industrial properties'],
+  [/\b(apartments?|multi-?family|housing)\b/,t=>/Apartment|Multifamily/.test(t),'apartment and multifamily buildings'],
+  [/\b(mixed[- ]use)\b/,t=>/Mixed-use|mixed-use/.test(t),'mixed-use properties'],
+  [/\b(homes?|houses?|residential)\b/,t=>t==='Residential','residential properties'],
+  [/\b(church(es)?|charit\w*)\b/,t=>/Church/.test(t),'church and charitable properties'],
+  [/\b(schools?)\b/,t=>/school/i.test(t),'school properties'],
+  [/\b(public|government|state[- ]owned)\b/,t=>/^Public property$/.test(t),'public properties']
+ ];
+ const PROGRAM_WORDS=/\b(grants?|loans?|tax credits?|financing|funding|funds?|programs?|incentives?|money|capital)\b/;
+ function parseNum(n,k){let v=parseFloat(String(n).replace(/,/g,''));if(k)v*=1000;return v}
+
+ function understand(text){
+  const t=' '+text.toLowerCase().replace(/[’']/g,"'")+' ',f={labels:[],quals:[]};
+  // a specific address?
+  const am=t.match(/(?:^\s*|\b(?:at|is|about|of|for)\s+)(\d+[a-z]?(?:-\d+)?)\s+((?:[nsew]\.?\s+)?[a-z][a-z .']+?(?:\s(?:st|street|ave|avenue|blvd|boulevard|rd|road|pl|place|dr|drive|ln|lane|ct|court|ter|terrace|way|alley|aly))\b)/);
+  if(am&&!/\b(sq|square|sf|feet|ft|k)\b/.test(am[2].split(' ')[0]))f.address=am[1]+' '+am[2];
+  for(const [re,test,label] of TYPES)if(re.test(t)){if(label==='vacant lots')f.vacant=true;else f.type=test;f.typeLabel=label;break}
+  if(/\bcity[- ]?owned|owned by the city|city property|city's\b/.test(t)){f.city=true;f.quals.push('owned by the City')}
+  if(/\b(uez|enterprise zone)\b/.test(t)){f.uez=true;f.quals.push('in the Urban Enterprise Zone')}
+  if(/\bhistoric\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.hist=true;f.quals.push('in a historic district')}
+  if(/\bflood\b/.test(t)){if(/\b(not|outside|out of|no)\b[^.]*flood/.test(t)){f.noFlood=true;f.quals.push('outside a flood zone')}else{f.flood=true;f.quals.push('in a flood zone')}}
+  if(/\b(for sale|for lease|listed|on the market|available)\b/.test(t)){f.listed=true;f.quals.push('listed for sale or lease')}
+  let m=t.match(/\b(?:over|more than|at least|above|bigger than|larger than|minimum(?: of)?|min)\s*\$?([\d,.]+)\s*(k)?\s*(?:sq\.?\s*f(?:ee)?t|square\s*f(?:ee|oo)t|sf)\b/);
+  if(m){f.min=parseNum(m[1],m[2]);f.quals.push('over '+f.min.toLocaleString('en-US')+' sq ft')}
+  m=t.match(/\b(?:under|less than|below|smaller than|at most|max(?:imum)?(?: of)?)\s*\$?([\d,.]+)\s*(k)?\s*(?:sq\.?\s*f(?:ee)?t|square\s*f(?:ee|oo)t|sf)\b/);
+  if(m){f.max=parseNum(m[1],m[2]);f.quals.push('under '+f.max.toLocaleString('en-US')+' sq ft')}
+  m=t.match(/\b([\d,.]+)\s*(k)?\+?\s*(?:sq\.?\s*f(?:ee)?t|square\s*f(?:ee|oo)t|sf)\s*(?:or more|and up|plus)\b/);
+  if(m&&!f.min){f.min=parseNum(m[1],m[2]);f.quals.push('over '+f.min.toLocaleString('en-US')+' sq ft')}
+  m=t.match(/\b(?:assessed|valued?|worth|priced?)\s*(?:at\s*)?(?:under|below|less than)\s*\$?([\d,.]+)\s*(k|m)?\b/)||t.match(/\b(?:under|below|less than)\s*\$([\d,.]+)\s*(k|m)?\b/);
+  if(m){let v=parseFloat(m[1].replace(/,/g,''))*(m[2]==='k'?1e3:m[2]==='m'?1e6:1);f.avMax=v;f.quals.push('assessed under '+money(v))}
+  m=t.match(/\bbuilt\s+(before|prior to|after|since)\s+(\d{4})\b/);
+  if(m){if(/before|prior/.test(m[1])){f.yearMax=+m[2];f.quals.push('built before '+m[2])}else{f.yearMin=+m[2];f.quals.push('built after '+m[2])}}
+  m=t.match(/\b(086\d\d)\b/);if(m){f.zip=m[1];f.quals.push('in '+m[1])}
+  for(const [name,[la,ln,r]] of Object.entries(LAND))if(t.includes(name)){f.near={lat:la,lng:ln,r,name};f.quals.push('near the '+name.replace(/^(mccc|downtown|waterfront)$/,w=>({mccc:'MCCC campus',downtown:'downtown core',waterfront:'waterfront'})[w]));break}
+  m=t.match(/\b(?:on|along|off)\s+((?:[nsew]\.?\s+)?[a-z][a-z.' ]*?)(?:\s+(?:st|street|ave|avenue|blvd|boulevard|rd|road|pl|place|dr|drive|ln|lane|way))?(?=\s+(?:with|over|under|that|which|in|and|for|built|before|after|assessed|near|owned|listed|available|zoned|or)\b|\s*[?.,!]|\s*$)/);
+  if(m&&!f.address){const s=norm(m[1]).replace(/\b(the|a)\b/g,'').trim();if(s&&!/^(sale|lease|the market|market)$/.test(s)){f.street=s;f.quals.push('on '+titleStreet(m[0].replace(/^\s*(on|along|off)\s+/,'')))}}
+  if(/\b(largest|biggest|most space)\b/.test(t))f.sort='size';
+  else if(/\b(cheapest|least expensive|lowest (?:value|assessment))\b/.test(t))f.sort='low';
+  else if(/\b(most valuable|highest (?:value|assessment)|priciest)\b/.test(t))f.sort='high';
+  else if(/\b(oldest)\b/.test(t))f.sort='old';
+  else if(/\b(newest)\b/.test(t))f.sort='new';
+  f.programs=PROGRAM_WORDS.test(t);
+  f.any=!!(f.vacant||f.type||f.city||f.uez||f.hist||f.flood||f.noFlood||f.listed||f.min||f.max||f.avMax||f.yearMax||f.yearMin||f.zip||f.near||f.street);
+  return f
+ }
+ const titleStreet=s=>s.trim().replace(/\b\w/g,c=>c.toUpperCase());
+
+ function findAddress(q){
+  const n=norm(q),m=n.match(/^(\d+)(?:[a-z])?(?:-(\d+))?\s+(.*)$/);if(!m)return [];
+  const num=+m[1],st=m[3].split(' ').filter(w=>w&&w!=='trenton'&&w!=='nj');
+  const out=[];
+  addrIndex.forEach((a,i)=>{if(!(num>=a.lo&&num<=a.hi))return;const words=a.street.split(' ');if(st.every(w=>words.includes(w)))out.push([a.lo===num?0:1,i])});
+  return out.sort((x,y)=>x[0]-y[0]).map(x=>rows[x[1]]).slice(0,6)
+ }
+ function matches(r,f){
+  if(f.type&&!f.type(typeOf(r)))return false;
+ if(f.vacant&&!isVacant(r))return false;
+  if(f.city&&!has(r,BIT.city))return false;
+  if(f.uez&&!has(r,BIT.uez))return false;
+  if(f.hist&&!has(r,BIT.hist))return false;
+  if(f.flood&&!has(r,BIT.flood))return false;
+  if(f.noFlood&&has(r,BIT.flood))return false;
+  if(f.listed&&!has(r,BIT.listed))return false;
+  if(f.min||f.max){const s=size(r);if(!s)return false;if(f.min&&s.v<f.min)return false;if(f.max&&s.v>f.max)return false}
+  if(f.avMax&&!(r[F.av]>0&&r[F.av]<=f.avMax))return false;
+  if(f.yearMax&&!(r[F.year]&&r[F.year]<f.yearMax))return false;
+  if(f.yearMin&&!(r[F.year]&&r[F.year]>f.yearMin))return false;
+  if(f.zip&&r[F.zip]!==f.zip)return false;
+  if(f.near&&dist(r[F.lat],r[F.lng],f.near.lat,f.near.lng)>f.near.r)return false;
+  if(f.street){const i=rows.indexOf(r);const words=(addrIndex[i]||{street:''}).street;if(!(' '+words+' ').includes(' '+f.street+' '))return false}
+  return true
+ }
+ function order(list,f){
+  const s=r=>size(r)?.v||0;
+  if(f.sort==='size')return list.sort((a,b)=>s(b)-s(a));
+  if(f.sort==='low')return list.sort((a,b)=>(a[F.av]||9e12)-(b[F.av]||9e12));
+  if(f.sort==='high')return list.sort((a,b)=>(b[F.av]||0)-(a[F.av]||0));
+  if(f.sort==='old')return list.sort((a,b)=>(a[F.year]||9999)-(b[F.year]||9999));
+  if(f.sort==='new')return list.sort((a,b)=>(b[F.year]||0)-(a[F.year]||0));
+  // default: listed first, then City-owned, then documented size, then size
+  const score=r=>(has(r,BIT.listed)?4e9:0)+(has(r,BIT.city)?2e9:0)+(r[F.sqft]?1e9:0)+s(r);
+  return list.sort((a,b)=>score(b)-score(a))
+ }
+ function programsFor(t){
+  const words={brownfield:['bif','bag'],contamina:['bif','bag'],historic:['hprp'],rehab:['hprp','aspire'],housing:['ahsi','fip','aspire'],affordable:['ahsi'],home:['fip'],energy:['cpace'],solar:['cpace'],resilien:['cpace'],buy:['msasg'],purchas:['msasg'],acqui:['msasg'],'small business':['msasg','uez'],business:['msasg','uez','cpace'],develop:['aspire','hprp'],gap:['aspire'],uez:['uez'],'enterprise zone':['uez'],manufactur:['cpace','msasg','uez']};
+  const pick=new Set();for(const [w,ids] of Object.entries(words))if(t.toLowerCase().includes(w))ids.forEach(i=>pick.add(i));
+  const list=pick.size?programs.filter(p=>pick.has(p.id)):programs;
+  return list
+ }
+ const SRC={tax:'NJ MOD-IV 2026 tax list (assessments, building codes)',sr1a:'NJ SR1A sale records (documented building size)',city:'Atlas City-ownership records',uez:'NJ DCA Urban Enterprise Zone map',hist:'NJDEP historic districts',flood:'FEMA flood zones (via NJDEP)',est:'Atlas building-size estimates (shown as ranges)',atlas:'Trenton Forward Atlas, records as of Dec 22, 2026'};
+
+ function ask(text){
+  const t=text.trim();if(!t)return null;
+  const f=understand(t);
+  if(f.address&&!f.any){
+   const hits=findAddress(f.address);
+   if(hits.length===1)return {kind:'property',row:hits[0],lead:'Here is <b>'+esc(hits[0][F.addr])+'</b>.',sources:[SRC.atlas]};
+   if(hits.length>1)return {kind:'props',rows:hits,total:hits.length,lead:'I found <b>'+hits.length+' records</b> at or around '+esc(titleStreet(f.address))+'. Pick one:',quality:'',sources:[SRC.atlas]};
+   return {kind:'none',lead:'I could not find '+esc(titleStreet(f.address))+' in Atlas records. Check the number and street, or ask about the street, for example "properties on '+esc(titleStreet(f.address.replace(/^\S+\s+/,'')))+'".'}
+  }
+  if(f.programs&&!/\b(propert(y|ies)|lots?|buildings?|sites?|parcels?|homes?|houses?)\b/.test(t.toLowerCase())){
+   const list=programsFor(t);
+   return {kind:'programs',programs:list,lead:'Here are <b>'+list.length+' funding programs</b> Atlas tracks that may fit. Eligibility is set by each program, so confirm with the source.',sources:['Program pages linked on each card']}
+  }
+  if(!f.any){
+   // last try: a bare street name
+   const s=norm(t).replace(/\b(the|properties|property|buildings?|on|in|trenton|nj|what|is|are|show|me|find)\b/g,'').trim();
+   if(s.length>2){const ff={street:s,quals:['on '+titleStreet(s)],any:true,labels:[]};const list=rows.filter(r=>matches(r,ff));if(list.length)return answer(order(list,ff),ff)}
+   return {kind:'none',lead:'I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, historic districts, flood zones, listings, assessed value and year built. I could not match that question yet.'}
+  }
+  return answer(order(rows.filter(r=>matches(r,f)),f),f)
+ }
+ function answer(list,f){
+  const n=list.length,label=f.typeLabel||(n===1?'property':'properties');
+  const quals=f.quals.join(', ');
+  let lead=n?('<b>'+n.toLocaleString('en-US')+' '+label+'</b>'+(quals?' '+esc(quals):'')+' in Trenton.'):('No '+label+(quals?' '+esc(quals):'')+' in Atlas records.');
+  if(f.sort&&n)lead+=' Sorted by '+({size:'size, largest first',low:'assessed value, lowest first',high:'assessed value, highest first',old:'year built, oldest first',new:'year built, newest first'})[f.sort]+'.';
+  const doc=list.filter(r=>r[F.sqft]).length,est=list.filter(r=>!r[F.sqft]&&r[F.lo]).length;
+  let quality='';
+  if(n)quality=(f.min||f.max)
+   ?('Size: '+doc+' documented, '+est+' from Atlas estimates. Properties with no size on record are left out.')
+   :('Building size: '+doc.toLocaleString('en-US')+' documented, '+est.toLocaleString('en-US')+' estimated, '+(n-doc-est).toLocaleString('en-US')+' not on record.');
+  const sources=[SRC.atlas,SRC.tax];
+  if(f.city)sources.push(SRC.city);if(f.uez)sources.push(SRC.uez);if(f.hist)sources.push(SRC.hist);if(f.flood||f.noFlood)sources.push(SRC.flood);if(f.min||f.max||f.sort==='size')sources.push(SRC.sr1a,SRC.est);
+  return {kind:'props',rows:list,total:n,lead,quality,sources,title:(label.charAt(0).toUpperCase()+label.slice(1))+(quals?' '+quals:'')}
+ }
+ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+ function byId(id){return rows.find(r=>r[F.id]===id)}
+ return {load,ask,byId,isVacant,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+})();

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atlas · Trenton Forward</title>
+<meta name="description" content="Ask about any property in Trenton, see it on the map or walk it in 3D, and open its full Atlas profile.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#f6f5f1;--side:#efede6;--card:#fff;--ink:#0c1630;--muted:#5b6475;--line:#e3e0d8;--gold:#d8a652;--gold-ink:#8a6420;--gold-soft:#f6ecd8;--navy:#0c1630;--ok:#2f6f4e;--blue:#2f6fb5;--coral:#c4553f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--gold-ink)}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0;letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-columns:268px minmax(0,1fr);height:100dvh}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<style>
+#side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 12px calc(12px + env(safe-area-inset-bottom));gap:14px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px}
+.mark{width:30px;height:30px;border-radius:50%;background:var(--navy);display:grid;place-items:center;color:var(--gold);font:700 14px "Playfair Display",serif}
+.brand b{font:600 18px "Playfair Display",serif;display:block;line-height:1}
+.brand small{color:var(--muted);font-size:11px}
+#newq{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;min-height:44px}
+#newq:hover{border-color:var(--gold)}
+.navlist{display:grid;gap:2px}
+.navlist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:10px;min-height:42px;color:var(--ink)}
+.navlist button[aria-current=true]{background:var(--card);box-shadow:0 1px 2px #0c16300f;font-weight:600}
+.navlist button:hover{background:#ffffff8c}
+.navlist svg{flex:none}
+.group h4{margin:6px 10px 4px;font-size:12px;color:var(--muted);font-weight:600}
+.group ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.group li button{width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:8px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:36px}
+.group li button:hover{background:#ffffff8c}
+.group .empty{padding:4px 10px;font-size:13px;color:var(--muted)}
+.sidefoot{margin-top:auto;font-size:12px;color:var(--muted);padding:8px 10px;border-top:1px solid var(--line);line-height:1.45}
+.sidefoot button{margin-top:8px;width:100%;min-height:40px;border-radius:10px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-weight:600}
+</style>
+<aside id="side" aria-label="Atlas navigation">
+ <div class="brand"><div class="mark">A</div><div><b>Atlas</b><small>Trenton Forward</small></div></div>
+ <button id="newq" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New question</button>
+ <nav class="navlist" aria-label="Views">
+  <button data-view="ask" aria-current="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Ask</button>
+  <button data-view="map"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</button>
+  <button data-view="walk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V9l5-4 5 4v12M13 21v-8l4-3 4 3v8M3 21h18M7 13h2M7 17h2"/></svg>Walk Trenton</button>
+ </nav>
+ <div class="group"><h4>Saved</h4><ul id="savedList"></ul></div>
+ <div class="group"><h4>Recent</h4><ul id="recentList"></ul></div>
+ <div class="sidefoot"><span id="dataNote">Loading Atlas data…</span><button id="signin" type="button">Sign in for member tools</button></div>
+</aside>
+
+<style>
+main{position:relative;display:flex;flex-direction:column;min-height:0}
+.top{display:none;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line);background:var(--bg)}
+.top button{border:0;background:transparent;min-width:44px;min-height:44px;border-radius:10px}
+.seg{display:flex;gap:2px;background:var(--side);padding:3px;border-radius:12px;margin:auto}
+.seg button{min-height:36px;padding:0 14px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.seg button[aria-current=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0c16301a}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}#side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:40;transform:translateX(-102%);transition:transform .22s;box-shadow:0 0 40px #0c163033}.side-open #side{transform:none}.top{display:flex}#scrim{position:fixed;inset:0;background:#0c163040;z-index:39}.side-open #scrim{display:block}}
+#scrim{display:none}
+</style>
+<div id="scrim"></div>
+<main>
+ <div class="top"><button id="menu" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="seg" role="tablist"><button data-view="ask" aria-current="true">Ask</button><button data-view="map">Map</button><button data-view="walk">Walk Trenton</button></div><span style="width:44px"></span></div>
+
+<style>
+#thread{flex:1;overflow:auto;padding:28px 20px 12px;scroll-behavior:smooth}
+.col{max-width:780px;margin:0 auto;width:100%}
+.hello{min-height:58vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:20px 0}
+.hello h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08}
+.hello p{color:var(--muted);margin:0;max-width:520px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--card);padding:9px 14px;border-radius:999px;font-size:14px;min-height:40px}
+.chip:hover{border-color:var(--gold);background:var(--gold-soft)}
+.q{display:flex;justify-content:flex-end;margin:18px 0 8px}
+.q span{background:var(--navy);color:#fff;padding:10px 14px;border-radius:16px 16px 4px 16px;max-width:85%}
+.a{margin:6px 0 22px}
+.a .lead{font-size:16.5px;margin:0 0 4px}
+.a .lead b{font-weight:650}
+.a .quality{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.results{display:grid;gap:8px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;min-height:60px}
+.res:hover{border-color:var(--gold)}
+.res b{font-weight:600}
+.res small{grid-column:1;color:var(--muted);font-size:13px}
+.res .num{grid-row:1/3;grid-column:2;text-align:right;font-size:13px;color:var(--muted)}
+.res .num strong{display:block;color:var(--ink);font-size:14px;font-weight:600}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;margin-right:4px;vertical-align:1px}
+.t-city{background:#e3eefb;color:#1d4f8a}.t-uez{background:#e8f2ec;color:#2f6f4e}.t-list{background:var(--gold-soft);color:var(--gold-ink)}.t-hist{background:#f1e8f4;color:#6a3f7d}.t-flood{background:#fbe9e5;color:#9a3d2f}
+.more{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.more button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:40px;font-weight:600;font-size:13.5px}
+.more button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.src{font-size:12px;color:var(--muted);margin-top:10px}
+.prog{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px}
+.prog b{display:block}.prog small{color:var(--muted)}
+#box{padding:10px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.inbox{max-width:780px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 8px 8px 16px;box-shadow:0 6px 24px #0c16300f}
+.inbox:focus-within{border-color:var(--gold)}
+#q{flex:1;border:0;outline:0;resize:none;background:transparent;font-size:16px;max-height:140px;padding:8px 0;line-height:1.4}
+#send{width:40px;height:40px;border-radius:12px;border:0;background:var(--navy);color:#fff;display:grid;place-items:center;flex:none}
+#send:disabled{opacity:.35}
+.hint{max-width:780px;margin:6px auto 0;text-align:center;font-size:12px;color:var(--muted)}
+</style>
+<section class="view" id="ask">
+ <div id="thread"><div class="col" id="col">
+  <div class="hello" id="hello">
+   <h1>What are you looking for in Trenton?</h1>
+   <p>Ask about any property, street or kind of site. Answers come straight from Atlas records, with sources.</p>
+   <div class="chips" id="chips"></div>
+  </div>
+ </div></div>
+ <form id="box" autocomplete="off"><div class="inbox"><textarea id="q" rows="1" placeholder="Ask about Trenton…" aria-label="Ask about Trenton"></textarea><button id="send" type="submit" aria-label="Ask" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+ <p class="hint">Atlas answers from its own records. No AI is used, and anything unknown is said plainly.</p></form>
+</section>
+
+<style>
+#map{position:relative}
+#leaf{position:absolute;inset:0;background:#e9e6df}
+.mapbar{position:absolute;z-index:500;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.mapbar>*{pointer-events:auto}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13.5px;box-shadow:0 2px 10px #0c16301a}
+.mapbar .pill b{font-weight:650}
+.mapbar button.pill{min-height:40px;font-weight:600}
+.mapbar button.pill[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.leaflet-container{font:inherit}
+</style>
+<section class="view" id="map" hidden>
+ <div id="leaf"></div>
+ <div class="mapbar"><span class="pill" id="mapCount">Ask a question to put results on the map, or tap any spot.</span><span style="flex:1"></span><button class="pill" id="mCity" aria-pressed="false">City-owned</button><button class="pill" id="mVacant" aria-pressed="false">Vacant</button></div>
+</section>
+
+<style>
+#walk{position:relative;background:#0b2234}
+#wt{position:absolute;inset:0;width:100%;height:100%;border:0}
+</style>
+<section class="view" id="walk" hidden><iframe id="wt" title="Walk Trenton in 3D" allow="fullscreen; screen-wake-lock"></iframe></section>
+</main>
+
+<style>
+#profile{position:fixed;z-index:60;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);border-left:1px solid var(--line);box-shadow:-12px 0 40px #0c16301f;display:flex;flex-direction:column;transform:translateX(104%);transition:transform .25s}
+#profile.open{transform:none}
+.phead{display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+.phead button{border:0;background:transparent;min-width:44px;min-height:44px;border-radius:10px;font-weight:600}
+.pbody{overflow:auto;padding:16px 20px calc(24px + env(safe-area-inset-bottom))}
+.eyebrow{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.pbody h2{font-size:28px;line-height:1.1;margin:4px 0 6px}
+.pbody .sub{color:var(--muted);margin:0 0 12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.actions button,.actions a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:40px;font-weight:600;font-size:13.5px;text-decoration:none;color:var(--ink)}
+.actions .primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.actions button[aria-pressed=true]{background:var(--gold-soft);border-color:var(--gold)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.fact{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fact span{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.fact b{display:block;font-size:15px;font-weight:600;margin-top:2px}
+.fact small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.fact.wide{grid-column:1/-1}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:1px 6px;border-radius:5px;margin-left:6px;vertical-align:2px}
+.fact span.badge{display:inline-block;font-size:10.5px;font-weight:700}.b-ver{background:#e8f2ec;color:#2f6f4e}.b-est{background:var(--gold-soft);color:var(--gold-ink)}.b-unk{background:#eef0f3;color:#5b6475}
+.psec{margin:18px 0 0}
+.psec h3{font:600 14px Inter,sans-serif;margin:0 0 8px}
+.psec ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
+.member{margin-top:18px;border:1px dashed var(--gold);background:var(--gold-soft);border-radius:12px;padding:12px 14px;font-size:13.5px}
+@media(min-width:1280px){#profile{width:460px}}
+</style>
+<aside id="profile" aria-label="Property profile" aria-hidden="true">
+ <div class="phead"><button id="pclose" aria-label="Close profile">✕</button><span class="eyebrow" id="pcrumb">Property profile</span></div>
+ <div class="pbody" id="pbody"></div>
+</aside>
+
+<style>
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+<div id="toast" role="status"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../parcels.js?v=22"></script>
+<script src="ask.js?v=22"></script>
+<script src="app.js?v=22"></script>
+</body>
+</html>

@@ -51,6 +51,7 @@ header #present{font-size:13px;padding:6px 12px;min-height:36px;background:trans
 .present #nav{display:none!important}.present #route{padding:10px 14px;font-size:clamp(17px,2.6vw,24px)}.present #route button{font-size:34px;min-width:64px;min-height:56px}
 .present #detail{padding:12px 16px}.present #address{font-size:clamp(18px,2.6vw,26px)}.present #detail span{font-size:14px}
 #exitPresent{display:none;position:absolute;z-index:6;top:10px;right:10px;font-size:12px;padding:6px 10px;min-height:32px;background:#0b2234cc}.present #exitPresent{display:block}
+.embed header,.embed #present,.embed #exitPresent{display:none!important}
 </style>
 </head><body>
 <header><div><strong>Trenton Forward Atlas</strong><h1 id="liveTitle">Walkable Trenton</h1></div><button id="present" type="button">Present</button></header>
@@ -83,7 +84,7 @@ header #present{font-size:13px;padding:6px 12px;min-height:36px;background:trans
 <div id="tools" hidden><button id="reset">Street level</button><button id="above">Above</button><button class="gold" id="photo">Street View</button></div>
 <div id="nav"><div class="row"><button id="left" aria-label="Turn left">↶</button><button id="forward">Forward</button><button id="backward">Back</button><button id="right" aria-label="Turn right">↷</button></div><div class="row"><button id="up">Rise</button><button id="down">Lower</button></div></div>
 <div id="detail" hidden><div><b id="address"></b><span id="fact"></span></div><div class="row"><button id="walkHere" class="gold" hidden>Walk here</button><button id="share" type="button">Share</button><button id="atlas">Atlas brief</button></div></div>
-<footer>Building outlines © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Parcels: NJGIN · Property facts: Atlas public-record snapshot · <span id="build">V13 preview 9</span></footer>
+<footer>Building outlines © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Parcels: NJGIN · Property facts: Atlas public-record snapshot · <span id="build">V13 preview 10</span></footer>
 </main>
 <dialog id="photos" aria-label="Street View">
 <div class="pbar"><button id="leave">Back</button><strong id="place"></strong><button id="wide">Expand</button></div>
@@ -96,5 +97,5 @@ header #present{font-size:13px;padding:6px 12px;min-height:36px;background:trans
 <div class="pbar" id="pReturn"><small id="returnNote">Back to 3D returns you to where the photos left off.</small><button id="returnFly">Fly from here</button></div></div>
 </dialog>
 <dialog id="sheet"><form method="dialog"><button>Close</button></form><div id="content"></div></dialog>
-<script src="motion.js?v=10"></script><script src="config.js?v=21"></script><script src="parcels.js?v=21"></script><script src="footprints.js?v=21"></script><script src="brief.js?v=21"></script><script src="googlepilot.js?v=21"></script>
-<script src="panorama.js?v=21"></script></body></html>
+<script src="motion.js?v=10"></script><script src="config.js?v=22"></script><script src="parcels.js?v=22"></script><script src="footprints.js?v=22"></script><script src="brief.js?v=22"></script><script src="googlepilot.js?v=22"></script>
+<script src="panorama.js?v=22"></script></body></html>

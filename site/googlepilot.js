@@ -38,7 +38,7 @@ $('start').addEventListener('submit',async e=>{
   $('setup').hidden=true;$('live').hidden=false;document.body.classList.add('app');$('view').append(map);ready=true;
   timer=setTimeout(()=>say('Still loading? Try Fly or disconnect and check the demo quota. Imagery coverage may be incomplete.'),25000);
   takeEmbedKey();initWalk();
-  fetch('points.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{points=data;Parcels.index(points);linkedStart();detail();nearby();if(photos.open)fillPhotoFact();}).catch(()=>say('Map connected; Atlas snapshot unavailable.',true));
+  fetch('points.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{points=data;Parcels.index(points);linkedStart();if(EMBED){try{parent.postMessage({type:'atlas:ready'},location.origin)}catch(e){}}if(pendingGoto)gotoRecord(pendingGoto);detail();nearby();if(photos.open)fillPhotoFact();}).catch(()=>say('Map connected; Atlas snapshot unavailable.',true));
  }catch(e){setupError('Unable to connect to the Google 3D SDK. Check your demo key and try again.');}
 });
 function detail(){
@@ -428,3 +428,19 @@ function builtLot(lat,lng,from){
  const p=Parcels.at(lat,lng);if(!p||p===from||(from&&p.pin===from.pin))return false;
  const rows=Parcels.rows(p);return rows.length>0&&!rows.every(r=>r[8]==='Vacant land')
 }
+
+// ---- Embedded in the Atlas app: fly to a property the app asks for ----
+let pendingGoto=null;
+function gotoRecord(id){
+ if(!ready||!points.length){pendingGoto=id;return}
+ pendingGoto=null;const row=points.find(r=>r[1]===id);
+ try{parent.postMessage({type:'atlas:arrived',id},location.origin)}catch(e){}
+ if(!row){say('That property is not in the 3D snapshot yet.',true);return}
+ interacted=true;$('location').value='';
+ change('fly',{lat:row[4],lng:row[5],h:map.heading||0});
+ Parcels.ensure(row[4],row[5]).then(()=>{
+  const p=Parcels.at(row[4],row[5])||null,go=()=>{$('walkHere').hidden=true;viewMode='street';const q=curb(row[4],row[5]);walk(q.lat,q.lng,q.h,true)};
+  if(p&&Parcels.rows(p).length)pick(p,row[4],row[5],go);else{highlight(p);showRow(row,'Selected');$('walkHere').hidden=false;$('walkHere').onclick=go}
+ })
+}
+addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='atlas:goto')return;gotoRecord(e.data.id)});
