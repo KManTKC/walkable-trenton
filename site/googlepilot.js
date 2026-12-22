@@ -192,7 +192,7 @@ function ground(ms=650){
 }
 function walk(lat,lng,h,free=false){
  if(!ready)return;
- exitWalk();clearTimeout(timer);custom=free;pos={lat,lng};heading=h;const guided=viewMode==='tour';tilt=guided?62:88;height=guided?22:1.8;
+ exitWalk();clearTimeout(timer);custom=free;pos={lat,lng};heading=h;const guided=viewMode==='tour';tilt=guided?62:88;height=guided?22:6;
  if(guided){
   const s=sites[$('location').value];
   if(s?.id)heading=(Math.atan2((s.lng-lng)*85000,(s.lat-lat)*111100)*180/Math.PI+360)%360;
@@ -338,6 +338,11 @@ function tick(t){
  // Allow escaping if a dropped point already lies inside a footprint.
  if(height<12&&guards&&guards.clear(u,v))guards.step(step,dx,dz);
  else {step.x+=dx;step.z+=dz}
+ // Citywide: don't walk into built lots (any parcel with an Atlas record that isn't vacant land); slide along their edge.
+ if(height<12){
+  const toLL=(x,z)=>[40.22-z/111100,x/85000-74.77],from=Parcels.at(...toLL(u,v)),bad=(x,z)=>builtLot(...toLL(x,z),from);
+  if(bad(step.x,step.z)){if(!bad(step.x,v))step.z=v;else if(!bad(u,step.z))step.x=u;else{step.x=u;step.z=v}}
+ }
  pos.lat=40.22-step.z/111100;pos.lng=step.x/85000-74.77;
  dist+=Math.hypot(step.x-u,step.z-v);if(pinned&&dist>3){pinned=false;nearAt=null}apply();
  if(dist>(height>=12?150:52)&&(!look||dist>210))ground(85);else wake()
@@ -416,3 +421,8 @@ $('share').onclick=async()=>{
  try{await navigator.clipboard.writeText(url);say('Link copied: '+url)}catch(e){say('Share this link: '+url)}
 };
 if(!window.WT_CONFIG?.mapsKey)$('closeLive').hidden=false;
+
+function builtLot(lat,lng,from){
+ const p=Parcels.at(lat,lng);if(!p||p===from||(from&&p.pin===from.pin))return false;
+ const rows=Parcels.rows(p);return rows.length>0&&!rows.every(r=>r[8]==='Vacant land')
+}

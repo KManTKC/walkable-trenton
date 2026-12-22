@@ -23,3 +23,5 @@ Run on iPad Safari and desktop Chrome before each release.
 17. Layers: City-owned (blue) and Vacant (coral) outline matching parcels within ~450 m from above, ~250 m while walking; the status line says how many.
 18. Share: shares or copies a link that reopens on the selected property (#NJP-… from above, #walk/NJP-… while walking).
 19. Street View: with streetView:false it opens Google Maps (unchanged); with streetView:true and a billing key it opens inside the app, and Back to 3D lands where the photo walk ended; no photos within 60 m says so.
+20. Tour/presenter stops are framed from the air with the stop's lot outlined; presenter orbits slowly.
+21. Walking starts at about 6 m eye height (Street level button drops to 1.8 m); walking into built lots is blocked citywide (slides along the lot edge); vacant lots, streets and parking stay open.
