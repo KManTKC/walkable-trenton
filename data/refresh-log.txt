@@ -1,0 +1,1 @@
+Refresh log appears here after the first run.

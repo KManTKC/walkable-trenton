@@ -1,0 +1,42 @@
+name: Refresh public data
+# Pulls official public sources into the prototype: NJ HPO historic layers and Mercer County's general tax rate.
+# Runs monthly, on demand, and whenever these scripts change. Every run writes data/refresh-log.txt, success or not.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 10 3 * *'
+  push:
+    branches: [main]
+    paths: ['tools/refresh_historic.py', 'tools/check_tax_rate.py', '.github/workflows/refresh-data.yml']
+permissions:
+  contents: write
+concurrency: refresh-data
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Historic properties and districts (NJ HPO)
+        id: hist
+        continue-on-error: true
+        run: python3 tools/refresh_historic.py 2>&1 | tee /tmp/hist.log
+      - name: Trenton general tax rate (Mercer County)
+        id: tax
+        continue-on-error: true
+        run: python3 tools/check_tax_rate.py 2>&1 | tee /tmp/tax.log
+      - name: Commit results and log
+        if: always()
+        run: |
+          {
+            echo "Refresh run $(date -u +%Y-%m-%dT%H:%MZ)  (run ${{ github.run_id }})"
+            echo "--- historic: ${{ steps.hist.outcome }}"; cat /tmp/hist.log 2>/dev/null | tail -40
+            echo "--- tax rate: ${{ steps.tax.outcome }}"; cat /tmp/tax.log 2>/dev/null | tail -40
+          } > data/refresh-log.txt
+          git config user.name "atlas-data-bot"
+          git config user.email "atlas-data-bot@users.noreply.github.com"
+          git add data/refresh-log.txt site/atlas/historic.json site/atlas/taxrate.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Data refresh: historic layers and tax rate (automatic)"
+          git pull --rebase -q origin main && git push -q origin HEAD:main
