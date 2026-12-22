@@ -285,3 +285,5 @@ for(const [id,[step,turn,rise]] of Object.entries({left:[0,-15,0],right:[0,15,0]
  }
 }
 $('closeLive').onclick=()=>location.reload();
+// Connect automatically when the prototype has a configured key; the paste field stays as a fallback.
+if(window.WT_CONFIG?.mapsKey&&$('start')){$('key').value=window.WT_CONFIG.mapsKey;$('start').requestSubmit()}
