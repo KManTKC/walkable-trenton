@@ -399,6 +399,21 @@
      "yearUnconfirmed"
     ]
    }
+  },
+  {
+   "id": "Register phrase is not a street",
+   "steps": [
+    "historic properties on Broad Street on the NJ Register"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "register",
+     "onBroad"
+    ],
+    "min": 1
+   }
   }
  ]
 }
