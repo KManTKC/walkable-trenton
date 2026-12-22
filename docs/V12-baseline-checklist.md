@@ -13,3 +13,8 @@ Run on iPad Safari and desktop Chrome before each release.
 9. Deep links: #fly, #walk, #tour and #NJP-<id> open in the right mode/place; roam.html and walk.html redirect.
 10. Expand/Exit focus mode; Escape exits.
 11. Google attribution, OpenStreetMap credit and State House photo credit visible.
+
+# V13 additions to check
+12. Fly/Overview: tapping a building outlines its parcel in gold and shows "Selected <address>"; the Atlas brief opens inside the app with "Walk here"; tapping a street still starts walking.
+13. Walk/free roam: the card and "Facing" label follow the building straight ahead (outline highlighted) and change as you turn; falls back to "Near" if parcel shapes can't load.
+14. City-owned parcels read "City-owned property"; the brief has no link into the signed-in Atlas app.

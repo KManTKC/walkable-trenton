@@ -9,7 +9,8 @@ Open http://localhost:8080/ and paste a Google Maps key that allows this origin.
 Keys are never committed. Live Street View inside the app needs a Maps Embed (later: Maps JavaScript Street View) key with billing.
 
 ## Layout
-- `site/` — the app that is served. `index.html` + `googlepilot.js` (3D navigation), `panorama.js` (Street View), `brief.js` (Atlas brief), `motion.js` (building collision), `points.json` (Atlas snapshot, 25,963 parcels, Nov 26 2026, no owner names), `city.json` (downtown OpenStreetMap footprints, ODbL).
+- `site/` — the app that is served. `index.html` + `googlepilot.js` (3D navigation), `panorama.js` (Street View), `brief.js` (Atlas brief), `motion.js` (building collision), `points.json` (Atlas snapshot, 25,963 parcels, Nov 26 2026, no owner names), `city.json` (downtown OpenStreetMap footprints, ODbL), `parcels.js` (parcel outlines from NJ's public NJGIN service, loaded in tiles, matched to Atlas by parcel number), `owners.json` (Atlas City-ownership flags, ids only), `config.js` (Google key).
+- `functions/api/parcels.js` — Cloudflare Pages Function: same-origin fallback to NJGIN if the browser can't call it directly.
 - `site/legacy/` — earlier artificial-city experiments, kept for reference, not loaded by the app.
 - `docs/` — V12 handoff notes, baseline checklist, V13 plan.
 

@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id), sites={
  warren:{lat:40.2203,lng:-74.7659,range:250,heading:170},
  lafayette:{lat:40.218051,lng:-74.766904,range:320,heading:230,id:'NJP-11111062'}
 };
-let groundMode="RELATIVE_TO_GROUND",map, points=[], attempted=false, timer, ready=false, low=false, moving=false;
+let Shape3D=null,mark=null,markPin='',groundMode="RELATIVE_TO_GROUND",map, points=[], attempted=false, timer, ready=false, low=false, moving=false;
 function say(t,error=false){$('status').textContent=t;$('status').classList.toggle('error',error);}
 function setupError(t){$('setupStatus').textContent=t;$('setupStatus').classList.add('error');$('load').textContent='Reload to try again';$('load').disabled=false;$('load').type='button';$('load').onclick=()=>location.reload();}
 function mapError(t){exitWalk();clearTimeout(timer);say(t,true);ready=false;for(const id of ['fly','street','location','left','right','forward','backward','up','down'])$(id).disabled=true;}
@@ -30,19 +30,19 @@ $('start').addEventListener('submit',async e=>{
  attempted=true;$('load').disabled=true;$('key').value='';$('key').disabled=true;$('setupStatus').textContent='Connecting to Google…';
  try{
   await loadScript(key);
-  const {Map3DElement,AltitudeMode}=await google.maps.importLibrary("maps3d"); groundMode=AltitudeMode?.RELATIVE_TO_GROUND||groundMode;
+  const {Map3DElement,AltitudeMode,Polygon3DElement}=await google.maps.importLibrary("maps3d"); groundMode=AltitudeMode?.RELATIVE_TO_GROUND||groundMode;Shape3D=Polygon3DElement||null;
   map=new Map3DElement({center:{lat:sites.city.lat,lng:sites.city.lng,altitude:25},range:sites.city.range,heading:sites.city.heading,tilt:52,mode:'SATELLITE',description:'Photorealistic 3D imagery of Trenton'});
   map.addEventListener('gmp-error',()=>mapError('Google could not initialize this 3D map. Check key eligibility, daily quota and browser compatibility.'));
   map.addEventListener('gmp-steadychange', ev=>{if(ev.isSteady&&ready&&!low){clearTimeout(timer);airHint();}});
   $('setup').hidden=true;$('live').hidden=false;document.body.classList.add('app');$('view').append(map);ready=true;
   timer=setTimeout(()=>say('Still loading? Try Fly or disconnect and check the demo quota. Imagery coverage may be incomplete.'),25000);
   takeEmbedKey();initWalk();
-  fetch('points.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{points=data;linkedStart();detail();nearby();if(photos.open)fillPhotoFact();}).catch(()=>say('Map connected; Atlas snapshot unavailable.',true));
+  fetch('points.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{points=data;Parcels.index(points);linkedStart();detail();nearby();if(photos.open)fillPhotoFact();}).catch(()=>say('Map connected; Atlas snapshot unavailable.',true));
  }catch(e){setupError('Unable to connect to the Google 3D SDK. Check your demo key and try again.');}
 });
 function detail(){
  if(!$('location').value)return;let s=sites[$('location').value],row=points.find(p=>p[1]===s.id);$('detail').hidden=!row;
- if(row){$('address').textContent=row[0];$('fact').textContent=row[8]+' · '+(row[9]?'$'+row[9].toLocaleString('en-US')+' assessed · ':'')+'Atlas snapshot';$('atlas').onclick=()=>{pause();$('content').innerHTML=brief(row);$('sheet').showModal()};}
+ if(row){$('address').textContent=row[0];$('fact').textContent=Parcels.kind(row)+' · '+(row[9]?'$'+row[9].toLocaleString('en-US')+' assessed · ':'')+'Atlas snapshot';$('atlas').onclick=()=>{pause();openBrief(row)};}
 }
 const starts={state:[40.220985,-74.769757,291],office:[40.222119,-74.773992,290],club:[40.227056,-74.779693,123],mccc:[40.221542,-74.764289,177],warren:[40.220299,-74.765894,187],lafayette:[40.218597,-74.766685,287]};
 let pos,heading,tilt,height,stick,look,keys={},x=0,y=0,velocity=0,frame,last,settle,walkId=0,dist=0,custom=false;
@@ -58,11 +58,36 @@ $('expand').onclick=()=>expand(!expanded);
 function showRow(row,label){
  $('detail').hidden=!row;if(!row)return;
  $('address').textContent=row[0];
- $('fact').textContent=(label?label+' · ':'')+row[8]+' · '+(row[9]?'$'+row[9].toLocaleString('en-US')+' assessed · ':'')+'Atlas snapshot';
- $('atlas').onclick=()=>{pause();$('content').innerHTML=brief(row);$('sheet').showModal()}
+ $('fact').textContent=(label?label+' · ':'')+Parcels.kind(row)+' · '+(row[9]?'$'+row[9].toLocaleString('en-US')+' assessed · ':'')+'Atlas snapshot';
+ $('atlas').onclick=()=>{pause();openBrief(row)}
 }
 // V13: pick the parcel the walker is facing (within 60 m, inside a 70° cone), else the nearest within 38 m.
+// Highlight one parcel outline on the 3D map (our own drawing from public parcel data, never traced from Google).
+function highlight(parcel){
+ if(!Shape3D||!map)return;
+ const pin=parcel?.pin||'';if(pin===markPin)return;markPin=pin;
+ if(mark){mark.remove();mark=null}
+ if(!parcel)return;
+ try{
+  const ring=parcel.polys.reduce((a,p)=>p[0].length>a.length?p[0]:a,[]);
+  mark=new Shape3D({altitudeMode:'CLAMP_TO_GROUND',fillColor:'rgba(245,209,139,0.28)',strokeColor:'#f5d18b',strokeWidth:3,drawsOccludedSegments:true});
+  mark.outerCoordinates=ring.map(([lng,lat])=>({lat,lng}));map.append(mark)
+ }catch(e){mark=null}
+}
+// Walk mode: trace forward along the heading and take the first parcel that isn't the one underfoot.
+function aimed(){
+ if(!Parcels.ready())return null;
+ Parcels.ensure(pos.lat,pos.lng);
+ const a=heading*Math.PI/180,here=Parcels.at(pos.lat,pos.lng);
+ for(let d=3;d<=60;d+=2){
+  const lat=pos.lat+Math.cos(a)*d/111100,lng=pos.lng+Math.sin(a)*d/85000,p=Parcels.at(lat,lng);
+  if(p===undefined)return null;
+  if(p&&p.pin!==here?.pin){const r=Parcels.rows(p);if(r.length)return {row:r[0],label:'Facing',parcel:p};}
+ }
+ return null
+}
 function facing(){
+ const hit=aimed();if(hit)return hit;
  const a=heading*Math.PI/180,fx=Math.sin(a),fy=Math.cos(a);
  let ahead=null,aheadScore=Infinity,near=null,nearD=38;
  for(const r of points){
@@ -79,16 +104,16 @@ function nearby(){
  if(!low||viewMode!=='street'||!points.length){$('near').hidden=true;return}
  if(nearAt&&Math.hypot((pos.lat-nearAt.lat)*111100,(pos.lng-nearAt.lng)*85000)<4&&Math.abs(((heading-nearAt.h)%360+540)%360-180)<12)return;
  nearAt={...pos,h:heading};
- const hit=facing(),row=hit?.row;
+ const hit=facing(),row=hit?.row;highlight(hit?.parcel||null);
  $('near').hidden=!row;
  if(row){
   $('near').textContent=hit.label+' '+row[0];
-  $('near').onclick=()=>{pause();$('content').innerHTML=brief(row);$('sheet').showModal()};
+  $('near').onclick=()=>{pause();openBrief(row)};
   showRow(row,hit.label)
  }
 }
 function mode(on){
- nearAt=null;$('near').hidden=true;$('expand').hidden=!on;if(!on)expand(false);
+ nearAt=null;highlight(null);$('near').hidden=true;$('expand').hidden=!on;if(!on)expand(false);
 
  if(on)$('view').append($('nav'));else $('live').insertBefore($('nav'),$('detail'));low=on;document.body.classList.toggle('walk',on);glass.hidden=$('tools').hidden=!on;
 
@@ -214,7 +239,17 @@ function initWalk(){
  fetch('city.json').then(r=>r.json()).then(([buildings])=>{guards=world(buildings,[],[],2.2,false)}).catch(()=>{guards=null});
 
  const opt=document.createElement('option');opt.value='';opt.textContent='Dropped point';opt.disabled=true;$('location').append(opt);
- map.addEventListener('gmp-click',e=>{if(ready&&!low&&e.position){interacted=true;viewMode='street';walk(e.position.lat,e.position.lng,map.heading||0,true)}});
+ map.addEventListener('gmp-click',async e=>{
+  if(!ready||low||!e.position)return;interacted=true;
+  const {lat,lng}=e.position,goWalk=()=>{viewMode='street';walk(lat,lng,map.heading||0,true)};
+  let p=Parcels.ready()?Parcels.at(lat,lng):null;
+  if(p===undefined){say('Finding the property…');await Parcels.ensure(lat,lng);p=Parcels.at(lat,lng)}
+  const rows=Parcels.rows(p);
+  if(!p||!rows.length){highlight(null);goWalk();return}
+  highlight(p);$('location').value='';showRow(rows[0],'Selected');
+  say('Selected '+rows[0][0]+' · tap a street to walk, or open the Atlas brief.');
+  $('atlas').onclick=()=>{pause();openBrief(rows[0],{walk:()=>{$('sheet').close();viewMode='street';walk(lat,lng,map.heading||0,true)}})}
+ });
  $('location').value='city';renderMode();
  if(recordId){say('Finding Atlas property…');return}
  if(initial==='tour'){change('tour');return}

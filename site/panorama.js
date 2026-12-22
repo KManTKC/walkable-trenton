@@ -29,7 +29,7 @@ function fillPhotoFact(){
   }
  }
  $('recordLine').hidden=!photoRow;
- if(photoRow)$('photoFact').textContent=(site?.id===photoRow[1]?'Stop · ':'Near entry · ')+photoRow[0]+' · '+photoRow[8]
+ if(photoRow)$('photoFact').textContent=(site?.id===photoRow[1]?'Stop · ':'Near entry · ')+photoRow[0]+' · '+Parcels.kind(photoRow)
 }
 function showPhoto(){
  const serial=++photoSerial;
@@ -46,7 +46,7 @@ function showPhoto(){
  $('leave').textContent=ready?'Back to 3D':'Close';
  $('err').textContent='';$('entry').value='';
  fillPhotoFact();
- if(!points.length&&!ready)fetch('points.json').then(r=>r.json()).then(data=>{if(serial===photoSerial&&photos.open){points=data;fillPhotoFact()}}).catch(()=>{});
+ if(!points.length&&!ready)fetch('points.json').then(r=>r.json()).then(data=>{if(serial===photoSerial&&photos.open){points=data;Parcels.index(points);fillPhotoFact()}}).catch(()=>{});
  if(embedKey){
   const frame=document.createElement('iframe');
   frame.title='Google Street View · '+$('place').textContent;
@@ -84,4 +84,4 @@ $('connect').onsubmit=e=>{
  if(!/^[A-Za-z0-9_-]{20,200}$/.test(key)){$('err').textContent='Check your Maps Embed API key.';return}
  embedKey=key;automatic=true;showPhoto()
 };
-$('photoBrief').onclick=()=>{if(photoRow){$('content').innerHTML=brief(photoRow);$('sheet').showModal()}};
+$('photoBrief').onclick=()=>{if(photoRow){openBrief(photoRow)}};
