@@ -13,7 +13,7 @@ function show(v){
  view=v;for(const id of ['ask','map','walk','explore','project'])$(id).hidden=id!==v;closeMenu();
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v)));
  document.body.classList.remove('side-open');
- if(v==='map')initMap();
+ if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
@@ -44,6 +44,7 @@ function run(text){
  col.append(qa);
  qa.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  qa.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow));
+ qa.querySelectorAll('[data-cmp3]').forEach(b=>b.onclick=()=>{cmp=b.dataset.cmp3.split('|');renderTray();openCompare()});
  qa.querySelectorAll('[data-brief]').forEach(b=>b.onclick=()=>siteBrief(Ask.byId(b.dataset.brief)));
  qa.querySelector('[data-map]')?.addEventListener('click',()=>{plot(a);show('map')});
  qa.querySelector('[data-walk]')?.addEventListener('click',()=>{plot(a);goWalk(a.rows[0])});
@@ -67,7 +68,7 @@ function answerHTML(a,eff){
  if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p><div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more"><button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div><p class="src">Sources: '+esc(a.sources.join(' · '))+'</p>';
  if(a.kind==='programs')return '<p class="lead">'+a.lead+'</p><div class="results">'+a.programs.map(p=>'<div class="prog"><b>'+esc(p.n)+'</b><small>'+esc(p.by)+' · '+esc(p.ty)+'</small><div>'+esc(p.t)+'</div>'+(p.u?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">Program source ↗</a>':'')+'</div>').join('')+'</div><p class="src">'+esc(a.sources.join(' · '))+'</p>';
  const top=a.rows.slice(0,8).map(card).join('');
- return '<p class="lead">'+a.lead+'</p>'+(a.quality?'<p class="quality">'+esc(a.quality)+'</p>':'')+(top?'<div class="results">'+top+'</div>':'')
+ return '<p class="lead">'+a.lead+'</p>'+confBar(a.rows)+(a.quality&&/left out/.test(a.quality)?'<p class="quality">Properties with no size on record are left out of size filters.</p>':'')+(top?'<div class="results">'+top+'</div>':'')
   +(a.total?'<div class="more"><button data-map class="primary">Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-walk>See them in 3D</button></div>':'')
   +followHTML(a,eff)+'<p class="src">Sources: '+esc(a.sources.join(' · '))+'</p>'
 }
@@ -107,7 +108,7 @@ function followHTML(a,eff){
  if(f.sort!=='low')c.push(['Lowest assessed first','cheapest']);
  const top=a.rows[0];
  return '<div class="follow"><span>Keep going</span>'+c.slice(0,4).map(([l,q])=>'<button data-follow="'+esc(q)+'">'+esc(l)+'</button>').join('')
-  +(top?'<button data-brief="'+esc(top[F.id])+'">Site brief: '+esc(top[F.addr])+'</button>':'')+'</div>'
+  +(a.rows.length>1?'<button data-cmp3="'+esc(a.rows.slice(0,3).map(r=>r[F.id]).join('|'))+'">Compare top '+Math.min(3,a.rows.length)+'</button>':'')+(top?'<button data-brief="'+esc(top[F.id])+'">Site brief: '+esc(top[F.addr])+'</button>':'')+'</div>'
 }
 
 // ---------- site brief: a one-page document filled from Atlas records ----------
@@ -132,14 +133,14 @@ function siteBrief(r){
   +(r[F.av]?', assessed at '+money(r[F.av]):'')+(inc.length?', in the '+inc.join(' and the ').replace('Urban Enterprise Zone','Urban Enterprise Zone'):'')+'. '+(Ask.has(r,BIT.city)?'Owned by the City of Trenton.':owner==='Public owner'?'Publicly owned.':'Privately owned.')+(r[F.ask]?' Listed for sale at '+money(r[F.ask])+'.':'');
  const rowsT=[['Property type',type],['Building',r[F.bldg]||'Not described in the tax list'],['Year built',r[F.year]?'About '+r[F.year]:'Not on record'],['Building size',sizeTxt],['Block and lot',(r[F.block]||'—')+' · '+(r[F.lot]||'—')],['Assessed value',money(r[F.av])+(r[F.land]!=null?' (land '+money(r[F.land])+', building '+money(r[F.impr])+')':'')],['Estimated annual tax',tax?money(tax)+' at the 2025 Trenton rate of 5.890':Ask.exempt(r)?'Tax-exempt class':'—'],['Ownership',owner],['Location incentives',inc.length?inc.join(', '):'None found (checked UEZ, historic districts, flood zones)'],...(r[F.ask]?[['Asking price',money(r[F.ask])+' (reported listing)']]:[])];
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
- $('briefDoc').innerHTML='<header class="bh"><img src="logo.png" alt="" width="44" height="44"><div><b>Site brief</b><small>Prepared '+esc(today)+' with Trenton Forward Atlas</small></div></header>'
+ $('briefDoc').innerHTML='<div class="aerial" id="bAerial" style="margin:0 0 16px;border-radius:10px;height:240px"></div><header class="bh"><img src="logo.png" alt="" width="44" height="44"><div><b>Site brief</b><small>Prepared '+esc(today)+' with Trenton Forward Atlas</small></div></header>'
   +'<h1>'+esc(r[F.addr]||'Address not on record')+'</h1><p class="bsum">'+esc(summary)+'</p>'
   +'<table class="bt">'+rowsT.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</table>'
   +'<h2>Programs that may fit</h2><ul class="bl">'+progsFor(r).map(p=>'<li><b>'+esc(p.n)+'</b> · '+esc(p.by)+' · '+esc(p.ty)+'. '+esc(p.t)+(p.u?' <a href="'+esc(p.u)+'">Source</a>':'')+'</li>').join('')+'</ul>'
   +'<h2>What to check next</h2><ul class="bl">'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
   +'<h2>Sources</h2><ul class="bl small">'+sources(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'<li>Street View: <a href="'+sv+'">open the nearest panorama</a></li></ul>'
   +'<p class="disc">Atlas ID '+esc(r[F.id])+'. Estimates are ranges, not measurements. Assessed value is not market value. Owner names are not shown. Confirm details with official sources before making decisions.</p>';
- $('briefView').hidden=false;$('briefView').scrollTop=0;current=r;
+ $('briefView').hidden=false;$('briefView').scrollTop=0;current=r;aerial($('bAerial'),r);
  $('bPrint').onclick=()=>{try{window.print()}catch(e){toast('Use your browser’s Share or Print menu to save as PDF.')}};
  $('bShare').onclick=()=>share(r);
  $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('briefDoc').innerText);toast('Brief copied as text')}catch(e){toast('Copy is not available here.')}};
@@ -159,9 +160,9 @@ function openProfile(r){
  const incentives=[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)?'Historic district':'',Ask.has(r,BIT.flood)?'Flood zone':''].filter(Boolean);
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
  $('pcrumb').textContent=type;
- $('pbody').innerHTML='<div class="eyebrow">'+esc(type)+(Ask.has(r,BIT.listed)?' · FOR SALE':'')+'</div><h2>'+esc(r[F.addr]||'Address not on record')+'</h2>'
+ $('pbody').innerHTML='<div class="aerial" id="pAerial"></div><div class="eyebrow">'+esc(type)+(Ask.has(r,BIT.listed)?' · FOR SALE':'')+'</div><h2>'+esc(r[F.addr]||'Address not on record')+'</h2>'
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(r[F.year]?' · built about '+r[F.year]:'')+'</p>'
-  +'<div class="actions"><button class="primary" id="pBrief">Site brief</button><button id="pWalk">Walk here in 3D</button><button id="pSave" aria-pressed="'+isSaved+'">'+(isSaved?'Saved':'Save')+'</button><button id="pProj">Add to project</button><button id="pCap">Capture</button><button id="pShare">Share</button><a href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a></div>'
+  +trustChips(r)+'<div class="actions"><button class="primary" id="pBrief">Site brief</button><button id="pCmp" aria-pressed="'+cmp.includes(r[F.id])+'">'+(cmp.includes(r[F.id])?'In compare':'Compare')+'</button><button id="pWalk">Walk here in 3D</button><button id="pSave" aria-pressed="'+isSaved+'">'+(isSaved?'Saved':'Save')+'</button><button id="pProj">Add to project</button><button id="pCap">Capture</button><button id="pShare">Share</button><a href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a></div>'
   +'<div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas','wide'):'')
   +fact('Building size',sizeVal,sizeNote,'wide')
@@ -174,7 +175,7 @@ function openProfile(r){
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +'<div class="psec"><h3>Sources</h3><ul>'+sources(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +'<div class="member"><b>Members see more.</b> Request an introduction, see verified contacts and documents, and share projects with your team. These connect when this moves into Atlas.</div>';
- $('pWalk').onclick=()=>goWalk(r);$('pBrief').onclick=()=>siteBrief(r);
+ $('pWalk').onclick=()=>goWalk(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);
  $('pSave').onclick=()=>{const id=r[F.id];saved=saved.includes(id)?saved.filter(x=>x!==id):[id,...saved].slice(0,50);store.set('atlas.saved',saved);renderLists();openProfile(r);toast(saved.includes(id)?'Saved':'Removed from saved')};
  $('pShare').onclick=()=>share(r);$('pProj').onclick=()=>addToProject(r);$('pCap').onclick=()=>openCapture(r);
  $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');
@@ -241,14 +242,14 @@ function undoToast(text,undo){
 }
 
 // ---------- map ----------
-let map=null,resLayer=null,layerLayer=null,selLayer=null,parcelLayer=null,plotted=null;
+let baseLayer=null,map=null,resLayer=null,layerLayer=null,selLayer=null,parcelLayer=null,plotted=null;
 const layerState={city:false,vacant:false};
 function initMap(){
  if(map){setTimeout(()=>map.invalidateSize(),50);return}
  if(!window.L){$('mapCount').textContent='Map library could not load.';return}
  map=L.map('leaf',{zoomControl:false,preferCanvas:true}).setView([40.2206,-74.7640],14);
  L.control.zoom({position:'bottomright'}).addTo(map);
- L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · © <a href="https://carto.com/attributions">CARTO</a> · Parcels: NJGIN'}).addTo(map);
+ baseLayer=L.tileLayer(tileUrl(),{maxZoom:20,subdomains:'abcd',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · © <a href="https://carto.com/attributions">CARTO</a> · Parcels: NJGIN'}).addTo(map);
  resLayer=L.layerGroup().addTo(map);layerLayer=L.layerGroup().addTo(map);selLayer=L.layerGroup().addTo(map);
  map.on('click',async e=>{
   const {lat,lng}=e.latlng;await Parcels.ensure(lat,lng);const p=Parcels.at(lat,lng),rs=Parcels.rows(p);
@@ -259,7 +260,7 @@ function initMap(){
  map.on('moveend',drawLayers);
  if(plotted)drawPlot();setTimeout(()=>map.invalidateSize(),50);
 }
-function plot(a){plotted=a;if(map)drawPlot()}
+function plot(a){plotted=a;if(map)drawPlot();if(view==='ask')placeMap()}
 function drawPlot(){
  resLayer.clearLayers();const list=(plotted?.rows||[]).slice(0,3000);
  for(const r of list)L.circleMarker([r[F.lat],r[F.lng]],{radius:6,color:'#8a6420',weight:1.5,fillColor:'#d8a652',fillOpacity:.9}).on('click',ev=>{L.DomEvent.stopPropagation(ev);openProfile(r)}).addTo(resLayer);
@@ -414,6 +415,7 @@ $('me').onclick=e=>openMenu(e.currentTarget,[
  {title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
  {title:'Membership',sub:'What members get',icon:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z',run:()=>toast('Members: introductions, shared projects, documents and verified contacts.')},
  {title:'How Atlas answers',sub:'From Atlas records, with sources. No AI.',icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>{show('ask');hello.remove();const d=document.createElement('div');d.className='a';d.innerHTML='<p class="lead"><b>How Atlas answers.</b> Your question is matched to Atlas records: property type, street, size, City ownership, zones, listings, value and year built. Every number is counted from those records, sources are listed, and anything unknown is said plainly. No AI writes the answers.</p>';$('col').append(d);d.scrollIntoView({behavior:'smooth'})}},
+ {title:'Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme],sub:'Tap to switch light, dark or automatic',icon:'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',run:()=>{theme=({auto:'light',light:'dark',dark:'auto'})[theme];store.set('atlas.theme',theme);applyTheme();toast('Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme])}},
  {title:'Clear this device',sub:'Saved, projects and recent questions',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(!window.confirm||confirm('Clear saved properties, projects and recent questions on this device?')){saved=[];recent=[];projects=[];store.set('atlas.saved',[]);store.set('atlas.recent',[]);store.set('atlas.projects',[]);renderLists();toast('Cleared')}}}]);
 $('sideSearch').oninput=renderLists;
 
@@ -464,6 +466,86 @@ function openCapture(r){
   p.caps.unshift(c);if(r&&!p.props.includes(r[F.id]))p.props.push(r[F.id]);saveProjects();toast('Capture saved to '+p.name)};
  $('capDlg').returnValue='';$('capDlg').showModal()
 }
+
+// ---------- theme ----------
+let theme=store.get('atlas.theme','auto');
+const isDark=()=>theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+function applyTheme(){if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=theme;if(baseLayer)baseLayer.setUrl(tileUrl())}
+function tileUrl(){return 'https://{s}.basemaps.cartocdn.com/'+(isDark()?'dark_all':'light_all')+'/{z}/{x}/{y}{r}.png'}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);applyTheme();
+
+// ---------- list and map side by side on wide screens ----------
+const wideQ=matchMedia('(min-width:1100px)');
+function placeMap(){
+ const side=wideQ.matches&&view==='ask'&&!!plotted;
+ $('ask').classList.toggle('split',side);
+ const target=side?$('mapSlot'):$('map');
+ if($('mapwrap').parentNode!==target)target.append($('mapwrap'));
+ if(side||view==='map'){initMap();setTimeout(()=>map&&map.invalidateSize(),60)}
+}
+wideQ.addEventListener?.('change',placeMap);addEventListener('resize',()=>{clearTimeout(placeMap.t);placeMap.t=setTimeout(placeMap,150)});
+
+// ---------- data confidence ----------
+function confBar(rows){
+ if(!rows||!rows.length)return '';
+ const n=rows.length,d=rows.filter(r=>r[F.sqft]).length,e=rows.filter(r=>!r[F.sqft]&&r[F.lo]).length,u=n-d-e,p=x=>(100*x/n).toFixed(1)+'%';
+ return '<div class="conf" aria-label="Building size confidence"><div class="cbar"><i class="c-doc" style="width:'+p(d)+'"></i><i class="c-est" style="width:'+p(e)+'"></i><i class="c-unk" style="width:'+p(u)+'"></i></div><div class="clegend"><span class="l-doc"><b>'+d.toLocaleString('en-US')+'</b> documented size</span><span class="l-est"><b>'+e.toLocaleString('en-US')+'</b> estimated</span><span class="l-unk"><b>'+u.toLocaleString('en-US')+'</b> unknown</span></div></div>'
+}
+function trustChips(r){
+ const c=(ok,label,cls)=>'<span class="'+cls+'">'+label+'</span>';
+ return '<div class="trust" aria-label="How sure Atlas is">'
+  +(r[F.sqft]?c(1,'Size documented','ok'):r[F.lo]?c(1,'Size estimated','est'):c(0,'Size unknown','no'))
+  +(r[F.av]?c(1,'Assessment on record','ok'):c(0,'No assessment','no'))
+  +(r[F.year]?c(1,'Year built on record','ok'):c(0,'Year unknown','no'))
+  +(r[F.bldg]?c(1,'Building described','ok'):c(0,'Building not described','no'))
+  +(Ask.has(r,BIT.city)?c(1,'City ownership on record','ok'):'')+'</div>'
+}
+
+// ---------- aerial photo header (NJ 2020 orthophotos, public tiles from NJ Office of GIS) ----------
+async function aerial(box,r){
+ if(!box||!r[F.lat])return;
+ const z=19,n=2**z,W=box.clientWidth||440,H=box.clientHeight||210;
+ const X=lng=>(lng+180)/360*n*256,Y=lat=>{const a=lat*Math.PI/180;return (1-Math.log(Math.tan(a)+1/Math.cos(a))/Math.PI)/2*n*256};
+ const cx=X(r[F.lng]),cy=Y(r[F.lat]),x0=cx-W/2,y0=cy-H/2;
+ let html='';
+ for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+W)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+H)/256);ty++)
+  html+='<img alt="" loading="lazy" style="left:'+Math.round(tx*256-x0)+'px;top:'+Math.round(ty*256-y0)+'px" src="https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer/tile/'+z+'/'+ty+'/'+tx+'" onerror="this.closest(\'.aerial\').style.display=\'none\'">';
+ box.innerHTML=html+'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><circle cx="'+W/2+'" cy="'+H/2+'" r="6" fill="#d8a652" stroke="#0c1630" stroke-width="2"/></svg><small>Aerial: NJ Office of GIS, 2020</small>';
+ await Parcels.ensure(r[F.lat],r[F.lng]);const p=Parcels.at(r[F.lat],r[F.lng]);
+ if(!p||!box.isConnected)return;
+ const ring=p.polys.reduce((a,q)=>q[0].length>a.length?q[0]:a,[]);
+ const pts=ring.map(([lng,lat])=>(X(lng)-x0).toFixed(1)+','+(Y(lat)-y0).toFixed(1)).join(' ');
+ const svg=box.querySelector('svg');if(svg)svg.innerHTML='<polygon points="'+pts+'" fill="rgba(216,166,82,.22)" stroke="#d8a652" stroke-width="3"/>'
+}
+
+// ---------- compare ----------
+let cmp=[];
+function toggleCmp(id){if(cmp.includes(id))cmp=cmp.filter(x=>x!==id);else{if(cmp.length>=4){toast('Compare holds up to 4 properties.');return}cmp.push(id)}renderTray()}
+function renderTray(){$('tray').hidden=cmp.length<1;$('trayTxt').textContent=cmp.length+' to compare';$('trayGo').disabled=cmp.length<2}
+$('trayGo').onclick=()=>{if(cmp.length<2){toast('Add at least two properties to compare.');return}openCompare()};
+$('trayClear').onclick=()=>{cmp=[];renderTray();if(current)openProfile(current)};
+function openCompare(){
+ const rows=cmp.map(Ask.byId).filter(Boolean);if(rows.length<2){toast('Add at least two properties to compare.');return}
+ const docSizes=rows.map(r=>r[F.sqft]||0),taxes=rows.map(r=>Ask.tax(r)??Infinity);
+ const maxS=Math.max(...docSizes),minT=Math.min(...taxes);
+ const line=(label,fn,best)=>'<tr><th>'+label+'</th>'+rows.map((r,i)=>'<td'+(best&&best(r,i)?' class="best"':'')+'>'+fn(r)+'</td>').join('')+'</tr>';
+ const sizeTxt=r=>r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft <span class="badge b-ver">DOC</span>':r[F.lo]?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' <span class="badge b-est">EST</span>':'Unknown';
+ $('cmpBody').innerHTML='<table class="cmpt"><thead><tr><th></th>'+rows.map(r=>'<th>'+esc(r[F.addr])+'<div class="cbtn"><button data-open="'+esc(r[F.id])+'">Profile</button><button data-cbrief="'+esc(r[F.id])+'">Brief</button><button data-rm="'+esc(r[F.id])+'">Remove</button></div></th>').join('')+'</tr></thead><tbody>'
+  +line('Type',r=>esc(Ask.typeOf(r)))+line('Building',r=>esc(r[F.bldg]||'—'))+line('Year built',r=>r[F.year]||'—')
+  +line('Building size',sizeTxt,(r,i)=>maxS>0&&docSizes[i]===maxS)
+  +line('Assessed value',r=>money(r[F.av]))+line('Estimated tax',r=>Ask.tax(r)?money(Ask.tax(r))+'/yr':Ask.exempt(r)?'Exempt':'—',(r,i)=>isFinite(minT)&&taxes[i]===minT)
+  +line('Ownership',r=>Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(Ask.typeOf(r))?'Public owner':'Private owner')
+  +line('Incentives',r=>[Ask.has(r,BIT.uez)?'UEZ':'',Ask.has(r,BIT.hist)?'Historic':'',Ask.has(r,BIT.flood)?'Flood zone':''].filter(Boolean).join(', ')||'None found')
+  +line('Listing',r=>r[F.ask]?money(r[F.ask])+' asking':'Not listed')
+  +line('Block and lot',r=>esc((r[F.block]||'—')+' · '+(r[F.lot]||'—')))+'</tbody></table>';
+ $('cmpBody').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{$('compareView').hidden=true;openProfile(Ask.byId(b.dataset.open))});
+ $('cmpBody').querySelectorAll('[data-cbrief]').forEach(b=>b.onclick=()=>{$('compareView').hidden=true;siteBrief(Ask.byId(b.dataset.cbrief))});
+ $('cmpBody').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{toggleCmp(b.dataset.rm);cmp.length>=2?openCompare():($('compareView').hidden=true)});
+ $('compareView').hidden=false
+}
+$('cClose').onclick=()=>{$('compareView').hidden=true};
+$('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmpBody').innerText);toast('Comparison copied')}catch(e){toast('Copy is not available here.')}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('compareView').hidden)$('compareView').hidden=true});
 
 // ---------- start ----------
 renderLists();
