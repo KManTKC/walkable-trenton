@@ -22,11 +22,11 @@ jobs:
       - name: Historic properties and districts (NJ HPO)
         id: hist
         continue-on-error: true
-        run: python3 tools/refresh_historic.py 2>&1 | tee /tmp/hist.log
+        run: set -o pipefail; python3 tools/refresh_historic.py 2>&1 | tee /tmp/hist.log
       - name: Trenton general tax rate (Mercer County)
         id: tax
         continue-on-error: true
-        run: python3 tools/check_tax_rate.py 2>&1 | tee /tmp/tax.log
+        run: set -o pipefail; python3 tools/check_tax_rate.py 2>&1 | tee /tmp/tax.log
       - name: Commit results and log
         if: always()
         run: |

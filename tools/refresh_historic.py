@@ -62,7 +62,7 @@ def bbox(polys):
     return (min(xs), min(ys), max(xs), max(ys)) if xs else None
 
 def date(ms):
-    try: return datetime.datetime.utcfromtimestamp(ms / 1000).strftime('%Y-%m-%d') if ms else None
+    try: return datetime.datetime.fromtimestamp(ms / 1000, datetime.timezone.utc).strftime('%Y-%m-%d') if ms else None
     except Exception: return None
 
 def clean(p):
