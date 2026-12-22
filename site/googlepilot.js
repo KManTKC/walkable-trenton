@@ -1,0 +1,271 @@
+'use strict';
+const $=id=>document.getElementById(id), sites={
+ city:{lat:40.224,lng:-74.764,range:2500,heading:330},
+ state:{lat:40.221017,lng:-74.769741,range:290,heading:200},
+ office:{lat:40.222383,lng:-74.773867,range:250,heading:180,id:'NJP-1111370713'},
+ club:{lat:40.226423,lng:-74.780234,range:250,heading:130,id:'NJP-111130024'},
+ mccc:{lat:40.221562,lng:-74.76381,range:260,heading:230,id:'NJP-11115037'},
+ warren:{lat:40.2203,lng:-74.7659,range:250,heading:170},
+ lafayette:{lat:40.218051,lng:-74.766904,range:320,heading:230,id:'NJP-11111062'}
+};
+let groundMode="RELATIVE_TO_GROUND",map, points=[], attempted=false, timer, ready=false, low=false, moving=false;
+function say(t,error=false){$('status').textContent=t;$('status').classList.toggle('error',error);}
+function setupError(t){$('setupStatus').textContent=t;$('setupStatus').classList.add('error');$('load').textContent='Reload to try again';$('load').disabled=false;$('load').type='button';$('load').onclick=()=>location.reload();}
+function mapError(t){exitWalk();clearTimeout(timer);say(t,true);ready=false;for(const id of ['fly','street','location','left','right','forward','backward','up','down'])$(id).disabled=true;}
+function loadScript(key){
+ return new Promise((resolve,reject)=>{
+  let timeout=setTimeout(()=>reject(new Error('Map SDK timed out')),24000);
+  window.gm_authFailure=()=>{clearTimeout(timeout);reject(new Error('Google rejected the key'));if(map)mapError('Google rejected the key. Disconnect and check the demo key.');};
+  window.atlasGoogleReady=()=>{clearTimeout(timeout);resolve();};
+  const script=document.createElement('script');
+  script.async=true;script.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&v=weekly&loading=async&callback=atlasGoogleReady';
+  script.onerror=()=>{clearTimeout(timeout);reject(new Error('Google Maps could not load'));};
+  document.head.append(script);
+ });
+}
+$('start').addEventListener('submit',async e=>{
+ e.preventDefault();if(attempted)return;
+ const key=$('key').value.trim();
+ if(key.length<20||key.length>200||!/^[A-Za-z0-9_-]+$/.test(key)){ $('setupStatus').textContent='Check that you copied the full Google Maps Demo Key.';return;}
+ attempted=true;$('load').disabled=true;$('key').value='';$('key').disabled=true;$('setupStatus').textContent='Connecting to Google…';
+ try{
+  await loadScript(key);
+  const {Map3DElement,AltitudeMode}=await google.maps.importLibrary("maps3d"); groundMode=AltitudeMode?.RELATIVE_TO_GROUND||groundMode;
+  map=new Map3DElement({center:{lat:sites.city.lat,lng:sites.city.lng,altitude:25},range:sites.city.range,heading:sites.city.heading,tilt:52,mode:'SATELLITE',description:'Photorealistic 3D imagery of Trenton'});
+  map.addEventListener('gmp-error',()=>mapError('Google could not initialize this 3D map. Check key eligibility, daily quota and browser compatibility.'));
+  map.addEventListener('gmp-steadychange', ev=>{if(ev.isSteady&&ready&&!low){clearTimeout(timer);airHint();}});
+  $('setup').hidden=true;$('live').hidden=false;document.body.classList.add('app');$('view').append(map);ready=true;
+  timer=setTimeout(()=>say('Still loading? Try Fly or disconnect and check the demo quota. Imagery coverage may be incomplete.'),25000);
+  takeEmbedKey();initWalk();
+  fetch('points.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{points=data;linkedStart();detail();nearby();if(photos.open)fillPhotoFact();}).catch(()=>say('Map connected; Atlas snapshot unavailable.',true));
+ }catch(e){setupError('Unable to connect to the Google 3D SDK. Check your demo key and try again.');}
+});
+function detail(){
+ if(!$('location').value)return;let s=sites[$('location').value],row=points.find(p=>p[1]===s.id);$('detail').hidden=!row;
+ if(row){$('address').textContent=row[0];$('fact').textContent=row[8]+' · '+(row[9]?'$'+row[9].toLocaleString('en-US')+' assessed · ':'')+'Atlas snapshot';$('atlas').onclick=()=>{pause();$('content').innerHTML=brief(row);$('sheet').showModal()};}
+}
+const starts={state:[40.220985,-74.769757,291],office:[40.222119,-74.773992,290],club:[40.227056,-74.779693,123],mccc:[40.221542,-74.764289,177],warren:[40.220299,-74.765894,187],lafayette:[40.218597,-74.766685,287]};
+let pos,heading,tilt,height,stick,look,keys={},x=0,y=0,velocity=0,frame,last,settle,walkId=0,dist=0,custom=false;
+const pad=$('pad'),glass=$('glass'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function release(){stick=null;x=y=0;velocity=0;pad.setAttribute('data-fast','no');$('knob').style.transform=''}
+function pause(){release();look=null;keys={};cancelAnimationFrame(frame);frame=last=0}
+let guards=null,nearAt=null,expanded=false;
+function expand(value){
+ expanded=value;document.body.classList.toggle('focus',value);
+ $('expand').textContent=value?'Exit':'Expand'
+}
+$('expand').onclick=()=>expand(!expanded);
+function nearby(){
+ if(!low||viewMode!=='street'||!points.length){$('near').hidden=true;return}
+ if(nearAt&&Math.hypot((pos.lat-nearAt.lat)*111100,(pos.lng-nearAt.lng)*85000)<4)return;
+ nearAt={...pos};
+ let best=38,row;
+ for(const a of points){
+  const dy=(a[4]-pos.lat)*111100;if(Math.abs(dy)>best)continue;
+  const d=Math.hypot(dy,(a[5]-pos.lng)*85000);
+  if(d<best){best=d;row=a}
+ }
+ $('near').hidden=!row;
+ if(row){
+  $('near').textContent='Near '+row[0];
+  $('near').onclick=()=>{pause();$('content').innerHTML=brief(row);$('sheet').showModal()}
+ }
+}
+function mode(on){
+ nearAt=null;$('near').hidden=true;$('expand').hidden=!on;if(!on)expand(false);
+
+ if(on)$('view').append($('nav'));else $('live').insertBefore($('nav'),$('detail'));low=on;document.body.classList.toggle('walk',on);glass.hidden=$('tools').hidden=!on;
+
+}
+function exitWalk(){
+ autoArrival=false;
+ ++walkId;clearTimeout(settle);pause();mode(false);
+ if(moving){moving=false;map.stopCameraAnimation?.()}
+}
+function display(){
+ nearby();
+ heading=(heading%360+360)%360;
+ $('bearing').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(heading/45)%8]+'  '+Math.round(heading)%360+'°';
+ $('pano').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+pos.lat.toFixed(6)+','+pos.lng.toFixed(6)+'&heading='+Math.round(heading)%360;
+}
+function ground(ms=650){
+ if(!low||moving)return;
+ moving=true;dist=0;const id=++walkId;
+ say('Finding ground level…');
+ function done(){
+  map.removeEventListener('gmp-animationend',done);
+  if(id!==walkId||!moving)return;
+  clearTimeout(settle);
+  const c=map.cameraPosition;
+  if(!c||!Number.isFinite(c.altitude)||Math.hypot(c.lat-pos.lat,c.lng-pos.lng)>.0003){fail();return}
+  moving=false;pos.altitude=c.altitude;display();if(autoArrival){autoArrival=false;openPhotos()}say(viewMode==='tour'?'Use ‹ and › to visit stops. Drag to look around.':'Push farther to go faster · drag to look around.');wake()
+ }
+ function fail(){
+  if(id!==walkId||!moving)return;
+  exitWalk();say('Could not reach street level. Tap a clear road in Fly to retry.',true)
+ }
+ map.addEventListener('gmp-animationend',done);
+ settle=setTimeout(done,ms+2500);
+ try{Promise.resolve(map.flyCameraTo({endCamera:{cameraPosition:{lat:pos.lat,lng:pos.lng,altitude:height},altitudeMode:groundMode,tilt,heading,range:12,roll:0},durationMillis:ms})).catch(fail)}catch(e){fail()}
+}
+function walk(lat,lng,h,free=false){
+ if(!ready)return;
+ exitWalk();clearTimeout(timer);custom=free;pos={lat,lng};heading=h;const guided=viewMode==='tour';tilt=guided?62:88;height=guided?22:1.8;
+ if(guided){
+  const s=sites[$('location').value];
+  if(s?.id)heading=(Math.atan2((s.lng-lng)*85000,(s.lat-lat)*111100)*180/Math.PI+360)%360;
+ }
+ autoArrival=!!embedKey&&automatic;mode(true);renderMode();display();if(free){$('location').value='';$('detail').hidden=true}else detail();
+ ground()
+}
+const route=['mccc','warren','lafayette','state','office','club'];
+const captions=['MCCC · North Broad','Warren & State','Lafayette Street','State House','226 West State','Former Trenton Club'];
+const [modeHash,idHash]=(location.hash||'').slice(1).split('/');
+const initial=modeHash.startsWith('NJP-')?'fly':modeHash,recordId=modeHash.startsWith('NJP-')?modeHash:idHash;
+let viewMode='overview',stop=0,focusPoint=null,interacted=false;
+function renderMode(){
+ for(const id of ['overview','fly','tour','street']){
+  $(id).classList.toggle('gold',viewMode===id);$(id).setAttribute('aria-pressed',String(viewMode===id))
+ }
+ const guided=viewMode==='tour';
+ $('route').hidden=!guided;pad.hidden=guided;
+ $('stage').textContent=(stop+1)+' / '+route.length+' · '+captions[stop];
+}
+function airHint(){say(viewMode==='overview'?'Overview · select a location or tap a street to walk.':'Flyover · drag and pinch, or tap a street to walk.')}
+function anchor(key){
+ const a=starts[key],s=sites[key];
+ return a?{lat:a[0],lng:a[1],h:a[2]}:{lat:s.lat,lng:s.lng,h:s.heading}
+}
+function currentPoint(){
+ if(low)return {...pos,h:heading};
+ let c=map.center;
+ if(!c)return focusPoint||anchor('state');
+ if(focusPoint&&Math.hypot(c.lat-focusPoint.lat,c.lng-focusPoint.lng)<.00002)return {...focusPoint,h:viewMode==='overview'?focusPoint.h:map.heading};
+ return {lat:c.lat,lng:c.lng,h:map.heading||0}
+}
+function change(next,target){
+ if(!ready)return;
+ interacted=true;
+ let q=target||currentPoint();
+ if(!target&&next===viewMode)return;
+ if(next==='tour'){
+  stop=route.indexOf($('location').value);
+  if(stop<0)stop=$('location').value==='city'?0:route.reduce((best,k,i)=>{
+   const d=a=>Math.hypot(starts[a][0]-q.lat,(starts[a][1]-q.lng)*.76);
+   return d(k)<d(route[best])?i:best
+  },0);
+  visit(stop);return
+ }
+ if(!target&&next==='street'&&$('location').value==='city'&&Math.hypot(q.lat-sites.city.lat,q.lng-sites.city.lng)<.00002){
+  $('location').value='state';q=anchor('state')
+ }
+ if(low&&next==='street'){
+  viewMode=next;renderMode();nearby();say('Push farther to go faster · drag to look around.');return
+ }
+ viewMode=next;focusPoint=q;
+ if(next==='street'){walk(q.lat,q.lng,q.h,!$('location').value);return}
+ exitWalk();renderMode();clearTimeout(timer);
+ const wide=next==='overview';
+ map.heading=wide?0:q.h;map.tilt=wide?0:52;map.range=wide?3800:360;map.center={lat:q.lat,lng:q.lng,altitude:20};
+ detail();airHint()
+}
+function visit(i){
+ if(!ready)return;
+ stop=(i+route.length)%route.length;
+ const key=route[stop];$('location').value=key;viewMode='tour';focusPoint=anchor(key);
+ pause();walk(...starts[key])
+}
+function selectStart(){
+ let key=$('location').value;
+ if(key==='city'){change('overview',anchor('city'));focusPoint=null;return}
+ if(key==='parcel'){change('fly',anchor(key));return}
+ if(viewMode==='tour'){visit(route.indexOf(key));return}
+ if(low){walk(...starts[key]);return}
+ change(viewMode,anchor(key))
+}
+function linkedStart(){
+ if(!ready||interacted||!recordId)return;
+ const row=points.find(a=>a[1]===recordId);if(!row){say('Atlas record unavailable. Choose a starting point.');return}
+ let key=route.find(k=>sites[k].id===recordId);
+ if(!key){
+  key='parcel';sites.parcel={lat:row[4],lng:row[5],heading:0,id:row[1]};
+  const opt=document.createElement('option');opt.value=key;opt.textContent=row[0];$('location').append(opt)
+ }
+ $('location').value=key;
+ change(key==='parcel'?'fly':initial==='walk'?'street':initial==='tour'?'tour':'fly',anchor(key))
+}
+function initWalk(){
+ fetch('city.json').then(r=>r.json()).then(([buildings])=>{guards=world(buildings,[],[],2.2,false)}).catch(()=>{guards=null});
+
+ const opt=document.createElement('option');opt.value='';opt.textContent='Dropped point';opt.disabled=true;$('location').append(opt);
+ map.addEventListener('gmp-click',e=>{if(ready&&!low&&e.position){interacted=true;viewMode='street';walk(e.position.lat,e.position.lng,map.heading||0,true)}});
+ $('location').value='city';renderMode();
+ if(recordId){say('Finding Atlas property…');return}
+ if(initial==='tour'){change('tour');return}
+ if(initial==='walk'||initial==='fly'){
+  $('location').value='state';change(initial==='walk'?'street':'fly',anchor('state'));return
+ }
+ change('overview',anchor('city'));focusPoint=null
+}
+$('location').onchange=selectStart;
+for(const id of ['overview','fly','tour','street'])$(id).onclick=()=>change(id);
+$('prev').onclick=()=>visit(stop-1);$('next').onclick=()=>visit(stop+1);
+function apply(){
+ map.heading=heading;map.tilt=tilt;map.cameraPosition={...pos};display()
+}
+function wake(){if(!frame&&low&&!moving)frame=requestAnimationFrame(tick)}
+function travelSpeed(amount,level){
+ const boost=clamp((level-3)/19,0,1);
+ return (3*amount+11*amount*amount)*(1+1.6*boost)
+}
+function tick(t){
+ frame=0;if(!low||moving)return;
+ let dt=last?clamp((t-last)/1000,0,.12):.016;last=t;
+ let f=y+(keys.w||0)-(keys.s||0),s=x+(keys.d||0)-(keys.a||0),turn=(keys.arrowright||0)-(keys.arrowleft||0);
+ if(!f&&!s&&!turn){last=velocity=0;if(dist>12&&!look&&stick==null)ground(95);return}
+ heading+=turn*80*dt;
+ const amount=Math.hypot(f,s),goal=travelSpeed(Math.min(1,amount),height);
+ velocity=goal<=velocity?goal:velocity+(goal-velocity)*(1-Math.exp(-dt*12));
+ const a=heading*Math.PI/180,k=dt*velocity/(amount||1);
+ const dx=(Math.sin(a)*f+Math.cos(a)*s)*k,dz=(Math.sin(a)*s-Math.cos(a)*f)*k;
+ const u=(pos.lng+74.77)*85000,v=(40.22-pos.lat)*111100;
+ let step={x:u,z:v};
+ // Allow escaping if a dropped point already lies inside a footprint.
+ if(height<12&&guards&&guards.clear(u,v))guards.step(step,dx,dz);
+ else {step.x+=dx;step.z+=dz}
+ pos.lat=40.22-step.z/111100;pos.lng=step.x/85000-74.77;
+ dist+=Math.hypot(step.x-u,step.z-v);apply();
+ if(dist>(height>=12?150:52)&&(!look||dist>210))ground(85);else wake()
+}
+function steer(e){
+ const b=pad.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2,r=Math.max(b.width*.30,Math.hypot(dx,dy));
+ const magnitude=Math.hypot(dx,dy)/r;
+ const gain=magnitude<=.085?0:(magnitude-.085)/(.915*magnitude);
+ pad.setAttribute('data-fast',magnitude>.85?'yes':'no');
+ x=dx/r*gain;y=-dy/r*gain;$('knob').style.transform='translate('+x*35+'px,'+(-y*35)+'px)';wake()
+}
+pad.onpointerdown=e=>{e.stopPropagation();if(stick!=null)return;stick=e.pointerId;pad.setPointerCapture(stick);steer(e)};
+pad.onpointermove=e=>{if(stick===e.pointerId)steer(e)};
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(stick===e.pointerId)release()};
+glass.onpointerdown=e=>{if(look||moving)return;look={id:e.pointerId,x:e.clientX,y:e.clientY};glass.setPointerCapture(e.pointerId)};
+glass.onpointermove=e=>{
+ if(look?.id!==e.pointerId||moving)return;
+ heading-=(e.clientX-look.x)*.26;tilt=clamp(tilt+(e.clientY-look.y)*.095,68,104);
+ look.x=e.clientX;look.y=e.clientY;apply()
+};
+glass.onpointerup=glass.onpointercancel=glass.onlostpointercapture=e=>{if(look?.id===e.pointerId){look=null;wake()}};
+window.onblur=document.onvisibilitychange=pause;
+window.onkeydown=e=>{let k=e.key.toLowerCase();if(k==='escape'&&expanded)expand(false);if(!$('photos').open&&!$('sheet').open&&low&&viewMode==='street'&&['w','a','s','d','arrowleft','arrowright'].includes(k)&&e.target.tagName!=='SELECT'){e.preventDefault();keys[k]=1;wake()}};
+window.onkeyup=e=>delete keys[e.key.toLowerCase()];
+$('reset').onclick=()=>{if(low&&!moving){height=1.8;tilt=88;autoArrival=!!embedKey&&automatic;ground(240)}};
+$('above').onclick=()=>{if(low&&!moving){height=22;tilt=62;ground(230)}};
+for(const [id,[step,turn,rise]] of Object.entries({left:[0,-15,0],right:[0,15,0],forward:[1,0,0],backward:[-1,0,0],up:[0,0,1],down:[0,0,-1]})){
+ $(id).onclick=()=>{
+  if(!ready||moving)return;
+  if(low){height=clamp(height+rise*1.5,1.8,32);ground(220);return}
+  const c=map.cameraPosition;if(!c)return;
+  let a=map.heading*Math.PI/180;if(turn)map.heading+=turn;
+  map.cameraPosition={lat:c.lat+Math.cos(a)*step*25/111100,lng:c.lng+Math.sin(a)*step*25/85000,altitude:c.altitude+rise*15}
+ }
+}
+$('closeLive').onclick=()=>location.reload();

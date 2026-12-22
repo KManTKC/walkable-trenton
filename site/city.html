@@ -1,0 +1,60 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Citywide · Walkable Trenton</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c2336;color:#fff;font:15px system-ui}main{height:100vh;height:100dvh;display:flex;flex-direction:column}header,section{padding:16px max(16px,calc(50% - 360px))}header{padding-top:max(16px,env(safe-area-inset-top));position:relative;z-index:1}h1,h2{font:25px Georgia;margin:0}a,button,input{color:inherit;font:600 14px system-ui;padding:12px 14px;border:1px solid #ffffff30;background:#17364d;border-radius:14px;text-decoration:none;cursor:pointer}input{width:100%;font-size:16px;cursor:text;background:#f9f8f4;color:#11293b;margin-top:14px}p{margin:6px 0 12px;color:#c1d3e0;font-size:13px}nav{display:flex;align-items:center;gap:8px;justify-content:space-between}small{color:#f5d38b;font:bold 11px system-ui;letter-spacing:1.5px;display:block;margin-bottom:6px}#results{position:absolute;top:100%;left:max(16px,calc(50% - 360px));right:max(16px,calc(50% - 360px));max-height:44vh;overflow:auto;background:#102d43;box-shadow:0 12px 34px #0007;border-radius:14px}#results button{width:100%;text-align:left;border-radius:0}article{position:relative;flex:1;background:#081c2d;min-height:135px}canvas{position:absolute;width:100%;height:100%;touch-action:none}aside{position:absolute;right:12px;top:10px;display:grid;gap:6px}aside button{font-size:18px;padding:8px 12px}#caption{position:absolute;bottom:7px;left:10px;font-size:11px;background:#081c2de6;padding:5px;pointer-events:none}section{padding-bottom:max(12px,env(safe-area-inset-bottom))}#google{background:#f5d38b;color:#102234;text-align:center;flex:1}#all{padding:8px 10px}details{font-size:12px;color:#c1d3e0;margin-top:10px}summary{cursor:pointer}button:disabled{opacity:.45}button:active{background:#39617c}
+dialog{width:min(420px,94vw);border:none;border-radius:22px;padding:24px;color:#11283a}dialog::backdrop{background:#061824a6}dialog p{color:#394f61;font-size:15px;line-height:1.5;margin:12px 0}dialog small{color:#835e1e}dialog a,dialog button{color:white;display:inline-block;margin:3px 0}#chips{display:flex;gap:7px;overflow:auto;scrollbar-width:none;margin-top:10px}#chips button{white-space:nowrap;font-size:12px;padding:9px 12px}#chips .selected{background:#f5d38b;color:#102234}
+#actions{gap:5px}#actions>*{padding:11px 10px;font-size:13px;white-space:nowrap}#google{flex:1}#name{font-size:23px}#meta{line-height:1.6}#caption{max-width:90%}#brief{background:#244761}section{box-shadow:0 -8px 26px #04132455}header{padding-bottom:12px}aside{z-index:0}article{background:radial-gradient(ellipse at center,#12384e,#061825)}
+@media(max-height:540px){main{display:grid;grid-template-columns:42% 58%;grid-template-rows:auto 1fr}article{grid-column:2;grid-row:1/3}section{overflow:auto}h1{font-size:20px}header,section{padding:9px}#actions{flex-wrap:wrap}}
+</style>
+<main><header><nav><div><small>TRENTON FORWARD ATLAS</small><h1>Walkable Trenton</h1></div><a href="archive.html">Photos</a></nav>
+<input type=search id=q aria-label="Search properties" placeholder="Address, street, ZIP or Atlas ID" autocomplete=off disabled><div id=chips><a href="google.html#walk" style="background:#f5d38b;color:#102234;white-space:nowrap;padding:9px 13px;font-size:13px">Free roam</a><a href="google.html#overview" style="background:#283f51;color:white;white-space:nowrap;padding:9px 13px;font-size:13px">Live 3D</a><button id=only>3D coverage</button><button data-id="NJP-1111370713">West State</button><button data-id="NJP-11115037">MCCC</button><button data-id="NJP-11111062">Lafayette</button><button data-id="NJP-1111102204">Try Tomorrow</button></div><div id=results></div></header>
+<article><canvas aria-label="Trenton property locations"></canvas><aside><button id=plus aria-label="Zoom in">+</button><button id=minus aria-label="Zoom out">−</button><button id=all>City</button></aside><span id=caption>Loading property locations…</span></article>
+<section><small id=label>CITYWIDE · PRIVATE PREVIEW</small><h2 id=name>Explore by street</h2><p id=meta>Tap a point, search the city or choose a featured stop.</p><nav hidden id=actions style="display:none"><button id=prev>Prev</button><button id=brief>Quick view</button><a id=google>Enter 3D</a><button id=next>Next</button></nav>
+<details><summary>Coverage &amp; sources</summary><p>Atlas snapshot · Nov 26, 2026. This view includes 25,963 public-record points. Dots mark approximate locations, not entrances. The arrows follow address order, not walking directions. Google opens separately at the nearest available panorama and may show another building. Return here to continue. 3D models use approximate street paths, building heights and façades. A street match does not verify the building or entrance. © OpenStreetMap contributors.</p></details></section></main>
+<dialog id=sheet><button style="float:right" onclick="this.parentNode.close()">Close</button><div id=content></div></dialog><script src=brief.js></script><script>
+const el=id=>document.getElementById(id),c=document.querySelector('canvas'),ctx=c.getContext('2d'),q=el('q'),results=el('results');
+let rows=[],streets=new Map(),cx=0,cy=0,s=1,w,h,base,active=null,group=[],idx=0,drag;
+const norm=t=>t.toLowerCase().replace(/[.,]/g,'').replace(/\b(west|north|south|east|avenue|street|road|boulevard|place|drive|lane|court|parkway|terrace)\b/g,a=>({street:'st',avenue:'ave',road:'rd',boulevard:'blvd',place:'pl',drive:'dr',lane:'ln',court:'ct',parkway:'pkwy',terrace:'ter'}[a]||a[0])).replace(/\s+/g,' ').trim();
+let only=false,allRows=[],geom
+function draw(){
+ctx.clearRect(0,0,w,h);
+if(geom&&s>.21){ctx.save();ctx.translate(w/2,h/2);ctx.scale(s,s);ctx.translate(-cx,-cy)
+function path(p){ctx.beginPath();for(let [x,y] of p)ctx.lineTo(x,y)}
+ctx.fillStyle='#244358';for(let [p] of geom[0]){path(p);ctx.fill()}
+ctx.strokeStyle='#456177';ctx.lineWidth=1.3/s;for(let [p] of geom[1]){path(p);ctx.stroke()}
+if(active&&active[7]>=0){path(geom[2][active[7]]);ctx.lineWidth=3/s;ctx.strokeStyle='#57ddcc';ctx.stroke()}ctx.restore()}
+function dot(a,size){let x=(a.x-cx)*s+w/2,y=(a.y-cy)*s+h/2;if(x>=0&&x<=w&&y>=0&&y<=h)ctx.fillRect(x-size/2,y-size/2,size,size)}
+ctx.fillStyle='#78b4ceaa';for(let a of rows)dot(a,Math.min(6,1.65+s*1.6));
+ctx.fillStyle='#5ce1cc';for(let a of rows)if(a[7]>=0)dot(a,Math.min(7,2+s*2));ctx.fillStyle='#f4c773';for(let a of group)dot(a,5);
+if(active){let x=(active.x-cx)*s+w/2,y=(active.y-cy)*s+h/2;ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#ba7729';ctx.stroke()}
+}
+function resize(){w=c.clientWidth;h=c.clientHeight;let d=Math.min(2,devicePixelRatio);c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0);base=Math.min(w/8050,h/7500);s=active?Math.max(s,base):base;draw()}
+new ResizeObserver(resize).observe(c);resize()
+function reset(){active=null;group=[];cx=-260;cy=430;s=base;history.replaceState(null,'',location.pathname);q.value='';results.replaceChildren();el('actions').style.display='none';el('label').textContent='CITYWIDE · PRIVATE PREVIEW';el('name').textContent='Explore by street';el('meta').textContent='Tap a point, search the city or choose a featured stop.';el('caption').textContent=rows.length.toLocaleString('en-US')+(only?' modeled stops':' Atlas points')+' · Mint marks 3D coverage';draw()}
+function choose(a,street=false){
+q.blur();results.replaceChildren();q.value='';active=a;group=streets.get(a.key);idx=group.indexOf(a);cx=a.x;cy=a.y;s=Math.max(1.2,s);
+if(street){let X=group.map(p=>p.x),Y=group.map(p=>p.y);cx=(Math.min(...X)+Math.max(...X))/2;cy=(Math.min(...Y)+Math.max(...Y))/2;s=Math.min(2,(w-65)/(Math.max(...X)-Math.min(...X)+1),(h-45)/(Math.max(...Y)-Math.min(...Y)+1))}
+el('label').textContent=a.street.toUpperCase()+' · '+(idx+1)+' OF '+group.length;
+el('name').textContent=a[0];el('meta').textContent='Block '+a[2]+' · Lot '+a[3]+' · '+a[1];el('caption').textContent='Gold marks the selected street';el('actions').style.display='flex';el('prev').disabled=!idx;el('next').disabled=idx===group.length-1;
+el('meta').textContent=[facts(a),'Block '+a[2]+' · Lot '+a[3]].filter(Boolean).join('  /  ');let link=el('google');link.href='google.html#fly/'+encodeURIComponent(a[1]);link.textContent='View in 3D';history.replaceState(null,'','#'+a[1]);el('caption').textContent=(a[7]>=0?'Mint route · ':'')+'Gold street · © OpenStreetMap contributors';draw()}
+el('prev').onclick=()=>choose(group[idx-1]);el('next').onclick=()=>choose(group[idx+1]);el('all').onclick=reset;
+function zoom(f){s=Math.min(10,Math.max(base,s*f));draw()}
+el('plus').onclick=()=>zoom(1.7);el('minus').onclick=()=>zoom(1/1.7);c.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?.8:1.25)};
+c.onpointerdown=e=>{results.replaceChildren();q.blur();drag=[e.clientX,e.clientY,cx,cy];c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!drag)return;cx=drag[2]-(e.clientX-drag[0])/s;cy=drag[3]-(e.clientY-drag[1])/s;draw()};
+c.onpointercancel=()=>drag=null;c.onpointerup=e=>{if(!drag)return;let tap=Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6;drag=null;if(!tap)return;let rect=c.getBoundingClientRect(),best=25,p;for(let a of rows){let d=Math.hypot((a.x-cx)*s+w/2-e.clientX+rect.left,(a.y-cy)*s+h/2-e.clientY+rect.top);if(d<best){p=a;best=d}}if(p)choose(p)};
+function search(){results.replaceChildren();let t=norm(q.value);if(!t)return;
+function add(label,a,b){let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>choose(a,b);results.append(btn)}
+let matches=[...streets.keys()].filter(k=>k.includes(t)).sort((a,b)=>Number(b===t)-Number(a===t)||Number(b.startsWith(t))-Number(a.startsWith(t))||a.localeCompare(b));
+for(let k of matches.slice(0,5)){let g=streets.get(k);add(g[0].street+' · '+g.length+' properties',g[0],true)}
+let found=rows.filter(a=>a.search.includes(t)||a[6]===t||a[1].toLowerCase()===t).sort((a,b)=>Number(b.search===t)-Number(a.search===t));
+for(let a of found.slice(0,50))add(a[0]+' · '+a[6]+' · Lot '+a[3],a,false);
+if(found.length>50)results.append('Showing 50 of '+found.length+' · Refine your search');if(!results.childNodes.length)results.append('No results · Try another street or number')}
+q.oninput=search;q.onkeydown=e=>{if(e.key==='Enter')results.querySelector('button')?.click();if(e.key==='Escape')results.replaceChildren()};
+fetch('points.json').then(r=>r.json()).then(data=>{rows=data;for(let a of rows){a.x=(a[5]+74.77)*85000;a.y=(40.22-a[4])*111100;a.street=a[0].replace(/^\d[\dA-Za-z.\/-]*\s+/,'');a.key=norm(a.street);a.search=norm(a[0]);if(!streets.has(a.key))streets.set(a.key,[]);streets.get(a.key).push(a)}
+for(let g of streets.values())g.sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true}));allRows=rows;q.disabled=false;let id=location.hash.slice(1);reset();let found=rows.find(a=>a[1]===id);if(found)choose(found)
+el('brief').onclick=()=>{el('content').innerHTML=brief(active);el('sheet').showModal()}
+el('only').onclick=()=>{only=!only;rows=only?allRows.filter(a=>a[7]>=0):allRows;streets.clear();for(let a of rows){if(!streets.has(a.key))streets.set(a.key,[]);streets.get(a.key).push(a)}for(let g of streets.values())g.sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true}));el('only').classList.toggle('selected',only);reset();if(only){cx=0;cy=-150;s=Math.max(base,Math.min(w/2400,h/1950));draw()}}
+el('all').onclick=()=>only?el('only').click():reset()
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>choose(rows.find(a=>a[1]===b.dataset.id)))
+fetch('city.json').then(r=>r.json()).then(data=>{geom=data;draw()})}).catch(()=>{el('caption').textContent='Locations unavailable';el('meta').innerHTML='<a href="city.html">Retry</a>'})
+</script></html>

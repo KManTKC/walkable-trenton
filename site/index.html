@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Live 3D · Walkable Trenton</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#0b2234;color:#f7f9fb;font:15px system-ui,sans-serif}button,input,select,a{font:inherit}button,input,select{min-height:44px;border-radius:12px;padding:9px 13px;border:1px solid #52697c;color:inherit;background:#162f44}button{cursor:pointer;font-weight:650}button:disabled{opacity:.45;cursor:default}a{color:#f3d092}h1,h2,p{margin:0}h1{font:clamp(27px,5vw,42px) Georgia,serif}h2{font:23px Georgia,serif}small{color:#c1d1dd}header{padding:max(12px,env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #30485a}header strong{letter-spacing:.12em;font-size:11px;text-transform:uppercase;display:block;margin-bottom:3px;color:#f3d092}header a{text-decoration:none;font-weight:650}#setup{max-width:680px;margin:24px auto;padding:0 18px 24px}#image{height:clamp(135px,30vh,260px);background:#526174 url('11.jpg') center 45%/cover;border-radius:15px}#setup h2{margin-top:22px}#setup p{color:#c7d6e0;margin:8px 0;line-height:1.5}#setup small{display:block;margin-top:6px}form{display:grid;gap:9px;margin-top:22px}input{width:100%;font-size:16px}button.gold{background:#f5d18b;color:#10273b;border-color:#f5d18b}#setupStatus{min-height:1.5em;overflow-wrap:anywhere}.error{color:#ffd5c7!important}.app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}#live[hidden],#setup[hidden],#detail[hidden],#status[hidden]{display:none!important}#live{flex:1;min-height:0;display:flex;flex-direction:column}#view{position:relative;flex:1;min-height:200px;background:#10273b}#view gmp-map-3d{position:absolute;inset:0;width:100%;height:100%}#toolbar{padding:9px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}#toolbar select{flex:1;min-width:140px;max-width:100%;font-size:14px}#nav{padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}#nav button{padding:8px 10px;font-size:13px}#status{background:#172f42;color:#dde7ed;font-size:12px;line-height:1.4;padding:7px 12px;min-height:31px}#detail{padding:8px 12px;background:#152f43;border-top:1px solid #30485a;display:flex;gap:8px;align-items:center;justify-content:space-between}#detail span{display:block;font-size:12px;color:#d3e0e9;margin-top:3px}#detail a{white-space:nowrap;font-size:13px}footer{padding:6px 12px max(8px,env(safe-area-inset-bottom));color:#c4d2de;font-size:11px;line-height:1.3}#closeLive{border:0;background:transparent;color:#edd096;text-decoration:underline;font-size:13px;padding:6px}#liveTitle{font-size:20px}.row{display:flex;gap:8px;align-items:center}@media(max-height:540px){header{padding:6px 12px}#toolbar,#nav{padding:4px 8px}#detail{display:none}footer{display:none}#view{min-height:100px}}
+
+[hidden]{display:none!important}
+#glass{position:absolute;inset:0 0 40px;z-index:2;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#pad{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:10px;width:116px;height:116px;border-radius:50%;border:1px solid #fff9;background:#071e36a8;display:grid;place-items:center;box-shadow:0 4px 15px #0003}
+#pad:before{content:'▲';position:absolute;top:3px;color:#f5d18b;font-size:12px}
+#knob{width:46px;height:46px;border-radius:50%;background:#f5d18b;box-shadow:0 2px 6px #0005;pointer-events:none}
+#bearing{position:absolute;top:10px;left:14px;background:#0b2234cc;font:600 13px system-ui;padding:7px 11px;border-radius:18px}
+#tools{display:flex;align-items:center;gap:6px;padding:5px 12px 0;font-size:13px}#tools a{margin-left:auto;padding:12px 0}
+#toolbar select{width:0;min-width:84px}#toolbar button,#nav button{padding:6px 9px}#toolbar{gap:5px;padding:7px 9px}#closeLive{font-size:12px}#nav .row{gap:4px}
+.walk #nav .row:first-child{display:none}.walk #nav{position:absolute;right:10px;bottom:54px;z-index:3;padding:0}.walk #nav button{background:#10273bdb}.walk #nav .row{flex-direction:column}
+@media(max-height:540px){.app header{display:none}#status{padding:3px 10px;min-height:22px}#tools{padding:2px 12px}#toolbar{padding:3px 10px}#pad{transform:scale(.83);transform-origin:left bottom}}
+@media(max-width:370px){#toolbar button{padding:5px}#nav button{padding:4px}#toolbar{font-size:13px}}
+#modes,#route{display:flex;align-items:center;gap:4px;padding:0 9px 6px}
+#modes button{font-size:clamp(11px,3.35vw,14px);padding:5px 2px;flex:1;white-space:nowrap}
+#route{justify-content:space-between;background:#142f44;padding:3px 10px;text-align:center;font-size:13px}
+#route button{font-size:22px;line-height:1;min-width:44px;padding:3px}
+#stage{color:#ffda99}#atlas{white-space:nowrap;font-size:12px}
+dialog{border:1px solid #53677a;border-radius:18px;color:white;background:#10273b;width:min(92vw,410px);padding:20px;line-height:1.5}dialog p{margin:13px 0}dialog form{float:right;margin:0 0 9px 8px}dialog::backdrop{background:#02101ba8}dialog a{display:inline-block;margin-right:12px}
+@media(max-height:700px){.app header,footer{display:none}#view{min-height:95px}}
+@media(max-height:500px){#toolbar{width:42%}#modes{position:absolute;top:3px;right:0;width:58%;padding:0 4px}#modes button{font-size:11px}#route,#tools{padding:0 5px}#pad{transform:scale(.68)}.walk #nav{bottom:39px}#bearing{left:auto;right:66px;top:6px}}
+#expand,#near{position:absolute;z-index:4;top:8px;font-size:12px;background:#0b2234e8;padding:6px 10px;border-radius:20px}
+#expand{right:12px}#near{left:50%;transform:translateX(-50%);max-width:calc(100% - 188px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#f5d18b}
+#bearing{top:16px;left:8px;right:auto;pointer-events:none}
+.focus header,.focus #toolbar,.focus #modes,.focus #route,.focus #status,.focus footer,.focus #detail,.focus #tools{display:none}
+#pad{touch-action:none}#view{overscroll-behavior:contain}
+@media(max-width:410px){#near{top:56px;max-width:85%}}
+#pad[data-fast="yes"]{box-shadow:0 0 0 3px #f5d18b,0 0 18px #f5d18b80}
+#pad,#glass{touch-action:none}#tools button{padding:6px 10px}
+#previewStops{color:#f5d18b;margin:5px 0}summary{cursor:pointer;color:#f5d18b;padding:10px 0}input[type=checkbox]{min-height:0;width:auto;accent-color:#f5d18b}
+#photo{margin-left:auto}#photos{padding:0;background:#0b2234;border:none;border-radius:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0}
+#photos[open]{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#photos button,#photos a{font-size:13px;padding:8px 10px;white-space:nowrap;margin:0}
+#photos form{float:none;margin:0}#photos p{color:#c7d6e0;font-size:14px}#photos small{font-size:12px}
+.pbar,#recordLine{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:13px;border-bottom:1px solid #284154}
+#place{text-align:center;color:#f5d18b}#viewer{position:relative;min-height:200px;flex:1}#viewer iframe{position:absolute;width:100%;height:100%;inset:0;border:none}
+#noEmbed{max-width:490px;width:100%;padding:16px 20px;margin:auto;overflow:auto;min-height:154px}
+#photos #outside{display:block;text-align:center;color:#10273b;font-weight:700;background:#f5d18b;border-radius:12px;padding:14px;margin:12px 0}
+#photoFact{font-size:12px}#photos.immersive #photoInfo{display:none}
+@media(max-height:540px){#photoInfo{max-height:100px;overflow:auto}.pbar,#recordLine{padding:2px 8px}}
+</style>
+</head><body>
+<header><div><strong>Trenton Forward Atlas</strong><h1 id="liveTitle">Walkable Trenton</h1></div><a href="city.html" target="_blank" rel="noopener">Directory ↗</a></header>
+<main id="setup">
+<div id="image" role="img" aria-label="New Jersey State House from West State Street"></div>
+<small>State House photo: Niagara, <a href="https://commons.wikimedia.org/wiki/File:New_Jersey_State_House_north_panorama.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small>
+<h2>Explore Trenton</h2>
+<p>Explore in 3D or compare six stops with real street photography.</p>
+<button id="previewStops">Street View · six stops →</button><small>Try the route in Google Maps without a key.</small>
+<form id="start">
+<label for="key"><b>Google Maps Demo Key</b></label>
+<input id="key" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your demo key" required>
+<details><summary>Optional · Street View inside Atlas</summary><p>Use a separate Google Maps Embed API key restricted to this site. The 3D demo key alone does not enable embeds.</p><input aria-label="Maps Embed API key" id="embedInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Maps Embed API key"><label><input type="checkbox" id="autoInput" checked> Open Street View on arrival</label></details>
+<button class="gold" id="load" type="submit">Open Trenton</button>
+</form>
+<p id="setupStatus" role="status">Your key is used only in this browser tab to load Google's Maps SDK. It is not saved by Atlas. Use a demo key without billing enabled.</p>
+<p><a href="https://console.cloud.google.com/google/maps-hosted/tos" target="_blank" rel="noopener noreferrer">Get a free demo key from Google</a> · <a href="https://developers.google.com/maps/documentation/javascript/demo-key" target="_blank" rel="noopener noreferrer">Setup guide</a></p>
+</main>
+<main id="live" hidden>
+<div id="toolbar">
+<select id="location" aria-label="Starting location">
+<option value="city">Entire city</option><option value="state">State House / West State</option><option value="office">226 West State Street</option><option value="club">Former Trenton Club</option><option value="mccc">MCCC / North Broad</option><option value="warren">Warren &amp; State</option><option value="lafayette">Lafayette / War Memorial area</option>
+</select>
+<button id="closeLive">Disconnect</button>
+</div>
+<nav id="modes" aria-label="Camera mode"><button id="overview">Overview</button><button id="fly">Flyover</button><button id="tour">Guided tour</button><button id="street">Free roam</button></nav>
+<div id="route" hidden><button id="prev" aria-label="Previous stop">‹</button><span id="stage"></span><button id="next" aria-label="Next stop">›</button></div>
+<div id="status" role="status">Loading Google 3D imagery…</div>
+<div id="view"><button hidden id="expand">Expand</button><button hidden id="near"></button><div id="glass" hidden><div id="pad" aria-label="Move"><i id="knob"></i></div><span id="bearing"></span></div></div>
+<div id="tools" hidden><button id="reset">Street level</button><button id="above">Above</button><button class="gold" id="photo">Street View</button></div>
+<div id="nav"><div class="row"><button id="left" aria-label="Turn left">↶</button><button id="forward">Forward</button><button id="backward">Back</button><button id="right" aria-label="Turn right">↷</button></div><div class="row"><button id="up">Rise</button><button id="down">Lower</button></div></div>
+<div id="detail" hidden><div><b id="address"></b><span id="fact"></span></div><button id="atlas">Atlas record</button></div>
+<footer>Downtown footprint guides © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Coverage varies. Atlas details refer to the selected start. Street View uses the nearest available panorama.</footer>
+</main>
+<dialog id="photos" aria-label="Street View">
+<div class="pbar"><button id="leave">Back</button><strong id="place"></strong><button id="wide">Expand</button></div>
+<div id="viewer"></div>
+<div id="noEmbed"><h2>Street View</h2><p>Open the nearest panorama in Google Maps. Return here to continue the route.</p><a id="outside" target="_blank" rel="noopener noreferrer">Open Google Maps ↗</a>
+<details><summary>Connect Street View inside Atlas</summary><p>Use a Maps Embed API key restricted to this website and the Maps Embed API. Your demo key is for 3D only. The embed requires billing setup. No settings are changed here.</p>
+<form id="connect"><input required id="entry" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Maps Embed API key" aria-label="Maps Embed API key"><button>Connect for this session</button></form><small id="err" role="status"></small></details></div>
+<div id="photoInfo"><div id="recordLine"><span id="photoFact"></span><button id="photoBrief">Atlas record</button></div>
+<div class="pbar" id="pRoute"><button id="prior">‹ Prev</button><span id="count"></span><button id="after">Next ›</button></div>
+<div class="pbar" id="embedActions"><label><input id="automatic" type="checkbox"> Auto on arrival</label><a id="pano" target="_blank" rel="noopener noreferrer">Maps ↗</a><button id="forget">Remove key</button></div>
+<div class="pbar" id="pReturn"><small>Atlas stays at the entry point as you explore Google photos.</small><button id="returnFly">Fly from start</button></div></div>
+</dialog>
+<dialog id="sheet"><form method="dialog"><button>Close</button></form><div id="content"></div></dialog>
+<script src="motion.js?v=10"></script><script src="brief.js"></script><script src="googlepilot.js?v=12"></script>
+<script src="panorama.js?v=12"></script></body></html>

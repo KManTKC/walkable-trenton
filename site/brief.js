@@ -1,0 +1,7 @@
+function safe(t){let p=document.createElement('span');p.textContent=t;return p.innerHTML}
+const panorama=a=>'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+a[4]+'%2C'+a[5]
+function facts(a){return [a[8],a[9]?'$'+a[9].toLocaleString('en-US')+' assessed':''].filter(Boolean).join(' · ')}
+function brief(a){
+let next=({'NJP-1111370713':'Confirm usable office area and current condition before planning a visit.','NJP-11115037':'Confirm which training programs meet at this campus.','NJP-11111062':'Check current use and redevelopment plans with the city.','NJP-111130024':'Verify current use and access before arranging a tour.'})[a[1]]||(a[8]==='Vacant land'?'Check current site conditions, zoning and setbacks before sketching a project.':'Verify the current use and permitted uses with the city.')
+return '<small>ATLAS &nbsp; / &nbsp; PROPERTY BRIEF</small><h2>'+safe(a[0])+'</h2><p>'+safe(facts(a))+'</p><p>Block '+safe(a[2])+' · Lot '+safe(a[3])+'<br>'+safe(a[1])+'</p><p><b>Next step</b><br>'+next+'</p><a target="_blank" rel="noreferrer" href="https://id-preview--d6d47a77-b234-4790-a829-e07bdf2908b4.lovable.app/properties/'+encodeURIComponent(a[1])+'">Atlas profile ↗</a> <a target="_blank" rel="noreferrer" href="'+panorama(a)+'">Street View ↗</a><p style="font-size:12px">Atlas · Nov 26, 2026 snapshot. Assessment is not a market price. Atlas may require sign-in. Google opens the nearest available panorama, which may face another building.</p>'
+}
