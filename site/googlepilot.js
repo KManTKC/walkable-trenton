@@ -55,20 +55,36 @@ function expand(value){
  $('expand').textContent=value?'Exit':'Expand'
 }
 $('expand').onclick=()=>expand(!expanded);
+function showRow(row,label){
+ $('detail').hidden=!row;if(!row)return;
+ $('address').textContent=row[0];
+ $('fact').textContent=(label?label+' · ':'')+row[8]+' · '+(row[9]?'$'+row[9].toLocaleString('en-US')+' assessed · ':'')+'Atlas snapshot';
+ $('atlas').onclick=()=>{pause();$('content').innerHTML=brief(row);$('sheet').showModal()}
+}
+// V13: pick the parcel the walker is facing (within 60 m, inside a 70° cone), else the nearest within 38 m.
+function facing(){
+ const a=heading*Math.PI/180,fx=Math.sin(a),fy=Math.cos(a);
+ let ahead=null,aheadScore=Infinity,near=null,nearD=38;
+ for(const r of points){
+  const dy=(r[4]-pos.lat)*111100;if(Math.abs(dy)>62)continue;
+  const dx=(r[5]-pos.lng)*85000,d=Math.hypot(dx,dy);if(d>62)continue;
+  if(d<nearD){nearD=d;near=r}
+  if(d<2||d>60)continue;
+  const cos=(dx*fx+dy*fy)/d;if(cos<.82)continue;
+  const score=d*(2-cos);if(score<aheadScore){aheadScore=score;ahead=r}
+ }
+ return ahead?{row:ahead,label:'Facing'}:near?{row:near,label:'Near'}:null
+}
 function nearby(){
  if(!low||viewMode!=='street'||!points.length){$('near').hidden=true;return}
- if(nearAt&&Math.hypot((pos.lat-nearAt.lat)*111100,(pos.lng-nearAt.lng)*85000)<4)return;
- nearAt={...pos};
- let best=38,row;
- for(const a of points){
-  const dy=(a[4]-pos.lat)*111100;if(Math.abs(dy)>best)continue;
-  const d=Math.hypot(dy,(a[5]-pos.lng)*85000);
-  if(d<best){best=d;row=a}
- }
+ if(nearAt&&Math.hypot((pos.lat-nearAt.lat)*111100,(pos.lng-nearAt.lng)*85000)<4&&Math.abs(((heading-nearAt.h)%360+540)%360-180)<12)return;
+ nearAt={...pos,h:heading};
+ const hit=facing(),row=hit?.row;
  $('near').hidden=!row;
  if(row){
-  $('near').textContent='Near '+row[0];
-  $('near').onclick=()=>{pause();$('content').innerHTML=brief(row);$('sheet').showModal()}
+  $('near').textContent=hit.label+' '+row[0];
+  $('near').onclick=()=>{pause();$('content').innerHTML=brief(row);$('sheet').showModal()};
+  showRow(row,hit.label)
  }
 }
 function mode(on){
