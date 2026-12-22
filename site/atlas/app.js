@@ -132,17 +132,33 @@ async function share(r){
 }
 
 // ---------- side lists ----------
+const DOTS='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+const row=(attr,val,label,extra='')=>'<li class="item"><button class="itm" '+attr+'="'+esc(val)+'">'+label+extra+'</button><button class="more3" data-more="'+attr+'" data-val="'+esc(val)+'" aria-label="Options for '+esc(String(label).replace(/<[^>]+>/g,''))+'">'+DOTS+'</button></li>';
 function renderLists(){
  const term=($('sideSearch').value||'').toLowerCase(),okT=t=>!term||String(t).toLowerCase().includes(term);
  const pl=projects.filter(p=>okT(p.name));
- $('projectList').innerHTML=pl.length?pl.map(p=>'<li><button data-pid="'+esc(p.id)+'">'+esc(p.name)+' <span style="color:var(--muted)">· '+p.props.length+'</span></button></li>').join(''):'<li class="empty">'+(term?'No matching projects.':'Group properties, notes and captures.')+'</li>';
- $('projectList').querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>openProject(b.dataset.pid));
+ $('projectList').innerHTML=pl.length?pl.map(p=>row('data-pid',p.id,esc(p.name),' <span class="cnt">· '+p.props.length+'</span>')).join(''):'<li class="empty">'+(term?'No matching projects.':'Group properties, notes and captures.')+'</li>';
  const sl=saved.map(id=>Ask.byId(id)).filter(r=>r&&okT(r[F.addr]));
- $('savedList').innerHTML=sl.length?sl.map(r=>'<li><button data-sid="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</button></li>').join(''):'<li class="empty">Properties you save appear here.</li>';
+ $('savedList').innerHTML=sl.length?sl.map(r=>row('data-sid',r[F.id],esc(r[F.addr]))).join(''):'<li class="empty">'+(term?'No matching saved properties.':'Properties you save appear here.')+'</li>';
  const rl=recent.filter(okT);
- $('recentList').innerHTML=rl.length?rl.map(t=>'<li><button data-rq="'+esc(t)+'">'+esc(t)+'</button></li>').join(''):'<li class="empty">'+(term?'No matching questions.':'Your questions appear here.')+'</li>';
- $('savedList').querySelectorAll('[data-sid]').forEach(b=>b.onclick=()=>{openProfile(Ask.byId(b.dataset.sid));document.body.classList.remove('side-open')});
- $('recentList').querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>run(b.dataset.rq));
+ $('recentList').innerHTML=rl.length?rl.map(t=>row('data-rq',t,esc(t))).join('')+(term?'':'<li><button class="clearall" id="clearRecent">Clear all recent</button></li>'):'<li class="empty">'+(term?'No matching questions.':'Your questions appear here.')+'</li>';
+ $('projectList').querySelectorAll('.itm[data-pid]').forEach(b=>b.onclick=()=>openProject(b.dataset.pid));
+ $('savedList').querySelectorAll('.itm[data-sid]').forEach(b=>b.onclick=()=>{openProfile(Ask.byId(b.dataset.sid));document.body.classList.remove('side-open')});
+ $('recentList').querySelectorAll('.itm[data-rq]').forEach(b=>b.onclick=()=>run(b.dataset.rq));
+ $('clearRecent')?.addEventListener('click',()=>{recent=[];store.set('atlas.recent',recent);renderLists();toast('Recent questions cleared')});
+ document.querySelectorAll('#side .more3').forEach(b=>b.onclick=e=>{e.stopPropagation();itemMenu(b,b.dataset.more,b.dataset.val)});
+}
+const TRASH='M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',PEN='M4 20h4L20 8l-4-4L4 16v4z',PIN='M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z';
+function itemMenu(anchor,kind,val){
+ const del=(title,fn)=>({title,icon:TRASH,run:fn});
+ if(kind==='data-rq')openMenu(anchor,[{title:'Ask again',icon:'M21 12a8 8 0 1 1-2.3-5.6M21 4v5h-5',run:()=>run(val)},del('Delete',()=>{recent=recent.filter(x=>x!==val);store.set('atlas.recent',recent);renderLists();toast('Question deleted')})]);
+ if(kind==='data-sid')openMenu(anchor,[{title:'Open profile',icon:PIN,run:()=>openProfile(Ask.byId(val))},{title:'Add to project',icon:'M3 7h6l2 2h10v11H3z',run:()=>addToProject(Ask.byId(val))},del('Remove from saved',()=>{saved=saved.filter(x=>x!==val);store.set('atlas.saved',saved);renderLists();if(current&&current[F.id]===val)openProfile(current);toast('Removed from saved')})]);
+ if(kind==='data-pid')openMenu(anchor,[{title:'Rename',icon:PEN,run:()=>{openProject(val);setTimeout(()=>{$('pname').focus();$('pname').select()},60)}},del('Delete project',()=>{const p=proj(val);if(!p)return;const backup=JSON.parse(JSON.stringify(p)),at=projects.indexOf(p);projects=projects.filter(x=>x.id!==val);saveProjects();if(openPid===val)show('ask');undoToast('Project deleted',()=>{projects.splice(at,0,backup);saveProjects()})})]);
+}
+function undoToast(text,undo){
+ const e=$('toast');e.innerHTML=esc(text)+' <button id="undoBtn" style="margin-left:10px;border:0;background:transparent;color:#d8a652;font-weight:700;text-decoration:underline">Undo</button>';e.classList.add('on');e.style.pointerEvents='auto';
+ $('undoBtn').onclick=()=>{undo();e.classList.remove('on');e.style.pointerEvents='none'};
+ clearTimeout(toast.t);toast.t=setTimeout(()=>{e.classList.remove('on');e.style.pointerEvents='none'},6000)
 }
 
 // ---------- map ----------
@@ -351,7 +367,7 @@ function openProject(id){
 }
 $('pname').onchange=()=>{const p=proj(openPid);if(p){p.name=$('pname').value.trim()||'Untitled project';saveProjects()}};
 $('pnotes').oninput=()=>{const p=proj(openPid);if(p){p.notes=$('pnotes').value;store.set('atlas.projects',projects)}};
-$('pdelete').onclick=()=>{if(window.confirm&&!confirm('Delete this project?'))return;projects=projects.filter(p=>p.id!==openPid);saveProjects();show('ask')};
+$('pdelete').onclick=()=>{const p=proj(openPid);if(!p)return;const backup=JSON.parse(JSON.stringify(p)),at=projects.indexOf(p);projects=projects.filter(x=>x.id!==openPid);saveProjects();show('ask');undoToast('Project deleted',()=>{projects.splice(at,0,backup);saveProjects()})};
 function fillProjects(sel,withNew){sel.innerHTML=(withNew?'<option value="">+ New project</option>':'<option value="">No project</option>')+projects.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')}
 function addToProject(r){
  fillProjects($('projSel'),true);if(projects.length)$('projSel').value=projects[0].id;
