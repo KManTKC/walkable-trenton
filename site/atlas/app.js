@@ -18,7 +18,7 @@ function show(v){
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
 $('menu').onclick=()=>document.body.classList.add('side-open');$('scrim').onclick=()=>document.body.classList.remove('side-open');
-$('newq').onclick=()=>{$('col').innerHTML='';$('col').append(hello);show('ask');$('q').focus()};
+$('newq').onclick=()=>{ctx.q=null;$('col').innerHTML='';$('col').append(hello);show('ask');$('q').focus()};
 
 
 // ---------- ask ----------
@@ -36,12 +36,15 @@ function run(text){
  show('ask');
  if(!ready){toast('Atlas data is still loading…');return}
  hello.remove();
- const a=scopedAsk(text);if(!a)return;lastAnswer=a;
+ const eff=refine(text),a=scopedAsk(eff);if(!a)return;lastAnswer=a;
+ ctx.q=(a.kind==='props'&&['properties','navigator'].includes(scope)&&!a.address)?eff:(a.kind==='props'?ctx.q:null);
  recent=[text,...recent.filter(x=>x!==text)].slice(0,8);store.set('atlas.recent',recent);renderLists();
  const col=$('col'),qa=document.createElement('div');
- qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div><div class="a">'+answerHTML(a)+'</div>';
+ qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a">'+answerHTML(a,eff)+'</div>';
  col.append(qa);
  qa.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
+ qa.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow));
+ qa.querySelectorAll('[data-brief]').forEach(b=>b.onclick=()=>siteBrief(Ask.byId(b.dataset.brief)));
  qa.querySelector('[data-map]')?.addEventListener('click',()=>{plot(a);show('map')});
  qa.querySelector('[data-walk]')?.addEventListener('click',()=>{plot(a);goWalk(a.rows[0])});
  qa.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{if(b.dataset.scope){scope=b.dataset.scope;setScope()}run(b.dataset.ask)});
@@ -56,9 +59,9 @@ function card(r){
  const right=r[F.ask]?'<strong>'+money(r[F.ask])+'</strong>asking':s?('<strong>'+(s.kind==='estimate'?'~':'')+s.v.toLocaleString('en-US')+' sq ft</strong>'+(s.kind==='estimate'?'estimated':'documented')):r[F.av]?'<strong>'+money(r[F.av])+'</strong>assessed':'';
  return '<button class="res" data-id="'+esc(r[F.id])+'"><b>'+esc(r[F.addr]||'Address not on record')+'</b><span class="num">'+right+'</span><small>'+tags+esc(Ask.typeOf(r))+(r[F.bldg]?' · '+esc(r[F.bldg]):'')+'</small></button>'
 }
-function answerHTML(a){
+function answerHTML(a,eff){
  if(a.kind==='none')return '<p class="lead">'+a.lead+'</p><div class="more">'+SUGGEST.slice(0,3).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>';
- if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div><div class="more"><button data-walk class="primary">See it in 3D</button></div>';
+ if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div><div class="more"><button data-brief="'+esc(a.row[F.id])+'" class="primary">Make a site brief</button><button data-walk>See it in 3D</button></div>';
  if(a.kind==='path')return pathHTML(a);
  if(a.kind==='soon')return '<p class="lead">'+a.lead+'</p><ul class="quality" style="padding-left:18px">'+a.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="more"><button data-ask="'+esc(SUGGEST[0])+'">Try a property question</button></div>';
  if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p><div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more"><button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div><p class="src">Sources: '+esc(a.sources.join(' · '))+'</p>';
@@ -66,8 +69,83 @@ function answerHTML(a){
  const top=a.rows.slice(0,8).map(card).join('');
  return '<p class="lead">'+a.lead+'</p>'+(a.quality?'<p class="quality">'+esc(a.quality)+'</p>':'')+(top?'<div class="results">'+top+'</div>':'')
   +(a.total?'<div class="more"><button data-map class="primary">Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-walk>See them in 3D</button></div>':'')
-  +'<p class="src">Sources: '+esc(a.sources.join(' · '))+'</p>'
+  +followHTML(a,eff)+'<p class="src">Sources: '+esc(a.sources.join(' · '))+'</p>'
 }
+
+// ---------- follow-ups: a new question can build on the last one ----------
+const ctx={q:null};
+const TYPEWORDS=/\b(vacant|empty lots?|undeveloped|land|lots?|offices?|retail|stores?|shops?|storefronts?|commercial|industrial|warehouses?|manufactur\w*|apartments?|multi-?family|housing|mixed[- ]use|homes?|houses?|residential|church(es)?|schools?|public)\b/gi;
+function refine(text){
+ if(!ctx.q||!['properties','navigator'].includes(scope))return text;
+ const t=text.trim().toLowerCase(),fu=Ask.understand(text);
+ const lead=/^(only|just|and|but|with|without|also|now|what about|how about|show|then|bigger|larger|smaller|cheaper|older|newer|sort(ed)?|over|under|near|on|in|not|exclude|outside|instead|same|those|these|which)\b/.test(t);
+ const short=t.split(/\s+/).length<=6;
+ if(fu.address||/^(what|where|how many|show me all|find)\b/.test(t)&&!lead)return text;
+ if(fu.typeLabel&&!lead)return text;
+ if(!(lead||(short&&(fu.any||fu.sort)))&&!/^(bigger|larger|cheaper|older|newer)( ones)?$/.test(t))return text;
+ let base=ctx.q;
+ if(fu.typeLabel)base=base.replace(TYPEWORDS,' ');
+ if(fu.street||/\binstead\b/.test(t))base=base.replace(/\b(on|along|off)\s+[a-z0-9.' ]+?(?=\s+(with|over|under|that|which|in|and|for|built|before|after|assessed|near|owned|listed|available)\b|$)/i,' ');
+ if(fu.near)base=base.replace(/\bnear\s+(the\s+)?[a-z ]+?(?=\s+(with|over|under|in|and|on|that)\b|$)/i,' ');
+ if(fu.min)base=base.replace(/\b(over|more than|at least|above|bigger than|larger than)\s*\$?[\d,.]+\s*k?\s*(sq\.?\s*ft|square feet|sf)\b/i,' ');
+ if(fu.max)base=base.replace(/\b(under|less than|below|smaller than)\s*\$?[\d,.]+\s*k?\s*(sq\.?\s*ft|square feet|sf)\b/i,' ');
+ if(fu.sort)base=base.replace(/\b(largest|biggest|cheapest|oldest|newest|most valuable)\b/i,' ');
+ let add=text.replace(/^(only|just|and|but|also|now|then|what about|how about|show( me)?|which( ones)?( are)?|those|these)\s+/i,'').replace(/\binstead\b/i,'').trim();
+ add=add.replace(/^(bigger|larger)( ones)?$/i,'largest').replace(/^(cheaper)( ones)?$/i,'cheapest').replace(/^(older)( ones)?$/i,'oldest').replace(/^(newer)( ones)?$/i,'newest');
+ if(/^(city[- ]owned|for sale|in the enterprise zone|in the uez)$/i.test(add))add=add.replace(/^in the uez$/i,'in the enterprise zone');
+ return (add+' '+base).replace(/\s+/g,' ').trim()
+}
+function followHTML(a,eff){
+ if(a.kind!=='props'||!a.total||!eff||!['properties','navigator'].includes(scope))return '';
+ const f=Ask.understand(eff),c=[];
+ if(!f.city)c.push(['Only City-owned','only city-owned']);
+ if(!f.uez)c.push(['Only in the Enterprise Zone','only in the enterprise zone']);
+ if(!f.listed&&a.rows.some(r=>Ask.has(r,BIT.listed)))c.push(['Only for sale','only for sale']);
+ if(!f.min&&!f.vacant)c.push(['Over 5,000 sq ft','over 5000 sq ft']);
+ if(f.sort!=='size'&&!f.vacant)c.push(['Largest first','largest']);
+ if(f.sort!=='low')c.push(['Lowest assessed first','cheapest']);
+ const top=a.rows[0];
+ return '<div class="follow"><span>Keep going</span>'+c.slice(0,4).map(([l,q])=>'<button data-follow="'+esc(q)+'">'+esc(l)+'</button>').join('')
+  +(top?'<button data-brief="'+esc(top[F.id])+'">Site brief: '+esc(top[F.addr])+'</button>':'')+'</div>'
+}
+
+// ---------- site brief: a one-page document filled from Atlas records ----------
+function progsFor(r){
+ const t=Ask.typeOf(r),ids=[];
+ if(Ask.has(r,BIT.uez))ids.push('uez');
+ if(Ask.has(r,BIT.hist))ids.push('hprp');
+ if(Ask.isVacant(r))ids.push('aspire');
+ if(/Commercial|Office|Retail|Mixed|Industrial|Automotive/.test(t)){ids.push('msasg');if(!Ask.isVacant(r))ids.push('cpace')}
+ if(/Apartment|Multifamily|Residential/.test(t))ids.push('ahsi');
+ if(!ids.length)ids.push('aspire');
+ return [...new Set(ids)].map(P).filter(Boolean).slice(0,4)
+}
+function siteBrief(r){
+ if(!r)return;
+ const s=Ask.size(r),tax=Ask.tax(r),type=Ask.typeOf(r),today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+ const owner=Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(type)?'Public owner':'Private owner (name not shown)';
+ const inc=[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)?'Historic district':'',Ask.has(r,BIT.flood)?'Flood zone':''].filter(Boolean);
+ const sizeTxt=r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft (documented, '+Ask_srcName(r[F.src])+')':(r[F.lo]&&r[F.hi])?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft (Atlas estimate)':'Not on record';
+ const bldg=r[F.bldg]&&r[F.bldg]!=='No building on record'?r[F.bldg].toLowerCase():'';
+ const summary=(Ask.isVacant(r)?'A '+(r[F.bldg]==='No building on record'?'parcel with no building on record':'vacant parcel'):'A '+(bldg?bldg+' ':'')+type.toLowerCase()+' building'+(r[F.sqft]?' of '+r[F.sqft].toLocaleString('en-US')+' sq ft':(r[F.lo]&&r[F.hi])?' of an estimated '+r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft':''))
+  +', assessed at '+money(r[F.av])+(inc.length?', in the '+inc.join(' and the ').replace('Urban Enterprise Zone','Urban Enterprise Zone'):'')+'. '+(Ask.has(r,BIT.city)?'Owned by the City of Trenton.':owner==='Public owner'?'Publicly owned.':'Privately owned.')+(r[F.ask]?' Listed for sale at '+money(r[F.ask])+'.':'');
+ const rowsT=[['Property type',type],['Building',r[F.bldg]||'Not described in the tax list'],['Year built',r[F.year]?'About '+r[F.year]:'Not on record'],['Building size',sizeTxt],['Block and lot',(r[F.block]||'—')+' · '+(r[F.lot]||'—')],['Assessed value',money(r[F.av])+(r[F.land]!=null?' (land '+money(r[F.land])+', building '+money(r[F.impr])+')':'')],['Estimated annual tax',tax?money(tax)+' at the 2025 Trenton rate of 5.890':Ask.exempt(r)?'Tax-exempt class':'—'],['Ownership',owner],['Location incentives',inc.length?inc.join(', '):'None found (checked UEZ, historic districts, flood zones)'],...(r[F.ask]?[['Asking price',money(r[F.ask])+' (reported listing)']]:[])];
+ const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
+ $('briefDoc').innerHTML='<header class="bh"><img src="logo.png" alt="" width="44" height="44"><div><b>Site brief</b><small>Prepared '+esc(today)+' with Trenton Forward Atlas</small></div></header>'
+  +'<h1>'+esc(r[F.addr]||'Address not on record')+'</h1><p class="bsum">'+esc(summary)+'</p>'
+  +'<table class="bt">'+rowsT.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</table>'
+  +'<h2>Programs that may fit</h2><ul class="bl">'+progsFor(r).map(p=>'<li><b>'+esc(p.n)+'</b> · '+esc(p.by)+' · '+esc(p.ty)+'. '+esc(p.t)+(p.u?' <a href="'+esc(p.u)+'">Source</a>':'')+'</li>').join('')+'</ul>'
+  +'<h2>What to check next</h2><ul class="bl">'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+  +'<h2>Sources</h2><ul class="bl small">'+sources(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'<li>Street View: <a href="'+sv+'">open the nearest panorama</a></li></ul>'
+  +'<p class="disc">Atlas ID '+esc(r[F.id])+'. Estimates are ranges, not measurements. Assessed value is not market value. Owner names are not shown. Confirm details with official sources before making decisions.</p>';
+ $('briefView').hidden=false;$('briefView').scrollTop=0;current=r;
+ $('bPrint').onclick=()=>{try{window.print()}catch(e){toast('Use your browser’s Share or Print menu to save as PDF.')}};
+ $('bShare').onclick=()=>share(r);
+ $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('briefDoc').innerText);toast('Brief copied as text')}catch(e){toast('Copy is not available here.')}};
+ $('bProj').onclick=()=>addToProject(r);
+}
+$('bClose').onclick=()=>{$('briefView').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('briefView').hidden)$('briefView').hidden=true});
 
 // ---------- profile ----------
 function fact(label,value,note,cls=''){return '<div class="fact '+cls+'"><span>'+label+'</span><b>'+value+'</b>'+(note?'<small>'+note+'</small>':'')+'</div>'}
@@ -82,7 +160,7 @@ function openProfile(r){
  $('pcrumb').textContent=type;
  $('pbody').innerHTML='<div class="eyebrow">'+esc(type)+(Ask.has(r,BIT.listed)?' · FOR SALE':'')+'</div><h2>'+esc(r[F.addr]||'Address not on record')+'</h2>'
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(r[F.year]?' · built about '+r[F.year]:'')+'</p>'
-  +'<div class="actions"><button class="primary" id="pWalk">Walk here in 3D</button><button id="pSave" aria-pressed="'+isSaved+'">'+(isSaved?'Saved':'Save')+'</button><button id="pProj">Add to project</button><button id="pCap">Capture</button><button id="pShare">Share</button><a href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a></div>'
+  +'<div class="actions"><button class="primary" id="pBrief">Site brief</button><button id="pWalk">Walk here in 3D</button><button id="pSave" aria-pressed="'+isSaved+'">'+(isSaved?'Saved':'Save')+'</button><button id="pProj">Add to project</button><button id="pCap">Capture</button><button id="pShare">Share</button><a href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a></div>'
   +'<div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas','wide'):'')
   +fact('Building size',sizeVal,sizeNote,'wide')
@@ -95,7 +173,7 @@ function openProfile(r){
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +'<div class="psec"><h3>Sources</h3><ul>'+sources(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +'<div class="member"><b>Members see more.</b> Request an introduction, see verified contacts and documents, and share projects with your team. These connect when this moves into Atlas.</div>';
- $('pWalk').onclick=()=>goWalk(r);
+ $('pWalk').onclick=()=>goWalk(r);$('pBrief').onclick=()=>siteBrief(r);
  $('pSave').onclick=()=>{const id=r[F.id];saved=saved.includes(id)?saved.filter(x=>x!==id):[id,...saved].slice(0,50);store.set('atlas.saved',saved);renderLists();openProfile(r);toast(saved.includes(id)?'Saved':'Removed from saved')};
  $('pShare').onclick=()=>share(r);$('pProj').onclick=()=>addToProject(r);$('pCap').onclick=()=>openCapture(r);
  $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');

@@ -66,7 +66,7 @@ const Ask=(()=>{
   if(m){if(/before|prior/.test(m[1])){f.yearMax=+m[2];f.quals.push('built before '+m[2])}else{f.yearMin=+m[2];f.quals.push('built after '+m[2])}}
   m=t.match(/\b(086\d\d)\b/);if(m){f.zip=m[1];f.quals.push('in '+m[1])}
   for(const [name,[la,ln,r]] of Object.entries(LAND))if(t.includes(name)){f.near={lat:la,lng:ln,r,name};f.quals.push('near the '+name.replace(/^(mccc|downtown|waterfront)$/,w=>({mccc:'MCCC campus',downtown:'downtown core',waterfront:'waterfront'})[w]));break}
-  m=t.match(/\b(?:on|along|off)\s+((?:[nsew]\.?\s+)?[a-z][a-z.' ]*?)(?:\s+(?:st|street|ave|avenue|blvd|boulevard|rd|road|pl|place|dr|drive|ln|lane|way))?(?=\s+(?:with|over|under|that|which|in|and|for|built|before|after|assessed|near|owned|listed|available|zoned|or)\b|\s*[?.,!]|\s*$)/);
+  m=t.match(/\b(?:on|along|off)\s+((?:[nsew]\.?\s+)?[a-z][a-z.' ]*?)(?:\s+(?:st|street|ave|avenue|blvd|boulevard|rd|road|pl|place|dr|drive|ln|lane|way))?(?=\s+(?:with|over|under|that|which|in|and|for|built|before|after|assessed|near|owned|listed|available|zoned|or|largest|biggest|cheapest|oldest|newest|sorted|only|city|vacant|commercial|retail|office|industrial)\b|\s*[?.,!]|\s*$)/);
   if(m&&!f.address){const s=norm(m[1]).replace(/\b(the|a)\b/g,'').trim();if(s&&!/^(sale|lease|the market|market)$/.test(s)){f.street=s;f.quals.push('on '+titleStreet(m[0].replace(/^\s*(on|along|off)\s+/,'')))}}
   if(/\b(largest|biggest|most space)\b/.test(t))f.sort='size';
   else if(/\b(cheapest|least expensive|lowest (?:value|assessment))\b/.test(t))f.sort='low';
@@ -160,5 +160,5 @@ const Ask=(()=>{
  }
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
- return {load,ask,byId,isVacant,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ return {load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();
