@@ -10,6 +10,7 @@ Keys are never committed. Live Street View inside the app needs a Maps Embed (la
 
 ## Layout
 - `site/` — the app that is served. `index.html` + `googlepilot.js` (3D navigation), `panorama.js` (Street View), `brief.js` (Atlas brief), `motion.js` (building collision), `points.json` (Atlas snapshot, 25,963 parcels, Nov 26 2026, no owner names), `city.json` (downtown OpenStreetMap footprints, ODbL), `parcels.js` (parcel outlines from NJ's public NJGIN service, loaded in tiles, matched to Atlas by parcel number), `owners.json` (Atlas City-ownership flags, ids only), `config.js` (Google key).
+- `site/footprints.js` — OpenStreetMap building footprints (ODbL) from the public Overpass API, tiled near the walker, for citywide walking collision.
 - `functions/api/parcels.js` — Cloudflare Pages Function: same-origin fallback to NJGIN if the browser can't call it directly.
 - `site/legacy/` — earlier artificial-city experiments, kept for reference, not loaded by the app.
 - `docs/` — V12 handoff notes, baseline checklist, V13 plan.

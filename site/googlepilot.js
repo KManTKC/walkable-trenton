@@ -78,7 +78,7 @@ function highlight(parcel){
 // Walk mode: trace forward along the heading and take the first parcel that isn't the one underfoot.
 function aimed(bearing=heading){
  if(!Parcels.ready())return null;
- Parcels.ensure(pos.lat,pos.lng);
+ Parcels.ensure(pos.lat,pos.lng);Footprints.ensure(pos.lat,pos.lng);
  const a=bearing*Math.PI/180,here=Parcels.at(pos.lat,pos.lng);
  for(let d=3;d<=60;d+=2){
   const lat=pos.lat+Math.cos(a)*d/111100,lng=pos.lng+Math.sin(a)*d/85000,p=Parcels.at(lat,lng);
@@ -192,7 +192,7 @@ function ground(ms=650){
 }
 function walk(lat,lng,h,free=false){
  if(!ready)return;
- exitWalk();clearTimeout(timer);custom=free;pos={lat,lng};heading=h;const guided=viewMode==='tour';tilt=guided?62:88;height=guided?22:6;
+ exitWalk();clearTimeout(timer);custom=free;pos={lat,lng};Footprints.ensure(lat,lng);Parcels.ensure(lat,lng);heading=h;const guided=viewMode==='tour';tilt=guided?62:88;height=guided?22:6;
  if(guided){
   const s=sites[$('location').value];
   if(s?.id)heading=(Math.atan2((s.lng-lng)*85000,(s.lat-lat)*111100)*180/Math.PI+360)%360;
@@ -340,7 +340,9 @@ function tick(t){
  else {step.x+=dx;step.z+=dz}
  // Citywide: don't walk into built lots (any parcel with an Atlas record that isn't vacant land); slide along their edge.
  if(height<12){
-  const toLL=(x,z)=>[40.22-z/111100,x/85000-74.77],from=Parcels.at(...toLL(u,v)),bad=(x,z)=>builtLot(...toLL(x,z),from);
+  const toLL=(x,z)=>[40.22-z/111100,x/85000-74.77],here=toLL(u,v),from=Parcels.at(...here),inBldg=Footprints.hit(...here,.3),nearWall=Footprints.hit(...here,1.2);
+  // Prefer real building footprints; if they haven't loaded for this spot, fall back to built-lot parcels. Never trap someone already inside.
+  const bad=(x,z)=>{const q=toLL(x,z),f=Footprints.hit(...q,nearWall?.3:1.2);if(f!==undefined)return inBldg?false:f;return builtLot(...q,from)};
   if(bad(step.x,step.z)){if(!bad(step.x,v))step.z=v;else if(!bad(u,step.z))step.x=u;else{step.x=u;step.z=v}}
  }
  pos.lat=40.22-step.z/111100;pos.lng=step.x/85000-74.77;
