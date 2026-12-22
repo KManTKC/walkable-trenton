@@ -18,3 +18,8 @@ Run on iPad Safari and desktop Chrome before each release.
 12. Fly/Overview: tapping a building outlines its parcel in gold and shows "Selected <address>"; the Atlas brief opens inside the app with "Walk here"; tapping a street still starts walking.
 13. Walk/free roam: the card and "Facing" label follow the building straight ahead (outline highlighted) and change as you turn; falls back to "Near" if parcel shapes can't load.
 14. City-owned parcels read "City-owned property"; the brief has no link into the signed-in Atlas app.
+15. Wording: modes read Overview, Fly, Tour, Walk; no key screen, Disconnect or developer fine print when a key is configured; credits line kept.
+16. Presenter: Present (or opening #present) hides everything but the 3D view, the stop name with large ‹ ›, and the property card; arrow keys/space move between stops; Exit presenter restores the full view.
+17. Layers: City-owned (blue) and Vacant (coral) outline matching parcels within ~450 m from above, ~250 m while walking; the status line says how many.
+18. Share: shares or copies a link that reopens on the selected property (#NJP-… from above, #walk/NJP-… while walking).
+19. Street View: with streetView:false it opens Google Maps (unchanged); with streetView:true and a billing key it opens inside the app, and Back to 3D lands where the photo walk ended; no photos within 60 m says so.

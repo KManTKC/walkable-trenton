@@ -33,7 +33,7 @@ $('start').addEventListener('submit',async e=>{
   const {Map3DElement,AltitudeMode,Polygon3DElement}=await google.maps.importLibrary("maps3d"); groundMode=AltitudeMode?.RELATIVE_TO_GROUND||groundMode;Shape3D=Polygon3DElement||null;
   map=new Map3DElement({center:{lat:sites.city.lat,lng:sites.city.lng,altitude:25},range:sites.city.range,heading:sites.city.heading,tilt:52,mode:'SATELLITE',description:'Photorealistic 3D imagery of Trenton'});
   map.addEventListener('gmp-error',()=>mapError('Google could not initialize this 3D map. Check key eligibility, daily quota and browser compatibility.'));
-  map.addEventListener('gmp-steadychange', ev=>{if(ev.isSteady&&ready&&!low){clearTimeout(timer);airHint();}});
+  map.addEventListener('gmp-steadychange', ev=>{if(ev.isSteady&&ready&&!low){clearTimeout(timer);airHint();const c=map.center;if(c)refreshLayers(c.lat,c.lng)}});
   $('setup').hidden=true;$('live').hidden=false;document.body.classList.add('app');$('view').append(map);ready=true;
   timer=setTimeout(()=>say('Still loading? Try Fly or disconnect and check the demo quota. Imagery coverage may be incomplete.'),25000);
   takeEmbedKey();initWalk();
@@ -42,7 +42,7 @@ $('start').addEventListener('submit',async e=>{
 });
 function detail(){
  if(!$('location').value)return;$('walkHere').hidden=true;$('atlas').hidden=false;let s=sites[$('location').value],row=points.find(p=>p[1]===s.id);$('detail').hidden=!row;
- if(row){$('address').textContent=row[0];$('fact').textContent=Parcels.kind(row)+' · '+(row[9]?'$'+row[9].toLocaleString('en-US')+' assessed · ':'')+'Atlas snapshot';$('atlas').onclick=()=>{pause();openBrief(row)};}
+ if(row){lastRow=row;$('address').textContent=row[0];$('fact').textContent=Parcels.kind(row)+' · '+(row[9]?'$'+row[9].toLocaleString('en-US')+' assessed · ':'')+'Atlas snapshot';$('atlas').onclick=()=>{pause();openBrief(row)};}
 }
 const starts={state:[40.220985,-74.769757,291],office:[40.222119,-74.773992,290],club:[40.227056,-74.779693,123],mccc:[40.221542,-74.764289,177],warren:[40.220299,-74.765894,187],lafayette:[40.218597,-74.766685,287]};
 let pos,heading,tilt,height,stick,look,keys={},x=0,y=0,velocity=0,frame,last,settle,walkId=0,dist=0,custom=false;
@@ -56,7 +56,7 @@ function expand(value){
 }
 $('expand').onclick=()=>expand(!expanded);
 function showRow(row,label){
- $('detail').hidden=!row;if(!row)return;$('atlas').hidden=false;
+ $('detail').hidden=!row;if(!row)return;lastRow=row;$('atlas').hidden=false;
  $('address').textContent=row[0];
  $('fact').textContent=(label?label+' · ':'')+Parcels.kind(row)+' · '+(row[9]?'$'+row[9].toLocaleString('en-US')+' assessed · ':'')+'Atlas snapshot';
  $('atlas').onclick=()=>{pause();openBrief(row)}
@@ -129,7 +129,7 @@ function nearby(){
  if(!low||viewMode!=='street'||!points.length){$('near').hidden=true;return}
  if(pinned)return;
  if(nearAt&&Math.hypot((pos.lat-nearAt.lat)*111100,(pos.lng-nearAt.lng)*85000)<4&&Math.abs(((heading-nearAt.h)%360+540)%360-180)<12)return;
- nearAt={...pos,h:heading};
+ nearAt={...pos,h:heading};if(!layerAt||Math.hypot((pos.lat-layerAt.lat)*111100,(pos.lng-layerAt.lng)*85000)>60)refreshLayers(pos.lat,pos.lng);
  const hit=facing(),row=hit?.row;highlight(hit?.parcel||null);
  $('near').hidden=!row;
  if(row){
@@ -188,7 +188,7 @@ function walk(lat,lng,h,free=false){
 const route=['mccc','warren','lafayette','state','office','club'];
 const captions=['MCCC · North Broad','Warren & State','Lafayette Street','State House','226 West State','Former Trenton Club'];
 const [modeHash,idHash]=(location.hash||'').slice(1).split('/');
-const initial=modeHash.startsWith('NJP-')?'fly':modeHash,recordId=modeHash.startsWith('NJP-')?modeHash:idHash;
+const initial=modeHash==='present'?'tour':modeHash.startsWith('NJP-')?'fly':modeHash,recordId=modeHash.startsWith('NJP-')?modeHash:idHash;
 let viewMode='overview',stop=0,focusPoint=null,interacted=false;
 function renderMode(){
  for(const id of ['overview','fly','tour','street']){
@@ -262,6 +262,7 @@ function linkedStart(){
  change(key==='parcel'?'fly':initial==='walk'?'street':initial==='tour'?'tour':'fly',anchor(key))
 }
 function initWalk(){
+ if(modeHash==='present'||presenting)present(true,false);
  fetch('city.json').then(r=>r.json()).then(([buildings])=>{guards=world(buildings,[],[],2.2,false)}).catch(()=>{guards=null});
 
  const opt=document.createElement('option');opt.value='';opt.textContent='Dropped point';opt.disabled=true;$('location').append(opt);
@@ -276,7 +277,7 @@ function initWalk(){
  });
  $('location').value='city';renderMode();
  if(recordId){say('Finding Atlas property…');return}
- if(initial==='tour'){change('tour');return}
+ if(initial==='tour'||presenting){change('tour');return}
  if(initial==='walk'||initial==='fly'){
   $('location').value='state';change(initial==='walk'?'street':'fly',anchor('state'));return
  }
@@ -330,7 +331,7 @@ glass.onpointermove=e=>{
 };
 glass.onpointerup=glass.onpointercancel=glass.onlostpointercapture=e=>{if(look?.id===e.pointerId){look=null;if(e.type==='pointerup'&&tapAt&&Math.hypot(e.clientX-tapAt.x,e.clientY-tapAt.y)<8&&performance.now()-tapAt.t<350)tapSelect(e.clientX);tapAt=null;wake()}};
 window.onblur=document.onvisibilitychange=pause;
-window.onkeydown=e=>{let k=e.key.toLowerCase();if(k==='escape'&&expanded)expand(false);if(!$('photos').open&&!$('sheet').open&&low&&viewMode==='street'&&['w','a','s','d','arrowleft','arrowright'].includes(k)&&e.target.tagName!=='SELECT'){e.preventDefault();keys[k]=1;wake()}};
+window.onkeydown=e=>{let k=e.key.toLowerCase();if(presenting&&!$('sheet').open&&!$('photos').open){if(['arrowright',' ','pagedown'].includes(k)){e.preventDefault();visit(stop+1);return}if(['arrowleft','pageup'].includes(k)){e.preventDefault();visit(stop-1);return}}if(k==='escape'&&expanded)expand(false);if(!$('photos').open&&!$('sheet').open&&low&&viewMode==='street'&&['w','a','s','d','arrowleft','arrowright'].includes(k)&&e.target.tagName!=='SELECT'){e.preventDefault();keys[k]=1;wake()}};
 window.onkeyup=e=>delete keys[e.key.toLowerCase()];
 $('reset').onclick=()=>{if(low&&!moving){height=1.8;tilt=88;autoArrival=!!embedKey&&automatic;ground(240)}};
 $('above').onclick=()=>{if(low&&!moving){height=22;tilt=62;ground(230)}};
@@ -346,3 +347,43 @@ for(const [id,[step,turn,rise]] of Object.entries({left:[0,-15,0],right:[0,15,0]
 $('closeLive').onclick=()=>location.reload();
 // Connect automatically when the prototype has a configured key; the paste field stays as a fallback.
 if(window.WT_CONFIG?.mapsKey&&$('start')){$('key').value=window.WT_CONFIG.mapsKey;$('start').requestSubmit()}
+
+// ---- V13: presenter mode, map layers, share ----
+let lastRow=null,presenting=false,wakeLock=null,layerAt=null,layerShapes=[];
+const layers={city:false,vacant:false};
+function present(on,start=true){
+ presenting=on;document.body.classList.toggle('present',on);
+ if(on){if(start&&ready)change('tour');try{navigator.wakeLock?.request('screen').then(l=>wakeLock=l).catch(()=>{})}catch(e){}}
+ else{try{wakeLock?.release()}catch(e){}wakeLock=null}
+}
+$('present').onclick=()=>present(true);$('exitPresent').onclick=()=>present(false);
+async function refreshLayers(lat,lng){
+ for(const m of layerShapes)m.remove();layerShapes=[];layerAt=null;
+ if(!Shape3D||!map||(!layers.city&&!layers.vacant))return;
+ layerAt={lat,lng};await Parcels.ensure(lat,lng);
+ if(!layerAt||layerAt.lat!==lat||layerAt.lng!==lng)return;
+ let n=0;
+ for(const p of Parcels.near(lat,lng,low?250:450)){
+  const rows=Parcels.rows(p);if(!rows.length)continue;
+  const city=layers.city&&rows.some(r=>Parcels.cityOwned(r[1])),vacant=layers.vacant&&rows.some(r=>r[8]==='Vacant land');
+  if(!city&&!vacant)continue;
+  try{
+   const ring=p.polys.reduce((a,q)=>q[0].length>a.length?q[0]:a,[]);
+   const m=new Shape3D({altitudeMode:'CLAMP_TO_GROUND',fillColor:city?'rgba(58,160,255,0.30)':'rgba(255,107,80,0.30)',strokeColor:city?'#5aa9ff':'#ff8a70',strokeWidth:low?2:4,drawsOccludedSegments:!low});
+   m.outerCoordinates=ring.map(([x,y])=>({lat:y,lng:x}));map.append(m);layerShapes.push(m)
+  }catch(e){}
+  if(++n>=120)break
+ }
+ say((layers.city?'City-owned ':'')+(layers.city&&layers.vacant?'and ':'')+(layers.vacant?'vacant ':'')+'parcels shown nearby: '+n+'.')
+}
+function layerToggle(name,id){
+ layers[name]=!layers[name];$(id).setAttribute('aria-pressed',String(layers[name]));
+ const c=low?pos:map?.center;if(c)refreshLayers(c.lat,c.lng)
+}
+$('layerCity').onclick=()=>layerToggle('city','layerCity');$('layerVacant').onclick=()=>layerToggle('vacant','layerVacant');
+$('share').onclick=async()=>{
+ const base=location.origin+location.pathname,url=lastRow?base+'#'+(low?'walk/':'')+lastRow[1]:base,title=lastRow?lastRow[0]+' · Walkable Trenton':'Walkable Trenton';
+ try{if(navigator.share){await navigator.share({title,url});return}}catch(e){if(e?.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);say('Link copied: '+url)}catch(e){say('Share this link: '+url)}
+};
+if(!window.WT_CONFIG?.mapsKey)$('closeLive').hidden=false;

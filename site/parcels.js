@@ -41,5 +41,12 @@ const Parcels=(()=>{
  const rows=p=>p?byPin.get(p.pin)||[]:[];
  function kind(r){const c=city.has(r[1]);return r[8]==='Public property'&&c?'City-owned property':c?r[8]+' · City-owned':r[8]}
  const ready=()=>failures<6;
- return {index,ensure,at,rows,kind,ready,cityOwned:id=>city.has(id)}
+ // parcels already loaded near a point, nearest first (for map layers)
+ function near(lat,lng,r){
+  const [i,j]=tile(lat,lng),out=[];
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const p of cache.get(key(i+a,j+b))||[]){
+   const d=Math.hypot(((p.box[1]+p.box[3])/2-lat)*111100,((p.box[0]+p.box[2])/2-lng)*85000);if(d<=r)out.push([d,p])}
+  return out.sort((x,y)=>x[0]-y[0]).map(x=>x[1])
+ }
+ return {index,ensure,at,rows,kind,ready,near,cityOwned:id=>city.has(id)}
 })();

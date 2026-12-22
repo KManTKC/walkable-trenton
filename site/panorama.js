@@ -1,5 +1,5 @@
 'use strict';
-let embedKey='',automatic=false,autoArrival=false,photoPoint,photoIndex=-1,photoRow,photoSerial=0;
+let embedKey=window.WT_CONFIG?.embedKey||'',automatic=!!(window.WT_CONFIG?.embedKey),jsPano=!!window.WT_CONFIG?.streetView,panoMoved=false,autoArrival=false,photoPoint,photoIndex=-1,photoRow,photoSerial=0;
 const photos=$('photos');
 function takeEmbedKey(){
  const key=$('embedInput').value.trim();$('embedInput').value='';
@@ -39,14 +39,16 @@ function showPhoto(){
  $('pRoute').hidden=photoIndex<0;
  $('pReturn').hidden=!ready;
  $('outside').href=$('pano').href=photoURL(photoPoint,false);
- $('noEmbed').hidden=!!embedKey;
- $('viewer').hidden=$('embedActions').hidden=$('wide').hidden=!embedKey;
+ const inside=jsPano||!!embedKey;panoMoved=false;
+ $('noEmbed').hidden=inside;
+ $('viewer').hidden=$('wide').hidden=!inside;$('embedActions').hidden=!embedKey||jsPano;$('returnNote').hidden=!jsPano;
  $('automatic').checked=automatic;
  $('automatic').parentElement.hidden=!ready;
  $('leave').textContent=ready?'Back to 3D':'Close';
  $('err').textContent='';$('entry').value='';
  fillPhotoFact();
  if(!points.length&&!ready)fetch('points.json').then(r=>r.json()).then(data=>{if(serial===photoSerial&&photos.open){points=data;Parcels.index(points);fillPhotoFact()}}).catch(()=>{});
+ if(jsPano){openJsPano(serial);return}
  if(embedKey){
   const frame=document.createElement('iframe');
   frame.title='Google Street View · '+$('place').textContent;
@@ -75,8 +77,25 @@ $('previewStops').onclick=()=>{if($('embedInput').checkValidity())takeEmbedKey()
 $('photo').onclick=()=>openPhotos();
 $('prior').onclick=()=>advance(-1);$('after').onclick=()=>advance(1);
 $('leave').onclick=()=>photos.close();
-$('returnFly').onclick=()=>{photos.close();change('fly',photoPoint)};
-photos.onclose=()=>{++photoSerial;immersive(false);$('viewer').replaceChildren();$('entry').value='';pause()};
+$('returnFly').onclick=()=>{panoMoved=false;photos.close();change('fly',photoPoint)};
+photos.onclose=()=>{++photoSerial;immersive(false);$('viewer').replaceChildren();$('entry').value='';pause();
+ // Back to 3D at the spot the Street View walk ended (interactive Street View only).
+ if(jsPano&&panoMoved&&ready&&low){panoMoved=false;viewMode='street';walk(photoPoint.lat,photoPoint.lng,photoPoint.h||0,true)}};
+// Interactive Street View (Maps JavaScript). Needs a key with billing; falls back to the Google Maps link on any failure.
+async function openJsPano(serial){
+ const fail=t=>{if(serial!==photoSerial)return;$('viewer').replaceChildren();$('viewer').hidden=$('wide').hidden=true;$('noEmbed').hidden=false;if(t)$('err').textContent=t};
+ try{
+  const {StreetViewPanorama,StreetViewService,StreetViewSource}=await google.maps.importLibrary('streetView');
+  const found=await new StreetViewService().getPanorama({location:{lat:photoPoint.lat,lng:photoPoint.lng},radius:60,source:StreetViewSource?.OUTDOOR}).catch(()=>null);
+  if(serial!==photoSerial)return;
+  const loc=found?.data?.location;if(!loc?.pano){fail('No Google street photos within 60 m of this spot.');return}
+  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0';$('viewer').replaceChildren(box);
+  const pano=new StreetViewPanorama(box,{pano:loc.pano,pov:{heading:((Math.round(photoPoint.h)||0)%360+360)%360,pitch:0},addressControl:false,fullscreenControl:false,motionTracking:false,motionTrackingControl:false});
+  pano.addListener('position_changed',()=>{const q=pano.getPosition();if(!q)return;photoPoint={lat:q.lat(),lng:q.lng(),h:photoPoint.h};panoMoved=true;fillPhotoFact()});
+  pano.addListener('pov_changed',()=>{photoPoint.h=pano.getPov().heading});
+  pano.addListener('status_changed',()=>{if(pano.getStatus()!=='OK')fail('Street View is not available for this key yet.')});
+ }catch(e){fail('Street View is not available for this key yet.')}
+}
 $('automatic').onchange=()=>automatic=$('automatic').checked;
 $('forget').onclick=()=>{embedKey='';automatic=false;immersive(false);showPhoto()};
 $('connect').onsubmit=e=>{
