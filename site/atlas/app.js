@@ -90,6 +90,7 @@ function refine(text){
  if(fu.min)base=base.replace(/\b(over|more than|at least|above|bigger than|larger than)\s*\$?[\d,.]+\s*k?\s*(sq\.?\s*ft|square feet|sf)\b/i,' ');
  if(fu.max)base=base.replace(/\b(under|less than|below|smaller than)\s*\$?[\d,.]+\s*k?\s*(sq\.?\s*ft|square feet|sf)\b/i,' ');
  if(fu.sort)base=base.replace(/\b(largest|biggest|cheapest|oldest|newest|most valuable)\b/i,' ');
+ if(fu.listed||fu.notListed)base=base.replace(/\b(not\s+|no longer\s+)?(listed\s+)?(for sale( or lease)?|for lease|listed|on the market|available)\b/gi,' ');
  let add=text.replace(/^(only|just|and|but|also|now|then|what about|how about|show( me)?|which( ones)?( are)?|those|these)\s+/i,'').replace(/\binstead\b/i,'').trim();
  add=add.replace(/^(bigger|larger)( ones)?$/i,'largest').replace(/^(cheaper)( ones)?$/i,'cheapest').replace(/^(older)( ones)?$/i,'oldest').replace(/^(newer)( ones)?$/i,'newest');
  if(/^(city[- ]owned|for sale|in the enterprise zone|in the uez)$/i.test(add))add=add.replace(/^in the uez$/i,'in the enterprise zone');
@@ -100,7 +101,7 @@ function followHTML(a,eff){
  const f=Ask.understand(eff),c=[];
  if(!f.city)c.push(['Only City-owned','only city-owned']);
  if(!f.uez)c.push(['Only in the Enterprise Zone','only in the enterprise zone']);
- if(!f.listed&&a.rows.some(r=>Ask.has(r,BIT.listed)))c.push(['Only for sale','only for sale']);
+ if(!f.listed&&!f.notListed&&a.rows.some(r=>Ask.has(r,BIT.listed)))c.push(['Only for sale','only for sale']);
  if(!f.min&&!f.vacant)c.push(['Over 5,000 sq ft','over 5000 sq ft']);
  if(f.sort!=='size'&&!f.vacant)c.push(['Largest first','largest']);
  if(f.sort!=='low')c.push(['Lowest assessed first','cheapest']);
@@ -128,7 +129,7 @@ function siteBrief(r){
  const sizeTxt=r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft (documented, '+Ask_srcName(r[F.src])+')':(r[F.lo]&&r[F.hi])?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft (Atlas estimate)':'Not on record';
  const bldg=r[F.bldg]&&r[F.bldg]!=='No building on record'?r[F.bldg].toLowerCase():'';
  const summary=(Ask.isVacant(r)?'A '+(r[F.bldg]==='No building on record'?'parcel with no building on record':'vacant parcel'):'A '+(bldg?bldg+' ':'')+type.toLowerCase()+' building'+(r[F.sqft]?' of '+r[F.sqft].toLocaleString('en-US')+' sq ft':(r[F.lo]&&r[F.hi])?' of an estimated '+r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft':''))
-  +', assessed at '+money(r[F.av])+(inc.length?', in the '+inc.join(' and the ').replace('Urban Enterprise Zone','Urban Enterprise Zone'):'')+'. '+(Ask.has(r,BIT.city)?'Owned by the City of Trenton.':owner==='Public owner'?'Publicly owned.':'Privately owned.')+(r[F.ask]?' Listed for sale at '+money(r[F.ask])+'.':'');
+  +(r[F.av]?', assessed at '+money(r[F.av]):'')+(inc.length?', in the '+inc.join(' and the ').replace('Urban Enterprise Zone','Urban Enterprise Zone'):'')+'. '+(Ask.has(r,BIT.city)?'Owned by the City of Trenton.':owner==='Public owner'?'Publicly owned.':'Privately owned.')+(r[F.ask]?' Listed for sale at '+money(r[F.ask])+'.':'');
  const rowsT=[['Property type',type],['Building',r[F.bldg]||'Not described in the tax list'],['Year built',r[F.year]?'About '+r[F.year]:'Not on record'],['Building size',sizeTxt],['Block and lot',(r[F.block]||'—')+' · '+(r[F.lot]||'—')],['Assessed value',money(r[F.av])+(r[F.land]!=null?' (land '+money(r[F.land])+', building '+money(r[F.impr])+')':'')],['Estimated annual tax',tax?money(tax)+' at the 2025 Trenton rate of 5.890':Ask.exempt(r)?'Tax-exempt class':'—'],['Ownership',owner],['Location incentives',inc.length?inc.join(', '):'None found (checked UEZ, historic districts, flood zones)'],...(r[F.ask]?[['Asking price',money(r[F.ask])+' (reported listing)']]:[])];
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
  $('briefDoc').innerHTML='<header class="bh"><img src="logo.png" alt="" width="44" height="44"><div><b>Site brief</b><small>Prepared '+esc(today)+' with Trenton Forward Atlas</small></div></header>'

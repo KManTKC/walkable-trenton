@@ -53,7 +53,8 @@ const Ask=(()=>{
   if(/\b(uez|enterprise zone)\b/.test(t)){f.uez=true;f.quals.push('in the Urban Enterprise Zone')}
   if(/\bhistoric\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.hist=true;f.quals.push('in a historic district')}
   if(/\bflood\b/.test(t)){if(/\b(not|outside|out of|no)\b[^.]*flood/.test(t)){f.noFlood=true;f.quals.push('outside a flood zone')}else{f.flood=true;f.quals.push('in a flood zone')}}
-  if(/\b(for sale|for lease|listed|on the market|available)\b/.test(t)){f.listed=true;f.quals.push('listed for sale or lease')}
+  if(/\b(not|isn't|aren't|no longer|never|un)[- ]?(for sale|for lease|listed|on the market|available)\b/.test(t)){f.notListed=true;f.quals.push('not listed for sale')}
+  else if(/\b(for sale|for lease|listed|on the market|available)\b/.test(t)){f.listed=true;f.quals.push('listed for sale or lease')}
   let m=t.match(/\b(?:over|more than|at least|above|bigger than|larger than|minimum(?: of)?|min)\s*\$?([\d,.]+)\s*(k)?\s*(?:sq\.?\s*f(?:ee)?t|square\s*f(?:ee|oo)t|sf)\b/);
   if(m){f.min=parseNum(m[1],m[2]);f.quals.push('over '+f.min.toLocaleString('en-US')+' sq ft')}
   m=t.match(/\b(?:under|less than|below|smaller than|at most|max(?:imum)?(?: of)?)\s*\$?([\d,.]+)\s*(k)?\s*(?:sq\.?\s*f(?:ee)?t|square\s*f(?:ee|oo)t|sf)\b/);
@@ -74,7 +75,7 @@ const Ask=(()=>{
   else if(/\b(oldest)\b/.test(t))f.sort='old';
   else if(/\b(newest)\b/.test(t))f.sort='new';
   f.programs=PROGRAM_WORDS.test(t);
-  f.any=!!(f.vacant||f.type||f.city||f.uez||f.hist||f.flood||f.noFlood||f.listed||f.min||f.max||f.avMax||f.yearMax||f.yearMin||f.zip||f.near||f.street);
+  f.any=!!(f.notListed||f.vacant||f.type||f.city||f.uez||f.hist||f.flood||f.noFlood||f.listed||f.min||f.max||f.avMax||f.yearMax||f.yearMin||f.zip||f.near||f.street);
   return f
  }
  const titleStreet=s=>s.trim().replace(/\b\w/g,c=>c.toUpperCase());
@@ -95,6 +96,7 @@ const Ask=(()=>{
   if(f.flood&&!has(r,BIT.flood))return false;
   if(f.noFlood&&has(r,BIT.flood))return false;
   if(f.listed&&!has(r,BIT.listed))return false;
+ if(f.notListed&&has(r,BIT.listed))return false;
   if(f.min||f.max){const s=size(r);if(!s)return false;if(f.min&&s.v<f.min)return false;if(f.max&&s.v>f.max)return false}
   if(f.avMax&&!(r[F.av]>0&&r[F.av]<=f.avMax))return false;
   if(f.yearMax&&!(r[F.year]&&r[F.year]<f.yearMax))return false;
