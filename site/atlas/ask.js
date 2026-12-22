@@ -4,20 +4,42 @@
 const Ask=(()=>{
  const F={id:0,addr:1,block:2,lot:3,lat:4,lng:5,zip:6,type:7,av:8,year:9,bldg:10,stories:11,sqft:12,src:13,lo:14,hi:15,flags:16,ask:17,land:18,impr:19};
  const BIT={city:1,uez:2,hist:4,flood:8,listed:16};
- let D=null,rows=[],types=[],programs=[],addrIndex=[];
+ let D=null,rows=[],types=[],programs=[],addrIndex=[];const yearNote={};
  const EXEMPT=/^(Public property|Public school property|Other school property|Church and charitable property|Other exempt property|Cemeteries and graveyards)$/;
  const ABBR={street:'st',avenue:'ave',av:'ave',boulevard:'blvd',road:'rd',place:'pl',drive:'dr',lane:'ln',court:'ct',terrace:'ter',parkway:'pkwy',north:'n',south:'s',east:'e',west:'w',martin:'mrtn',luther:'luther'};
  const norm=s=>(s||'').toLowerCase().replace(/[.,#']/g,' ').replace(/\s+/g,' ').trim().split(' ').map(w=>ABBR[w]||w).join(' ');
  const LAND={'train station':[40.2178,-74.7546,650],'transit center':[40.2178,-74.7546,650],'state house':[40.2206,-74.7699,450],'downtown':[40.2196,-74.7660,700],'war memorial':[40.2187,-74.7695,400],'mercer county community college':[40.2216,-74.7638,350],'mccc':[40.2216,-74.7638,350],'waterfront':[40.2128,-74.7676,700],'river':[40.2128,-74.7676,700],'trenton makes bridge':[40.2069,-74.7637,500],'cadwalader park':[40.2280,-74.7880,500]};
 
  async function load(){
-  const [p,g]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json').then(r=>r.json()).catch(()=>[])]);
+  const [p,g]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json?v=2').then(r=>r.json()).catch(()=>[])]);
   D=p;rows=p.rows;types=p.types;programs=g;
+  // Year built: impossible values (before 1700, after this year) and the placeholder 1700 are not shown as fact.
+  // Approved corrections in corrections.json replace them, always keeping the original value.
+  const YR=new Date().getFullYear(),byIdx=new Map(rows.map(r=>[r[F.id],r]));
+  rows.forEach(r=>{const y=r[F.year];if(!y)return;if(y<1700||y>YR||y===1700){yearNote[r[F.id]]={raw:y,state:'unconfirmed'};r[F.year]=null}else if(y<1800)yearNote[r[F.id]]={raw:y,state:'check'}});
+  try{const c=await fetch('corrections.json?v=1').then(r=>r.json());(c.corrections||[]).forEach(x=>{const r=byIdx.get(x.id);if(!r||x.field!=='year')return;if(x.approved){r[F.year]=x.to;yearNote[x.id]={raw:x.from,state:'corrected',to:x.to,by:x.approvedBy||'Trenton Forward'}}else if(yearNote[x.id])yearNote[x.id].proposed=x.to})}catch(e){}
   addrIndex=rows.map(r=>{const n=norm(r[F.addr]),m=n.match(/^(\d+)(?:[a-z])?(?:-(\d+))?\s+(.*)$/);return m?{lo:+m[1],hi:+(m[2]||m[1]),street:m[3]}:{lo:NaN,hi:NaN,street:n}});
   return {count:rows.length,asOf:p.asOf}
  }
  const typeOf=r=>types[r[F.type]]||'Unknown';
  const has=(r,b)=>(r[F.flags]&b)===b;
+ // ---------- historic designations (NJ Historic Preservation Office) ----------
+ // byId: atlasId -> ['d3','p17'] pointing at districts / individual property records. Statuses come straight from NJDEP.
+ let H=null,HM=new Map();
+ const designated=x=>!/^IDENTIFIED/.test(x.s||'')||!!x.loc;
+ function setHistoric(h){
+  H=h;HM=new Map();const idx=new Map(rows.map(r=>[r[F.id],r]));
+  for(const [id,refs] of Object.entries(h.byId||{})){
+   const recs=refs.map(k=>(k[0]==='d'?h.districts:h.properties)[+k.slice(1)]).filter(Boolean).map((x,i)=>({...x,kind:refs[i][0]}));
+   HM.set(id,recs);const r=idx.get(id);if(r&&recs.some(designated))r[F.flags]|=BIT.hist
+  }
+  return HM.size
+ }
+ const histInfo=id=>HM.get(id)||[];
+ const isRegister=r=>histInfo(r[F.id]).some(x=>/NHL|LISTED/.test(x.s||'')||x.nr||x.sr);
+ const isLocal=r=>histInfo(r[F.id]).some(x=>/LOCALLY/.test(x.s||'')||x.loc);
+ const isIndiv=r=>histInfo(r[F.id]).some(x=>/_INDV$/.test(x.s||'')&&designated(x));
+
  const size=r=>r[F.sqft]?{v:r[F.sqft],kind:'documented'}:(r[F.lo]&&r[F.hi])?{v:Math.round((r[F.lo]+r[F.hi])/2),kind:'estimate'}:null;
  const exempt=r=>EXEMPT.test(typeOf(r));
  // vacant = recorded as vacant land, or no building on record (many City-owned lots are classed as public property)
@@ -53,7 +75,10 @@ const Ask=(()=>{
   for(const [re,test,label] of TYPES)if(re.test(tt)){if(label==='vacant lots')f.vacant=true;else f.type=test;f.typeLabel=label;break}
   if(/\bcity[- ]?owned|owned by the city|city property|city's\b/.test(t)){f.city=true;f.quals.push('owned by the City')}
   if(/\b(uez|enterprise zone)\b/.test(t)){f.uez=true;f.quals.push('in the Urban Enterprise Zone')}
-  if(/\bhistoric\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.hist=true;f.quals.push('in a historic district')}
+  if(/\b(national|state|nj|new jersey)\s+register\b|\bon the register\b|\bregister[- ]listed\b|\blisted historic\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.register=true;f.quals.push('listed on the National or NJ Register')}
+  else if(/\blocal(ly)?\s+(designated\s+)?historic|\blocal landmark/.test(t)&&!PROGRAM_WORDS.test(t)){f.localHist=true;f.quals.push('in a locally designated historic district or landmark')}
+  else if(/\bindividually (listed|eligible|designated)\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.indiv=true;f.quals.push('individually listed or eligible as historic')}
+  else if(/\bhistoric\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.hist=true;f.quals.push('historic (designated, listed or eligible)')}
   if(/\bflood\b/.test(t)){if(/\b(not|outside|out of|no)\b[^.]*flood/.test(t)){f.noFlood=true;f.quals.push('outside a flood zone')}else{f.flood=true;f.quals.push('in a flood zone')}}
   if(/\b(not|isn't|aren't|no longer|never|un)[- ]?(for sale|for lease|listed|on the market|available)\b/.test(t)){f.notListed=true;f.quals.push('not listed for sale')}
   else if(/\b(for sale|for lease|listed|on the market|available)\b/.test(t)){f.listed=true;f.quals.push('listed for sale or lease')}
@@ -77,7 +102,7 @@ const Ask=(()=>{
   else if(/\b(oldest)\b/.test(t))f.sort='old';
   else if(/\b(newest)\b/.test(t))f.sort='new';
   f.programs=PROGRAM_WORDS.test(t);
-  f.any=!!(f.notListed||f.vacant||f.type||f.city||f.uez||f.hist||f.flood||f.noFlood||f.listed||f.min||f.max||f.avMax||f.yearMax||f.yearMin||f.zip||f.near||f.street);
+  f.any=!!(f.register||f.localHist||f.indiv||f.notListed||f.vacant||f.type||f.city||f.uez||f.hist||f.flood||f.noFlood||f.listed||f.min||f.max||f.avMax||f.yearMax||f.yearMin||f.zip||f.near||f.street);
   return f
  }
  const titleStreet=s=>s.trim().replace(/\b\w/g,c=>c.toUpperCase());
@@ -95,6 +120,7 @@ const Ask=(()=>{
   if(f.city&&!has(r,BIT.city))return false;
   if(f.uez&&!has(r,BIT.uez))return false;
   if(f.hist&&!has(r,BIT.hist))return false;
+  if(f.register&&!isRegister(r))return false;if(f.localHist&&!isLocal(r))return false;if(f.indiv&&!isIndiv(r))return false;
   if(f.flood&&!has(r,BIT.flood))return false;
   if(f.noFlood&&has(r,BIT.flood))return false;
   if(f.listed&&!has(r,BIT.listed))return false;
@@ -125,7 +151,7 @@ const Ask=(()=>{
   const list=pick.size?programs.filter(p=>pick.has(p.id)):programs;
   return list
  }
- const SRC={tax:'NJ MOD-IV 2026 tax list (assessments, building codes)',sr1a:'NJ SR1A sale records (documented building size)',city:'Atlas City-ownership records',uez:'NJ DCA Urban Enterprise Zone map',hist:'NJDEP historic districts',flood:'FEMA flood zones (via NJDEP)',est:'Atlas building-size estimates (shown as ranges)',atlas:'Trenton Forward Atlas, records as of Dec 22, 2026'};
+ const SRC={tax:'NJ MOD-IV 2026 tax list (assessments, building codes)',sr1a:'NJ SR1A sale records (documented building size)',city:'Atlas City-ownership records',uez:'NJ DCA Urban Enterprise Zone map',hist:'NJ Historic Preservation Office (NJDEP): historic districts and properties',flood:'FEMA flood zones (via NJDEP)',est:'Atlas building-size estimates (shown as ranges)',atlas:'Trenton Forward Atlas, records as of Dec 22, 2026'};
 
  function ask(text){
   const t=text.trim();if(!t)return null;
@@ -159,10 +185,10 @@ const Ask=(()=>{
    ?('Size: '+doc+' documented, '+est+' from Atlas estimates. Properties with no size on record are left out.')
    :('Building size: '+doc.toLocaleString('en-US')+' documented, '+est.toLocaleString('en-US')+' estimated, '+(n-doc-est).toLocaleString('en-US')+' not on record.');
   const sources=[SRC.atlas,SRC.tax];
-  if(f.city)sources.push(SRC.city);if(f.uez)sources.push(SRC.uez);if(f.hist)sources.push(SRC.hist);if(f.flood||f.noFlood)sources.push(SRC.flood);if(f.min||f.max||f.sort==='size')sources.push(SRC.sr1a,SRC.est);
+  if(f.city)sources.push(SRC.city);if(f.uez)sources.push(SRC.uez);if(f.hist||f.register||f.localHist||f.indiv)sources.push(SRC.hist);if(f.flood||f.noFlood)sources.push(SRC.flood);if(f.min||f.max||f.sort==='size')sources.push(SRC.sr1a,SRC.est);
   return {kind:'props',rows:list,total:n,lead,quality,sources,title:(label.charAt(0).toUpperCase()+label.slice(1))+(quals?' '+quals:'')}
  }
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
- return {load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ return {setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();

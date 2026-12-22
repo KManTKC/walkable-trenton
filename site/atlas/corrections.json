@@ -1,0 +1,75 @@
+{
+ "note": "Corrections to source records. Each one is applied only when approved; the original value is always kept.",
+ "corrections": [
+  {
+   "id": "NJP-111122042",
+   "addr": "520 W State St",
+   "field": "year",
+   "from": 877,
+   "to": 1877,
+   "approved": false,
+   "proposedBy": "Atlas",
+   "reason": "Missing leading 1"
+  },
+  {
+   "id": "NJP-11111540216",
+   "addr": "112 Butler St",
+   "field": "year",
+   "from": 930,
+   "to": 1930,
+   "approved": false,
+   "proposedBy": "Atlas",
+   "reason": "Missing leading 1"
+  },
+  {
+   "id": "NJP-1111380119",
+   "addr": "33-37 Tucker St",
+   "field": "year",
+   "from": 950,
+   "to": 1950,
+   "approved": false,
+   "proposedBy": "Atlas",
+   "reason": "Missing leading 1"
+  },
+  {
+   "id": "NJP-1111271052",
+   "addr": "1310 Greenwood Ave",
+   "field": "year",
+   "from": 3920,
+   "to": 1920,
+   "approved": false,
+   "proposedBy": "Atlas",
+   "reason": "3 typed for 1"
+  },
+  {
+   "id": "NJP-1111106013",
+   "addr": "392 Second St",
+   "field": "year",
+   "from": 3000,
+   "to": null,
+   "approved": false,
+   "proposedBy": "Atlas",
+   "reason": "No building on record"
+  },
+  {
+   "id": "NJP-1111270213",
+   "addr": "622 Edgewood Ave",
+   "field": "year",
+   "from": 7000,
+   "to": null,
+   "approved": false,
+   "proposedBy": "Atlas",
+   "reason": "No building on record"
+  },
+  {
+   "id": "NJP-11116029",
+   "addr": "43 N Stockton St",
+   "field": "year",
+   "from": 8000,
+   "to": null,
+   "approved": false,
+   "proposedBy": "Atlas",
+   "reason": "No building on record"
+  }
+ ]
+}

@@ -118,6 +118,14 @@ function followHTML(a,eff){
 }
 
 // ---------- site brief: a one-page document filled from Atlas records ----------
+function yearText(r,full){
+ const n=Ask.yearNote(r[F.id]);
+ if(n&&n.state==='unconfirmed')return 'Year not confirmed (tax list says '+n.raw+')';
+ if(!r[F.year])return full?'Not on record':'';
+ if(n&&n.state==='corrected')return (full?'About ':'built about ')+r[F.year]+' (corrected from '+n.raw+')';
+ if(n&&n.state==='check')return (full?'About ':'built about ')+r[F.year]+' (unusually early; confirm)';
+ return (full?'About ':'built about ')+r[F.year]
+}
 function progsFor(r){
  const t=Ask.typeOf(r),ids=[];
  if(Ask.has(r,BIT.uez))ids.push('uez');
@@ -126,7 +134,7 @@ function progsFor(r){
  if(/Commercial|Office|Retail|Mixed|Industrial|Automotive/.test(t)){ids.push('msasg');if(!Ask.isVacant(r))ids.push('cpace')}
  if(/Apartment|Multifamily|Residential/.test(t))ids.push('ahsi');
  if(!ids.length)ids.push('aspire');
- return [...new Set(ids)].map(P).filter(Boolean).slice(0,4)
+ return [...new Set(ids)].map(P).filter(p=>p&&p.avail!==false).slice(0,4)
 }
 function siteBrief(r){
  if(!r)return;
@@ -137,12 +145,13 @@ function siteBrief(r){
  const bldg=r[F.bldg]&&r[F.bldg]!=='No building on record'?r[F.bldg].toLowerCase():'';
  const summary=(Ask.isVacant(r)?'A '+(r[F.bldg]==='No building on record'?'parcel with no building on record':'vacant parcel'):'A '+(bldg?bldg+' ':'')+type.toLowerCase()+' building'+(r[F.sqft]?' of '+r[F.sqft].toLocaleString('en-US')+' sq ft':(r[F.lo]&&r[F.hi])?' of an estimated '+r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft':''))
   +(r[F.av]?', assessed at '+money(r[F.av]):'')+(inc.length?', in the '+inc.join(' and the ').replace('Urban Enterprise Zone','Urban Enterprise Zone'):'')+'. '+(Ask.has(r,BIT.city)?'Owned by the City of Trenton.':owner==='Public owner'?'Publicly owned.':'Privately owned.')+(r[F.ask]?' Listed for sale at '+money(r[F.ask])+'.':'');
- const rowsT=[['Property type',type],['Building',r[F.bldg]||'Not described in the tax list'],['Year built',r[F.year]?'About '+r[F.year]:'Not on record'],['Building size',sizeTxt],['Block and lot',(r[F.block]||'—')+' · '+(r[F.lot]||'—')],['Assessed value',money(r[F.av])+(r[F.land]!=null?' (land '+money(r[F.land])+', building '+money(r[F.impr])+')':'')],['Estimated annual tax',tax?money(tax)+' at the 2025 Trenton rate of 5.890':Ask.exempt(r)?'Tax-exempt class':'—'],['Ownership',owner],['Location incentives',inc.length?inc.join(', '):'None found (checked UEZ, historic districts, flood zones)'],...(r[F.ask]?[['Asking price',money(r[F.ask])+' (reported listing)']]:[])];
+ const rowsT=[['Property type',type],['Building',r[F.bldg]||'Not described in the tax list'],['Year built',yearText(r,true)],['Building size',sizeTxt],['Block and lot',(r[F.block]||'—')+' · '+(r[F.lot]||'—')],['Assessed value',money(r[F.av])+(r[F.land]!=null?' (land '+money(r[F.land])+', building '+money(r[F.impr])+')':'')],['Estimated annual tax',tax?money(tax)+' at the 2025 Trenton rate of 5.890':Ask.exempt(r)?'Tax-exempt class':'—'],['Ownership',owner],['Location incentives',inc.length?inc.join(', '):'None found (checked UEZ, historic districts, flood zones)'],...(r[F.ask]?[['Asking price',money(r[F.ask])+' (reported listing)']]:[])];
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
  $('briefDoc').innerHTML='<div class="aerial" id="bAerial" style="margin:0 0 16px;border-radius:10px;height:240px"></div><header class="bh"><img src="logo.png" alt="" width="44" height="44"><div><b>Site brief</b><small>Prepared '+esc(today)+' with Trenton Forward Atlas</small></div></header>'
   +'<h1>'+esc(r[F.addr]||'Address not on record')+'</h1><p class="bsum">'+esc(summary)+'</p>'
   +'<table class="bt">'+rowsT.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</table>'
-  +'<h2>Programs that may fit</h2><ul class="bl">'+progsFor(r).map(p=>'<li><b>'+esc(p.n)+'</b> · '+esc(p.by)+' · '+esc(p.ty)+'. '+esc(p.t)+(p.u?' <a href="'+esc(p.u)+'">Source</a>':'')+'</li>').join('')+'</ul>'
+  +(Ask.histInfo(r[F.id]).length?'<h2>Historic designation</h2><ul class="bl">'+histLines(r).join('')+'</ul>':'')
+  +'<h2>Programs that may fit</h2><ul class="bl">'+progsFor(r).map(p=>'<li><b>'+esc(p.n)+'</b> · '+esc(p.by)+' · '+esc(p.ty)+(p.status?' · '+esc(p.status):'')+'. '+esc(p.t)+(p.u?' <a href="'+esc(p.u)+'">Source</a>':'')+'</li>').join('')+'</ul>'
   +'<h2>What to check next</h2><ul class="bl">'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
   +'<h2>Sources</h2><ul class="bl small">'+sources(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'<li>Street View: <a href="'+sv+'">open the nearest panorama</a></li></ul>'
   +'<p class="disc">Atlas ID '+esc(r[F.id])+'. Estimates are ranges, not measurements. Assessed value is not market value. Owner names are not shown. Confirm details with official sources before making decisions.</p>';
@@ -167,7 +176,7 @@ function openProfile(r){
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
  $('pcrumb').textContent=type;
  $('pbody').innerHTML='<div class="aerial" id="pAerial"></div><div class="eyebrow">'+esc(type)+(Ask.has(r,BIT.listed)?' · FOR SALE':'')+'</div><h2>'+esc(r[F.addr]||'Address not on record')+'</h2>'
-  +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(r[F.year]?' · built about '+r[F.year]:'')+'</p>'
+  +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(yearText(r)?' · '+yearText(r):'')+'</p>'
   +trustChips(r)+'<div class="actions"><button class="primary" id="pBrief">Site brief</button><button id="pCmp" aria-pressed="'+cmp.includes(r[F.id])+'">'+(cmp.includes(r[F.id])?'In compare':'Compare')+'</button><button id="pWalk">Walk here in 3D</button><button id="pSave" aria-pressed="'+isSaved+'">'+(isSaved?'Saved':'Save')+'</button><button id="pProj">Add to project</button><button id="pCap">Capture</button><button id="pShare">Share</button><a href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a></div>'
   +'<div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
@@ -178,6 +187,7 @@ function openProfile(r){
   +fact('Block and lot',esc(r[F.block]||'—')+' · '+esc(r[F.lot]||'—'),esc(r[F.id]))
   +fact('Location incentives',incentives.length?esc(incentives.join(', ')):'None found',(incentives.length?'Confirm eligibility with each program':'Checked: UEZ, historic districts, flood zones')+asof('maps'),'wide')
   +'</div>'
+  +(Ask.histInfo(r[F.id]).length?'<div class="psec"><h3>Historic designation</h3><ul class="hl">'+histLines(r).join('')+'</ul>'+asof('hpo')+'</div>':'')
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +'<div class="psec"><h3>Sources and dates</h3><ul class="srcs">'+srcKeys(r).map(srcItem).join('')+'</ul></div>'
   +mySuggestions(r)+'<div class="teach"><b>See something wrong or missing?</b> Suggest a fact or correction, with a source if you have one. Trenton Forward reviews it before it changes the record.<button id="pSuggest">Suggest a fact</button></div>'
@@ -196,7 +206,7 @@ function nextSteps(r){
  if(Ask.isVacant(r))out.push('Check zoning, setbacks and site conditions before sketching a project.');
  if(!r[F.sqft])out.push('Confirm usable building area; Atlas does not yet have a documented size.');
  if(Ask.has(r,BIT.uez))out.push('Ask the Trenton UEZ office which zone benefits apply.');
- if(Ask.has(r,BIT.hist))out.push('Historic district: confirm review requirements before exterior changes.');
+ if(Ask.has(r,BIT.hist))out.push(Ask.isLocal(r)?'Locally designated historic: exterior changes need City historic review.':'Historic resource: confirm review requirements before exterior changes, and ask about historic tax credits.');
  if(Ask.has(r,BIT.flood))out.push('Flood zone: check elevation and insurance requirements.');
  if(!out.length)out.push('Verify current use and permitted uses with the City.');
  return out.slice(0,4)
@@ -341,7 +351,7 @@ function corridor(text){
 }
 // ---------- Atlas Navigator: a goal becomes a guided pathway, built from Atlas data (no AI) ----------
 const P=id=>(window.__progs||[]).find(p=>p.id===id);
-fetch('programs.json').then(r=>r.json()).then(d=>window.__progs=d).catch(()=>{});
+fetch('programs.json?v=2').then(r=>r.json()).then(d=>window.__progs=d).catch(()=>{});
 const cnt=q=>{const a=Ask.ask(q);return a&&a.kind==='props'?a.total:0};
 const opt=(label,q,sc='properties')=>({label,q,sc});
 function navigate(text){return goalPath(text)||Ask.ask(text)}
@@ -353,7 +363,7 @@ function goalPath(text){
  if(/\b(find|looking for|look for|need|want|search)\b.*\b(property|space|site|building|office|warehouse|lot|land|storefront|retail)\b|^find a property$/.test(t))return pathProperty(text);
  return null
 }
-function progStep(ids,h,p){return {h,p,programs:ids.map(P).filter(Boolean)}}
+function progStep(ids,h,p){return {h,p,programs:ids.map(P).filter(p=>p&&p.avail!==false)}}
 function pathProperty(text){
  const a=/^find a property$/i.test(text.trim())?null:Ask.ask(text.replace(/\b(i('m| am)?|we('re| are)?|looking for|need|want|find|a|an|some|to)\b/gi,' '));
  const found=a&&a.kind==='props'&&a.total;
@@ -505,7 +515,7 @@ function trustChips(r){
  return '<div class="trust" aria-label="How sure Atlas is">'
   +(r[F.sqft]?c(1,'Size documented','ok'):r[F.lo]?c(1,'Size estimated','est'):c(0,'Size unknown','no'))
   +(r[F.av]?c(1,'Assessment on record','ok'):c(0,'No assessment','no'))
-  +(r[F.year]?c(1,'Year built on record','ok'):c(0,'Year unknown','no'))
+  +(Ask.yearNote(r[F.id])?.state==='unconfirmed'?c(0,'Year not confirmed','est'):r[F.year]?c(1,'Year built on record','ok'):c(0,'Year unknown','no'))
   +(r[F.bldg]?c(1,'Building described','ok'):c(0,'Building not described','no'))
   +(Ask.has(r,BIT.city)?c(1,'City ownership on record','ok'):'')+'</div>'
 }
@@ -540,7 +550,7 @@ function openCompare(){
  const line=(label,fn,best)=>'<tr><th>'+label+'</th>'+rows.map((r,i)=>'<td'+(best&&best(r,i)?' class="best"':'')+'>'+fn(r)+'</td>').join('')+'</tr>';
  const sizeTxt=r=>r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft <span class="badge b-ver">DOC</span>':r[F.lo]?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' <span class="badge b-est">EST</span>':'Unknown';
  $('cmpBody').innerHTML='<table class="cmpt"><thead><tr><th></th>'+rows.map(r=>'<th>'+esc(r[F.addr])+'<div class="cbtn"><button data-open="'+esc(r[F.id])+'">Profile</button><button data-cbrief="'+esc(r[F.id])+'">Brief</button><button data-rm="'+esc(r[F.id])+'">Remove</button></div></th>').join('')+'</tr></thead><tbody>'
-  +line('Type',r=>esc(Ask.typeOf(r)))+line('Building',r=>esc(r[F.bldg]||'—'))+line('Year built',r=>r[F.year]||'—')
+  +line('Type',r=>esc(Ask.typeOf(r)))+line('Building',r=>esc(r[F.bldg]||'—'))+line('Year built',r=>esc(yearText(r,true)))
   +line('Building size',sizeTxt,(r,i)=>maxS>0&&docSizes[i]===maxS)
   +line('Assessed value',r=>money(r[F.av]))+line('Estimated tax',r=>Ask.tax(r)?money(Ask.tax(r))+'/yr':Ask.exempt(r)?'Exempt':'—',(r,i)=>isFinite(minT)&&taxes[i]===minT)
   +line('Ownership',r=>Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(Ask.typeOf(r))?'Public owner':'Private owner')
@@ -599,6 +609,7 @@ const SOURCES={
  sr1a:{name:'NJ SR1A sale record (documented building size)',asOf:'2026-12-22',label:'via Atlas, Dec 22, 2026',maxDays:540,note:'Sale date not in this export'},
  est:{name:'Atlas building-size estimate (a range, not a measurement)',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:365},
  city:{name:'Atlas City-ownership records',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:90},
+ hpo:{name:'NJ Historic Preservation Office: historic districts and properties (NJDEP GIS)',asOf:null,label:'loading',maxDays:120},
  maps:{name:'UEZ map (NJ DCA), historic districts (NJDEP), flood zones (FEMA via NJDEP)',asOf:null,label:'via Atlas, Dec 22, 2026',note:'Original map dates not recorded'},
  listing:{name:'Reported listing, as published in Atlas',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:30}
 };
@@ -606,12 +617,16 @@ function fresh(k){const s=SOURCES[k];if(!s||!s.asOf)return 'unknown';return (TOD
 const FRESHTXT={ok:'Current',stale:'May be out of date',unknown:'Date not recorded'};
 function asof(k){if(!k||!SOURCES[k])return '';const f=fresh(k),s=SOURCES[k];return '<em class="asof f-'+f+'">'+esc(s.label)+(f==='stale'?' · '+esc(s.stale||'may be out of date'):f==='unknown'&&s.note?' · '+esc(s.note.toLowerCase()):'')+'</em>'}
 function srcItem(k){const s=SOURCES[k],f=fresh(k);return '<li><span>'+esc(s.name)+'<small>'+esc(s.label)+(s.note?' · '+esc(s.note):'')+(f==='stale'&&s.stale?' · '+esc(s.stale):'')+'</small></span><i class="fchip f-'+f+'">'+FRESHTXT[f]+'</i></li>'}
-function srcKeys(r){const k=['atlas','tax'];if(r[F.av]&&!Ask.exempt(r))k.push('rate');if(r[F.src]===1)k.push('sr1a');if(r[F.lo]&&!r[F.sqft])k.push('est');if(Ask.has(r,BIT.city))k.push('city');k.push('maps');if(Ask.has(r,BIT.listed))k.push('listing');return k}
+function srcKeys(r){const k=['atlas','tax'];if(r[F.av]&&!Ask.exempt(r))k.push('rate');if(r[F.src]===1)k.push('sr1a');if(r[F.lo]&&!r[F.sqft])k.push('est');if(Ask.has(r,BIT.city))k.push('city');if(Ask.histInfo(r[F.id]).length)k.push('hpo');k.push('maps');if(Ask.has(r,BIT.listed))k.push('listing');return k}
 function srcLine(list){
  const map=[[/Atlas, records/,'atlas'],[/MOD-IV/,'tax'],[/SR1A/,'sr1a'],[/estimate/,'est'],[/City-ownership/,'city'],[/Enterprise|historic|flood/i,'maps']];
  return '<p class="src">Sources: '+list.map(x=>{const m=map.find(([re])=>re.test(x)),k=m&&m[1];return esc(x)+(k&&!/Dec 22, 2026|2026 tax/.test(x)?' ('+esc(SOURCES[k].label)+')':'')}).join(' · ')+'</p>'
 }
-function progFresh(p){return p.checked?'<em class="asof f-'+((TODAY-new Date(p.checked))/864e5>120?'stale':'ok')+'">Last verified '+esc(new Date(p.checked+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))+'</em>':'<em class="asof f-unknown">Not yet verified by Trenton Forward · confirm terms and deadlines with '+esc(p.by)+'</em>'}
+function progFresh(p){
+ const st=p.status?'<span class="pst '+(p.avail===false?'p-no':/paus|not confirmed|check/i.test(p.status)?'p-warn':'p-ok')+'">'+esc(p.status)+'</span>':'';
+ const lc=p.linkChecked?'Official source checked '+new Date(p.linkChecked+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Source not checked';
+ return st+(p.note?'<em class="asof f-ok" style="white-space:normal">'+esc(p.note)+'</em>':'')+'<em class="asof f-'+(p.checked?'ok':'unknown')+'">'+esc(lc)+(p.checked?' · verified by Trenton Forward':' · not yet verified by Trenton Forward')+'</em>'
+}
 
 // ---------- "Was this right?" on every answer ----------
 let feedback=store.get('atlas.feedback',[]);
@@ -645,10 +660,11 @@ const checks={
  over10k:r=>(Ask.size(r)?.v||0)>=10000, // the size shown on the card: documented, or the middle of an estimated range
  onState:r=>/\bstate\b/i.test(r[F.addr]),onBroad:r=>/\bbroad\b/i.test(r[F.addr]),onHamilton:r=>/\bhamilton\b/i.test(r[F.addr]),
  zip08608:r=>String(r[F.zip]).startsWith('08608'),before1900:r=>r[F.year]>0&&r[F.year]<1900,
+ register:r=>Ask.isRegister(r),yearUnconfirmed:r=>Ask.yearNote(r[F.id])?.state==='unconfirmed',local:r=>Ask.isLocal(r),
  noOwnerNames:r=>r.length===20&&!r.some(v=>typeof v==='string'&&/\b(LLC|INC|CORP|TRUST|ESTATE)\b/.test(v)&&v!==r[F.addr]&&v!==r[F.bldg])
 };
 async function healthCheck(){
- const G=await fetch('golden.json?'+Date.now()).then(r=>r.json());
+ const G=await fetch('golden.json?'+Date.now()).then(r=>r.json());await historicReady;
  const keep={scope,q:ctx.q},out=[];
  for(const t of G.tests){
   scope=t.scope||'navigator';ctx.q=null;let a=null,eff='';const res={id:t.id,q:t.steps.join(' → '),status:'pass',got:'',why:[]};
@@ -665,7 +681,7 @@ async function healthCheck(){
    if(x.min!=null&&!(total>=x.min))fail('Expected at least '+x.min);
    if(x.max!=null&&!(total<=x.max))fail('Expected at most '+x.max);
    if(x.sorted==='size'&&a.rows){const v=a.rows.slice(0,20).map(r=>Ask.size(r)?.v||0);if(v.some((n,i)=>i&&n>v[i-1]))fail('Not sorted largest first')}
-   (x.every||[]).forEach(rule=>{const bad=(a.rows||[]).filter(r=>!checks[rule](r));if(bad.length)fail(bad.length+' results break “'+rule+'”, e.g. '+bad[0][F.addr])});
+   (x.every||[]).forEach(rule=>{const bad=(a.rows||(a.row?[a.row]:[])).filter(r=>!checks[rule](r));if(bad.length)fail(bad.length+' results break “'+rule+'”, e.g. '+bad[0][F.addr])});
    if(res.status==='pass'&&x.baseline!=null&&total!=null&&Math.abs(total-x.baseline)>Math.max(2,x.baseline*0.1)){res.status='changed';res.why.push('baseline '+x.baseline.toLocaleString('en-US')+': check whether the data or the logic changed')}
   }
   out.push(res)
@@ -682,6 +698,47 @@ async function showHealth(){
  }catch(e){$('hcBody').innerHTML='<p>The health check could not run: '+esc(e.message)+'</p>'}
 }
 $('hcRun').onclick=showHealth;
+
+// ---------- historic designations: NJ HPO layers, matched to Atlas properties ----------
+// Uses historic.json when the monthly refresh job has produced it; otherwise loads the NJDEP layers live
+// (public, CORS-enabled), matches them here, and keeps the result on this device for 30 days.
+const HPO='https://mapsdep.nj.gov/arcgis/rest/services/Features/Land/MapServer/';
+let histAsOf=null;
+async function hpoLayer(id,fields){let out=[],off=0;for(;;){const q=new URLSearchParams({where:'1=1',geometry:'-74.81,40.18,-74.70,40.26',geometryType:'esriGeometryEnvelope',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:fields,outSR:4326,returnGeometry:'true',f:'geojson',resultOffset:off,resultRecordCount:1000});const d=await fetch(HPO+id+'/query?'+q).then(r=>r.json());if(d.error)throw new Error('NJDEP: '+(d.error.message||'error'));const fs=d.features||[];out=out.concat(fs);if(fs.length<1000&&!(d.properties&&d.properties.exceededTransferLimit))break;off+=fs.length}return out}
+async function buildHistoric(){
+ const pts=Ask.rows().filter(r=>r[F.lat]&&r[F.lng]).map(r=>[r[F.id],r[F.lng],r[F.lat]]);
+ const polys=g=>!g?[]:g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+ const inR=(x,y,R)=>{let c=false;for(let i=0,j=R.length-1;i<R.length;j=i++){const a=R[i],b=R[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/((b[1]-a[1])||1e-12)+a[0])c=!c}return c};
+ const cont=(ps,x,y)=>ps.some(p=>p.length&&inR(x,y,p[0])&&!p.slice(1).some(h=>inR(x,y,h)));
+ const dt=v=>v?new Date(v).toISOString().slice(0,10):undefined;
+ const res={asOf:new Date().toISOString().slice(0,10),source:'NJDEP Historic Preservation Office GIS (live)',districts:[],properties:[],byId:{}};
+ for(const [id,key,k,fields] of [[57,'districts','d','NAME,STATUS,NHL,NRDATE,SRDATE,DOEDATE,SHPODATE,LOCALDATE'],[55,'properties','p','NAME,STATUS,HD_NAME,NRDATE,SRDATE,DOEDATE,SHPODATE,LOCALDATE']]){
+  for(const f of await hpoLayer(id,fields)){
+   const ps=polys(f.geometry);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ps.forEach(p=>p.forEach(R=>R.forEach(c=>{if(c[0]<x0)x0=c[0];if(c[0]>x1)x1=c[0];if(c[1]<y0)y0=c[1];if(c[1]>y1)y1=c[1]})));
+   if(x0>x1)continue;const hits=pts.filter(([pid,x,y])=>x>=x0&&x<=x1&&y>=y0&&y<=y1&&cont(ps,x,y)).map(p=>p[0]);if(!hits.length)continue;
+   const a=f.properties||{},rec={n:(a.NAME||'').trim(),s:a.STATUS||'',nr:dt(a.NRDATE),sr:dt(a.SRDATE),doe:dt(a.DOEDATE),shpo:dt(a.SHPODATE),loc:dt(a.LOCALDATE),hd:a.HD_NAME||undefined,c:hits.length};
+   const i=res[key].length;res[key].push(JSON.parse(JSON.stringify(rec)));hits.forEach(pid=>(res.byId[pid]=res.byId[pid]||[]).push(k+i))
+  }
+ }
+ return res
+}
+const historicReady=(async()=>{
+ await new Promise(r=>{const t=setInterval(()=>{if(ready){clearInterval(t);r()}},100)});
+ let h=null;
+ try{const r=await fetch('historic.json?'+new Date().toISOString().slice(0,10));if(r.ok)h=await r.json()}catch(e){}
+ if(!h){try{const c=JSON.parse(localStorage.getItem('atlas.historic')||'null');if(c&&(Date.now()-new Date(c.asOf))/864e5<30)h=c}catch(e){}}
+ if(!h){try{h=await buildHistoric();try{localStorage.setItem('atlas.historic',JSON.stringify(h))}catch(e){}}catch(e){console.warn('Historic layers unavailable',e);return 0}}
+ histAsOf=h.asOf;SOURCES.hpo.asOf=h.asOf;SOURCES.hpo.label=new Date(h.asOf+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+ const n=Ask.setHistoric(h);if(current&&$('profile').classList.contains('open'))openProfile(current);return n
+})();
+window.AtlasHistoric=historicReady;
+const HSTAT=s=>/^NHL/.test(s)?'National Historic Landmark':s==='LISTED'?'Listed district':s==='LISTED_INDV'?'Individually listed':s==='LISTED_HD'?'Contributing property in a listed district':s==='ELIGIBLE'?'Eligible district':s==='ELIGIBLE_INDV'?'Individually eligible':s==='ELIGIBLE_HD'?'Property in an eligible district':/^LOCALLY/.test(s)?'Locally designated by the City':/^IDENTIFIED/.test(s)?'Identified in a historic survey (not designated)':s||'Recorded';
+const yr=d=>d?d.slice(0,4):'';
+function histLines(r){
+ const seen=new Set();return Ask.histInfo(r[F.id]).filter(x=>{const k=(x.n||x.hd||'')+'|'+x.s;if(seen.has(k))return false;seen.add(k);return true})
+  .sort((a,b)=>(/^IDENTIFIED/.test(a.s)?1:0)-(/^IDENTIFIED/.test(b.s)?1:0))
+  .map(x=>{const name=x.kind==='d'?x.n:(/_HD$/.test(x.s)&&x.hd?x.hd:x.n);const reg=[x.nr&&'National Register '+yr(x.nr),x.sr&&'NJ Register '+yr(x.sr),x.loc&&!/^LOCALLY/.test(x.s)&&'locally designated '+yr(x.loc),/^LOCALLY/.test(x.s)&&x.loc&&'since '+yr(x.loc)].filter(Boolean).join(', ');return '<li><b>'+esc(name||'Historic resource')+'</b><small>'+esc(HSTAT(x.s))+(reg?' · '+esc(reg):'')+'</small></li>'})
+}
 
 // ---------- start ----------
 renderLists();

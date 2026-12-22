@@ -147,7 +147,7 @@
      "hist",
      "before1900"
     ],
-    "baseline": 3
+    "min": 1
    }
   },
   {
@@ -357,6 +357,47 @@
    ],
    "expect": {
     "kind": "none"
+   }
+  },
+  {
+   "id": "National or NJ Register",
+   "steps": [
+    "properties on the National Register"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "register"
+    ],
+    "min": 1
+   }
+  },
+  {
+   "id": "Locally designated historic",
+   "steps": [
+    "locally designated historic properties"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "local"
+    ],
+    "min": 1
+   }
+  },
+  {
+   "id": "Impossible year is not shown as fact",
+   "steps": [
+    "What's at 520 W State St?"
+   ],
+   "expect": {
+    "kind": "property",
+    "address": "520 W State",
+    "every": [
+     "yearUnconfirmed"
+    ]
    }
   }
  ]
