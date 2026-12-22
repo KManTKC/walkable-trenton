@@ -213,7 +213,7 @@ function renderMode(){
  $('route').hidden=!guided;pad.hidden=guided;
  $('stage').textContent=(stop+1)+' / '+route.length+' · '+captions[stop];
 }
-function airHint(){say(viewMode==='overview'?'Overview · choose a location or tap a building.':'Flyover · drag and pinch · tap a building to select it.')}
+function airHint(){if(viewMode==='tour')return;say(viewMode==='overview'?'Overview · choose a location or tap a building.':'Flyover · drag and pinch · tap a building to select it.')}
 function anchor(key){
  const a=starts[key],s=sites[key];
  return a?{lat:a[0],lng:a[1],h:a[2]}:{lat:s.lat,lng:s.lng,h:s.heading}
@@ -255,7 +255,21 @@ function visit(i){
  if(!ready)return;
  stop=(i+route.length)%route.length;
  const key=route[stop];$('location').value=key;viewMode='tour';focusPoint=anchor(key);
- pause();walk(...starts[key])
+ pause();frameStop(key)
+}
+// Tour stops are framed from the air around the stop's property (the old street-height shot sat too close to facades).
+let orbitFor='';
+function frameStop(key){
+ exitWalk();if(map.stopCameraAnimation)try{map.stopCameraAnimation()}catch(e){}
+ renderMode();detail();
+ const s=sites[key],cam={center:{lat:s.lat,lng:s.lng,altitude:25},range:s.range,tilt:60,heading:s.heading};
+ $('walkHere').hidden=false;$('walkHere').onclick=()=>{$('walkHere').hidden=true;viewMode='street';walk(...starts[key])};
+ say(presenting?captions[stop]:'Use ‹ and › to visit stops · Walk here to explore on foot.');
+ Parcels.ensure(s.lat,s.lng).then(()=>{if(viewMode==='tour'&&route[stop]===key)highlight(Parcels.at(s.lat,s.lng)||null)});
+ orbitFor=key;
+ const orbit=()=>{map.removeEventListener('gmp-animationend',orbit);if(!presenting||orbitFor!==key||viewMode!=='tour')return;try{map.flyCameraAround({camera:cam,durationMillis:90000,repeatCount:1})}catch(e){}};
+ if(presenting)map.addEventListener('gmp-animationend',orbit);
+ try{map.flyCameraTo({endCamera:cam,durationMillis:2200})}catch(e){map.center=cam.center;map.range=cam.range;map.tilt=cam.tilt;map.heading=cam.heading}
 }
 function selectStart(){
  let key=$('location').value;
