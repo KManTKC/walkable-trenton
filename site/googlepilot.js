@@ -41,7 +41,7 @@ $('start').addEventListener('submit',async e=>{
  }catch(e){setupError('Unable to connect to the Google 3D SDK. Check your demo key and try again.');}
 });
 function detail(){
- if(!$('location').value)return;let s=sites[$('location').value],row=points.find(p=>p[1]===s.id);$('detail').hidden=!row;
+ if(!$('location').value)return;$('walkHere').hidden=true;$('atlas').hidden=false;let s=sites[$('location').value],row=points.find(p=>p[1]===s.id);$('detail').hidden=!row;
  if(row){$('address').textContent=row[0];$('fact').textContent=Parcels.kind(row)+' · '+(row[9]?'$'+row[9].toLocaleString('en-US')+' assessed · ':'')+'Atlas snapshot';$('atlas').onclick=()=>{pause();openBrief(row)};}
 }
 const starts={state:[40.220985,-74.769757,291],office:[40.222119,-74.773992,290],club:[40.227056,-74.779693,123],mccc:[40.221542,-74.764289,177],warren:[40.220299,-74.765894,187],lafayette:[40.218597,-74.766685,287]};
@@ -56,7 +56,7 @@ function expand(value){
 }
 $('expand').onclick=()=>expand(!expanded);
 function showRow(row,label){
- $('detail').hidden=!row;if(!row)return;
+ $('detail').hidden=!row;if(!row)return;$('atlas').hidden=false;
  $('address').textContent=row[0];
  $('fact').textContent=(label?label+' · ':'')+Parcels.kind(row)+' · '+(row[9]?'$'+row[9].toLocaleString('en-US')+' assessed · ':'')+'Atlas snapshot';
  $('atlas').onclick=()=>{pause();openBrief(row)}
@@ -70,15 +70,15 @@ function highlight(parcel){
  if(!parcel)return;
  try{
   const ring=parcel.polys.reduce((a,p)=>p[0].length>a.length?p[0]:a,[]);
-  mark=new Shape3D({altitudeMode:'CLAMP_TO_GROUND',fillColor:'rgba(245,209,139,0.28)',strokeColor:'#f5d18b',strokeWidth:3,drawsOccludedSegments:true});
+  mark=new Shape3D({altitudeMode:'CLAMP_TO_GROUND',fillColor:'rgba(255,190,0,0.55)',strokeColor:'#ffd400',strokeWidth:8,drawsOccludedSegments:true});
   mark.outerCoordinates=ring.map(([lng,lat])=>({lat,lng}));map.append(mark)
  }catch(e){mark=null}
 }
 // Walk mode: trace forward along the heading and take the first parcel that isn't the one underfoot.
-function aimed(){
+function aimed(bearing=heading){
  if(!Parcels.ready())return null;
  Parcels.ensure(pos.lat,pos.lng);
- const a=heading*Math.PI/180,here=Parcels.at(pos.lat,pos.lng);
+ const a=bearing*Math.PI/180,here=Parcels.at(pos.lat,pos.lng);
  for(let d=3;d<=60;d+=2){
   const lat=pos.lat+Math.cos(a)*d/111100,lng=pos.lng+Math.sin(a)*d/85000,p=Parcels.at(lat,lng);
   if(p===undefined)return null;
@@ -86,9 +86,9 @@ function aimed(){
  }
  return null
 }
-function facing(){
- const hit=aimed();if(hit)return hit;
- const a=heading*Math.PI/180,fx=Math.sin(a),fy=Math.cos(a);
+function facing(bearing=heading){
+ const hit=aimed(bearing);if(hit)return hit;
+ const a=bearing*Math.PI/180,fx=Math.sin(a),fy=Math.cos(a);
  let ahead=null,aheadScore=Infinity,near=null,nearD=38;
  for(const r of points){
   const dy=(r[4]-pos.lat)*111100;if(Math.abs(dy)>62)continue;
@@ -100,8 +100,34 @@ function facing(){
  }
  return ahead?{row:ahead,label:'Facing'}:near?{row:near,label:'Near'}:null
 }
+// Show a chosen parcel (or a street) in the card. Walking only starts from the Walk here button.
+function pick(p,lat,lng,go){
+ const rows=Parcels.rows(p);$('location').value='';highlight(p||null);
+ $('walkHere').hidden=!go;if(go)$('walkHere').onclick=go;
+ if(rows.length){
+  showRow(rows[0],'Selected');$('atlas').hidden=false;
+  $('atlas').onclick=()=>{pause();openBrief(rows[0],go?{walk:()=>{$('sheet').close();go()}}:{})};
+  say('Selected '+rows[0][0]+(go?' · Walk here to drop in at street level.':''));return
+ }
+ $('detail').hidden=false;$('atlas').hidden=true;
+ $('address').textContent=p?'Parcel '+p.pin.replace(/^1111_/,'Block ').replace('_',' · Lot '):'Street or open space';
+ $('fact').textContent=p?'No Atlas record for this parcel yet':'No parcel here';
+ say(p?'This parcel has no Atlas record yet.':'No property here'+(go?' · Walk here to drop in.':'.'))
+}
+// Walk mode: a quick tap (not a drag) selects the property in that direction.
+let tapAt=null;
+function tapSelect(x){
+ const b=glass.getBoundingClientRect(),aspect=b.width/b.height;
+ const half=Math.atan(Math.tan(22.5*Math.PI/180)*aspect)*180/Math.PI;
+ const hit=facing(heading+((x-b.left)/b.width-.5)*2*half);
+ if(!hit){say('No property in that direction.');return}
+ pinned=true;$('near').hidden=false;$('near').textContent='Selected '+hit.row[0];
+ $('near').onclick=()=>{pause();openBrief(hit.row)};highlight(hit.parcel||null);$('walkHere').hidden=true;showRow(hit.row,'Selected');say('Selected '+hit.row[0]+' · move to resume following.')
+}
+let pinned=false;
 function nearby(){
  if(!low||viewMode!=='street'||!points.length){$('near').hidden=true;return}
+ if(pinned)return;
  if(nearAt&&Math.hypot((pos.lat-nearAt.lat)*111100,(pos.lng-nearAt.lng)*85000)<4&&Math.abs(((heading-nearAt.h)%360+540)%360-180)<12)return;
  nearAt={...pos,h:heading};
  const hit=facing(),row=hit?.row;highlight(hit?.parcel||null);
@@ -109,7 +135,7 @@ function nearby(){
  if(row){
   $('near').textContent=hit.label+' '+row[0];
   $('near').onclick=()=>{pause();openBrief(row)};
-  showRow(row,hit.label)
+  $('walkHere').hidden=true;showRow(row,hit.label)
  }
 }
 function mode(on){
@@ -139,7 +165,7 @@ function ground(ms=650){
   clearTimeout(settle);
   const c=map.cameraPosition;
   if(!c||!Number.isFinite(c.altitude)||Math.hypot(c.lat-pos.lat,c.lng-pos.lng)>.0003){fail();return}
-  moving=false;pos.altitude=c.altitude;display();if(autoArrival){autoArrival=false;openPhotos()}say(viewMode==='tour'?'Use ‹ and › to visit stops. Drag to look around.':'Push farther to go faster · drag to look around.');wake()
+  moving=false;pos.altitude=c.altitude;display();if(autoArrival){autoArrival=false;openPhotos()}say(viewMode==='tour'?'Use ‹ and › to visit stops. Drag to look around.':'Push farther to go faster · drag to look · tap a building to select it.');wake()
  }
  function fail(){
   if(id!==walkId||!moving)return;
@@ -172,7 +198,7 @@ function renderMode(){
  $('route').hidden=!guided;pad.hidden=guided;
  $('stage').textContent=(stop+1)+' / '+route.length+' · '+captions[stop];
 }
-function airHint(){say(viewMode==='overview'?'Overview · select a location or tap a street to walk.':'Flyover · drag and pinch, or tap a street to walk.')}
+function airHint(){say(viewMode==='overview'?'Overview · choose a location or tap a building.':'Flyover · drag and pinch · tap a building to select it.')}
 function anchor(key){
  const a=starts[key],s=sites[key];
  return a?{lat:a[0],lng:a[1],h:a[2]}:{lat:s.lat,lng:s.lng,h:s.heading}
@@ -241,14 +267,10 @@ function initWalk(){
  const opt=document.createElement('option');opt.value='';opt.textContent='Dropped point';opt.disabled=true;$('location').append(opt);
  map.addEventListener('gmp-click',async e=>{
   if(!ready||low||!e.position)return;interacted=true;
-  const {lat,lng}=e.position,goWalk=()=>{viewMode='street';walk(lat,lng,map.heading||0,true)};
+  const {lat,lng}=e.position,go=()=>{$('walkHere').hidden=true;viewMode='street';walk(lat,lng,map.heading||0,true)};
   let p=Parcels.ready()?Parcels.at(lat,lng):null;
   if(p===undefined){say('Finding the property…');await Parcels.ensure(lat,lng);p=Parcels.at(lat,lng)}
-  const rows=Parcels.rows(p);
-  if(!p||!rows.length){highlight(null);goWalk();return}
-  highlight(p);$('location').value='';showRow(rows[0],'Selected');
-  say('Selected '+rows[0][0]+' · tap a street to walk, or open the Atlas brief.');
-  $('atlas').onclick=()=>{pause();openBrief(rows[0],{walk:()=>{$('sheet').close();viewMode='street';walk(lat,lng,map.heading||0,true)}})}
+  pick(p,lat,lng,go)
  });
  $('location').value='city';renderMode();
  if(recordId){say('Finding Atlas property…');return}
@@ -285,7 +307,7 @@ function tick(t){
  if(height<12&&guards&&guards.clear(u,v))guards.step(step,dx,dz);
  else {step.x+=dx;step.z+=dz}
  pos.lat=40.22-step.z/111100;pos.lng=step.x/85000-74.77;
- dist+=Math.hypot(step.x-u,step.z-v);apply();
+ dist+=Math.hypot(step.x-u,step.z-v);if(pinned&&dist>3){pinned=false;nearAt=null}apply();
  if(dist>(height>=12?150:52)&&(!look||dist>210))ground(85);else wake()
 }
 function steer(e){
@@ -298,13 +320,13 @@ function steer(e){
 pad.onpointerdown=e=>{e.stopPropagation();if(stick!=null)return;stick=e.pointerId;pad.setPointerCapture(stick);steer(e)};
 pad.onpointermove=e=>{if(stick===e.pointerId)steer(e)};
 pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(stick===e.pointerId)release()};
-glass.onpointerdown=e=>{if(look||moving)return;look={id:e.pointerId,x:e.clientX,y:e.clientY};glass.setPointerCapture(e.pointerId)};
+glass.onpointerdown=e=>{if(look||moving)return;look={id:e.pointerId,x:e.clientX,y:e.clientY};tapAt={x:e.clientX,y:e.clientY,t:performance.now()};glass.setPointerCapture(e.pointerId)};
 glass.onpointermove=e=>{
  if(look?.id!==e.pointerId||moving)return;
  heading-=(e.clientX-look.x)*.26;tilt=clamp(tilt+(e.clientY-look.y)*.095,68,104);
  look.x=e.clientX;look.y=e.clientY;apply()
 };
-glass.onpointerup=glass.onpointercancel=glass.onlostpointercapture=e=>{if(look?.id===e.pointerId){look=null;wake()}};
+glass.onpointerup=glass.onpointercancel=glass.onlostpointercapture=e=>{if(look?.id===e.pointerId){look=null;if(e.type==='pointerup'&&tapAt&&Math.hypot(e.clientX-tapAt.x,e.clientY-tapAt.y)<8&&performance.now()-tapAt.t<350)tapSelect(e.clientX);tapAt=null;wake()}};
 window.onblur=document.onvisibilitychange=pause;
 window.onkeydown=e=>{let k=e.key.toLowerCase();if(k==='escape'&&expanded)expand(false);if(!$('photos').open&&!$('sheet').open&&low&&viewMode==='street'&&['w','a','s','d','arrowleft','arrowright'].includes(k)&&e.target.tagName!=='SELECT'){e.preventDefault();keys[k]=1;wake()}};
 window.onkeyup=e=>delete keys[e.key.toLowerCase()];
