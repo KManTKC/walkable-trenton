@@ -26,29 +26,29 @@ h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0;l
 <div class="app" id="app">
 
 <style>
-#side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 12px calc(12px + env(safe-area-inset-bottom));gap:14px;overflow:auto}
+#side{background:#0b1c32;color:#e8ecf2;border-right:1px solid #0b1c32;display:flex;flex-direction:column;padding:14px 12px calc(12px + env(safe-area-inset-bottom));gap:14px;overflow:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 6px}.brand img{border-radius:50%;display:block}
 .mark{width:30px;height:30px;border-radius:50%;background:var(--navy);display:grid;place-items:center;color:var(--gold);font:700 14px "Playfair Display",serif}
 .brand b{font:600 18px "Playfair Display",serif;display:block;line-height:1}
-.brand small{color:var(--muted);font-size:11px}
-#newq{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;min-height:44px}
+.brand small{color:#b69a61;font-size:11px}.brand b{color:#fff}
+#newq{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid #b69a61;background:#b69a61;color:#0b1c32;font-weight:700;min-height:44px}
 #newq:hover{border-color:var(--gold)}
 .navlist{display:grid;gap:2px}
-.navlist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:10px;min-height:42px;color:var(--ink)}
-.navlist button[aria-current=true]{background:var(--card);box-shadow:0 1px 2px #0c16300f;font-weight:600}
-.navlist button:hover{background:#ffffff8c}
+.navlist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:10px;min-height:42px;color:#e8ecf2}
+.navlist button[aria-current=true]{background:#ffffff14;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 #b69a61}
+.navlist button:hover{background:#ffffff0f}
 .navlist svg{flex:none}
-.group h4{margin:6px 10px 4px;font-size:12px;color:var(--muted);font-weight:600}
+.group h4{margin:6px 10px 4px;font-size:12px;color:#8e9bb0;font-weight:600}
 .group ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}
-.group li button{width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:8px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:36px}
-.group li button:hover{background:#ffffff8c}
-.group .empty{padding:4px 10px;font-size:13px;color:var(--muted)}
-.sidefoot{margin-top:auto;font-size:12px;color:var(--muted);padding:8px 10px;border-top:1px solid var(--line);line-height:1.45}
-.search{display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:10px;background:#ffffff8c;color:var(--muted)}.search input{border:0;background:transparent;outline:0;min-height:38px;width:100%;font-size:13.5px;color:var(--ink)}
-.group h4{display:flex;align-items:center;justify-content:space-between}.mini{border:0;background:transparent;font-size:18px;line-height:1;width:28px;height:28px;border-radius:8px;color:var(--muted)}.mini:hover{background:#ffffff8c}
-.me{margin-top:10px;width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;border-radius:12px;padding:8px;min-height:48px}.me:hover{background:#ffffff8c}
-.me b{display:block;font-size:13.5px;color:var(--ink)}.me small{display:block;font-size:11.5px}
-.avatar{width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:700;flex:none}
+.group li button{width:100%;text-align:left;border:0;background:transparent;color:#d6dde8;padding:7px 10px;border-radius:8px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:36px}
+.group li button:hover{background:#ffffff0f}
+.group .empty{padding:4px 10px;font-size:13px;color:#7f8ba0}
+.sidefoot{margin-top:auto;font-size:12px;color:#8e9bb0;padding:8px 10px;border-top:1px solid #ffffff1f;line-height:1.45}
+.search{display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:10px;background:#ffffff12;color:#8e9bb0}.search input{border:0;background:transparent;outline:0;min-height:38px;width:100%;font-size:13.5px;color:#fff}.search input::placeholder{color:#7f8ba0}
+.group h4{display:flex;align-items:center;justify-content:space-between}.mini{border:0;background:transparent;font-size:18px;line-height:1;width:28px;height:28px;border-radius:8px;color:#b69a61}.mini:hover{background:#ffffff14}
+.me{margin-top:10px;width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;border-radius:12px;padding:8px;min-height:48px}.me:hover{background:#ffffff0f}
+.me b{display:block;font-size:13.5px;color:#fff}.me small{display:block;font-size:11.5px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#b69a61;color:#0b1c32;display:grid;place-items:center;font-weight:700;flex:none}
 </style>
 <aside id="side" aria-label="Atlas navigation">
  <div class="brand"><img src="logo.png" alt="" width="34" height="34"><div><b>Atlas</b><small>Trenton Forward</small></div></div>
@@ -63,7 +63,7 @@ h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0;l
  <div class="group"><h4>Projects <button id="newProject" class="mini" aria-label="New project">+</button></h4><ul id="projectList"></ul></div>
  <div class="group"><h4>Saved</h4><ul id="savedList"></ul></div>
  <div class="group"><h4>Recent</h4><ul id="recentList"></ul></div>
- <div class="sidefoot"><span id="dataNote">Loading Atlas data…</span>
+ <div class="sidefoot"><span id="dataNote">Loading Atlas data…</span><br><span style="color:#b69a61">Private by default.</span> Public facts are source-linked; nothing you save is published.
   <button id="me" type="button" class="me" aria-haspopup="menu"><span class="avatar">G</span><span><b>Guest</b><small>Sign in for member tools</small></span></button></div>
 </aside>
 
@@ -90,6 +90,21 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 .hello{min-height:58vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:20px 0}
 .hello h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08}
 .hello p{color:var(--muted);margin:0;max-width:520px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%;max-width:700px;margin-top:6px}
+.goal{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;min-height:96px}
+.goal:hover{border-color:var(--gold);box-shadow:0 4px 16px #0c163014}
+.goal .gi{width:34px;height:34px;border-radius:10px;background:var(--navy);color:var(--gold);display:grid;place-items:center}
+.goal b{font-size:14.5px}.goal small{color:var(--muted);font-size:12.5px;margin-top:-6px}
+.path{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 16px;margin-top:6px}
+.step{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.step .n{width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:700;font-size:13px}
+.step h4{margin:3px 0 4px;font-size:15px}
+.step p{margin:0 0 8px;color:var(--muted);font-size:13.5px}
+.step .opts{display:flex;flex-wrap:wrap;gap:6px}
+.step .opts button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;min-height:38px;font-size:13.5px;font-weight:600}
+.step .opts button:hover{border-color:var(--gold);background:var(--gold-soft)}
+.step.later h4::after{content:"In the Atlas app";font:600 10.5px Inter,sans-serif;margin-left:8px;padding:2px 6px;border-radius:5px;background:#eef0f3;color:var(--muted);vertical-align:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
 .chip{border:1px solid var(--line);background:var(--card);padding:9px 14px;border-radius:999px;font-size:14px;min-height:40px}
 .chip:hover{border-color:var(--gold);background:var(--gold-soft)}
@@ -130,8 +145,10 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
 <section class="view" id="ask">
  <div id="thread"><div class="col" id="col">
   <div class="hello" id="hello">
-   <h1>What are you looking for in Trenton?</h1>
-   <p>Ask about any property, street or kind of site. Answers come straight from Atlas records, with sources.</p>
+   <img src="logo.png" alt="" width="56" height="56" style="border-radius:50%">
+   <h1>What are you trying to get done in Trenton?</h1>
+   <p>Start with a goal. Atlas turns it into a pathway: the right properties, capital, people and next steps, with sources.</p>
+   <div class="goals" id="goals"></div>
    <div class="chips" id="chips"></div>
   </div>
  </div></div>
@@ -259,8 +276,8 @@ dialog textarea{min-height:110px}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="../parcels.js?v=23"></script>
-<script src="ask.js?v=23"></script>
-<script src="app.js?v=23"></script>
+<script src="../parcels.js?v=24"></script>
+<script src="ask.js?v=24"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

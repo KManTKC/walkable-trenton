@@ -2,8 +2,9 @@
 {
 const $=id=>document.getElementById(id),F=Ask.F,BIT=Ask.BIT,esc=Ask.esc,money=Ask.money;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let projects=store.get('atlas.projects',[]),scope='properties',saved=store.get('atlas.saved',[]),recent=store.get('atlas.recent',[]),current=null,lastAnswer=null,ready=false,view='ask';
-const SUGGEST=['Vacant City-owned lots on Broad Street','Office buildings over 10,000 sq ft','What’s at 226 W State St?','Commercial property near the train station','What’s for sale?','Grants for small manufacturers'];
+let projects=store.get('atlas.projects',[]),scope='navigator',saved=store.get('atlas.saved',[]),recent=store.get('atlas.recent',[]),current=null,lastAnswer=null,ready=false,view='ask';
+const SUGGEST=['Vacant City-owned lots on Broad Street','Office buildings over 10,000 sq ft','What’s at 226 W State St?','What’s for sale?'];
+const GOALS=[['Find a property','Space for a business or project','M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6'],['Open a business','Location, permits and support','M3 9h18l-1.5-5h-15L3 9zm1 0v11h16V9M9 20v-6h6v6'],['Find funding','Grants, loans and tax credits','M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6'],['Develop a site','Land, corridors and capital','M4 20h16M6 20V10l6-4 6 4v10M10 20v-5h4v5']];
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 
@@ -22,6 +23,8 @@ $('newq').onclick=()=>{$('col').innerHTML='';$('col').append(hello);show('ask');
 
 // ---------- ask ----------
 const hello=$('hello');
+$('goals').innerHTML=GOALS.map(([t,sub,ic])=>'<button class="goal" type="button" data-goal="'+esc(t)+'"><span class="gi">'+svg(ic)+'</span><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></button>').join('');
+$('goals').onclick=e=>{const b=e.target.closest('[data-goal]');if(b){scope='navigator';setScope();run(b.dataset.goal)}};
 $('chips').innerHTML=SUGGEST.map(s=>'<button class="chip" type="button">'+esc(s)+'</button>').join('');
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(b)run(b.textContent)};
 const q=$('q');
@@ -41,7 +44,8 @@ function run(text){
  qa.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  qa.querySelector('[data-map]')?.addEventListener('click',()=>{plot(a);show('map')});
  qa.querySelector('[data-walk]')?.addEventListener('click',()=>{plot(a);goWalk(a.rows[0])});
- qa.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>run(b.dataset.ask));
+ qa.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{if(b.dataset.scope){scope=b.dataset.scope;setScope()}run(b.dataset.ask)});
+ qa.querySelector('[data-saveproj]')?.addEventListener('click',()=>{const p=newProject(a.title,true);p.notes=a.steps.map((x,i)=>(i+1)+'. '+x.h+(x.p?' — '+x.p:'')).join('\n');saveProjects();toast('Saved as project: '+a.title)});
  qa.querySelectorAll('[data-street]').forEach(b=>b.onclick=()=>{scope='properties';setScope();run('properties on '+b.dataset.street)});
  qa.scrollIntoView({behavior:'smooth',block:'start'});
  if(a.kind==='property')openProfile(a.row);
@@ -55,6 +59,7 @@ function card(r){
 function answerHTML(a){
  if(a.kind==='none')return '<p class="lead">'+a.lead+'</p><div class="more">'+SUGGEST.slice(0,3).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>';
  if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div><div class="more"><button data-walk class="primary">See it in 3D</button></div>';
+ if(a.kind==='path')return pathHTML(a);
  if(a.kind==='soon')return '<p class="lead">'+a.lead+'</p><ul class="quality" style="padding-left:18px">'+a.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="more"><button data-ask="'+esc(SUGGEST[0])+'">Try a property question</button></div>';
  if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p><div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more"><button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div><p class="src">Sources: '+esc(a.sources.join(' · '))+'</p>';
  if(a.kind==='programs')return '<p class="lead">'+a.lead+'</p><div class="results">'+a.programs.map(p=>'<div class="prog"><b>'+esc(p.n)+'</b><small>'+esc(p.by)+' · '+esc(p.ty)+'</small><div>'+esc(p.t)+'</div>'+(p.u?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">Program source ↗</a>':'')+'</div>').join('')+'</div><p class="src">'+esc(a.sources.join(' · '))+'</p>';
@@ -200,21 +205,23 @@ addEventListener('message',e=>{
 
 // ---------- scopes (what Atlas covers) ----------
 const SCOPES=[
- {id:'properties',name:'Properties',icon:'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6',desc:'Every parcel in Trenton: building, size, value, ownership type, incentives and listings.',ready:true},
- {id:'development',name:'Development',icon:'M4 20h16M6 20V10l6-4 6 4v10M10 20v-5h4v5',desc:'Corridor scorecards: how many properties, vacant lots, City-owned sites and zone coverage along a street.',ready:true},
- {id:'capital',name:'Capital and incentives',icon:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',desc:'Grants, loans, tax credits and zone benefits that may fit a project or a business.',ready:true},
- {id:'businesses',name:'Businesses',icon:'M3 9h18l-1.5-5h-15L3 9zm1 0v11h16V9M9 20v-6h6v6',desc:'Trenton businesses by sector and location, with source-backed details.',ready:false,items:['Who operates in a corridor or sector','Business counts and mix by street','Links from a business to the property it occupies']},
- {id:'professionals',name:'Professionals',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',desc:'Architects, lawyers, lenders and other experts who work on Trenton projects.',ready:false,items:['Experts by specialty with evidenced project experience','Who has worked on similar sites','Introductions through Trenton Forward (members)']},
+ {id:'navigator',name:'Atlas Navigator',icon:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 6.5-2 5-5 2 2-5z',desc:'Turns a goal into a guided pathway: properties, capital, people and next steps.',ready:true},
+ {id:'properties',name:'Property Explorer',icon:'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6',desc:'Every parcel in Trenton: building, size, value, ownership type, incentives and listings.',ready:true},
+ {id:'development',name:'Districts and corridors',icon:'M4 20h16M6 20V10l6-4 6 4v10M10 20v-5h4v5',desc:'Corridor scorecards: properties, vacant lots, City-owned sites and zone coverage along a street.',ready:true},
+ {id:'capital',name:'Capital and incentives',icon:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',desc:'Grants, loans, tax credits and zone benefits that may fit a project.',ready:true},
+ {id:'network',name:'Atlas Network',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',desc:'Organizations, businesses and professionals who can move a project forward.',ready:false,items:['Organizations and professionals by capability, with evidenced experience','Banks, CDFIs and investors active in Trenton','Introductions through Trenton Forward (members)']},
  {id:'workforce',name:'Workforce',icon:'M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',desc:'Training programs, providers and talent pipelines serving Trenton employers.',ready:false,items:['Training programs by occupation and provider','Programs near a site','Employer partnerships and hiring pipelines']}
 ];
-const svg=d=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+function svg(d){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'}
 const scopeObj=()=>SCOPES.find(x=>x.id===scope)||SCOPES[0];
-function setScope(){$('scopeName').textContent=scopeObj().name;q.placeholder=scope==='properties'?'Ask about Trenton…':'Ask about '+scopeObj().name.toLowerCase()+'…'}
+function setScope(){$('scopeName').textContent=scopeObj().name;q.placeholder=scope==='navigator'?'What are you trying to get done in Trenton?':scope==='properties'?'Ask about any property or street…':'Ask about '+scopeObj().name.toLowerCase()+'…'}
 function scopedAsk(text){
  const sc=scopeObj();
  if(!sc.ready)return {kind:'soon',lead:'<b>'+esc(sc.name)+'</b> is part of Atlas and connects when this moves into the Atlas app. It will answer questions like:',items:sc.items};
  if(sc.id==='capital'){const a=Ask.ask(/grant|loan|credit|financ|fund|program|incentive/i.test(text)?text:text+' programs');return a&&a.kind==='programs'?a:Ask.ask('programs '+text)}
+ if(sc.id!=='capital'&&/\b(i|we)\b|^(open|find|develop|start)\b/i.test(text)){const g=goalPath(text);if(g){scope='navigator';setScope();return g}}
  if(sc.id==='development')return corridor(text);
+ if(sc.id==='navigator')return navigate(text);
  return Ask.ask(text)
 }
 function corridor(text){
@@ -229,12 +236,66 @@ function corridor(text){
   stats:[['Vacant or no building',vac.toLocaleString('en-US'),pct(vac)+' of the corridor'],['City-owned',city.toLocaleString('en-US'),pct(city)],['Commercial and industrial',com.toLocaleString('en-US'),pct(com)],['In the Urban Enterprise Zone',uez.toLocaleString('en-US'),pct(uez)],['Median assessed value',money(med),'Across '+av.length.toLocaleString('en-US')+' assessed properties'],['Listed for sale',listed.toLocaleString('en-US'),doc.toLocaleString('en-US')+' with documented building size']],
   sources:[Ask.SRC.atlas,Ask.SRC.tax,Ask.SRC.city,Ask.SRC.uez]}
 }
+// ---------- Atlas Navigator: a goal becomes a guided pathway, built from Atlas data (no AI) ----------
+const P=id=>(window.__progs||[]).find(p=>p.id===id);
+fetch('programs.json').then(r=>r.json()).then(d=>window.__progs=d).catch(()=>{});
+const cnt=q=>{const a=Ask.ask(q);return a&&a.kind==='props'?a.total:0};
+const opt=(label,q,sc='properties')=>({label,q,sc});
+function navigate(text){return goalPath(text)||Ask.ask(text)}
+function goalPath(text){
+ const t=text.toLowerCase();
+ if(/\b(open|start|launch|relocate|move)\b.*\b(business|restaurant|shop|store|cafe|caf[eé]|salon|company|office|practice|bakery|bar|gym|clinic|studio)\b|^open a business$/.test(t))return pathBusiness(text);
+ if(/\b(fund|funding|grant|loan|financ|capital|tax credit|money|invest)/.test(t))return pathFunding(text);
+ if(/\b(develop|build|construct|redevelop|housing project|new construction)\b|^develop a site$/.test(t))return pathDevelop(text);
+ if(/\b(find|looking for|look for|need|want|search)\b.*\b(property|space|site|building|office|warehouse|lot|land|storefront|retail)\b|^find a property$/.test(t))return pathProperty(text);
+ return null
+}
+function progStep(ids,h,p){return {h,p,programs:ids.map(P).filter(Boolean)}}
+function pathProperty(text){
+ const a=/^find a property$/i.test(text.trim())?null:Ask.ask(text.replace(/\b(i('m| am)?|we('re| are)?|looking for|need|want|find|a|an|some|to)\b/gi,' '));
+ const found=a&&a.kind==='props'&&a.total;
+ return {kind:'path',title:'Find a property',lead:'<b>Finding a property.</b> Here is the pathway Atlas suggests. Tap any step to go deeper.',steps:[
+  {h:'Narrow the kind of space',p:found?(a.total.toLocaleString('en-US')+' matches for what you described so far.'):'Pick the closest match; you can refine with size, street or price.',opts:[...(found?[opt('See my '+a.total.toLocaleString('en-US')+' matches',text)]:[]),opt('Office over 5,000 sq ft','office over 5000 sq ft'),opt('Retail and storefronts','retail properties'),opt('Industrial buildings','largest industrial buildings'),opt('Vacant lots','vacant lots'),opt('What’s for sale','what is for sale')]},
+  {h:'Check location advantages',p:cnt('commercial properties in the enterprise zone').toLocaleString('en-US')+' commercial properties sit in the Urban Enterprise Zone; '+cnt('commercial properties near the train station').toLocaleString('en-US')+' are near the train station.',opts:[opt('Commercial in the Enterprise Zone','commercial properties in the enterprise zone'),opt('Near the train station','commercial properties near the train station'),opt('Compare corridors','Broad Street','development')]},
+  progStep(['msasg','cpace','aspire'],'Line up capital','Programs that often fit a purchase or fit-out. Eligibility is set by each program.'),
+  {h:'Find people who can help',p:'Brokers, lenders, architects and organizations with Trenton experience.',later:true},
+  {h:'Keep it together',p:'Save this pathway as a project; add properties, notes and captures as you go.',save:true}]}
+}
+function pathBusiness(text){
+ return {kind:'path',title:'Open a business',lead:'<b>Opening a business in Trenton.</b> A pathway from location to support, built from Atlas records.',steps:[
+  {h:'Choose a location',p:cnt('commercial properties in the enterprise zone').toLocaleString('en-US')+' commercial properties are in the Urban Enterprise Zone; '+cnt('what is for sale')+' are listed for sale in Atlas.',opts:[opt('Storefronts in the Enterprise Zone','retail properties in the enterprise zone'),opt('Commercial near the train station','commercial properties near the train station'),opt('Retail on State Street','retail properties on State Street'),opt('What’s for sale','what is for sale')]},
+  {h:'Confirm the use is allowed',p:'Before signing a lease or buying, confirm with the City that your use is permitted at the address and which permits and inspections apply. Atlas shows zoning and permits when that data is connected.'},
+  progStep(['uez','msasg','cpace'],'Line up support and capital','Zone benefits and programs that often help new or relocating businesses.'),
+  {h:'Meet people who can help',p:'Small-business advisors, lenders and peer businesses on your corridor.',later:true},
+  {h:'Keep it together',p:'Save this pathway as a project to track sites, notes and next steps.',save:true}]}
+}
+function pathFunding(text){
+ return {kind:'path',title:'Find funding',lead:'<b>Finding funding.</b> Tell Atlas what the money is for, and it narrows the programs.',steps:[
+  {h:'What is the money for?',p:'Each option matches programs Atlas tracks.',opts:[opt('Buying a commercial property','grants to buy a commercial property','capital'),opt('Renovating a historic building','historic rehab funding','capital'),opt('Brownfield cleanup','brownfield funding','capital'),opt('Affordable housing','affordable housing loans','capital'),opt('Energy upgrades','energy financing','capital'),opt('Gap financing for a development','gap financing for development','capital')]},
+  progStep(['aspire','hprp','msasg','bif','cpace'],'Programs worth a first look','A starting list; open each source to confirm eligibility and deadlines.'),
+  {h:'Talk to lenders and CDFIs',p:'Banks, CDFIs and investors active in Trenton, through the Atlas Network.',later:true},
+  {h:'Keep it together',p:'Save this pathway as a project and attach the properties it applies to.',save:true}]}
+}
+function pathDevelop(text){
+ return {kind:'path',title:'Develop a site',lead:'<b>Developing a site.</b> From land to capital, using Atlas records.',steps:[
+  {h:'Find a site',p:cnt('vacant city-owned lots').toLocaleString('en-US')+' vacant or unbuilt City-owned parcels and '+cnt('vacant lots near the train station').toLocaleString('en-US')+' vacant lots near the train station.',opts:[opt('Vacant City-owned lots','vacant city-owned lots'),opt('Vacant lots near the train station','vacant lots near the train station'),opt('Vacant lots in the Enterprise Zone','vacant lots in the enterprise zone'),opt('Vacant lots on Broad Street','vacant lots on Broad Street')]},
+  {h:'Read the corridor',p:'Scorecards show vacancy, City ownership, commercial mix and zone coverage along a street.',opts:[opt('Broad Street','Broad Street','development'),opt('State Street','State Street','development'),opt('Hamilton Avenue','Hamilton Ave','development'),opt('Warren Street','Warren Street','development')]},
+  progStep(['aspire','hprp','bif','bag','ahsi'],'Line up capital','Gap financing, historic, brownfield and housing programs. Eligibility is set by each program.'),
+  {h:'Assemble the team',p:'Architects, engineers, lenders and community partners with Trenton experience.',later:true},
+  {h:'Keep it together',p:'Save this pathway as a project; add candidate sites and notes.',save:true}]}
+}
+function pathHTML(a){
+ return '<p class="lead">'+a.lead+'</p><div class="path">'+a.steps.map((x,i)=>'<div class="step'+(x.later?' later':'')+'"><span class="n">'+(i+1)+'</span><div><h4>'+esc(x.h)+'</h4>'+(x.p?'<p>'+esc(x.p)+'</p>':'')
+  +(x.opts?'<div class="opts">'+x.opts.map(o=>'<button data-ask="'+esc(o.q)+'" data-scope="'+o.sc+'">'+esc(o.label)+'</button>').join('')+'</div>':'')
+  +(x.programs?'<div class="results">'+x.programs.map(p=>'<div class="prog"><b>'+esc(p.n)+'</b><small>'+esc(p.by)+' · '+esc(p.ty)+'</small><div>'+esc(p.t)+'</div>'+(p.u?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">Program source ↗</a>':'')+'</div>').join('')+'</div>':'')
+  +(x.save?'<div class="opts"><button data-saveproj>Save as a project</button></div>':'')+'</div></div>').join('')+'</div><p class="src">Built from Atlas records and program sources. Counts are live from the records; no AI is used.</p>'
+}
 function renderExplore(){
- const counts={properties:Ask.rows().length.toLocaleString('en-US')+' properties',capital:'9 programs',development:'Every street in Trenton'};
+ const counts={navigator:'Start with a goal',properties:Ask.rows().length.toLocaleString('en-US')+' properties',capital:'9 programs',development:'Every street in Trenton'};
  $('cats').innerHTML=SCOPES.map(x=>'<button class="cat" data-scope="'+x.id+'"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st'+(x.ready?'':' soon')+'">'+(x.ready?counts[x.id]||'Ready':'Connects with the Atlas app')+'</span></button>').join('')
   +'<button class="cat" data-go="walk"><span class="ic">'+svg('M3 21V9l5-4 5 4v12M13 21v-8l4-3 4 3v8M3 21h18')+'</span><b>Walk Trenton</b><p>Fly over and walk the real city in 3D. Tap any building for its profile.</p><span class="st">Photorealistic 3D</span></button>'
   +'<button class="cat" data-go="map"><span class="ic">'+svg('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14')+'</span><b>Map</b><p>See answers on the map and tap any parcel. Layers for City-owned and vacant land.</p><span class="st">Citywide</span></button>';
- $('cats').querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;setScope();show('ask');q.focus();if(!scopeObj().ready)run('What will '+scopeObj().name+' cover?')});
+ $('cats').querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;setScope();show('ask');q.focus();if(!scopeObj().ready)run('What will '+scopeObj().name+' cover?');else if(scope==='navigator'){$('newq').click()}});
  $('cats').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 }
 document.querySelectorAll('[data-view="explore"]').forEach(b=>b.addEventListener('click',renderExplore));
