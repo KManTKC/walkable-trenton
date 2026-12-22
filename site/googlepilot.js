@@ -65,12 +65,12 @@ function showRow(row,label){
 // Highlight one parcel outline on the 3D map (our own drawing from public parcel data, never traced from Google).
 function highlight(parcel){
  if(!Shape3D||!map)return;
- const pin=parcel?.pin||'';if(pin===markPin)return;markPin=pin;
+ const pin=parcel?(low?'w':'f')+parcel.pin:'';if(pin===markPin)return;markPin=pin;
  if(mark){mark.remove();mark=null}
  if(!parcel)return;
  try{
   const ring=parcel.polys.reduce((a,p)=>p[0].length>a.length?p[0]:a,[]);
-  mark=new Shape3D({altitudeMode:'CLAMP_TO_GROUND',fillColor:'rgba(255,190,0,0.55)',strokeColor:'#ffd400',strokeWidth:8,drawsOccludedSegments:true});
+  mark=new Shape3D(low?{altitudeMode:'CLAMP_TO_GROUND',fillColor:'rgba(255,212,0,0.10)',strokeColor:'#ffd400',strokeWidth:4,drawsOccludedSegments:false}:{altitudeMode:'CLAMP_TO_GROUND',fillColor:'rgba(255,190,0,0.55)',strokeColor:'#ffd400',strokeWidth:8,drawsOccludedSegments:true});
   mark.outerCoordinates=ring.map(([lng,lat])=>({lat,lng}));map.append(mark)
  }catch(e){mark=null}
 }
@@ -231,7 +231,7 @@ function change(next,target){
  }
  viewMode=next;focusPoint=q;
  if(next==='street'){walk(q.lat,q.lng,q.h,!$('location').value);return}
- exitWalk();renderMode();clearTimeout(timer);
+ exitWalk();renderMode();clearTimeout(timer);if(!$('location').value)$('detail').hidden=true;
  const wide=next==='overview';
  map.heading=wide?0:q.h;map.tilt=wide?0:52;map.range=wide?3800:360;map.center={lat:q.lat,lng:q.lng,altitude:20};
  detail();airHint()
@@ -270,6 +270,8 @@ function initWalk(){
   const {lat,lng}=e.position,go=()=>{$('walkHere').hidden=true;viewMode='street';walk(lat,lng,map.heading||0,true)};
   let p=Parcels.ready()?Parcels.at(lat,lng):null;
   if(p===undefined){say('Finding the property…');await Parcels.ensure(lat,lng);p=Parcels.at(lat,lng)}
+  if(p===undefined){await Parcels.ensure(lat,lng);p=Parcels.at(lat,lng)}
+  if(p===undefined){highlight(null);say('Property outlines did not load for this spot. Tap again in a moment.',true);return}
   pick(p,lat,lng,go)
  });
  $('location').value='city';renderMode();
