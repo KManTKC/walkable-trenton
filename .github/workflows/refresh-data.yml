@@ -7,7 +7,7 @@ on:
     - cron: '23 10 3 * *'
   push:
     branches: [main]
-    paths: ['tools/refresh_historic.py', 'tools/check_tax_rate.py', '.github/workflows/refresh-data.yml']
+    paths: ['tools/**', '.github/workflows/refresh-data.yml']
 permissions:
   contents: write
 concurrency: refresh-data
@@ -27,6 +27,9 @@ jobs:
         id: tax
         continue-on-error: true
         run: set -o pipefail; python3 tools/check_tax_rate.py 2>&1 | tee /tmp/tax.log
+      - name: Broker page structure (one-off probe)
+        continue-on-error: true
+        run: python3 tools/probe_brokers.py
       - name: Commit results and log
         if: always()
         run: |
@@ -37,7 +40,7 @@ jobs:
           } > data/refresh-log.txt
           git config user.name "atlas-data-bot"
           git config user.email "atlas-data-bot@users.noreply.github.com"
-          for f in data/refresh-log.txt site/atlas/historic.json site/atlas/taxrate.json; do [ -f "$f" ] && git add "$f"; done
+          for f in data/refresh-log.txt data/broker-probe.txt site/atlas/historic.json site/atlas/taxrate.json; do [ -f "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -q -m "Data refresh: historic layers and tax rate (automatic)"
           git pull --rebase --autostash -q origin main
           git push -q origin HEAD:main
