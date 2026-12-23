@@ -175,6 +175,17 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 #mapSlot{display:none;position:relative;border-left:1px solid var(--line)}#ask.split #mapSlot{display:block;grid-column:2;grid-row:1/3}
 #ask.split .col{max-width:640px}
 #leaf{position:absolute;inset:0;background:#e9e6df}
+#mapUI{position:absolute;inset:0;pointer-events:none;z-index:500}#mapUI>*{pointer-events:auto}#mapUI .mapbar{pointer-events:none}#mapUI .mapbar>*{pointer-events:auto}
+#mTour{display:inline-flex;align-items:center;gap:6px;font-weight:700}#mTour[aria-pressed=true]{background:#d8a652!important;border-color:#d8a652!important;color:#0c1630!important}
+#mapCount{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:560px){#mapCount{display:none}}
+#tourCard{position:absolute;left:12px;right:12px;bottom:16px;margin:0 auto;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px #0c163033;padding:12px 14px;font-size:13.5px;line-height:1.45;max-height:46%;overflow:auto}
+#tourCard .tc-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}#tourCard .tc-top b{flex:1;font-size:15.5px}#tourCard .tc-n{color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+#tourCard .tc-z{color:var(--muted);font-size:12px;margin-bottom:6px}#tourCard p{margin:0 0 6px}#tourCard .tc-p{border-left:3px solid var(--gold);padding:4px 8px;background:var(--gold-soft);border-radius:6px;margin:6px 0;font-size:12.5px}#tourCard .tc-p span{display:block;color:var(--muted);font-size:11.5px}
+#tourCard .tc-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#tourCard .tc-a button,#tourCard .tc-a a{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-weight:600;font-size:13px;color:var(--ink);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}#tourCard .tc-a .pri{background:var(--pbg);color:var(--pink);border-color:var(--pbg)}#tourCard small{display:block;color:var(--muted);font-size:11px;margin-top:6px}
+#ctl3d{position:absolute;right:12px;bottom:110px;display:flex;flex-direction:column;gap:8px}#ctl3d button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:12px;box-shadow:0 4px 12px #0c163022;display:grid;place-items:center}
+#walk{position:relative}#walk iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;top:60px;left:auto;right:12px}
+
 #mLayers{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;font-weight:700}#mLayers b{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:9px;background:#d8a652!important;color:#0c1630!important;font-size:11px;text-align:center;font-weight:800}
 #layerPanel{position:absolute;z-index:600;top:58px;left:12px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 130px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0c163033;padding:10px 12px 12px;font-size:13px}
 #layerPanel h5{margin:10px 0 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center}#layerPanel h5:first-child{margin-top:2px}
@@ -199,7 +210,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 </style>
 <section class="view" id="map" hidden>
  <div id="mapwrap"><div id="leaf"></div>
- <div class="mapbar"><button class="pill" id="mLayers" aria-pressed="false" aria-haspopup="true" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Layers</span></button><span class="pill" id="mapCount">Ask a question to put results on the map, or tap any spot.</span></div><div id="layerPanel" hidden role="dialog" aria-label="Map layers"></div><div id="layerLegend" hidden><button id="legendBtn" type="button" aria-expanded="true">Legend</button><div id="legendBody"></div></div></div>
+ <div id="mapUI"> <div class="mapbar"><button class="pill" id="mLayers" aria-pressed="false" aria-haspopup="true" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Layers</span></button><span class="pill" id="mapCount">Ask a question to put results on the map, or tap any spot.</span><span style="flex:1"></span><button class="pill" id="mTour" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 21-7-9a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Tour</span></button></div><div id="layerPanel" hidden role="dialog" aria-label="Map layers"></div><div id="layerLegend" hidden><button id="legendBtn" type="button" aria-expanded="true">Legend</button><div id="legendBody"></div></div><div id="tourCard" hidden></div><div id="ctl3d" hidden><button id="c3Reset" type="button" title="Back to the whole city" aria-label="Back to the whole city"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="c3Tilt" type="button" title="Tilt or look straight down" aria-label="Tilt or look straight down">2D</button></div></div></div>
 </section>
 
 <style>
@@ -234,7 +245,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
  <div class="pcols"><div class="box2"><h3>Properties</h3><div class="results" id="pprops"></div></div>
  <div style="display:grid;gap:18px;align-content:start"><div class="box2"><h3>Notes</h3><textarea id="pnotes" placeholder="Goals, contacts, next steps…"></textarea></div><div class="box2"><h3>Captures</h3><div id="pcaps"></div></div></div></div>
 </div></div></section>
-<section class="view" id="walk" hidden><span class="seg2 seg3d"><button data-sub="map" aria-pressed="false">Map</button><button data-sub="walk" aria-pressed="true">3D</button></span><iframe id="wt" title="Trenton in 3D" allow="fullscreen; screen-wake-lock"></iframe></section>
+<section class="view" id="walk" hidden><iframe id="wt" title="Trenton in 3D" allow="fullscreen; screen-wake-lock"></iframe></section>
 </main>
 
 <style>
@@ -415,6 +426,6 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=31"></script>
 <script src="ask.js?v=48"></script>
-<script src="app.js?v=51"></script>
+<script src="app.js?v=52"></script>
 </body>
 </html>
