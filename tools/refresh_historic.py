@@ -66,12 +66,13 @@ def date(ms):
     except Exception: return None
 
 def clean(p):
-    """Keep only the public descriptive fields we show; drop internal staff/digitizing notes."""
-    keep = {}
-    for k in ('NAME', 'STATUS', 'HD_NAME', 'HD_STATUS', 'NHL', 'NRDATE', 'SRDATE', 'DOEDATE', 'SHPODATE', 'LOCALDATE', 'COE', 'MUN_NAME', 'MUNICIPALITY', 'COUNTY'):
-        if k in p and p[k] not in (None, '', ' '):
-            keep[k] = date(p[k]) if k.endswith('DATE') and isinstance(p[k], (int, float)) else p[k]
-    return keep
+    """Same short schema the app builds live: n name, s status, nr/sr National/NJ Register dates, doe/shpo eligibility, loc local designation, hd district name."""
+    out = {'n': (p.get('NAME') or '').strip(), 's': p.get('STATUS') or ''}
+    for src, k in (('NRDATE', 'nr'), ('SRDATE', 'sr'), ('DOEDATE', 'doe'), ('SHPODATE', 'shpo'), ('LOCALDATE', 'loc')):
+        v = p.get(src)
+        if v: out[k] = date(v) if isinstance(v, (int, float)) else v
+    if p.get('HD_NAME'): out['hd'] = p['HD_NAME']
+    return out
 
 def main():
     rows = json.load(open(PROPS))['rows']
@@ -88,8 +89,8 @@ def main():
             if not bb: continue
             hits = [pid for pid, x, y in pts if bb[0] <= x <= bb[2] and bb[1] <= y <= bb[3] and contains(polys, x, y)]
             if not hits: continue                       # outside Trenton's Atlas properties
-            idx = len(out[key]); out[key].append(dict(clean(f.get('properties') or {}), n=len(hits)))
-            for pid in hits: out['byId'].setdefault(pid, []).append([kind, idx])
+            idx = len(out[key]); out[key].append(dict(clean(f.get('properties') or {}), c=len(hits)))
+            for pid in hits: out['byId'].setdefault(pid, []).append(kind + str(idx))
     out['counts']['districts'] = len(out['districts']); out['counts']['properties'] = len(out['properties'])
     out['counts']['atlasPropertiesMatched'] = len(out['byId'])
     json.dump(out, open(OUT, 'w'), separators=(',', ':'))

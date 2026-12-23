@@ -28,9 +28,12 @@ const Ask=(()=>{
  let H=null,HM=new Map();
  const designated=x=>!/^IDENTIFIED/.test(x.s||'')||!!x.loc;
  function setHistoric(h){
+  // accept both the short schema and NJDEP's long field names
+  const norm=x=>x.s!==undefined?x:{n:(x.NAME||'').trim(),s:x.STATUS||'',nr:x.NRDATE,sr:x.SRDATE,doe:x.DOEDATE,shpo:x.SHPODATE,loc:x.LOCALDATE,hd:x.HD_NAME,c:x.n};
+  h={...h,districts:(h.districts||[]).map(norm),properties:(h.properties||[]).map(norm)};
   H=h;HM=new Map();const idx=new Map(rows.map(r=>[r[F.id],r]));
   for(const [id,refs] of Object.entries(h.byId||{})){
-   const recs=refs.map(k=>(k[0]==='d'?h.districts:h.properties)[+k.slice(1)]).filter(Boolean).map((x,i)=>({...x,kind:refs[i][0]}));
+   const recs=refs.map(k=>{const key=Array.isArray(k)?k[0]:k[0],i=Array.isArray(k)?k[1]:+k.slice(1);const x=(key==='d'?h.districts:h.properties)[i];return x&&{...x,kind:key}}).filter(Boolean);
    HM.set(id,recs);const r=idx.get(id);if(r&&recs.some(designated))r[F.flags]|=BIT.hist
   }
   return HM.size
