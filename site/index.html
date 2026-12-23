@@ -54,6 +54,7 @@ header #present{font-size:13px;padding:6px 12px;min-height:36px;background:trans
 .embed header,.embed #present,.embed #exitPresent{display:none!important}
 </style>
 <style>body.nowalk #street,body.nowalk #walkHere{display:none!important}</style>
+<style>#stopInfo{position:absolute;left:12px;right:12px;bottom:118px;max-width:520px;background:#0b1c32e8;color:#f4efe4;border-radius:14px;padding:12px 14px;font:13px/1.45 Inter,system-ui,sans-serif;z-index:20;box-shadow:0 8px 24px #0006}#stopInfo b{display:block;font-size:15px}#stopInfo .si-z{display:block;color:#d8c08f;font-size:12px;margin:2px 0 6px}#stopInfo p{margin:0 0 6px}#stopInfo a{color:#d8c08f}#stopInfo small{display:block;margin-top:6px;color:#b9c2cf;font-size:11px}body:not(.touring) #stopInfo{}</style>
 </head><body>
 <header><div><strong>Trenton Forward Atlas</strong><h1 id="liveTitle">Walkable Trenton</h1></div><button id="present" type="button">Present</button></header>
 <main id="setup">
@@ -79,7 +80,7 @@ header #present{font-size:13px;padding:6px 12px;min-height:36px;background:trans
 <button id="layerCity" aria-pressed="false" type="button">City-owned</button><button id="layerVacant" aria-pressed="false" type="button">Vacant</button><button id="closeLive" hidden>Disconnect</button>
 </div>
 <nav id="modes" aria-label="Camera mode"><button id="overview">Overview</button><button id="fly">Fly</button><button id="tour">Tour</button><button id="street">Walk</button></nav>
-<div id="route" hidden><button id="prev" aria-label="Previous stop">‹</button><span id="stage"></span><button id="next" aria-label="Next stop">›</button></div>
+<div id="route" hidden><button id="prev" aria-label="Previous stop">‹</button><span id="stage"></span><button id="next" aria-label="Next stop">›</button></div><div id="stopInfo" hidden></div>
 <div id="status" role="status">Loading Google 3D imagery…</div>
 <div id="view"><button id="exitPresent" type="button">Exit presenter</button><button hidden id="expand">Expand</button><button hidden id="near"></button><div id="glass" hidden><div id="pad" aria-label="Move"><i id="knob"></i></div><span id="bearing"></span></div></div>
 <div id="tools" hidden><button id="reset">Street level</button><button id="above">Above</button><button class="gold" id="photo">Street View</button></div>
@@ -98,5 +99,5 @@ header #present{font-size:13px;padding:6px 12px;min-height:36px;background:trans
 <div class="pbar" id="pReturn"><small id="returnNote">Back to 3D returns you to where the photos left off.</small><button id="returnFly">Fly from here</button></div></div>
 </dialog>
 <dialog id="sheet"><form method="dialog"><button>Close</button></form><div id="content"></div></dialog>
-<script src="motion.js?v=10"></script><script src="config.js?v=22"></script><script src="parcels.js?v=22"></script><script src="footprints.js?v=22"></script><script src="brief.js?v=22"></script><script src="googlepilot.js?v=23"></script>
+<script src="motion.js?v=10"></script><script src="config.js?v=22"></script><script src="parcels.js?v=22"></script><script src="footprints.js?v=22"></script><script src="brief.js?v=22"></script><script src="googlepilot.js?v=24"></script>
 <script src="panorama.js?v=22"></script></body></html>

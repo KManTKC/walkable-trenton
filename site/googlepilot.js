@@ -203,7 +203,7 @@ function walk(lat,lng,h,free=false){
 let route=['mccc','warren','lafayette','state','club'],captions=['MCCC · North Broad','Warren & State','Lafayette Street','State House','Former Trenton Club'];
 try{const x=new XMLHttpRequest();x.open('GET','tour.json?'+new Date().toISOString().slice(0,10),false);x.send();
  if(x.status===200){const T=JSON.parse(x.responseText),S=(T.stops||[]).filter(s=>s.key&&s.lat&&s.lng);
-  if(S.length){S.forEach(s=>{sites[s.key]={lat:s.lat,lng:s.lng,range:s.range||300,heading:s.heading||0,id:s.id}});
+  if(S.length){window.TOURINFO={};window.TOURNOTE=T.disclaimer||'';S.forEach(s=>{sites[s.key]={lat:s.lat,lng:s.lng,range:s.range||300,heading:s.heading||0,id:s.id};TOURINFO[s.key]=s});
    let order=S.slice(1);if(T.shuffle)for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
    order=[S[0],...order];route=order.map(s=>s.key);captions=order.map(s=>s.label||s.key);
    const sel=document.getElementById('location');if(sel)sel.innerHTML='<option value="city">Entire city</option>'+S.map(s=>'<option value="'+s.key+'">'+String(s.label||s.key).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('')}}}catch(e){}
@@ -215,7 +215,7 @@ function renderMode(){
   $(id).classList.toggle('gold',viewMode===id);$(id).setAttribute('aria-pressed',String(viewMode===id))
  }
  const guided=viewMode==='tour';
- $('route').hidden=!guided;pad.hidden=guided;
+ $('route').hidden=!guided;pad.hidden=guided;if(!guided&&$('stopInfo'))$('stopInfo').hidden=true;
  $('stage').textContent=(stop+1)+' / '+route.length+' · '+captions[stop];
 }
 function airHint(){if(viewMode==='tour')return;say(viewMode==='overview'?'Overview · choose a location or tap a building.':'Flyover · drag and pinch · tap a building to select it.')}
@@ -270,6 +270,9 @@ function frameStop(key){
  const s=sites[key],cam={center:{lat:s.lat,lng:s.lng,altitude:25},range:s.range,tilt:60,heading:s.heading};
  $('walkHere').hidden=false;$('walkHere').onclick=()=>{$('walkHere').hidden=true;viewMode='street';walk(...starts[key])};
  say(presenting?captions[stop]:'Use ‹ and › to visit stops · tap a building for its profile.');
+ {const info=(window.TOURINFO||{})[key],box=$('stopInfo');
+  if(box){if(info&&info.concept){const e=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    box.innerHTML='<b>'+e(info.label)+'</b><span class="si-z">'+e(info.zone)+' · '+e(info.status)+'</span><p>'+e(info.concept)+'. '+e(info.why)+'</p>'+(info.url?'<a href="'+e(info.url)+'" target="_blank" rel="noopener">Source: '+e(info.source)+' ↗</a>':'')+(window.TOURNOTE?'<small>'+e(window.TOURNOTE)+'</small>':'');box.hidden=false}else box.hidden=true}}
  Parcels.ensure(s.lat,s.lng).then(()=>{if(viewMode==='tour'&&route[stop]===key)highlight(Parcels.at(s.lat,s.lng)||null)});
  orbitFor=key;
  const orbit=()=>{map.removeEventListener('gmp-animationend',orbit);if(!presenting||orbitFor!==key||viewMode!=='tour')return;try{map.flyCameraAround({camera:cam,durationMillis:90000,repeatCount:1})}catch(e){}};
