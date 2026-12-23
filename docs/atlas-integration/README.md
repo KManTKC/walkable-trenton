@@ -48,3 +48,9 @@ In the real Atlas the same scripts run on a schedule and write to Supabase table
 - Contaminated sites: NJDEP Known Contaminated Sites List (daily). Site names kept only for businesses/agencies
 - Permits: NJ DCA construction permit data, data.nj.gov dataset w9se-dmra (block and lot; no addresses)
 - Code violations: not published by the City; request by OPRA or data-sharing agreement, then load into `code_violations`
+
+## Tour sites as assemblages
+
+- `site/tour.json` lists each catalytic site's parcels (`parcels: [{id, pin, addr}]`, plus `parcelNote` where the list
+  needs confirming). In Lovable these map directly onto a saved assemblage: parcel IDs in, union geometry and total
+  acreage computed from the State parcel shapes. Keep them Trenton Forward-curated (not member-editable).

@@ -48,5 +48,11 @@ const Parcels=(()=>{
    const d=Math.hypot(((p.box[1]+p.box[3])/2-lat)*111100,((p.box[0]+p.box[2])/2-lng)*85000);if(d<=r)out.push([d,p])}
   return out.sort((x,y)=>x[0]-y[0]).map(x=>x[1])
  }
- return {index,ensure,at,rows,kind,ready,near,cityOwned:id=>city.has(id)}
+ // shapes for a list of parcel numbers among the tiles already loaded (for multi-parcel sites)
+ function find(pins){const want=new Set(pins),out=new Map();for(const list of cache.values())for(const s of list)if(want.has(s.pin)&&!out.has(s.pin))out.set(s.pin,s);return [...out.values()]}
+ // area of a shape in acres (outer rings minus holes, local flat projection)
+ function acres(s){const lat0=(s.box[1]+s.box[3])/2,kx=111320*Math.cos(lat0*Math.PI/180),ky=110540;
+  const ring=r=>{let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]*kx)*(r[i][1]*ky)-(r[i][0]*kx)*(r[j][1]*ky);return Math.abs(a)/2};
+  return s.polys.reduce((t,[o,...h])=>t+ring(o)-h.reduce((x,y)=>x+ring(y),0),0)/4046.86}
+ return {index,ensure,at,rows,kind,ready,near,find,acres,cityOwned:id=>city.has(id)}
 })();

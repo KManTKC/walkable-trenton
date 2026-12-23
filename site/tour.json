@@ -18,7 +18,14 @@
    "source": "Trenton Parking Authority",
    "url": "https://goodforrevolutionaries.com/explore/",
    "kind": "property",
-   "id": "NJP-11112041"
+   "id": "NJP-11112041",
+   "parcels": [
+    {
+     "id": "NJP-11112041",
+     "pin": "1111_204_1",
+     "addr": "120 E Front St"
+    }
+   ]
   },
   {
    "key": "tf-cat-002",
@@ -34,7 +41,14 @@
    "source": "Ajax Management",
    "url": "https://www.ajaxmgt.com/2025/11/",
    "kind": "property",
-   "id": "NJP-11112012"
+   "id": "NJP-11112012",
+   "parcels": [
+    {
+     "id": "NJP-11112012",
+     "pin": "1111_201_2",
+     "addr": "25 S Montgomery St"
+    }
+   ]
   },
   {
    "key": "tf-cat-003",
@@ -50,14 +64,21 @@
    "source": "Showcase listing",
    "url": "https://www.showcase.com/137-139-e-state-st-trenton-nj-08608/3928220/",
    "kind": "property",
-   "id": "NJP-111120121"
+   "id": "NJP-111120121",
+   "parcels": [
+    {
+     "id": "NJP-111120121",
+     "pin": "1111_201_21",
+     "addr": "137-139 E State St"
+    }
+   ]
   },
   {
    "key": "tf-cat-004",
    "label": "Academy/Perry · 127 Academy Street",
    "lat": 40.221972,
    "lng": -74.762865,
-   "range": 280,
+   "range": 320,
    "heading": 300,
    "zone": "Downtown core",
    "concept": "Residential and institutional building reuse",
@@ -66,14 +87,27 @@
    "source": "Commercial listing",
    "url": "https://www.georgechambersrealty.com/commercial-for-sale/127-Academy-Street-Trenton-NJ-08608-431871586",
    "kind": "property",
-   "id": "NJP-111150310"
+   "id": "NJP-111150310",
+   "parcels": [
+    {
+     "id": "NJP-111150310",
+     "pin": "1111_503_10",
+     "addr": "127 Academy St"
+    },
+    {
+     "id": "NJP-11115032",
+     "pin": "1111_503_2",
+     "addr": "140 E Hanover St"
+    }
+   ],
+   "parcelNote": "Marketed together with 140 East Hanover Street; both buildings are outlined."
   },
   {
    "key": "tf-cat-005",
    "label": "Hanover/Academy · 140 East Hanover Street",
    "lat": 40.221662,
    "lng": -74.762767,
-   "range": 280,
+   "range": 320,
    "heading": 120,
    "zone": "Downtown core",
    "concept": "Large former institutional building, mixed-use or community programming",
@@ -82,7 +116,20 @@
    "source": "Broker listing",
    "url": "https://segal-labate.com/for-sale/",
    "kind": "property",
-   "id": "NJP-11115032"
+   "id": "NJP-11115032",
+   "parcels": [
+    {
+     "id": "NJP-11115032",
+     "pin": "1111_503_2",
+     "addr": "140 E Hanover St"
+    },
+    {
+     "id": "NJP-111150310",
+     "pin": "1111_503_10",
+     "addr": "127 Academy St"
+    }
+   ],
+   "parcelNote": "Marketed together with 127 Academy Street; both buildings are outlined."
   },
   {
    "key": "tf-cat-006",
@@ -98,7 +145,14 @@
    "source": "City of Trenton",
    "url": "https://trentonnj.org/m/newsflash/home/detail/1598",
    "kind": "property",
-   "id": "NJP-11111062"
+   "id": "NJP-11111062",
+   "parcels": [
+    {
+     "id": "NJP-11111062",
+     "pin": "1111_106_2",
+     "addr": "1 W Lafayette St"
+    }
+   ]
   },
   {
    "key": "tf-cat-007",
@@ -114,7 +168,14 @@
    "source": "Sale listing",
    "url": "https://www.coldwellbankerhomes.com/nj/trenton/148-e-state-st/pid_75155448/",
    "kind": "property",
-   "id": "NJP-11115043"
+   "id": "NJP-11115043",
+   "parcels": [
+    {
+     "id": "NJP-11115043",
+     "pin": "1111_504_3",
+     "addr": "148 E State St"
+    }
+   ]
   },
   {
    "key": "tf-cat-008",
@@ -130,13 +191,20 @@
    "source": "Commercial marketing",
    "url": "https://rimarketplace.com/auction/2988/retail/trenton/nj",
    "kind": "property",
-   "id": "NJP-1111248056"
+   "id": "NJP-1111248056",
+   "parcels": [
+    {
+     "id": "NJP-1111248056",
+     "pin": "1111_24805_6",
+     "addr": "883-891 Brunswick Ave"
+    }
+   ]
   },
   {
    "key": "tf-cat-009",
    "label": "MLK Boulevard · 1250-1260 Martin Luther King Jr. Boulevard",
-   "lat": 40.23705,
-   "lng": -74.75534,
+   "lat": 40.237078,
+   "lng": -74.755328,
    "range": 340,
    "heading": 200,
    "zone": "North and Canal",
@@ -146,7 +214,39 @@
    "source": "City of Trenton",
    "url": "https://www.trentonnj.org/m/newsflash/home/detail/1243",
    "kind": "assemblage",
-   "id": "NJP-11112460114"
+   "id": "NJP-11112460112",
+   "parcels": [
+    {
+     "id": "NJP-11112460112",
+     "pin": "1111_24601_12",
+     "addr": "1250 Mrtn King Jr Blv"
+    },
+    {
+     "id": "NJP-11112460113",
+     "pin": "1111_24601_13",
+     "addr": "1252 Mrtn King Jr Blv"
+    },
+    {
+     "id": "NJP-11112460114",
+     "pin": "1111_24601_14",
+     "addr": "1254 Mrtn King Jr Blv"
+    },
+    {
+     "id": "NJP-11112460115",
+     "pin": "1111_24601_15",
+     "addr": "1256 Mrtn King Jr Blv"
+    },
+    {
+     "id": "NJP-11112460116",
+     "pin": "1111_24601_16",
+     "addr": "1258 Mrtn King Jr Blv"
+    },
+    {
+     "id": "NJP-11112460117",
+     "pin": "1111_24601_17",
+     "addr": "1260 Mrtn King Jr Blv"
+    }
+   ]
   },
   {
    "key": "tf-cat-010",
@@ -162,14 +262,21 @@
    "source": "City of Trenton",
    "url": "https://www.trentonnj.org/m/NewsFlash/Home/Detail/1367",
    "kind": "property",
-   "id": "NJP-111137024"
+   "id": "NJP-111137024",
+   "parcels": [
+    {
+     "id": "NJP-111137024",
+     "pin": "1111_3702_4",
+     "addr": "48-54 Passaic St"
+    }
+   ]
   },
   {
    "key": "tf-cat-011",
    "label": "North Broad gateway · 233-255 North Broad Street",
-   "lat": 40.223675,
-   "lng": -74.764634,
-   "range": 340,
+   "lat": 40.223986,
+   "lng": -74.764708,
+   "range": 360,
    "heading": 240,
    "zone": "North and Canal",
    "concept": "Gateway housing and street-edge commercial activation",
@@ -178,7 +285,50 @@
    "source": "City of Trenton",
    "url": "https://www.trentonnj.org/m/newsflash/home/detail/1381",
    "kind": "assemblage",
-   "id": "NJP-111171053"
+   "id": "NJP-111171043",
+   "parcels": [
+    {
+     "id": "NJP-111171043",
+     "pin": "1111_7104_3",
+     "addr": "255 N Broad St"
+    },
+    {
+     "id": "NJP-11117104301",
+     "pin": "1111_7104_3.01",
+     "addr": "251 N Broad St"
+    },
+    {
+     "id": "NJP-11117104302",
+     "pin": "1111_7104_3.02",
+     "addr": "253 N Broad St"
+    },
+    {
+     "id": "NJP-11117104303",
+     "pin": "1111_7104_3.03",
+     "addr": "249 N Broad St"
+    },
+    {
+     "id": "NJP-111171044",
+     "pin": "1111_7104_4",
+     "addr": "245 N Broad St"
+    },
+    {
+     "id": "NJP-111171051",
+     "pin": "1111_7105_1",
+     "addr": "237 N Broad St"
+    },
+    {
+     "id": "NJP-111171052",
+     "pin": "1111_7105_2",
+     "addr": "235 N Broad St"
+    },
+    {
+     "id": "NJP-111171053",
+     "pin": "1111_7105_3",
+     "addr": "233 N Broad St"
+    }
+   ],
+   "parcelNote": "Every parcel in the 233-255 address range on the tax map. Confirm the exact package with the City."
   },
   {
    "key": "tf-cat-012",
@@ -194,14 +344,21 @@
    "source": "City of Trenton",
    "url": "https://trentonnj.org/m/newsflash/Home/Detail/1558",
    "kind": "property",
-   "id": "NJP-11114002301"
+   "id": "NJP-11114002301",
+   "parcels": [
+    {
+     "id": "NJP-11114002301",
+     "pin": "1111_4002_3.01",
+     "addr": "38-48 Fowler St"
+    }
+   ]
   },
   {
    "key": "tf-cat-013",
    "label": "Bellevue/Prospect · 446 Bellevue Avenue",
-   "lat": 40.2304,
-   "lng": -74.7772,
-   "range": 480,
+   "lat": 40.229502,
+   "lng": -74.777868,
+   "range": 573,
    "heading": 120,
    "zone": "West and Bellevue",
    "concept": "Large institutional adaptive reuse, medical and residential scenarios",
@@ -209,14 +366,38 @@
    "why": "Former Mercer Hospital campus remains a major inactive property; December 2026 reporting confirms ongoing security concerns.",
    "source": "News 12 Dec 2026",
    "url": "https://newjersey.news12.com/2026/12/15/juveniles-charged-with-trespassing-after-gathering-at-former-mercer-hospital-in-trenton/dIXAZiSlJRVUHIr8c3cuq",
-   "kind": "property"
+   "kind": "property",
+   "parcels": [
+    {
+     "id": "NJP-111148027",
+     "pin": "1111_4802_7",
+     "addr": "439 Bellevue Ave"
+    },
+    {
+     "id": "NJP-11114802801",
+     "pin": "1111_4802_8.01",
+     "addr": "433-435 Bellevue Ave"
+    },
+    {
+     "id": "NJP-11114802601",
+     "pin": "1111_4802_6.01",
+     "addr": "441 Bellevue Ave"
+    },
+    {
+     "id": "NJP-111148025",
+     "pin": "1111_4802_5",
+     "addr": "449-489 Bellevue Ave"
+    }
+   ],
+   "parcelNote": "Likely former hospital campus parcels on the tax map (446 Bellevue is not a tax-map address). Confirm the parcel list before use.",
+   "id": "NJP-111148027"
   },
   {
    "key": "tf-cat-014",
    "label": "Prospect Street · 300-310 Prospect Street",
-   "lat": 40.230422,
-   "lng": -74.773865,
-   "range": 280,
+   "lat": 40.230266,
+   "lng": -74.77373,
+   "range": 302,
    "heading": 30,
    "zone": "West and Bellevue",
    "concept": "Post-cleanup neighborhood commercial or community reuse",
@@ -225,13 +406,25 @@
    "source": "City of Trenton brownfields",
    "url": "https://trentonnj.org/512/Accomplishments",
    "kind": "property",
-   "id": "NJP-11114402601"
+   "id": "NJP-111144025",
+   "parcels": [
+    {
+     "id": "NJP-111144025",
+     "pin": "1111_4402_5",
+     "addr": "300-REAR Prospect St"
+    },
+    {
+     "id": "NJP-11114402601",
+     "pin": "1111_4402_6.01",
+     "addr": "300-310 Prospect St"
+    }
+   ]
   },
   {
    "key": "tf-cat-015",
    "label": "Edgewood · 618-628 Edgewood Avenue",
-   "lat": 40.229966,
-   "lng": -74.781256,
+   "lat": 40.230018,
+   "lng": -74.781345,
    "range": 340,
    "heading": 330,
    "zone": "West and Bellevue",
@@ -241,7 +434,34 @@
    "source": "City of Trenton",
    "url": "https://www.trentonnj.org/m/newsflash/home/detail/1381",
    "kind": "assemblage",
-   "id": "NJP-1111270211"
+   "id": "NJP-1111270211",
+   "parcels": [
+    {
+     "id": "NJP-1111270211",
+     "pin": "1111_2702_11",
+     "addr": "618 Edgewood Ave"
+    },
+    {
+     "id": "NJP-1111270212",
+     "pin": "1111_2702_12",
+     "addr": "620 Edgewood Ave"
+    },
+    {
+     "id": "NJP-1111270213",
+     "pin": "1111_2702_13",
+     "addr": "622 Edgewood Ave"
+    },
+    {
+     "id": "NJP-1111270214",
+     "pin": "1111_2702_14",
+     "addr": "624 Edgewood Ave"
+    },
+    {
+     "id": "NJP-1111270215",
+     "pin": "1111_2702_15",
+     "addr": "626-628 Edgewood Ave"
+    }
+   ]
   },
   {
    "key": "tf-cat-016",
@@ -257,7 +477,14 @@
    "source": "City/Isles planning",
    "url": "https://www.restoringtrenton.org/carverhigbee",
    "kind": "property",
-   "id": "NJP-111141014"
+   "id": "NJP-111141014",
+   "parcels": [
+    {
+     "id": "NJP-111141014",
+     "pin": "1111_4101_4",
+     "addr": "20 Bellevue Ave"
+    }
+   ]
   },
   {
    "key": "tf-cat-017",
@@ -273,13 +500,20 @@
    "source": "Property record",
    "url": "https://www.propertyshark.com/mason/Property/27874298/520-W-State-St-Trenton-NJ-08618/",
    "kind": "property",
-   "id": "NJP-111122042"
+   "id": "NJP-111122042",
+   "parcels": [
+    {
+     "id": "NJP-111122042",
+     "pin": "1111_2204_2",
+     "addr": "520 W State St"
+    }
+   ]
   },
   {
    "key": "tf-cat-018",
    "label": "Third/Temple · 241 Third Street and 111-119 Temple Street",
-   "lat": 40.204801,
-   "lng": -74.7557,
+   "lat": 40.204795,
+   "lng": -74.755837,
    "range": 340,
    "heading": 150,
    "zone": "South Trenton",
@@ -289,7 +523,20 @@
    "source": "City of Trenton",
    "url": "https://trentonnj.org/m/newsflash/Home/Detail/1381",
    "kind": "assemblage",
-   "id": "NJP-1111116031"
+   "id": "NJP-1111116031",
+   "parcels": [
+    {
+     "id": "NJP-1111116031",
+     "pin": "1111_11603_1",
+     "addr": "241 Third St"
+    },
+    {
+     "id": "NJP-11111160313",
+     "pin": "1111_11603_13",
+     "addr": "119 Temple St"
+    }
+   ],
+   "parcelNote": "The tax map shows two lots for this address set."
   },
   {
    "key": "tf-cat-019",
@@ -305,7 +552,14 @@
    "source": "Commercial listing",
    "url": "https://www.propertyshark.com/cre/commercial-property/us/nj/trenton/576-east-state-street/",
    "kind": "property",
-   "id": "NJP-111113013"
+   "id": "NJP-111113013",
+   "parcels": [
+    {
+     "id": "NJP-111113013",
+     "pin": "1111_1301_3",
+     "addr": "576 E State St"
+    }
+   ]
   },
   {
    "key": "tf-cat-020",
@@ -321,14 +575,21 @@
    "source": "Broker listing",
    "url": "https://segal-labate.com/for-sale/",
    "kind": "property",
-   "id": "NJP-11111380128"
+   "id": "NJP-11111380128",
+   "parcels": [
+    {
+     "id": "NJP-11111380128",
+     "pin": "1111_13801_28",
+     "addr": "499 Greenwood Ave"
+    }
+   ]
   },
   {
    "key": "tf-cat-021",
    "label": "Hamilton/Bert · 601 Hamilton Avenue",
-   "lat": 40.216591,
-   "lng": -74.74138,
-   "range": 280,
+   "lat": 40.216503,
+   "lng": -74.742053,
+   "range": 470,
    "heading": 120,
    "zone": "East Trenton",
    "concept": "Senior housing, healthcare or mixed institutional campus",
@@ -337,7 +598,25 @@
    "source": "Princeton Info Nov 2026",
    "url": "https://princetoninfo.com/business/trenton-explores-new-future-for-former-st-francis-hospital-site/",
    "kind": "property",
-   "id": "NJP-1111297011"
+   "id": "NJP-1111297011",
+   "parcels": [
+    {
+     "id": "NJP-1111297011",
+     "pin": "1111_29701_1",
+     "addr": "601 Hamilton Ave"
+    },
+    {
+     "id": "NJP-1111297012",
+     "pin": "1111_29701_2",
+     "addr": "Hamilton Ave"
+    },
+    {
+     "id": "NJP-1111297013",
+     "pin": "1111_29701_3",
+     "addr": "Hamilton Ave"
+    }
+   ],
+   "parcelNote": "All parcels on the campus block (block 29701)."
   },
   {
    "key": "tf-cat-022",
@@ -353,7 +632,14 @@
    "source": "Institution directory",
    "url": "https://bizstanding.com/p/macedonia%2Bbaptist%2Bchurch-175129504",
    "kind": "property",
-   "id": "NJP-1111271052"
+   "id": "NJP-1111271052",
+   "parcels": [
+    {
+     "id": "NJP-1111271052",
+     "pin": "1111_27105_2",
+     "addr": "1310 Greenwood Ave"
+    }
+   ]
   },
   {
    "key": "tf-cat-023",
@@ -369,14 +655,21 @@
    "source": "Commercial listing",
    "url": "https://www.crexi.com/properties/2357080/new-jersey-1027-s-clinton-ave---trenton-nj",
    "kind": "property",
-   "id": "NJP-1111188016"
+   "id": "NJP-1111188016",
+   "parcels": [
+    {
+     "id": "NJP-1111188016",
+     "pin": "1111_18801_6",
+     "addr": "1027 S Clinton Ave"
+    }
+   ]
   },
   {
    "key": "tf-cat-024",
    "label": "Centre Street · 539 Centre Street",
    "lat": 40.204196,
    "lng": -74.758426,
-   "range": 280,
+   "range": 320,
    "heading": 60,
    "zone": "South Trenton",
    "concept": "Neighborhood-scale homes and commercial space",
@@ -385,7 +678,20 @@
    "source": "Broker/project site",
    "url": "https://fincarealtynj.com/539-centre-st-trenton-nj/",
    "kind": "property",
-   "id": "NJP-1111115065"
+   "id": "NJP-1111115065",
+   "parcels": [
+    {
+     "id": "NJP-1111115065",
+     "pin": "1111_11506_5",
+     "addr": "539 Centre St"
+    },
+    {
+     "id": "NJP-11111150536",
+     "pin": "1111_11505_36",
+     "addr": "536 Centre St"
+    }
+   ],
+   "parcelNote": "Includes the adjacent 536 Centre Street parking lot described in the broker listing."
   },
   {
    "key": "tf-cat-025",
@@ -401,7 +707,14 @@
    "source": "NJEDA",
    "url": "https://www.njeda.gov/njeda-awards-7m-to-revitalize-trentons-south-broad-street-corridor/",
    "kind": "property",
-   "id": "NJP-1111160013"
+   "id": "NJP-1111160013",
+   "parcels": [
+    {
+     "id": "NJP-1111160013",
+     "pin": "1111_16001_3",
+     "addr": "675 S Clinton Ave"
+    }
+   ]
   }
  ]
 }

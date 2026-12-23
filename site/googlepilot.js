@@ -63,8 +63,18 @@ function showRow(row,label){
 }
 // V13: pick the parcel the walker is facing (within 60 m, inside a 70° cone), else the nearest within 38 m.
 // Highlight one parcel outline on the 3D map (our own drawing from public parcel data, never traced from Google).
+// A multi-parcel site (an assemblage): every parcel outlined together.
+let groupMarks=[];
+function clearGroup(){groupMarks.forEach(m=>{try{m.remove()}catch(e){}});groupMarks=[]}
+function highlightGroup(shapes){
+ clearGroup();if(mark){mark.remove();mark=null}markPin='';if(!Shape3D||!map)return;
+ for(const s of shapes){try{
+  const ring=s.polys.reduce((a,p)=>p[0].length>a.length?p[0]:a,[]);
+  const m=new Shape3D({altitudeMode:'CLAMP_TO_GROUND',fillColor:low?'rgba(255,212,0,0.12)':'rgba(255,190,0,0.45)',strokeColor:'#ffd400',strokeWidth:low?4:3,drawsOccludedSegments:false});
+  m.outerCoordinates=ring.map(([lng,lat])=>({lat,lng}));map.append(m);groupMarks.push(m)}catch(e){}}
+}
 function highlight(parcel){
- if(!Shape3D||!map)return;
+ if(!Shape3D||!map)return;if(groupMarks.length){clearGroup();markPin=''}
  const pin=parcel?(low?'w':'f')+parcel.pin:'';if(pin===markPin)return;markPin=pin;
  if(mark){mark.remove();mark=null}
  if(!parcel)return;
@@ -215,7 +225,7 @@ function renderMode(){
   $(id).classList.toggle('gold',viewMode===id);$(id).setAttribute('aria-pressed',String(viewMode===id))
  }
  const guided=viewMode==='tour';
- $('route').hidden=!guided;pad.hidden=guided;if(!guided&&$('stopInfo'))$('stopInfo').hidden=true;
+ $('route').hidden=!guided;pad.hidden=guided;if(!guided&&$('stopInfo')){$('stopInfo').hidden=true;if(groupMarks.length)clearGroup()}
  $('stage').textContent=(stop+1)+' / '+route.length+' · '+captions[stop];
 }
 function airHint(){if(viewMode==='tour')return;say(viewMode==='overview'?'Overview · choose a location or tap a building.':'Flyover · drag and pinch · tap a building to select it.')}
@@ -273,7 +283,15 @@ function frameStop(key){
  {const info=(window.TOURINFO||{})[key],box=$('stopInfo');
   if(box){if(info&&info.concept){const e=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
     box.innerHTML='<b>'+e(info.label)+'</b><span class="si-z">'+e(info.zone)+' · '+e(info.status)+'</span><p>'+e(info.concept)+'. '+e(info.why)+'</p>'+(info.url?'<a href="'+e(info.url)+'" target="_blank" rel="noopener">Source: '+e(info.source)+' ↗</a>':'')+(window.TOURNOTE?'<small>'+e(window.TOURNOTE)+'</small>':'');box.hidden=false}else box.hidden=true}}
- Parcels.ensure(s.lat,s.lng).then(()=>{if(viewMode==='tour'&&route[stop]===key)highlight(Parcels.at(s.lat,s.lng)||null)});
+ {const info=(window.TOURINFO||{})[key],P=info&&info.parcels||[];
+  Parcels.ensure(s.lat,s.lng).then(()=>{if(!(viewMode==='tour'&&route[stop]===key))return;
+   const shapes=P.length?Parcels.find(P.map(x=>x.pin)):[];
+   if(shapes.length){highlightGroup(shapes);
+    const ac=shapes.reduce((t,x)=>t+Parcels.acres(x),0),box=$('stopInfo'),e=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    if(box&&!box.hidden){const d=document.createElement('div');d.className='si-p';
+     d.innerHTML='<b>'+(P.length>1?P.length+' parcels':'1 parcel')+' · about '+(ac<10?ac.toFixed(2):ac.toFixed(1))+' acres</b> (measured from the State parcel map)'+(shapes.length<P.length?' · '+(P.length-shapes.length)+' not drawn':'')+(P.length>1?'<span>'+P.map(x=>e(x.addr)).join(' · ')+'</span>':'')+(info.parcelNote?'<i>'+e(info.parcelNote)+'</i>':'');
+     box.querySelector('.si-p')?.remove();box.insertBefore(d,box.querySelector('small'))}}
+   else highlight(Parcels.at(s.lat,s.lng)||null)})}
  orbitFor=key;
  const orbit=()=>{map.removeEventListener('gmp-animationend',orbit);if(!presenting||orbitFor!==key||viewMode!=='tour')return;try{map.flyCameraAround({camera:cam,durationMillis:90000,repeatCount:1})}catch(e){}};
  if(presenting)map.addEventListener('gmp-animationend',orbit);
