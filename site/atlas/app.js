@@ -323,7 +323,7 @@ function initMap(){
  if(!window.L){$('mapCount').textContent='Map library could not load.';return}
  map=L.map('leaf',{zoomControl:false,preferCanvas:true}).setView([40.2206,-74.7640],14);
  L.control.zoom({position:'bottomright'}).addTo(map);
- baseLayer=new NJBase('',{maxZoom:20,minZoom:8,tileSize:256,attribution:'Basemap: NJ Office of GIS · Parcels: NJGIN'}).addTo(map);baseTone();
+ baseLayer=new NJBase('',{maxZoom:20,minZoom:8,tileSize:256,keepBuffer:4,attribution:'Basemap: NJ Office of GIS · Parcels: NJGIN'}).addTo(map);baseTone();
  resLayer=L.layerGroup().addTo(map);layerLayer=L.layerGroup().addTo(map);selLayer=L.layerGroup().addTo(map);
  map.on('click',async e=>{
   const {lat,lng}=e.latlng;await Parcels.ensure(lat,lng);const p=Parcels.at(lat,lng),rs=Parcels.rows(p);
@@ -413,7 +413,7 @@ function renderLayerPanel(){
  const by=Object.fromEntries(LAYERS.map(x=>[x.k,x]));
  const in3d=view==='walk'||view==='model',flat=view==='map'||view==='ask';
  p.innerHTML='<h5>View</h5><div class="lp-g three"><button type="button" class="lp-t" data-base="map" aria-pressed="'+(flat&&layerBase==='map')+'"><span>Map<small>Streets</small></span></button><button type="button" class="lp-t" data-base="sat" aria-pressed="'+(flat&&layerBase==='sat')+'"><span>Satellite<small>2020 aerial photos</small></span></button><button type="button" class="lp-t" data-base="3dany" aria-pressed="'+in3d+'"><span>3D<small>Buildings in 3D</small></span></button></div>'
-  +(in3d?'<div class="seg3d" role="group" aria-label="3D style"><button type="button" data-base="model" aria-pressed="'+(view==='model')+'">Model<small>Atlas footprints</small></button><button type="button" data-base="3d" aria-pressed="'+(view==='walk')+'">Photo<small>Google, real buildings</small></button></div>':'')
+  +(in3d?'<div class="style3d" role="group" aria-label="3D style"><button type="button" data-base="model" aria-pressed="'+(view==='model')+'">Model<small>Atlas footprints</small></button><button type="button" data-base="3d" aria-pressed="'+(view==='walk')+'">Photo<small>Google, real buildings</small></button></div>':'')
   +(in3d?'':'<div class="lp-g" style="margin-top:6px"><button type="button" class="lp-t" id="lpLines" aria-pressed="'+parcelLines+'"><span>Parcel lines<small>Zoom in to see</small></span></button></div>')
   +LGROUPS.map(([g,ks],gi)=>'<h5>'+esc(g)+(gi===0&&layerOn.size?'<button type="button" id="lpClear">Clear all</button>':'')+'</h5><div class="lp-g">'+ks.map(k=>tile(by[k])).join('')+'</div>'
    +(ks.includes('zone')&&layerOn.has('zone')?'<select id="lpZone" aria-label="Zoning district"><option value="">Any zoning district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')
