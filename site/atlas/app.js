@@ -342,16 +342,18 @@ const LAYERS=[
  {k:'permit',label:'Recent permits',color:'#0f766e',note:'Last 2 years, NJ DCA',t:r=>{const d=yrsAgo(2);return (Ask.layer(r[F.id]).pm||[]).some(p=>p[0]>=d)}},
  {k:'sold',label:'Recent sales',color:'#475569',note:'Last 2 years, SR1A',t:r=>Ask.soldSince(r,yrsAgo(2))},
  {k:'hist',label:'Historic',color:'#b45309',note:'Designated, listed or eligible',t:r=>Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)}];
+const BOTH={k:'both',label:'In all chosen layers',color:'#d8a652'};let layerN={all:0,any:0};
 let layerOn=new Set(),layerAll=true,layerZone='',layerHits=[],layerCounts={};
 try{const sv=JSON.parse(localStorage.getItem('atlasLayers')||'null');if(sv){layerOn=new Set(sv.on||[]);layerAll=sv.all!==false;layerZone=sv.zone||''}}catch(e){}
 const saveLayers=()=>{try{localStorage.setItem('atlasLayers',JSON.stringify({on:[...layerOn],all:layerAll,zone:layerZone}))}catch(e){}};
 function computeLayers(){
- const on=LAYERS.filter(x=>layerOn.has(x.k));layerHits=[];layerCounts={};
+ const on=LAYERS.filter(x=>layerOn.has(x.k));layerHits=[];layerCounts={};layerN={all:0,any:0};
  const rs=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id])&&r[F.lat]);
  for(const x of LAYERS)layerCounts[x.k]=0;
  for(const r of rs){let first=null,n=0;
   for(const x of LAYERS){if(!x.t(r))continue;layerCounts[x.k]++;if(layerOn.has(x.k)){n++;if(!first)first=x}}
-  if(on.length&&(layerAll?n===on.length:n>0))layerHits.push([r,first])}
+  if(on.length&&n===on.length)layerN.all++;if(n>0)layerN.any++;
+  if(on.length&&(layerAll?n===on.length:n>0))layerHits.push([r,on.length>1&&layerAll?BOTH:first])}
 }
 function drawLayers(){
  if(!map)return;layerLayer.clearLayers();if(!layerOn.size)return;
@@ -392,7 +394,9 @@ function renderLayerPanel(){
   +(in3d?'':'<div class="lp-g" style="margin-top:6px"><button type="button" class="lp-t" id="lpLines" aria-pressed="'+parcelLines+'"><span>Parcel lines<small>Zoom in to see</small></span></button></div>')
   +LGROUPS.map(([g,ks],gi)=>'<h5>'+esc(g)+(gi===0&&layerOn.size?'<button type="button" id="lpClear">Clear all</button>':'')+'</h5><div class="lp-g">'+ks.map(k=>tile(by[k])).join('')+'</div>'
    +(ks.includes('zone')&&layerOn.has('zone')?'<select id="lpZone" aria-label="Zoning district"><option value="">Any zoning district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')
-  +(layerOn.size>1?'<div class="lp-m"><span>Show properties in</span><span class="seg2"><button type="button" data-all="1" aria-pressed="'+layerAll+'">all of them</button><button type="button" data-all="0" aria-pressed="'+!layerAll+'">any of them</button></span></div>':'')
+  +(layerOn.size>1?(()=>{const names=LAYERS.filter(x=>layerOn.has(x.k)).map(x=>x.label.toLowerCase()),list=(w)=>names.length===2?names[0]+' '+w+' '+names[1]:names.slice(0,-1).join(', ')+', '+w+' '+names[names.length-1];
+   return '<h5>With '+names.length+' layers on, show</h5><div class="lp-match"><button type="button" data-all="1" aria-pressed="'+layerAll+'"><b>Only properties that are all of these</b><span>'+esc(list('and'))+'</span><em>'+layerN.all.toLocaleString('en-US')+' properties</em></button>'
+    +'<button type="button" data-all="0" aria-pressed="'+!layerAll+'"><b>Any property in at least one</b><span>'+esc(list('or'))+', each in its own color</span><em>'+layerN.any.toLocaleString('en-US')+' properties</em></button></div>'})():'')
   +'<div class="lp-f">'+(layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match. Tap a dot for its profile.':'Numbers are how many Trenton properties each layer covers.')+'</div>';
  p.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{const k=c.dataset.k;layerOn.has(k)?layerOn.delete(k):layerOn.add(k);layersChanged()});
  p.querySelectorAll('[data-base]').forEach(c=>c.onclick=()=>{const v=c.dataset.base;if(v==='3d'){if(view!=='walk')show('walk');renderLayerPanel();return}if(v==='model'){if(view!=='model')show('model');renderLayerPanel();return}layerBase=v;if(view==='walk'||view==='model')show('map');applyBase();renderLayerPanel()});
@@ -405,7 +409,7 @@ function layerLegend(){
  const on=LAYERS.filter(x=>layerOn.has(x.k));
  $('mLayers').querySelector('span').innerHTML='Layers'+(on.length?' <b>'+on.length+'</b>':'');$('mLayers').setAttribute('aria-pressed',String(!!on.length));
  $('layerLegend').hidden=!on.length;
- $('legendBody').innerHTML=on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' · '+layerZone:''))+'</span>').join('')+'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+' properties'+(on.length>1?(layerAll?' in all of these':' in any of these'):'')+'</span>';
+ $('legendBody').innerHTML=(on.length>1&&layerAll?'<span><i style="background:'+BOTH.color+'"></i>All of: '+esc(on.map(x=>x.label).join(' + '))+'</span>':on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' · '+layerZone:''))+'</span>').join(''))+'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+' properties'+(on.length>1?(layerAll?' that are all of these':' in at least one'):'')+'</span>';
 }
 $('legendBtn').onclick=()=>{const b=$('legendBtn'),o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));$('legendBody').hidden=o};
 function layersChanged(){computeLayers();saveLayers();renderLayerPanel();layerLegend();drawLayers();send3dLayers();modelColors();countLine()}
@@ -433,7 +437,7 @@ function placeUI(){
  $('ctl3d').hidden=!(inW||inM);$('tourCard').hidden=!(inW&&touring&&tourStop);
  if(!$('layerPanel').hidden)renderLayerPanel();countLine();if(inW)send3dLayers()
 }
-function countLine(){if(view==='model'){$('mapCount').innerHTML=layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · coloured in the model':'3D model from building footprints · tap a building for its profile';return}if(view!=='walk')return;$('mapCount').innerHTML=touring?'<b>Tour</b> · Trenton Forward’s 25 catalytic sites':layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · nearest ones shown in 3D':'Drag to move, pinch to zoom · tap any building for its profile'}
+function countLine(){if(view==='model'){$('mapCount').innerHTML=layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · colored in the model':'3D model from building footprints · tap a building for its profile';return}if(view!=='walk')return;$('mapCount').innerHTML=touring?'<b>Tour</b> · Trenton Forward’s 25 catalytic sites':layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · nearest ones shown in 3D':'Drag to move, pinch to zoom · tap any building for its profile'}
 function send3dLayers(){
  if(!w3ready)return;const c=w3view;if(!layerOn.size||!c){w3({type:'atlas:layers3d',hits:[]});return}
  const R=Math.min(1200,Math.max(350,(c.range||800)*.7));
