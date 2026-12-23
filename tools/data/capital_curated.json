@@ -1,0 +1,609 @@
+{
+ "note": "Programs added by Trenton Forward from official pages (checked Dec 23, 2026). Summaries are paraphrased; unknown details stay unknown. Confirm current terms with the provider.",
+ "reviewed": "2026-12-23",
+ "programs": [
+  {
+   "slug": "trenton-uez-business-benefits",
+   "name": "Urban Enterprise Zone: business benefits in Trenton's zone",
+   "provider": "NJ Department of Community Affairs · Urban Enterprise Zone Authority",
+   "level": "state",
+   "kind": "tax_benefit",
+   "summary": "Certified businesses in Trenton's Urban Enterprise Zone can charge half the normal sales tax (currently 3.3125%) on in-person retail sales and buy many items and facility improvements tax-free. Trenton's UEZ incentives were restored in 2018.",
+   "applicants": "Businesses located in the Trenton UEZ that are in State tax compliance and certified through the UEZ Business Certification System.",
+   "geo": "trenton",
+   "availability": "rolling",
+   "url": "https://www.nj.gov/dca/uez/business/benefits",
+   "tags": {
+    "uses": [
+     "operations",
+     "real_estate",
+     "equipment"
+    ],
+    "who": [
+     "small_business",
+     "business"
+    ],
+    "match": [
+     "uez"
+    ]
+   }
+  },
+  {
+   "slug": "trenton-five-year-abatement",
+   "name": "City of Trenton five-year tax exemption and abatement",
+   "provider": "City of Trenton",
+   "level": "city",
+   "kind": "tax_benefit",
+   "summary": "Under New Jersey's Five-Year Exemption and Abatement Law, Trenton's ordinance (adopted Dec 19, 2024, Ord. No. 24-77) lets qualifying improvements and new construction be partly or fully exempt from added property taxes for up to five years.",
+   "applicants": "Owners improving or building qualifying residential, commercial or industrial property in Trenton; categories and terms are set by the ordinance and the Tax Assessor.",
+   "geo": "trenton",
+   "availability": "rolling",
+   "url": "https://ecode360.com/9133341",
+   "tags": {
+    "uses": [
+     "real_estate",
+     "construction"
+    ],
+    "who": [
+     "developer",
+     "property_owner",
+     "business"
+    ]
+   }
+  },
+  {
+   "slug": "trenton-job-creation-loan",
+   "name": "Trenton Job Creation Loan Program",
+   "provider": "City of Trenton",
+   "level": "city",
+   "kind": "loan",
+   "summary": "Revolving low-interest loans launched in October 2020 to help Trenton businesses hire, with terms more favorable for hiring Trenton residents. Current funding status is not confirmed.",
+   "applicants": "Trenton-based businesses that are qualified Trenton UEZ participants for the full term of the loan.",
+   "geo": "trenton",
+   "availability": "unknown",
+   "url": "https://trentonnj.org/CivicAlerts.asp?AID=390",
+   "tags": {
+    "uses": [
+     "hiring",
+     "operations"
+    ],
+    "who": [
+     "small_business"
+    ],
+    "match": [
+     "uez"
+    ]
+   }
+  },
+  {
+   "slug": "cdbg-trenton",
+   "name": "Community Development Block Grant (through the City of Trenton)",
+   "provider": "U.S. Department of Housing and Urban Development · City of Trenton",
+   "level": "federal",
+   "kind": "grant",
+   "summary": "Federal block grant the City receives each year for housing, public facilities, economic development and services that benefit low- and moderate-income residents. Projects are funded through the City's annual action plan.",
+   "applicants": "Nonprofits, developers and City departments, through the City of Trenton's annual process.",
+   "geo": "trenton",
+   "availability": "unknown",
+   "url": "https://www.hud.gov/program_offices/comm_planning/cdbg",
+   "tags": {
+    "uses": [
+     "housing",
+     "real_estate",
+     "community"
+    ],
+    "who": [
+     "nonprofit",
+     "developer",
+     "local_government"
+    ]
+   }
+  },
+  {
+   "slug": "hud-section-108",
+   "name": "HUD Section 108 Loan Guarantee",
+   "provider": "U.S. Department of Housing and Urban Development",
+   "level": "federal",
+   "kind": "loan_guarantee",
+   "summary": "Lets CDBG communities such as Trenton borrow against future block grant funds for large economic development, housing rehabilitation, public facility and site projects, often re-lent to private developers. Applications are considered on a rolling basis.",
+   "applicants": "CDBG entitlement communities (the City of Trenton); private projects take part through the City.",
+   "geo": "national",
+   "availability": "rolling",
+   "url": "https://www.hud.gov/program_offices/comm_planning/section108",
+   "tags": {
+    "uses": [
+     "real_estate",
+     "construction",
+     "housing"
+    ],
+    "who": [
+     "local_government",
+     "developer"
+    ]
+   }
+  },
+  {
+   "slug": "nrtc",
+   "name": "Neighborhood Revitalization Tax Credit (NRTC)",
+   "provider": "NJ Department of Community Affairs",
+   "level": "state",
+   "kind": "tax_credit",
+   "summary": "Businesses get a 100% State tax credit for contributing to nonprofits carrying out approved neighborhood plans in eligible low- and moderate-income areas; at least 60% goes to housing and economic development. Up to $15 million in credits a year; projects can receive up to $800,000.",
+   "applicants": "Nonprofits with a DCA-approved neighborhood plan (Trenton has active plans), and businesses with NJ tax liability that fund them.",
+   "geo": "statewide",
+   "availability": "upcoming",
+   "url": "https://www.nj.gov/dca/dhcr/offices/nrtc.shtml",
+   "tags": {
+    "uses": [
+     "housing",
+     "community",
+     "real_estate"
+    ],
+    "who": [
+     "nonprofit",
+     "business"
+    ]
+   }
+  },
+  {
+   "slug": "npp",
+   "name": "Neighborhood Preservation Program (NPP)",
+   "provider": "NJ Department of Community Affairs",
+   "level": "state",
+   "kind": "grant",
+   "summary": "Grants and technical assistance to municipalities with approved neighborhood plans in mixed-use districts, for placemaking, housing and small business support. Applications open through a statewide request for proposals when funds are available.",
+   "applicants": "Eligible municipalities and their nonprofit partners.",
+   "geo": "statewide",
+   "availability": "unknown",
+   "url": "https://nj.gov/dca/dhcr/offices/npp.shtml",
+   "tags": {
+    "uses": [
+     "community",
+     "real_estate",
+     "planning"
+    ],
+    "who": [
+     "local_government",
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "main-street-nj",
+   "name": "Main Street New Jersey",
+   "provider": "NJ Department of Community Affairs",
+   "level": "state",
+   "kind": "technical_assistance",
+   "summary": "Free technical assistance and training for designated downtown districts, plus Transformation Grants for physical improvements and operations when funding is available. DCA designates new districts in periodic rounds.",
+   "applicants": "Downtown management organizations in designated (or applying) Main Street districts.",
+   "geo": "statewide",
+   "availability": "unknown",
+   "url": "https://www.nj.gov/dca/dlps/msnj.shtml",
+   "tags": {
+    "uses": [
+     "community",
+     "planning",
+     "real_estate"
+    ],
+    "who": [
+     "nonprofit",
+     "local_government"
+    ]
+   }
+  },
+  {
+   "slug": "preserve-nj-historic",
+   "name": "Preserve New Jersey Historic Preservation Fund grants",
+   "provider": "New Jersey Historic Trust",
+   "level": "state",
+   "kind": "grant",
+   "summary": "Matching grants for capital preservation, preservation planning, heritage tourism and municipal planning for historic places. The 2026 round closed April 16, 2026; rounds usually open each January.",
+   "applicants": "Nonprofits and county, municipal or state government units; properties must be on (or eligible for) the NJ Register of Historic Places.",
+   "geo": "statewide",
+   "availability": "upcoming",
+   "url": "https://nj.gov/dca/njht/programs/preservenj/overview/index.shtml",
+   "tags": {
+    "uses": [
+     "historic",
+     "real_estate",
+     "planning"
+    ],
+    "who": [
+     "nonprofit",
+     "local_government"
+    ],
+    "match": [
+     "historic"
+    ]
+   }
+  },
+  {
+   "slug": "federal-historic-tax-credit",
+   "name": "Federal Historic Tax Incentives (20% rehabilitation credit)",
+   "provider": "National Park Service · IRS",
+   "level": "federal",
+   "kind": "tax_credit",
+   "summary": "A 20% federal income tax credit for the certified rehabilitation of income-producing historic buildings, reviewed by the State Historic Preservation Office and the National Park Service. Often paired with New Jersey's Historic Property Reinvestment Program.",
+   "applicants": "Owners or long-term lessees of income-producing certified historic structures.",
+   "geo": "national",
+   "availability": "rolling",
+   "url": "https://www.nps.gov/subjects/taxincentives/index.htm",
+   "tags": {
+    "uses": [
+     "historic",
+     "real_estate",
+     "construction"
+    ],
+    "who": [
+     "developer",
+     "property_owner",
+     "business"
+    ],
+    "match": [
+     "historic"
+    ]
+   }
+  },
+  {
+   "slug": "new-markets-tax-credit",
+   "name": "New Markets Tax Credit",
+   "provider": "U.S. Treasury · CDFI Fund",
+   "level": "federal",
+   "kind": "tax_credit",
+   "summary": "Federal credits allocated to Community Development Entities, which use them to provide below-market financing to businesses and real estate projects in low-income census tracts.",
+   "applicants": "Businesses and projects in qualifying low-income communities, financed through a Community Development Entity.",
+   "geo": "national",
+   "availability": "rolling",
+   "url": "https://www.cdfifund.gov/programs-training/programs/new-markets-tax-credit",
+   "tags": {
+    "uses": [
+     "real_estate",
+     "construction",
+     "operations"
+    ],
+    "who": [
+     "developer",
+     "business",
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "opportunity-zones",
+   "name": "Opportunity Zones (Qualified Opportunity Funds)",
+   "provider": "IRS · U.S. Treasury",
+   "level": "federal",
+   "kind": "tax_benefit",
+   "summary": "Capital-gains tax benefits for investments made through Qualified Opportunity Funds in designated census tracts. Several Trenton tracts are nominated for the next round (2027).",
+   "applicants": "Investors with capital gains, through Qualified Opportunity Funds investing in zone property or businesses.",
+   "geo": "national",
+   "availability": "rolling",
+   "url": "https://www.irs.gov/credits-deductions/businesses/opportunity-zones",
+   "tags": {
+    "uses": [
+     "real_estate",
+     "equity"
+    ],
+    "who": [
+     "investor",
+     "developer",
+     "business"
+    ],
+    "match": [
+     "oz"
+    ]
+   }
+  },
+  {
+   "slug": "epa-brownfields-assessment",
+   "name": "EPA Brownfields Assessment Grants",
+   "provider": "U.S. Environmental Protection Agency",
+   "level": "federal",
+   "kind": "grant",
+   "summary": "Funding to inventory, assess and plan cleanup of brownfield sites and engage the community. Community-wide grants run up to $500,000 over four years; FY2027 solicitations were expected in fall 2026.",
+   "applicants": "Local governments, redevelopment agencies, states, tribes and eligible nonprofits (not private developers).",
+   "geo": "national",
+   "availability": "upcoming",
+   "url": "https://www.epa.gov/brownfields/brownfields-assessment-grants",
+   "tags": {
+    "uses": [
+     "environmental",
+     "planning"
+    ],
+    "who": [
+     "local_government",
+     "nonprofit"
+    ],
+    "match": [
+     "contaminated"
+    ]
+   }
+  },
+  {
+   "slug": "epa-brownfields-cleanup",
+   "name": "EPA Brownfields Cleanup Grants",
+   "provider": "U.S. Environmental Protection Agency",
+   "level": "federal",
+   "kind": "grant",
+   "summary": "Funding to clean up brownfield sites owned by the applicant. FY2027 solicitations were expected in fall 2026.",
+   "applicants": "Local governments, agencies and eligible nonprofits that own the site.",
+   "geo": "national",
+   "availability": "upcoming",
+   "url": "https://www.epa.gov/brownfields/types-brownfields-grant-funding",
+   "tags": {
+    "uses": [
+     "environmental"
+    ],
+    "who": [
+     "local_government",
+     "nonprofit"
+    ],
+    "match": [
+     "contaminated"
+    ]
+   }
+  },
+  {
+   "slug": "epa-brownfields-rlf",
+   "name": "EPA Brownfields Revolving Loan Fund Grants",
+   "provider": "U.S. Environmental Protection Agency",
+   "level": "federal",
+   "kind": "grant",
+   "summary": "Capitalizes local revolving loan funds (up to $1,000,000) that lend and subgrant for brownfield cleanup, including to private developers through the grantee.",
+   "applicants": "Local governments and eligible entities that run the fund; developers borrow from the fund.",
+   "geo": "national",
+   "availability": "upcoming",
+   "url": "https://www.epa.gov/brownfields/types-brownfields-grant-funding",
+   "tags": {
+    "uses": [
+     "environmental"
+    ],
+    "who": [
+     "local_government",
+     "developer"
+    ],
+    "match": [
+     "contaminated"
+    ]
+   }
+  },
+  {
+   "slug": "fhlbny-ahp",
+   "name": "FHLBNY Affordable Housing Program (General Fund)",
+   "provider": "Federal Home Loan Bank of New York",
+   "level": "lender",
+   "kind": "grant",
+   "summary": "Competitive grants, applied for through FHLBNY member banks, to buy, build or rehabilitate affordable rental and ownership housing. The 2025 round awarded a record $86.3 million; a 2027 round is being prepared.",
+   "applicants": "Housing sponsors (nonprofit or for-profit) applying with an FHLBNY member bank.",
+   "geo": "regional",
+   "availability": "upcoming",
+   "url": "https://www.fhlbny.com/community/housing-programs/ahp",
+   "tags": {
+    "uses": [
+     "housing",
+     "construction",
+     "real_estate"
+    ],
+    "who": [
+     "developer",
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "njcc-lending",
+   "name": "New Jersey Community Capital lending",
+   "provider": "New Jersey Community Capital (CDFI)",
+   "level": "lender",
+   "kind": "loan",
+   "summary": "Statewide community development lender (CDFI, based in New Brunswick and active in Trenton) offering flexible financing to small businesses, real estate developers and nonprofits, with a focus on women- and minority-owned businesses in low- and moderate-income communities.",
+   "applicants": "Small businesses, developers and nonprofits in New Jersey communities NJCC serves.",
+   "geo": "statewide",
+   "availability": "rolling",
+   "url": "https://www.newjerseycommunitycapital.org/",
+   "tags": {
+    "uses": [
+     "real_estate",
+     "operations",
+     "housing"
+    ],
+    "who": [
+     "small_business",
+     "developer",
+     "nonprofit"
+    ],
+    "certs": [
+     "minority-owned",
+     "woman-owned"
+    ]
+   }
+  },
+  {
+   "slug": "njsbdc-tcnj",
+   "name": "NJ Small Business Development Center at TCNJ (Mercer County)",
+   "provider": "NJSBDC at The College of New Jersey",
+   "level": "lender",
+   "kind": "technical_assistance",
+   "summary": "Free one-on-one counseling, training and loan-application help for start-up and established small businesses; the SBA-backed regional center for Mercer County.",
+   "applicants": "Start-up and established small businesses.",
+   "geo": "county",
+   "availability": "rolling",
+   "url": "https://njsbdc.com/njsbdc-at-the-college-of-new-jersey/",
+   "tags": {
+    "uses": [
+     "operations",
+     "planning"
+    ],
+    "who": [
+     "small_business",
+     "startup"
+    ]
+   }
+  },
+  {
+   "slug": "mercer-small-business-counseling",
+   "name": "Mercer County Small Business Counseling Program",
+   "provider": "Mercer County Office of Economic Development",
+   "level": "county",
+   "kind": "technical_assistance",
+   "summary": "Free counseling and training for entrepreneurs at locations across Mercer County, run with the SBDC at TCNJ, plus on-demand webinars.",
+   "applicants": "Start-up and established businesses in Mercer County.",
+   "geo": "county",
+   "availability": "rolling",
+   "url": "https://www.mercercounty.org/work/economic-development-sustainability/small-business-development/small-business-counseling-program",
+   "tags": {
+    "uses": [
+     "operations",
+     "planning"
+    ],
+    "who": [
+     "small_business",
+     "startup"
+    ]
+   }
+  },
+  {
+   "slug": "pacf-community-impact",
+   "name": "Princeton Area Community Foundation Community Impact Grants",
+   "provider": "Princeton Area Community Foundation",
+   "level": "foundation",
+   "kind": "grant",
+   "summary": "Competitive grants to nonprofits serving people with low incomes in the Greater Mercer region, including education and workforce, food security, homelessness and mental health. The 2025 round awarded $2.4 million to more than 50 nonprofits.",
+   "applicants": "Nonprofits serving Greater Mercer County.",
+   "geo": "county",
+   "availability": "unknown",
+   "url": "https://pacf.org/",
+   "tags": {
+    "uses": [
+     "community",
+     "workforce"
+    ],
+    "who": [
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "irs-179d",
+   "name": "179D Energy Efficient Commercial Buildings Deduction",
+   "provider": "IRS",
+   "level": "federal",
+   "kind": "tax_benefit",
+   "summary": "Federal tax deduction for energy-efficient lighting, HVAC, hot water and envelope work in commercial and larger multifamily buildings. Dates and provisions were revised by the July 2025 federal tax law; confirm eligibility for your construction timeline.",
+   "applicants": "Owners of commercial buildings and designers of systems in tax-exempt buildings.",
+   "geo": "national",
+   "availability": "unknown",
+   "url": "https://www.irs.gov/credits-deductions/energy-efficient-commercial-buildings-deduction",
+   "tags": {
+    "uses": [
+     "energy",
+     "construction"
+    ],
+    "who": [
+     "property_owner",
+     "developer",
+     "business"
+    ]
+   }
+  },
+  {
+   "slug": "njeda-golden-seeds",
+   "name": "Golden Seeds (NJEDA)",
+   "provider": "NJ Economic Development Authority",
+   "level": "state",
+   "kind": "equity",
+   "summary": "NJEDA program listed among its active programs. Details: see the official page.",
+   "applicants": "See the official page.",
+   "geo": "statewide",
+   "availability": "unknown",
+   "url": "https://www.njeda.gov/goldenseeds/",
+   "tags": {
+    "uses": [
+     "startup",
+     "equity"
+    ],
+    "who": [
+     "startup"
+    ]
+   }
+  },
+  {
+   "slug": "njeda-life-sciences-fund",
+   "name": "Life Sciences/Healthcare Fund (NJEDA)",
+   "provider": "NJ Economic Development Authority",
+   "level": "state",
+   "kind": "equity",
+   "summary": "NJEDA fund listed among its active programs. Details: see the official page.",
+   "applicants": "See the official page.",
+   "geo": "statewide",
+   "availability": "unknown",
+   "url": "https://www.njeda.gov/lifescienceshealthcarefund/",
+   "tags": {
+    "uses": [
+     "startup",
+     "equity"
+    ],
+    "who": [
+     "startup"
+    ]
+   }
+  },
+  {
+   "slug": "njeda-nj-base",
+   "name": "NJ BASE (NJEDA)",
+   "provider": "NJ Economic Development Authority",
+   "level": "state",
+   "kind": "unknown",
+   "summary": "NJEDA program listed among its active programs. Details: see the official page.",
+   "applicants": "See the official page.",
+   "geo": "statewide",
+   "availability": "unknown",
+   "url": "https://www.njeda.gov/nj-base/",
+   "tags": {
+    "uses": [],
+    "who": []
+   }
+  },
+  {
+   "slug": "njeda-sales-use-tax-exemption",
+   "name": "Sales and Use Tax Exemption Program (NJEDA)",
+   "provider": "NJ Economic Development Authority",
+   "level": "state",
+   "kind": "tax_benefit",
+   "summary": "NJEDA sales and use tax exemption program listed among its active programs. Details: see the official page.",
+   "applicants": "See the official page.",
+   "geo": "statewide",
+   "availability": "unknown",
+   "url": "https://www.njeda.gov/stx/",
+   "tags": {
+    "uses": [
+     "equipment",
+     "construction"
+    ],
+    "who": [
+     "business"
+    ]
+   }
+  },
+  {
+   "slug": "njeda-food-desert-auction",
+   "name": "Food Desert Relief Tax Credit Auction (NJEDA)",
+   "provider": "NJ Economic Development Authority",
+   "level": "state",
+   "kind": "tax_credit",
+   "summary": "Auction of Food Desert Relief tax credits, listed among NJEDA's active programs. Details: see the official page.",
+   "applicants": "See the official page.",
+   "geo": "statewide",
+   "availability": "unknown",
+   "url": "https://www.njeda.gov/food-desert-relief-tax-credit-auction/",
+   "tags": {
+    "uses": [
+     "food"
+    ],
+    "who": [
+     "business"
+    ]
+   }
+  }
+ ]
+}

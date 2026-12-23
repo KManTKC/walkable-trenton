@@ -1,0 +1,2515 @@
+{
+"food-desert-relief": {
+"name": "Food Desert Relief Supermarket Tax Credit Program",
+"fundingType": "tax credit",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"retail-trade-and-ecommerce",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://urldefense.com/v3/__https://www.njeda.gov/food-desert-relief-tax-credit-program/__;!!J30X0ZrnC1oQtbA!PP_gVIEwwhs4LPbmfAKdAkW6BZrMbp_fkucgIHsnoXctu3j1cN5ZMDk134qY_mNWXEfoRRgrJNyfd0ifPpoZw4uB4SoF5A$",
+"sidebarCardBodyText": "The Food Desert Relief Supermarket Tax Credit Program addresses food security in New Jersey by providing you with up to $40 million per year in tax credits to develop and sustain new supermarkets and grocery stores in food deserts.",
+"summaryDescriptionMd": ">+ The Food Desert Relief Supermarket Tax Credit Program addresses food security in New Jersey by providing you with up to $40 million per year in tax credits to develop and sustain new supermarkets and grocery stores in food deserts. Tax credits are available up to two eligible supermarkets or grocery stores in each of [New Jersey's 50 designated Food Desert Communities](https://njdca.maps.arcgis.com/apps/webappviewer/index.html?id=cd59d206f39c40a691d6ba38598134fb). ",
+"body": "## Eligibility\n\n- Newly constructed or rehabilitated supermarkets or grocery stores in a designated Food Desert Community (limited to two per FDC)\n- Stores with at least 16,000 square feet where at least 80% of square footage is occupied by food and related products and at least 10% of retail space is devoted to fresh and/or frozen fruits and vegetables\n- Proof that the store would not be economically feasible without the tax credit award, but with the tax credit award, it would operate on a full-time basis for seven years after opening and be economically and commercially viable by the end of that period\n- Be open for business to the public within six months of the receipt of a temporary Certificate of Occupancy or within three years of executing the incentive award agreement corresponding to the project [subject to possible extensions approved by the NJ Economic Development Authority (NJEDA)]\n- Acceptance benefits from federal nutrition assistance programs, including SNAP and WIC, and to holding a public listening session in the FDC at least one a year\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Developers will be eligible to receive tax credits up to 40% of the total project cost for the first approved supermarket/grocery store in an FDC and up to 20% for the second approved supermarket/grocery store in an FDC, capped at the project financing gap\n- Owners/operators of supermarkets/grocery stores will be eligible to receive three years of tax credits up to 100% of initial operating costs for the first approved supermarket/grocery store in an FDC and up to 50% of initial operating costs for the second approved supermarket/grocery store in an FDC, capped at the initial operating shortfall\n\n:::"
+},
+"tax-credit-veterans": {
+"name": "Tax Credit for Hiring Veterans and Other Target Groups",
+"fundingType": "tax credit",
+"status": "rolling application",
+"agency": [
+"njdol"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "",
+"callToActionLink": "https://www.nj.gov/labor/employer-services/business/businessprograms.shtml",
+"sidebarCardBodyText": "The Work Opportunity tax credit program is a Federal tax credit for businesses who hire and retain veterans and individuals from other target groups with significant barriers to employment such as qualified TANF recipients, qualified veterans, qualified ex-felons, designated community residents, vocational rehabilitation referrals, recipient of SNAP benefits (food stamps), Supplemental Security Income (SSI) recipients, long-term family assistance recipients, and qualified long-term unemployment recipients.",
+"summaryDescriptionMd": ">+ The Work Opportunity Tax Credit Program is a Federal tax credit available to you as a business owner if you hire and retain veterans and individuals from other target groups with significant barriers to employment, such as qualified TANF recipients, qualified veterans, qualified ex-felons, designated community residents, vocational rehabilitation referrals, recipients of SNAP benefits (food stamps), Supplemental Security Income (SSI) recipients, long-term family assistance recipients, and qualified long-term unemployment recipients. ",
+"body": "## Eligibility\n\nThe business must be registered in New Jersey.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nThe tax credit ranges from $2,400 to up to $9,600 per employee hired.\n\n:::"
+},
+"dep-electric-school-bus": {
+"name": "Electric School Bus Program",
+"fundingType": "grant",
+"status": "deadline",
+"agency": [
+"njdep"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"clean-energy",
+"other-services",
+"transportation-and-warehousing"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://dep.nj.gov/stopthesoot/electric-school-bus-program/",
+"sidebarCardBodyText": "The New Jersey Department of Environmental Protection (NJDEP) Electric School Bus Program helps school districts switch from diesel buses to electric.",
+"summaryDescriptionMd": "The New Jersey Department of Environmental Protection (NJDEP) Electric School Bus Program helps school districts switch from diesel buses to electric.",
+"body": "## Eligibility\n\n* School bus contractors providing bussing services to schools\n* Contractors must apply together with a specific school or school district\n* Contractors can apply with multiple schools or districts but must submit separate applications for each one\n* Applicants can apply for funding for a minimum of 2 and a maximum of 16 electric school buses\n* Eligible buses must be classified as a school bus Type C or D\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" emailIconText=\"\" }\n\nBusinesses may receive between $300,000 to $350,000 depending on the school bus or charging station type.\n\n:::"
+},
+"direct-loans": {
+"name": "Direct Loans",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"accommodation-and-food-services",
+"agriculture-forestry-fishing-and-hunting",
+"clean-energy",
+"administrative-and-employment-services",
+"arts-entertainment-and-recreation",
+"construction",
+"digital-and-print-media",
+"educational-services",
+"finance-and-insurance",
+"health-care-and-social-assistance",
+"life-sciences",
+"manufacturing",
+"mining-quarrying-and-oil-and-gas-extraction",
+"offshore-wind",
+"other-services",
+"organizational-or-financial-management",
+"professional-scientific-and-technical-services",
+"real-estate",
+"retail-trade-and-ecommerce"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.njeda.com/directloans/",
+"sidebarCardBodyText": "New Jersey businesses committed to job creation or retention may be eligible for direct loans through the New Jersey Economic Development Authority (NJEDA) when conventional financing is not available.",
+"summaryDescriptionMd": "The New Jersey Economic Development Authority (NJEDA) provides direct loans when conventional financing is not available if your business commits to job creation or retention.",
+"body": "## Eligibility\n\nBusinesses must commit to creating or maintaining 1 job for every $65,000 of assistance. There is an application fee of $1,000.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nLoans up to $2M for fixed assets or up to $750,000 to be used for fixed assets or working capital.\n\n:::"
+},
+"work-first-nj": {
+"name": "Work First NJ (TANF + SNAP) Employment and Training",
+"fundingType": "hiring and employee training support",
+"status": "rolling application",
+"agency": [
+"njdol"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "",
+"callToActionLink": "",
+"sidebarCardBodyText": "Work First NJ provides skills, training, and education opportunities to SNAP and TANF recipients. The focus of this effort is to provide skills-based programs with a job-driven approach to prepare recipients of SNAP or TANF resources to fill areas of demand for a trained workforce.",
+"summaryDescriptionMd": ">+ Work First NJ provides you with skills, training, and education opportunities if you're a SNAP and TANF recipient. The focus is on skills-based programs with a job-driven approach to prepare you to fill areas of demand for a trained workforce.   Interested individuals should contact Ahmad McDougle at [wfnj@dol.nj.gov](mailto:wfnj@dol.nj.gov). ",
+"body": "## Eligibility\n\nThe business must be registered in New Jersey.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nBusinesses receive help finding employees by providing guidance on job matching or occupation-specific training programs.\n\n:::"
+},
+"disadvantaged-business-enterprise-supportive-services-program-dbe-ssp": {
+"name": "Disadvantaged Business Enterprise Supportive Services Program (DBE/SSP)",
+"fundingType": "hiring and employee training support",
+"status": "first come, first serve",
+"agency": [
+"njdot"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": [
+"woman-owned",
+"minority-owned"
+],
+"county": [
+"All"
+],
+"sector": [
+"agriculture-forestry-fishing-and-hunting",
+"construction",
+"finance-and-insurance",
+"manufacturing",
+"professional-scientific-and-technical-services",
+"technology",
+"transportation-and-warehousing",
+"utilities",
+"other-services"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.state.nj.us/transportation/business/civilrights/ssp.shtm",
+"sidebarCardBodyText": "The DBE/SS Program provides training and technical assistance to minority, disadvantaged, and women-owned businesses. This program aims to increase opportunities with the New Jersey Department of Transportation's (NJDOT) contracting program and assist them in competing for and performing work on highway and highway-related projects.",
+"summaryDescriptionMd": ">+ The DBE/SS Program provides you with training and technical assistance if you are a minority, disadvantaged, or women-owned business. This program aims to increase your opportunities with the New Jersey Department of Transportation's (NJDOT) contracting program and assist you in competing for and performing work on highway and highway-related projects. ",
+"body": "## Eligibility\n\n- Preference is given to New Jersey-based small and disadvantaged businesses certified under the [Federal Disadvantaged Business Enterprise (DBE) Program](https://www.transportation.gov/civil-rights/disadvantaged-business-enterprise)\n- [Emerging Small Business Enterprises (ESBEs) and Small Business Enterprises (SBEs)](https://www.nj.gov/transportation/business/civilrights/dbe.shtm) based in New Jersey and are actively seeking certification as a DBE also qualify\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Intensive, instructor-led instruction in a number of business and technical topics\n- Participating businesses complete a needs assessment and receive customized, one-on-one coaching and technical assistance tailored to their business needs\n- Provided opportunities to expand professional networks and establish relationships with NJDOT's prime contractors through various programs and events\n\n:::"
+},
+"nj-zero-emission": {
+"name": "NJ Zero Emission Incentive Program (NJZIP)",
+"fundingType": "grant",
+"status": "first come, first serve",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"accommodation-and-food-services",
+"administrative-and-employment-services",
+"agriculture-forestry-fishing-and-hunting",
+"arts-entertainment-and-recreation",
+"clean-energy",
+"construction",
+"digital-and-print-media",
+"educational-services",
+"health-care-and-social-assistance",
+"finance-and-insurance",
+"manufacturing",
+"life-sciences",
+"mining-quarrying-and-oil-and-gas-extraction",
+"offshore-wind",
+"organizational-or-financial-management",
+"other-services",
+"professional-scientific-and-technical-services",
+"real-estate",
+"retail-trade-and-ecommerce"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.com/njzip.",
+"sidebarCardBodyText": "NJ ZIP offers vouchers for zero-emission vehicles to commercial, industrial, and institutional businesses.",
+"summaryDescriptionMd": ">+ NJ ZIP is a pilot program that provides you with vouchers if you own or manage a commercial, industrial, or institutional business or institution, supporting your purchases of new, medium- and heavy-duty zero-emission vehicles. ",
+"body": "## Eligibility\n\n- Must operate 75% of vehicle miles in NJ and register a vehicle in NJ\n- Purchase and register a new zero-emission class 2b- class 8 vehicle for commercial, industrial, or institutional use within 12 months of voucher reservation\n- Be in good standing with the NJ Department of Labor and NJ Department of Environmental Protection\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nBusinesses can receive vouchers up to $100,000 plus bonuses.\n\n:::"
+},
+"urban-site-acquisition": {
+"name": "Urban Site Acquisition (USA) Program",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njra"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://njra.us/nj-urban-site-acquisition-program/",
+"sidebarCardBodyText": "USA Program offers short-term loans to help buy property and cover early project costs in eligible NJ communities.",
+"summaryDescriptionMd": "The USA Program gives short-term loans to buy property and pay for early project work in eligible New Jersey communities. It helps developers and local governments who want to redevelop property but need money to get started.",
+"body": "## Eligibility\n\nThis program requires buying property. Loans can also cover site work and planning costs when buying property. Site work and planning costs cannot be funded alone. Projects must also be in an [NJRA-eligible municipality.](https://njra.us/njra-municipalities/)\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nLoans to buy property while waiting for other funding. These loans help developers and local governments secure property while planning full projects.  Loans can also cover early costs like studies, environmental checks, planning, and design work.\n\n:::"
+},
+"dep-drinking-water": {
+"name": "Drinking Water State Revolving Fund Program",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njdep"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"utilities"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.nj.gov/dep/grantandloanprograms/lu_dwsrf.htm",
+"sidebarCardBodyText": "This program provides low-interest loans to finance the costs of infrastructure needed to achieve or maintain compliance with Safe Drinking Water Act (SDWA) requirements and to protect public health.",
+"summaryDescriptionMd": ">+ This program provides you with low-interest loans to finance the costs of infrastructure needed to achieve or maintain compliance with Safe Drinking Water Act (SDWA) requirements and to protect public health. ",
+"body": "## Eligibility\n\nMust be a nonprofit, non-community water systems in New Jersey and use the funds for the following construction projects:\n\n- Water treatment facilities correcting a system's non-compliance with Surface Water Treatment requirements, acute violations, maximum contaminant levels, lead, and copper rule exceedance, or secondary drinking water regulation exceedance\n- Consolidation of water systems to comply with the SDWA\n- Rehabilitation of existing water treatment facilities, water mains, pump stations, water storage facilities, or new water storage facilities to maintain compliance with the SDWA and wells\n- Allowances for planning and design are also available\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nProvides short-term loans at 0.337% Interest to replace and update drinking water infrastructure.\n\n:::"
+},
+"njeda-aspire": {
+"name": "Aspire",
+"fundingType": "tax credit",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.com/aspire/",
+"sidebarCardBodyText": "The Aspire Program offers NJ tax credits for commercial, mixed-use, film studio, and residential projects needing extra funding to be built.",
+"summaryDescriptionMd": "The Aspire Program gives tax credits to help developers build commercial, mixed-use, film studio, and residential projects in New Jersey. The program helps projects that cannot be built without additional funding.",
+"body": "## Eligibility\n\n* The project is not possible without this tax credit\n* The project has a funding gap between total costs and available funding, or will generate a below-market rate of return without the credits\n* The project is located in an eligible area of New Jersey\n* The project has not started construction (demolition and site cleanup are allowed)\n* The project can get a temporary certificate of occupancy within 4 years\n* The developer is current on all New Jersey taxes and in good standing\n* The developer must provide at least 20% of total project costs as equity. For projects in Government-Restricted Municipalities (Atlantic City, Trenton, Paterson, Camden, East Orange, or New Brunswick) or Special Mission Non-profit projects, developers must provide at least 10% equity\n* The developer shows at least $10 million in environmental remediation costs for warehouse, distribution, or fulfillment center projects. A Licensed Site Remediation Professional must certify these costs\n* The developer shows real estate operational capacity and financial ability to complete the project. Required documents include, but are not limited to, 3 years of financial statements and a tax clearance certificate\n\nResidential projects or health care centers must also meet minimum project costs. Residential projects must set aside at least 20% of units as affordable housing for 45 years. All projects must [pay prevailing wage](https://www.nj.gov/labor/wageandhour/prevailing-rates/public-works/) to all workers, including construction and operations. Commercial projects must show they will create economic value for New Jersey. The value must be at least 160% of the tax credit amount, or 125% in distressed areas.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nProjects can receive between 50% and 85% of eligible project costs. Awards range from $60 million to $120 million, depending on your project location. Transformative projects (very large projects) can receive up to $400 million. The tax credit covers construction costs, buying buildings, and environmental cleanup. It also covers other project costs like design, legal fees, and financing.\n\n:::"
+},
+"angel-investor-tax": {
+"name": "Angel Investor Tax Credit Program",
+"fundingType": "tax credit",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "early-stage",
+"employeesRequired": "yes",
+"homeBased": "yes",
+"certifications": [
+"woman-owned",
+"minority-owned"
+],
+"county": [
+"All"
+],
+"sector": [
+"technology",
+"life-sciences",
+"clean-energy",
+"manufacturing"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.com/angeltaxcredit/",
+"sidebarCardBodyText": "The New Jersey Angel Investor Tax Credit Program establishes refundable tax credits for qualified investments in New Jersey emerging technology businesses to stimulate investment in the innovation economy.",
+"summaryDescriptionMd": "The New Jersey Angel Investor Tax Credit Program offers you refundable tax credits for qualified investments in New Jersey emerging technology businesses to encourage your investment in the innovation economy.",
+"body": "## Eligibility\n\n- Investors in eligible emerging technology businesses or venture funds in New Jersey\n- Both the investor and the technology company must complete the application no later than 6 months from the date of investment\n- Fewer than 225 full-time employees, 75% of whom must work in NJ\n- Commercializes one or more of the following eligible technologies in the State: Advanced Computing, Advanced Materials, Biotechnology, Electronic Devices, Information Technology, Life Sciences, Medical Devices, Mobile Communications, Renewable Energy Technology, and Carbon Footprint Reduction Technology\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nTax credits that equal up to 20% of a qualified investment with a potential 5% bonus.\n\n:::"
+},
+"hospital-partnership-subsidy-program": {
+"name": "Hospital Partnership Subsidy Program",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njhmfa"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://www.nj.gov/dca/hmfa/developers/docs/multifamily/Hospital_Pilot_Program_Guidelines.pdf",
+"sidebarCardBodyText": "The Hospital Partnership Subsidy Program funds affordable, supportive housing near hospitals for frequent healthcare users in New Jersey.",
+"summaryDescriptionMd": "The Hospital Partnership Subsidy Program helps hospitals and developers build affordable housing near hospitals. The program helps people who use hospital services often and need supportive housing.",
+"body": "## Eligibility\n\n* The project is a partnership between a developer and a participating hospital\n* The hospital contributes funding to the project\n* The project meets all HMFA Multifamily Underwriting Guidelines and Financing Policy requirements\n* The project sets aside some units for people who often need hospital care and stable housing\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nThe program combines hospital funding with HMFA loans and 4% Low-Income Housing Tax Credits. Projects can receive up to $4 million per project as a cash flow loan payable at the end of the mortgage term. Requests over $4 million will be considered case-by-case and require HMFA board approval.\n\n:::"
+},
+"opportunity-partnership-find": {
+"name": "Opportunity Partnership: Find Skilled Employees",
+"fundingType": "grant",
+"status": "opening soon",
+"agency": [
+"njdol"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"life-sciences",
+"technology",
+"clean-energy",
+"educational-services",
+"manufacturing",
+"clean-energy",
+"accommodation-and-food-services",
+"digital-and-print-media",
+"finance-and-insurance",
+"other-services"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.nj.gov/labor/employer-services/business/businessprograms.shtml?open=specialty",
+"sidebarCardBodyText": "Opportunity Partnership helps employers identify an appropriate educational institution or training provider to train employees. The business and the school develop training programs to teach necessary skills. Upon completing the program, trainees must qualify for entry-level positions in your company.",
+"summaryDescriptionMd": ">+ Opportunity Partnership helps you as an employer identify an appropriate educational institution or training provider to train your employees. You and the school develop training programs to teach necessary skills, with trainees qualifying for entry-level positions in your company upon completing the program. ",
+"body": "## Eligibility\n\nAny business can be part of the application, though funding is tied to individuals becoming future employees, not businesses.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nYou can receive company-tailored training to ensure an appropriate pipeline of employees.\n\n:::"
+},
+"njeda-capital-access": {
+"name": "New Jersey Capital Access Fund",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"accommodation-and-food-services",
+"administrative-and-employment-services",
+"arts-entertainment-and-recreation",
+"agriculture-forestry-fishing-and-hunting",
+"clean-energy",
+"construction",
+"digital-and-print-media",
+"educational-services",
+"finance-and-insurance",
+"health-care-and-social-assistance",
+"life-sciences",
+"manufacturing",
+"mining-quarrying-and-oil-and-gas-extraction",
+"offshore-wind",
+"organizational-or-financial-management",
+"other-services",
+"professional-scientific-and-technical-services",
+"real-estate",
+"retail-trade-and-ecommerce",
+"technology",
+"transportation-and-warehousing",
+"utilities",
+"waste-management-and-Remediation",
+"wholesale-trade"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://njcapitalaccessfund.com/",
+"sidebarCardBodyText": "The NJ Capital Access Fund leverages local and regional Community Development Financial Institutions (CDFIs) and Minority Depository Institutions (MDIs) to offer working capital loans to New Jersey small businesses.",
+"summaryDescriptionMd": ">+ The NJ Capital Access Fund partners with local and regional Community Development Financial Institutions (CDFIs) and Minority Depository Institutions (MDIs) to offer you working capital loans if you're a New Jersey small business owner. ",
+"body": "## Eligibility\n\n- Be located in New Jersey with fewer than 50 employees\n- Have an annual revenue of $10 million or less\n- Be in business for at least 1 year before the date of application\n- Demonstrate the ability to repay the loan\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nThis fund loans up to $250,000 with fixed interest rates and flexible spending guidelines. The working capital loan can be used to support payroll, supplies, rent, utilities, marketing, advertising, and other business operation expenses.\n\nThe application process is straightforward and offers access to experienced nonprofit lenders and technical assistance providers.\n\n:::"
+},
+"conduit-bond-financing-program": {
+"name": "Conduit Bond Financing Program",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njhmfa"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://www.nj.gov/dca/hmfa/developers/multifamily/conduitprogram/",
+"sidebarCardBodyText": "The HMFA Conduit Bond Program issues tax-exempt bonds on behalf of developers to build and preserve safe, affordable rental housing.",
+"summaryDescriptionMd": "The HMFA conduit bond program helps developers build and keep affordable rental housing. HMFA acts as a conduit issuer, which means it issues tax-exempt multifamily housing revenue bonds on behalf of developers. This helps keep housing safe, decent, and affordable.",
+"body": "## Eligibility\n\n* The project must provide affordable rental housing\n* The project is being developed by a for-profit, nonprofit, or government entity\n* The project can give HMFA the first mortgage on the property\n* The project must use HMFA tax-exempt and/or taxable bond financing along with Low-Income Housing Tax Credits (LIHTC)\n* The project must meet the eligibility criteria of all applicable HMFA programs. This includes the Conduit Bond Financing Program guidelines and Qualified Allocation Plan (QAP) \n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nTax-free bonds between $20 million and $50 million can help pay for up to 90% of a project's total costs. These bonds can last up to 50 years. They can be sold to the public, sold privately, or bought directly by a bank or other financial company.\n\n:::"
+},
+"growing-apprenticeship-in-nontraditional-sectors": {
+"name": "Growing Apprenticeship in Nontraditional Sectors (GAINS)",
+"fundingType": "hiring and employee training support",
+"status": "deadline",
+"agency": [
+"njdol"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.nj.gov/labor/research-info/grants.shtml",
+"sidebarCardBodyText": "The Growing Apprenticeship in Nontraditional Sectors (GAINS) program aims to promote the expansion and development of USDOL-approved Registered Apprenticeship programs.",
+"summaryDescriptionMd": "The Growing Apprenticeship in Nontraditional Sectors (GAINS) program offers you, as a New Jersey business or current registered apprenticeship sponsor, the opportunity to create or expand [Registered Apprenticeship programs in new USDOL-approved occupations] (https://www.apprenticeship.gov/employers/registered-apprenticeship-program).",
+"body": "## Eligibility\n\n- Entities who are developing new, or building upon existing Registered Apprenticeship programs\n- Any employer, trade association, labor organization, and others providing apprenticeship programs for their industry\n- While all industries are encouraged to apply, preference will be given to targeted sectors including: Advanced Manufacturing Bio Pharma/Life Sciences Energy, Utilities and Infrastructure Retail, Hospitality and Tourism Financial Services/Insurance Transportation, Logistics and Distribution Information Technology/Cyber Security, Renewable Energy, Healthcare, Other Science, Technology, Engineering, and Mathematics (STEM) related sectors/occupations Construction & Building Trades Public Service.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nEligible applicants can request funding up to $12,000 per registered apprentice to:\n\n- Offset administrative costs incurred creating the Registered Apprenticeship Program\n- Offset costs incurred for training the new apprentice\n- Provide a 50% wage reimbursement for the first twelve months of newly hired apprentices’ employment for occupations paying a starting wage of at least $17.00 per hour\n\n:::"
+},
+"njeda-rd-voucher": {
+"name": "Catalyst R&D Voucher Program",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "early-stage",
+"employeesRequired": "yes",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"accommodation-and-food-services",
+"arts-entertainment-and-recreation",
+"clean-energy",
+"construction",
+"digital-and-print-media",
+"educational-services",
+"finance-and-insurance",
+"health-care-and-social-assistance",
+"life-sciences",
+"manufacturing",
+"other-services",
+"professional-scientific-and-technical-services",
+"technology"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.com/catalyst-voucher/",
+"sidebarCardBodyText": "The Catalyst Research and Development (R&D) Voucher Pilot Program supports New Jersey-based early-stage company efforts to accelerate the development and innovation of technologies from the research stage into commercially viable technologies, leading to industry and investor interest.",
+"summaryDescriptionMd": ">+ The Catalyst Research and Development (R&D) Voucher Pilot Program supports your efforts as a New Jersey-based early-stage company to accelerate the development and innovation of technologies from the research stage into commercially viable technologies, attracting industry and investor interest. ",
+"body": "## Eligibility\n\n- Must be registered to conduct business in New Jersey at the time of application\n- Cannot have more than 25 full-time employees (35hrs per week) at the time of application and throughout the voucher duration\n- 100% of the project work has to be conducted in NJ\n- Minimum of one full-time employee working in NJ at the time of application and throughout the voucher duration\n- 50% or more of the work is conducted in NJ\n- Applicant must obtain a signed approval letter from a participating university/college, Federal lab, or non-profit organization confirming that the facility is capable and willing to provide the services that will be supported by the voucher (current list of [participating facilities](https://www.google.com/maps/d/u/0/viewer?mid=1GcLO30HifmkWSqbI8UEBH7vS0lLOHNq1&ll=40.19013658561744%2C-74.98789639237287&z=17))\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nThis program is a $275,000 pilot program. Eligible applicants can apply for vouchers of up to $25,000 to help offset the cost of leveraging R&D resources, facilities, and equipment at the state’s academic universities, colleges, federal, and non-profit laboratories to advance their technology development.\n\n:::"
+},
+"njeda-take-charge-program": {
+"name": "NJEDA Take Charge Program",
+"fundingType": "grant",
+"status": "opening soon",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"clean-energy",
+"transportation-and-warehousing",
+"construction",
+"other-services"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "http://www.njeda.gov/takecharge",
+"sidebarCardBodyText": "This program helps businesses pay for electric vehicle charging stations. It covers the cost of equipment and installation.",
+"summaryDescriptionMd": "The Take Charge grant program helps businesses pay for electric vehicle charging stations. This program covers the cost of equipment and installation.",
+"body": "## Eligibility\n\nBusinesses can apply for the Take Charge program if they are:\n\n* For-profit commercial organizations with at least two vehicles used for commercial purposes\n* Charging-as-a-service providers\n* Property owners installing chargers for tenant fleets.\n\nTo qualify, applicants must:\n\n* Install permanent charging infrastructure in New Jersey\n* Provide documentation that identifies a fleet operator meeting the program's eligibility requirements\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" emailIconText=\"\" }\n\n* Businesses can get back 50% to 65% of their project costs, depending on bonus criteria\n* Grants range from $50,000 to $5 million\n* Small businesses that have 25 or fewer full-time employees or make less than $5 million a year can get an extra 5% on their reimbursement limit\n* Projects in Overburdened Communities or Adjacent Communities can get a 5% increase in their reimbursement cap"
+},
+"gnec-dreammaker-loan": {
+"name": "Greater Newark Enterprises Corporation (GNEC) DreamMaker Loan Program",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"invest-newark"
+],
+"businessStage": "early-stage",
+"employeesRequired": "yes",
+"homeBased": "no",
+"certifications": [
+"woman-owned",
+"minority-owned"
+],
+"county": [
+"Essex"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.gnec.org/business-loan-services/gnec-dreammaker-loan-program/",
+"sidebarCardBodyText": "The GNEC Business Builder Loan Program offers small New Jersey businesses loans up to $30,000.",
+"summaryDescriptionMd": "> The GNEC DreamMaker Loan Program is a small business loan program offered to your qualifying New Jersey business seeking up to $30,000 in funding.   GNEC is a non-profit Community Development Financial Institution (CDFI) founded in 2005. CDFIs provide affordable lending services to underserved communities nationwide.",
+"body": "## Eligibility\n\n* Have good credit history with a history of on-time payments\n* Preferably at least 650 credit score\n* Pass a capacity test to show you can manage the loan payments\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\n* Up to $30,000 in funding\n* No pre-payment penalties for this loan\n* Loan terms are typically amortized over 4 years\n* Fixed interest rate of 5.99% applies for businesses that qualify as minority and/or woman-owned (M/WBE), LGBTQ+-owned, located in a designated Opportunity Zone or operating in a designated trade (electricians, plumbers, carpenters, welders, brick masons, HVAC technicians, diesel mechanics, and elevator specialists)\n* Interest rate starts at 7.99% but reduces by 1% each year (if payments are made on time). Followed by 6.99%, 5.99%, and 0% (ZERO) interest on final year\n\n:::"
+},
+"njhomes-predevelopment-fund": {
+"name": "NJHOMES Launchpad Predevelopment Fund",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njdca"
+],
+"businessStage": "operating",
+"employeesRequired": "yes",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://www.nj.gov/dca/dhcr/offices/njhomes.shtml",
+"sidebarCardBodyText": "The NJHOMES Launchpad Predevelopment Fund gives nonprofits 0% loans for early-stage costs on small housing projects.",
+"summaryDescriptionMd": "The NJHOMES Launchpad Predevelopment Fund gives 0% interest loans to nonprofit developers. These loans cover early-stage costs for small affordable housing projects with 25 or fewer units.",
+"body": "## Eligibility\n\nOrganizations must meet all of these requirements:\n\n* Be a nonprofit developer incorporated and in good standing in New Jersey\n* Have an established partnership with one of these 10 NJHOMES Launchpad municipalities: Far Hills, Palisades Park, Salem, East Orange, Montclair Township, Mendham Township, Fairfield Township, Stafford Township, East Amwell Township, or Evesham Township\n\nProjects must meet all of these requirements:\n\n* Be 100% affordable housing\n* Have 25 units or fewer\n* Have an identified project site before applying\n* Submit only 1 application per organization per State Fiscal Year (July 1 through June 30)\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nThe program offers two loan types: Site Control Loans and Seed Money Loans. Each offers up to $75,000, with a combined maximum of $150,000 per development.\n\n* **Site Control Loans** cover pre-site-control costs, like feasibility studies, legal fees, and acquisition.\n* **Seed Money Loans** cover pre-construction costs after site control, like architectural, engineering, and zoning approval fees.\n\nSeed Money Loans have site control, financing, staff, and market requirements. Both loans carry 0% interest and pay out 100% upfront. DCA may forgive a loan if barriers arise beyond the borrower's control.\n\n:::"
+},
+"electric-vehicle-tourism-program": {
+"name": "Electric Vehicle Tourism Program",
+"fundingType": "grant",
+"status": "deadline",
+"agency": [
+"nj-public-utilities"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"accommodation-and-food-services",
+"agriculture-forestry-fishing-and-hunting",
+"arts-entertainment-and-recreation",
+"other-services"
+],
+"dueDate": "10/31/2022",
+"openDate": "07/25/2022",
+"programPurpose": "In State",
+"callToActionLink": "https://njcleanenergy.com/files/file/EV/FY23/EVs%20-%20EV%20Tourism%20Program%20-%20Application%20for%20FY23%20-%20Round%201%20-%20FINAL%207_22_22.pdf",
+"sidebarCardBodyText": "The Electric Vehicle (EV) Tourism Program is offering incentives to promote electric vehicle adoption and tourism through investment in EV chargers at key New Jersey tourism sites, landmarks, and other Tourism Areas.",
+"summaryDescriptionMd": ">+ The Electric Vehicle (EV) Tourism Program offers you incentives to promote electric vehicle adoption and tourism through investment in EV chargers at key New Jersey tourism sites, landmarks, and other tourism areas. ",
+"body": "## Eligibility\n\n- Eligible applicant include, but are not limited to those situated in locations which offer amusement, arts, culture, attractions, dining, entertainment, history, outdoor recreation, overnight lodging, and shopping\n- The scoring rubric used by the program can be found on the [New Jersey Clean Energy Program website](https://njcleanenergy.com/ev)\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nAwardees will receive up to $5,000 for an eligible L2 charger, up to the cost of the charger; and up to $50,000 for a Direct Current Fast Charger, up to the cost of the charger.\n\n:::"
+},
+"return-and-earn": {
+"name": "Return and Earn: Employer Grants for Hiring Unemployed",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"njdol"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.nj.gov/labor/employer-services/business/returnandearn.shtml",
+"sidebarCardBodyText": "The Return and Earn program is a grant for employers who hire unemployed workers, train them, and provide those workers with a new skill required for the job.",
+"summaryDescriptionMd": ">+ The Return and Earn program offers you a grant if you're an employer who hires unemployed workers, trains them, and provides them with a new skill required for the job. ",
+"body": "## Eligibility\n\n- Have 100 or fewer employees\n- Be registered with the State of NJ\n- Plan to provide substantive on-the-job training at your location or use approved virtual training that results in skill badges or industry-recognized credentials\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Employers can receive up to 50% wage subsidy for up to 6 months (with cap of $10,000 per employee and total cap of $40,000 across all employees)\n- Employees can receive $500 incentive for re-entering the workforce and receiving training from businesses with 100 or fewer employees\n\n:::"
+},
+"digital-media-tax": {
+"name": "Digital Media Tax Credit",
+"fundingType": "tax credit",
+"status": "first come, first serve",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"Atlantic",
+"Burlington",
+"Camden",
+"Cape May",
+"Cumberland",
+"Gloucester",
+"Mercer or Salem County"
+],
+"sector": [
+"arts-entertainment-and-recreation",
+"digital-and-print-media"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.njeda.com/film",
+"sidebarCardBodyText": "The Digital Media Tax Credit Program provides a transferable tax credit to incentivize companies to produce content in New Jersey.",
+"summaryDescriptionMd": "The Digital Media Tax Credit Program provides your business a transferable credit against the corporate business tax and the gross income tax as an incentive to produce content in New Jersey.",
+"body": "## Eligibility\n\n- Companies must produce content in New Jersey\n- Incurred for services performed and tangible personal property purchased through vendors whose primary place of business is located in Atlantic, Burlington, Camden, Cape May, Cumberland, Gloucester, Mercer or Salem County\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- A tax credit equal to 20% of qualified digital media production expenses, or\n- 25% of qualified digital media production expenses for services performed and tangible personal property purchased through vendors located in specific New Jersey counties\n\n:::"
+},
+"bond-financing": {
+"name": "Bond Financing",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"manufacturing",
+"waste-management-and-Remediation",
+"utilities",
+"other-services"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.njeda.com/bondfinancing/",
+"sidebarCardBodyText": "The Bond Financing program provides bond financing to qualified manufacturing companies, 501(c)(3) nonprofit organizations, and exempt facilities in New Jersey.",
+"summaryDescriptionMd": ">+ The Bond Financing program offers you bond financing if you are a qualified manufacturing company, 501(c)(3) nonprofit organization, or exempt facility in New Jersey. ",
+"body": "## Eligibility\n\n- Manufacturing and processing facilities, certain government-owned facilities, facilities that furnish utilities, and some 501(c)(3) nonprofit organizations that meet Internal Revenue Code requirements for tax-exempt bond financing\n- Bonds can be used for projects that are owned and operated for the benefit of local, county, and state government bodies and for capital improvements and expansions\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Tax-exempt bonds of up to $10M for manufacturers\n- Unlimited for non-profits and public infrastructure projects\n\n:::"
+},
+"dep-water-bank": {
+"name": "New Jersey Water Bank Program",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njdep"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://nj.gov/dep/wiip/water-bank.html",
+"sidebarCardBodyText": "NJ Water Bank Program can help with the cost of projects that protect and improve water quality by providing low-cost financing.",
+"summaryDescriptionMd": "> The New Jersey Water Bank program provides your business with low-cost financing to design, construct, or implement projects that protect and improve water quality, ensuring safe and adequate drinking water.",
+"body": "## Eligibility\n\n- Private entities, such as developers, can be eligible as applicants for clean water through `public conduit borrowers|conduit-borrower`\n\n- Applicants with drinking water projects can be public community water systems privately and publicly owned, and nonprofit non-community water systems (as defined by the [National Primary Drinking Water Regulations](https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations))\n- All applicants must also satisfy the [Water Bank's creditworthiness standards](https://www.njib.gov/nj/Legal+Structure+%252F+Policies.44) (PDF named Amended and Restated Credit Policy” under the “Policies and Procedures” section)\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nBusinesses receive loans with principal forgiveness and below-market interest rates.\n\n:::"
+},
+"the-small-business": {
+"name": "The Small Business Bonding Readiness Assistance Program",
+"fundingType": "technical assistance",
+"status": "first come, first serve",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": [
+"woman-owned",
+"minority-owned"
+],
+"county": [
+"All"
+],
+"sector": [
+"accommodation-and-food-services",
+"administrative-and-employment-services",
+"agriculture-forestry-fishing-and-hunting",
+"arts-entertainment-and-recreation",
+"clean-energy",
+"construction",
+"digital-and-print-media",
+"educational-services",
+"finance-and-insurance",
+"health-care-and-social-assistance",
+"life-sciences",
+"manufacturing",
+"mining-quarrying-and-oil-and-gas-extraction",
+"offshore-wind",
+"organizational-or-financial-management",
+"other-services",
+"professional-scientific-and-technical-services",
+"real-estate",
+"retail-trade-and-ecommerce"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.aaccnj.com/bonding-program---sbbrap",
+"sidebarCardBodyText": "The Small Business Bonding Readiness Assistance Program prepares small, minority-, and women-owned businesses to obtain surety bonds, which will make them more competitive when applying for state and federal government contracts.",
+"summaryDescriptionMd": "The Small Business Bonding Readiness Assistance Program prepares you, as a small, minority-, or woman-owned business owner, to obtain surety bonds, making you more competitive when applying for state and federal government contracts.",
+"body": "## Eligibility\n\nSmall businesses, with particular emphasis on minority- and women-owned businesses, may apply.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nProgram includes a comprehensive series of classes, workshops, and strategic counseling sessions covering a variety of topics relevant to small businesses in all sectors.\n\n:::"
+},
+"youth-transitions-to-work": {
+"name": "Youth Transitions to Work",
+"fundingType": "grant",
+"status": "deadline",
+"agency": [
+"njdol"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "11/10/2022",
+"openDate": "10/07/2022",
+"programPurpose": null,
+"callToActionLink": "https://www.nj.gov/labor/research-info/grants.shtml",
+"sidebarCardBodyText": "The mission of the Youth Transitions to Work (YTTW) program is to recruit, screen, and facilitate effective transitions of high school juniors, seniors, and Out of School Youth (ages 16-24) to high-skill, high-wage employment in labor demand occupations.",
+"summaryDescriptionMd": ">+ The mission of the Youth Transitions to Work (YTTW) program is to recruit, screen, and facilitate your effective transition as a high school junior, senior, or Out of School Youth (ages 16-24) to high-skill, high-wage employment in labor-demand occupations.   Funded programs are expected to increase the number of high school graduates entering [USDOL Registered Apprenticeship](https://www.nj.gov/labor/career-services/apprenticeship/findaprogram.shtml) programs in New Jersey by establishing YTTW programs in new apprenticeship occupations or industries, linking secondary education and higher educational institutions to [existing USDOL apprenticeship programs](https://www.dol.gov/agencies/eta/apprenticeship), and reactivating registered programs not currently in use. ",
+"body": "## Eligibility\n\n- **The funding opportunity is limited to only grantees who received funding in FY21**\n- Eligible businesses must be developing, new, or building upon existing Registered Apprenticeship programs\n- Any employer, trade associations, labor organization, or others with programs supporting the industries in which they work\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nEligible applicants can apply for funding up to $8,500 per participant for personnel expenses, costs associated with the pre-apprenticeship training, and other expenses such as development of marketing/promotional materials, costs to prepare articulation agreements with higher education institutions, curriculum development, support services, and aptitude testing.\n\n:::"
+},
+"entrepreneur-support-program": {
+"name": "Entrepreneur Support Program",
+"fundingType": "loan",
+"status": "first come, first serve",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"life-sciences",
+"technology",
+"transportation-and-warehousing",
+"manufacturing",
+"finance-and-insurance",
+"professional-scientific-and-technical-services",
+"digital-and-print-media",
+"arts-entertainment-and-recreation",
+"retail-trade-and-ecommerce"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.njeda.gov/njesp/",
+"sidebarCardBodyText": "The New Jersey Entrepreneur Support Program provides a $5 million fund to guarantee investor loans for working capital, up to a total of $400,000 per business. The loans are meant for entrepreneurial companies to support their working capital.",
+"summaryDescriptionMd": ">+ The New Jersey Entrepreneur Support Program provides you with access to a $5 million fund that guarantees investor loans for working capital, up to a total of $400,000 per business, to support your entrepreneurial company. ",
+"body": "## Eligibility\n\n- Corporate headquarters with at least one executive member and 50% of employees located in New Jersey\n- Fewer than 225 total employees at the time of application\n- Aligned with at least one of the [NJEDA’s established targeted industries](https://www.njeda.gov/wp-content/uploads/2023/05/Appendix-C-Targeted-Industries-Definitions.pdf)\n- A valid New Jersey tax clearance certificate from the Division of Taxation\n- Good standing with NJ Workforce Development at time of application\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n80% guarantee of an investment amount, not to exceed $400,000, for one year from the date of issue.\n\n:::"
+},
+"njeda-historic-property": {
+"name": "Historic Property Reinvestment Program",
+"fundingType": "tax credit",
+"status": "deadline",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": null,
+"county": [
+"All"
+],
+"sector": [
+"construction"
+],
+"dueDate": "04/03/2023",
+"openDate": "02/01/2023",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.com/historic-property-reinvestment-program/",
+"sidebarCardBodyText": "This program offers a tax credit for historic, income-producing properties within the state of New Jersey. It's administered by the New Jersey Economic Development Authority in coordination with the New Jersey Historic Preservation Office and the New Jersey Division of Taxation in the Department of the Treasury.",
+"summaryDescriptionMd": "This program offers a tax credit for historic, income-producing properties within the state of New Jersey. It's administered by the New Jersey Economic Development Authority in coordination with the New Jersey Historic Preservation Office and the New Jersey Division of Taxation in the Department of the Treasury.",
+"body": "This program offers a tax credit for historic, income-producing properties within the state of New Jersey. It's administered by the New Jersey Economic Development Authority in coordination with the New Jersey Historic Preservation Office and the New Jersey Division of Taxation in the Department of the Treasury.\n\n---\n\n### Eligibility\n\n- Be a rehabilitation project\n- Demonstrate that without the tax credit award, the rehabilitation project is not economically feasible\n- Prove there is a financing gap for a project and the tax credit award being considered is equal to or less than the project financing gap\n- Have not and will not commence any construction or rehabilitation activity until the funding is awarded and the agreement executed\n- The business entity contributed equity of at least 20% of the total project costs, or 10% of the total project costs if located in a government-restricted municipality\n- Can meet minimum cost requirements where the cost of rehabilitation for the period cannot be less than the adjusted basis of the structure or $5,000\n- For a residential project, the structure must serve a residential rental purpose and contain at least four dwelling units\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits:\" calloutType=\"conditional\" }\n\n- Tax credits worth up to 40% of eligible costs and up to a project cap of $4M for qualified properties\n- Eligible projects can receive tax credits worth up to 45% of eligible project costs up to a project cap of $8M\n- Transformative projects can receive tax credits worth up to 45% of eligible project costs up to a project cap of $50M\n\n:::"
+},
+"next-nj-manufacturing-program": {
+"name": "Next New Jersey Manufacturing Program",
+"fundingType": "tax credit",
+"status": "deadline",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "no",
+"certifications": [
+"woman-owned",
+"veteran-owned",
+"disabled-veteran",
+"minority-owned",
+"disadvantaged-business-enterprise",
+"emerging-small-business-enterprise"
+],
+"county": [
+"All"
+],
+"sector": [
+"clean-energy",
+"life-sciences",
+"manufacturing",
+"mining-quarrying-and-oil-and-gas-extraction",
+"offshore-wind",
+"technology"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.gov/nextnjmfg/  ",
+"sidebarCardBodyText": "The Next NJ Manufacturing Program offers up to $150M in tax credits to boost investment and jobs in manufacturing.",
+"summaryDescriptionMd": "The Next New Jersey Manufacturing Program offers up to $150 million in tax credits. The program boosts investment and creates new jobs in areas like advanced manufacturing, food and drink, defense, clean energy, and life sciences.",
+"body": "## Eligibility\n\nTo be eligible for the Next NJ Manufacturing program, a project must:\n\n- Invest at least $10 million in a business facility\n- Create at least 20 new full-time jobs\n- Make sure the facility mostly does manufacturing work\n- Pay full-time workers a median salary at least 120% of the county's median for manufacturing\n- Keep the facility as a qualified business facility during the commitment period\n- Enter a collaborative relationship with a New Jersey-based school, college, workforce organization, or similar group\n- Meet environmental and sustainability standards\n- Follow affirmative action requirements\n- Pay workers at least the prevailing wage rate for construction or building services\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" emailIconText=\"\" }\n\nApplicants can receive 2% to 25% of their capital investment back in tax credits over five years, based on the number of full-time jobs they create. Eligible manufacturers can get a tax credit up to $150 million.\n\n:::"
+},
+"dep-vehicle-charging": {
+"name": "It Pays to Plug In: Electric Vehicle Workplace Charging Grant Program",
+"fundingType": "grant",
+"status": "first come, first serve",
+"agency": [
+"njdep"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.nj.gov/dep/grantandloanprograms/aqes-evcharge.htm",
+"sidebarCardBodyText": "This program provides grants to offset the cost of purchasing electric vehicle charging stations. The program expands New Jersey’s growing network of electric vehicle infrastructure, allowing residents, businesses, and government agencies to purchase and drive electric vehicles.",
+"summaryDescriptionMd": ">+ This program provides grants to offset the cost of purchasing electric vehicle charging stations for your business. The program supports the expansion of New Jersey’s electric vehicle infrastructure, allowing you, as a resident, business, or government agency, to purchase and drive electric vehicles. ",
+"body": "## Eligibility\n\n- Public, workplaces, and multi-unit residential dwellings are eligible\n- Charging stations can't be placed in private residential dwellings\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nBusinesses and others can be reimbursed for 100% of the costs if on government property and 80% of costs if on private property, up to a maximum of:\n\n- $750 per Level 1 charging port (provides 120 VAC up to 12 A)\n- $4,000 per Level 2 charging port (provides 240 VAC from 12 A to 80 A)\n\n:::"
+},
+"small-business-lease": {
+"name": "Small Business Lease Grant",
+"fundingType": "grant",
+"status": "first come, first serve",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"accommodation-and-food-services",
+"administrative-and-employment-services",
+"agriculture-forestry-fishing-and-hunting",
+"arts-entertainment-and-recreation",
+"clean-energy",
+"construction",
+"digital-and-print-media",
+"finance-and-insurance",
+"educational-services",
+"health-care-and-social-assistance",
+"manufacturing",
+"life-sciences",
+"mining-quarrying-and-oil-and-gas-extraction",
+"offshore-wind",
+"organizational-or-financial-management",
+"other-services",
+"professional-scientific-and-technical-services",
+"real-estate",
+"retail-trade-and-ecommerce"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.njeda.com/small-business-lease-grant-program/",
+"sidebarCardBodyText": "The Small Business Lease Grant supports the growth and success of small businesses and nonprofits by providing grant funding to cover a portion of lease payments for businesses and nonprofits leasing new or additional space.",
+"summaryDescriptionMd": ">+ The Small Business Lease Grant supports your growth and success as a small business or nonprofit by providing grant funding to cover a portion of lease payments for businesses and nonprofits leasing new or additional space. ",
+"body": "## Eligibility\n\nSmall businesses and nonprofits must be entering a new market-rate lease, lease amendment, or lease extension for at least a 5-year term that includes at least 250 square feet of street-level space.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nBusiness receive two grant awards of 20% of the annual lease payment.\n\n:::"
+},
+"pace-apprenticeship-in-career-education": {
+"name": "Pace Apprenticeship in Career Education",
+"fundingType": "grant",
+"status": "deadline",
+"agency": [
+"njdol"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.nj.gov/labor/research-info/grants.shtml",
+"sidebarCardBodyText": "The Pre-Apprenticeship in Career Education (PACE) program aims to better align secondary, post-secondary, adult education, and occupational training to meet labor demands unique to New Jersey and develop career pathways leading to economically sustainable wages.",
+"summaryDescriptionMd": ">- The Pre-Apprenticeship in Career Education (PACE) program aims to better align secondary, post-secondary, adult education, and occupational training to meet labor demands unique to New Jersey and develop career pathways leading to economically sustainable wages.   As a participant, you or your organization could be part of a program that provides education and training leading to one of the following outcomes:   1. Admission into a [USDOL Registered Apprenticeship](https://www.nj.gov/labor/career-services/apprenticeship/findaprogram.shtml) program  2. Admission into a post-secondary college, or occupation-specific career training  3. Employment with a starting wage no lower than $15 per hour",
+"body": "## Eligibility\n\n- Entities who are developing new, or building upon existing Registered Apprenticeship programs\n- Any employer, trade associations, labor organization, or others with programs supporting the industries in which they work\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefit\" calloutType=\"conditional\" }\n\nEligible applicants can apply for funding up to $8,000 per participant for:\n\n1. Costs associated with personnel expenses, instructor costs, non-personnel costs, pre-apprentice training, supplies and materials, and other direct costs as outlined in the program details\n2. Stipends for participants of the program based on participants reaching program milestones\n\n:::"
+},
+"dep-clean-construction": {
+"name": "NJ Clean Construction Program",
+"fundingType": "grant",
+"status": "first come, first serve",
+"agency": [
+"njdep"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"utilities"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.nj.gov/dep/grantandloanprograms/aqes-njccp.htm",
+"sidebarCardBodyText": "New Jersey Clean Construction Program installs pollution control devices or replaces qualifying non-road construction equipment that reduces pollution. Businesses can apply to two grants: Off-Road Diesel Retrofit Grant and Off-Road Diesel Replacement Grant.\"",
+"summaryDescriptionMd": ">+ New Jersey Clean Construction Program helps your business install pollution control devices or replace qualifying non-road construction equipment to reduce pollution. You can apply for either the Off-Road Diesel Retrofit Grant or the Off-Road Diesel Replacement Grant. ",
+"body": "## Eligibility\n\n- Businesses or non-profits must own the non-road construction equipment\n- Equipment must be used a minimum of 50% of the time in New Jersey for a current or future construction project in New Jersey\n- Equipment cannot be planned to go out of use in the next 5 years\n- Priority is given to urban areas, high frequency of use, and older models\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nAward of up to $100,000 per piece of equipment purchased or replaced.\n\n:::"
+},
+"dep-petroleum-storage": {
+"name": "Petroleum Underground Storage Tank Remediation, Upgrade and Closure Fund",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"njdep"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate",
+"mining-quarrying-and-oil-and-gas-extraction",
+"utilities"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.nj.gov/dep/grantandloanprograms/sr_ustru.htm",
+"sidebarCardBodyText": "The Underground Storage Tank Fund (UST) provides financial assistance in the form of loans and grants to eligible owners and operators for the closure and remediation of discharges from unregulated petroleum underground storage tanks, and for the closure and remediation of State-regulated petroleum underground storage tanks.",
+"summaryDescriptionMd": ">+ The Underground Storage Tank Fund (UST) offers you financial assistance in the form of loans and grants if you are an eligible owner or operator for the closure and remediation of discharges from unregulated petroleum underground storage tanks, and for the closure and remediation of State-regulated petroleum underground storage tanks. ",
+"body": "## Eligibility\n\n- Businesses must own less than 10 petroleum underground storage tanks in New Jersey\n- **For an interest-free loan:** Businesses must have a net worth of less than $2M and demonstrate they're unable to obtain a commercial loan for all or part of the eligible costs\n- **For a grant:** Businesses must have taxable income not exceeding $250,000 and a net worth not exceeding $500,000, excluding their primary residence and pension\n- Eligibility for independent institutions of higher education, nonprofit organizations, volunteer fire, ambulance, first aid, emergency or rescue company or squad, is defined in the UST Finance Act\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Grant recipients can receive up to $500,000 per site in a Metropolitan area and up to $1M per site if the project is located in a Suburban area\n- Loan recipients will not exceed $2M in an urban area, or not exceed $3M if the project site is located in a suburban area\n\n:::"
+},
+"national-housing-trust-fund": {
+"name": "National Housing Trust Fund (NHTF)",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njdca"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://dcasage.intelligrants.com/RFPMailingRequest_List.asp",
+"sidebarCardBodyText": "The National Housing Trust Fund program gives loans to build or fix rental homes. These homes are for people with very low incomes and special needs.",
+"summaryDescriptionMd": "The National Housing Trust Fund program gives loans to build or fix rental homes. These homes are for people with very low incomes and special needs.",
+"body": "## Eligibility\n\nOrganizations must follow these requirements:\n\n* Be a nonprofit or for-profit developer in New Jersey\n\nAll projects must follow these requirements:\n\n* Build new rental housing or repair existing rental housing\n* Serve families who earn 30% or less of the area median income \n* Serve people with special needs, and identify which special needs populations you will serve when you apply\n* Have experience serving people with special needs\n* Complete the project within 4 years, including renting all units\n* Receive a Section 8 Project Based Voucher for each unit funded by NHTF (maximum 4 vouchers per project)\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nLoans up to $1 million per project. Rental units must stay affordable for 30 years, with rent limits based on unit size and location. NHTF is not your only funding source—you must combine it with other funding.\n\n:::"
+},
+"resilient-multifamily-housing-program": {
+"name": "Resilient Multifamily Housing Program (RMHP)",
+"fundingType": "loan",
+"status": "deadline",
+"agency": [
+"njhmfa"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"Bergen",
+"Essex",
+"Gloucester",
+"Hudson",
+"Hunterdon",
+"Mercer",
+"Middlesex",
+"Morris",
+"Passaic",
+"Somerset",
+"Union",
+"Warren"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://www.nj.gov/dca/ddrm/programs/ida/multifamily.shtml",
+"sidebarCardBodyText": "The Resilient Multifamily Housing Program offers NJHMFA-overseen loans to storm-proof buildings, aiding Ida recovery and climate resilience.",
+"summaryDescriptionMd": "The Resilient Multifamily Housing Program (RMHP) gives loans to owners of multifamily buildings. NJHMFA oversees these buildings. The loans pay to repair buildings and make them stronger against future storms. The program supports recovery from Tropical Storm Ida and helps protect against climate risks. DCA oversees the funds and makes sure the program follows state and federal law.",
+"body": "## Eligibility\n\n* The property is in 1 of these counties hit hardest by Hurricane Ida: Bergen, Essex, Gloucester, Hudson, Hunterdon, Mercer, Middlesex, Morris, Passaic, Somerset, Union, or Warren\n* The project repairs an existing building. New construction does not qualify\n* The property already has NJHMFA financing (Performance Based Contract Administration properties do not qualify)\n* The property is in good standing with NJHMFA Asset Management\n* The application explains why the project needs the proposed repairs\n* The application includes a project plan and a detailed scope of work\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nRMHP offers loans with a 0% interest rate. NJHMFA forgives 20% of the original loan amount if the project stays in compliance with program requirements. Eligible properties can receive up to $3.5 million per project, depending on available funds. There is no per-unit cap.\n\n:::"
+},
+"clean-energy-program-large-energy-users": {
+"name": "New Jersey’s Clean Energy Program - Large Energy Users",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"nj-public-utilities"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"clean-energy",
+"construction",
+"other-services",
+"real-estate",
+"manufacturing"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.NJCleanEnergy.com/LEUP",
+"sidebarCardBodyText": "The Large Energy Users Program (LEUP) encourages large commercial and industrial utility customers that have facilities in New Jersey to to upgrade or install energy conserving measures in existing buildings and to help offset these capital costs. These efficiency upgrades are customized to meet the requirements of the customers’ existing facilities, while advancing the State’s energy efficiency, conservation, and greenhouse gas reduction goals.",
+"summaryDescriptionMd": ">+ The Large Energy Users Program (LEUP) is designed to encourage you, as a large commercial or industrial utility customer with facilities in New Jersey, to upgrade or install energy-conserving measures in existing buildings. This program will help you offset capital costs and advance the State’s energy efficiency, conservation, and greenhouse gas reduction goals. ",
+"body": "## Eligibility\n\n- To qualify, eligible entities must have incurred at least $5M in total annual energy costs (on a pre-sales tax basis, aggregate of all buildings/sites) between July 1st, 2021 and June 30th, 2022 as billed by NJ investor-owned utilities and any applicable third-party suppliers associated with those accounts\n- Applicant accounts must be commercially-billed and pay the [Societal Benefits Charge (SBC)](https://www.njcleanenergy.com/files/file/FAQs_pdf_4.pdf)\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- There is an entity cap of $4M per fiscal year, and available funding vary by technology\n- Eligible annual costs include standard costs associated with electric and/or gas delivery and supply (for example, generation, transmission, distribution, SBC, etc.) and not those that are unique to the customer (e.g., energy management charges)\n\n:::"
+},
+"angel-match-program": {
+"name": "Angel Match Program",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "early-stage",
+"employeesRequired": "yes",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"clean-energy",
+"life-sciences",
+"technology",
+"manufacturing",
+"finance-and-insurance",
+"professional-scientific-and-technical-services"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.njeda.gov/AngelMatch/",
+"sidebarCardBodyText": "The Angel Match Program provides funding from the State Small Business Credit Initiative (SSBCI) by matching angel investors’ direct investment in early-stage, product-based technology companies within targeted industries.",
+"summaryDescriptionMd": ">+ The Angel Match Program provides you with funding from the State Small Business Credit Initiative (SSBCI) by matching your direct investment as an angel investor in early-stage, product-based technology companies within targeted industries. ",
+"body": "## Eligibility\n\n* Must have minimum revenues of $100,000 within the `trailing 12 months|trailing-12-months` . Trailing 12 Months (TTM) figures report metrics based on the last 12 months (or four quarters) to date on a rolling basis.\n* Business must be able to demonstrate a minimum of $100,000 in investment interest from at least two investors independent from the company\n* Primary business is commercializing and marketing a product\n* Early stage within an [NJEDA targeted industry](https://www.njeda.gov/wp-content/uploads/2022/11/Appendix-C-Targeted-Industries-Definitions-12.6.22_v2.pdf)\n* Structured as a C-Corporation or LLC\n* Located in physical commercial, co-working, or incubator space in New Jersey\n* A minimum of two full-time founders/C-level executives and 50% of full-time employees working in New Jersey\n* No more than 100 total employees working for the company\n* Company must be registered in New Jersey and in good standing as certified by a valid NJ Tax Clearance Certificate\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nBusinesses receive a `convertible note|convertible-note` from $100,000 to $1,000,000 with a 10-year maturity, a 3% interest rate, and no payments for the first seven years.\n\n:::"
+},
+"sbir-sttr": {
+"name": "SBIR/STTR Direct Financial Assistance Program",
+"fundingType": "technical assistance",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"accommodation-and-food-services",
+"agriculture-forestry-fishing-and-hunting",
+"administrative-and-employment-services",
+"arts-entertainment-and-recreation",
+"clean-energy",
+"construction",
+"digital-and-print-media",
+"educational-services",
+"finance-and-insurance",
+"health-care-and-social-assistance",
+"life-sciences",
+"manufacturing",
+"mining-quarrying-and-oil-and-gas-extraction",
+"offshore-wind",
+"organizational-or-financial-management",
+"other-services",
+"professional-scientific-and-technical-services",
+"real-estate",
+"retail-trade-and-ecommerce",
+"technology",
+"transportation-and-warehousing",
+"utilities",
+"waste-management-and-Remediation",
+"wholesale-trade"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.gov/sbir-sttr-direct-financial-assistance-program-phase-5/",
+"sidebarCardBodyText": "The Direct Assistance Program provides financial support to NJ small businesses seeking to or participating in the federal SBIR and STTR.",
+"summaryDescriptionMd": ">+ The Direct Assistance Program provides you, as New Jersey small business owner, with financial support if you're seeking to or are participating in the federal Small Business Innovation Research (SBIR) and Small Business Technology Transfer (STTR). The program reduces financial burdens for small businesses with SBIR/STTR awards (direct funding) and aids your transition from Phase I to Phase II (bridge funding). You can apply for one type of funding per round, with grants valid for 12 months from the agreement date. ",
+"body": "## Eligibility\n\nBoth Direct and Bridge Funding grants have the following requirements:\n\n- May not be a nonprofit business\n- Applicants must be in good standing with the New Jersey Department of Labor (DOL) and the New Jersey Department of Environmental Protection (DEP)\n- Provide a current New Jersey Tax Clearance Certificate listing the New Jersey Commission on Science, Innovation and Technology (CSIT)\n- Have a minimum of one full-time employee (working a minimum of 35 hours per week)\n- 50% or more of the cumulative hours worked by all employees, founders, and contractors must be conducted in New Jersey\n- The primary place of performance on the Federal SBIR/STTR grant or contract award must be a New Jersey address\n- Be a recipient of a Federal SBIR/STTR Phase I, Fast Track, or Direct to Phase II grant or contract award within the last two years prior to the issuance of this Notice of Funding Availability\n- The applicant cannot have been awarded more than five Federal SBIR/STTR grants or contracts (Phase I, Fast-track, Direct to Phase II combined) throughout the lifetime of the company\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- $25,000 Direct Funding for SBIR/STTR Phase I, Fast Track, or Direct to Phase II award/contract winners\n- $50,000 Bridge Funding for SBIR/STTR Phase II applicants\n\n:::"
+},
+"dep-work-clean": {
+"name": "WorkClean: Diesel Modernization Program",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"njdep"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://dep.nj.gov/grantandloanprograms/workclean-diesel-modernization-program/",
+"sidebarCardBodyText": "This program reimburses your organization when you update diesel-powered vehicles and equipment to reduce emissions and improve air quality.",
+"summaryDescriptionMd": "The WorkClean: Diesel Modernization Program reimburses your organization when you upgrade and modernize diesel-powered vehicles and equipment to reduce emissions and improve air quality.\"",
+"body": "## Eligibility\n\nThe following items are examples of activities eligible to apply for funding:\n\n- Non-road diesel-to-diesel replacements\n- Marine vessel engine replacements\n- Electric Transport Refrigeration Unit (eTRU) replacements\n- Non-road diesel-to-electric replacements\n- On-road vehicle electrification projects\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nPrevious reimbursement awards have ranged from $8,000 to $8M.\n\n:::"
+},
+"clean-tech-research": {
+"name": "Clean Tech Research & Development (R&D) Voucher Program",
+"fundingType": "grant",
+"status": "first come, first serve",
+"agency": [
+"njeda"
+],
+"businessStage": "early-stage",
+"employeesRequired": "yes",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"technology",
+"clean-energy",
+"professional-scientific-and-technical-services",
+"manufacturing",
+"other-services"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.com/cleantechvoucher/",
+"sidebarCardBodyText": "The Clean Tech Research & Development (R&D) Voucher Program helps New Jersey early-stage clean tech and clean energy companies offset certain costs.",
+"summaryDescriptionMd": ">+ The Clean Tech Research & Development (R&D) Voucher Program helps you, as a New Jersey early-stage clean tech or clean energy company, offset the cost of accessing core facilities, equipment, and maker spaces at participating New Jersey universities or federal labs for R&D. ",
+"body": "## Eligibility\n\n- Must be a New Jersey-based clean energy and clean technology company\n- Company must have 50 or fewer full-time employees\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nCompanies receive vouchers totaling up to $15,000 per year.\n\n:::"
+},
+"dep-technical-grant": {
+"name": "Technical Assistance Grants",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"njdep"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://dep.nj.gov/grantandloanprograms/technical-assistance-grants/",
+"sidebarCardBodyText": "Your nonprofit community group could receive funds from Technical Assistance Grants (TAGs) to hire Licensed Site Remediation Professionals (LSRPs).",
+"summaryDescriptionMd": ">- :::infoAlert See page 153 in the [regulations](https://dep.nj.gov/wp-content/uploads/rules/rules/njac7_26c.pdf) for more information about community groups. :::   Your nonprofit community group could receive funds from Technical Assistance Grants (TAGs) to hire independent experts called Licensed Site Remediation Professionals (LSRPs). These experts help nonprofits understand the site's existing conditions, such as polluted areas.",
+"body": "## Eligibility\n\n- Be a nonprofit community group\n- At least one member of the community group must live in the neighborhood in which the site is located\n- Be incorporated or in the process of incorporating\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Maximum of $10,000 for a single `Remedial Investigation (RI)|remedial-investigation`\n- Maximum of $10,000 for a single `Remedial Action (RA)|remedial-action`\n\n:::"
+},
+"perjob-tax-credits": {
+"name": "Per-Job Tax Credits with the Emerge Program",
+"fundingType": "tax credit",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "yes",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"technology",
+"professional-scientific-and-technical-services",
+"life-sciences",
+"clean-energy",
+"transportation-and-warehousing",
+"accommodation-and-food-services",
+"manufacturing",
+"finance-and-insurance",
+"digital-and-print-media",
+"other-services"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "",
+"callToActionLink": "https://www.njeda.com/emerge/",
+"sidebarCardBodyText": "The Emerge Program provides per-job tax credits to projects in targeted communities that invest private capital into New Jersey and create new full-time jobs or retain a significant number of jobs in Governor Phil Murphy’s priority sectors versus an out-of-state alternative location.",
+"summaryDescriptionMd": ">+ The Emerge Program provides you with per-job tax credits if you're involved in projects in targeted communities that invest private capital into New Jersey, creating new full-time jobs or retaining a significant number of jobs in priority sectors (life sciences, advanced manufacturing, information and communication technologies, energy, agri-food technologies, financial services, and sports and tourism) versus an out-of-state alternative location. ",
+"body": "## Eligibility\n\n- Companies that meet the program minimums for new job creation or retained jobs\n- Must be located in an eligible incentive location\n- Can demonstrate the award of tax credits is a “material factor” in their decision to locate in New Jersey versus an out-of-state alternative location\n- Create at least 35 new, full-time jobs (requirement may be lower if business is primarily engaged in a targeted industry or meets the definition of a \"small business\")\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Annual base per-new job tax credits from $500,000 - $8,000 per job per year depending on project location and other aspects of the project\n- Bonuses are also available on project location, industry, and alignment with other policy objectives\n- Jobs that are covered by a labor harmony agreement are eligible for an additional $1,000 bonus over the capped amounts\n\n:::"
+},
+"federal-low-income-housing-tax-credit": {
+"name": "Federal Low Income Housing Tax Credit (LIHTC) Program",
+"fundingType": "tax credit",
+"status": "rolling application",
+"agency": [
+"njhmfa"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://www.nj.gov/dca/hmfa/developers/lihtc/",
+"sidebarCardBodyText": "The Federal LIHTC Program awards tax credits developers sell to investors for upfront funding, with credits claimed over 10 years.",
+"summaryDescriptionMd": "The Federal Low Income Housing Tax Credit (LIHTC) Program helps developers pay for affordable rental housing. HMFA awards the tax credits to developers. Developers typically sell these credits to investors. Investors then provide money upfront to help build the project. Investors can claim the credits over 10 years.",
+"body": "## Eligibility\n\n* The project builds new affordable rental housing, or repairs and preserves existing affordable rental housing\n* The project serves low- and moderate-income households (50% and 60% of Area Median Income) and working families (80% of Area Median Income)\n* The project agrees to a 30-year or 45-year deed restriction to keep units affordable long-term\n* First-time developers should have experience, or partner with an experienced developer or consultant\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nThe tax credit gives investors a dollar-for-dollar reduction in their federal taxes. This makes it easier for developers to attract investor funding. Award amounts vary by credit type:\n\n* Projects in the 9% LIHTC Family Cycle can receive up to $2,000,000 per year\n* Projects in the 9% LIHTC Age-Friendly Senior Cycle or Supportive Housing Cycle can receive up to $1,600,000 per year\n* Projects using 4% LIHTC are capped by the project's eligible basis limit, which can change based on market conditions\n\n:::"
+},
+"ssb-stimulus": {
+"name": "School and Small Business Energy Efficiency Stimulus Program",
+"fundingType": "grant",
+"status": "first come, first serve",
+"agency": [
+"nj-public-utilities"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": [
+"woman-owned",
+"minority-owned"
+],
+"county": [
+"All"
+],
+"sector": [
+"educational-services",
+"other-services",
+"real-estate",
+"clean-energy",
+"construction"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://njcleanenergy.com/school-and-small-business-energy-efficiency-stimulus-program",
+"sidebarCardBodyText": "The School and Small Business Energy Efficiency Stimulus Program provides grants (via reimbursement) to small businesses and boards of education to improve air quality and energy efficiency in school districts under the jurisdiction of a board of education and small businesses.",
+"summaryDescriptionMd": ">- The School and Small Business Energy Efficiency Stimulus Program provides you with grants (via reimbursement) if you're part of a small business or a board of education. The grants aim to improve air quality and energy efficiency in school districts under the jurisdiction of a board of education and small businesses.   There are two distinct grant programs:   1. [School and Small Business Ventilation and Energy Efficiency Verification and Repair](https://njcleanenergy.com/files/file/Stimulus/SSB-VEEVR%20Program%20Guide.pdf) (SSB-VEEVR) for the installation of certain HVAC systems.  2. [School and Small Business Noncompliant Plumbing Fixture and Appliance](https://njcleanenergy.com/files/file/HVAC/SSB-NPFA%20Guide%20-%20v1_2%20clean.pdf) (SSB-NPFA) for improving energy-efficient and water-conserving plumbing fixtures and appliances.",
+"body": "## Eligibility\n\nAny small New Jersey business with the following can apply:\n\n- 100 or fewer employees\n- A gross revenue below $12M\n- A [Minority or Women-owned Business Enterprise Certification](https://business.nj.gov/pages/mwbe)\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nEach program provides grants to cover 75% of eligible project costs, with a cap of up to $500,000 per business, per program with two tiers of incentive caps.\n\n- Tier 1 provides $500,000 per entity combined HVAC and Plumbing & Appliances Programs if the business is in a municipality with less than 50,000 residents\n- Tier 2 provides $500,000 per entity per HVAC and per Plumbing & Appliance Programs if the business is in a municipality with more than 50,000 residents\n\n:::"
+},
+"hazardous-discharge-site": {
+"name": "Hazardous Discharge Site Remediation Fund",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"real-estate",
+"construction",
+"agriculture-forestry-fishing-and-hunting",
+"waste-management-and-Remediation"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.nj.gov/dep/srp/finance/hdsrf/",
+"sidebarCardBodyText": "The Hazardous Discharge Site Remediation Fund (HDSRF) provides funding for the investigation, remediation, and cleanup of contaminated and underutilized sites.",
+"summaryDescriptionMd": ">+ The Hazardous Discharge Site Remediation Fund (HDSRF) offers you funding for the investigation, remediation, and cleanup of contaminated and underutilized sites. ",
+"body": "## Eligibility\n\n- Businesses, individuals, or municipalities in New Jersey performing remediation or cleanup of contaminated and underutilized sites\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Grants of up to $5M per year for municipal and county redevelopment authorities\n- Loans up to $500,000 per year for private entities and $2M per year for public entities\n- $10M is also available each year to support recreation/conservation, renewable energy, and affordable housing projects\n- Funds are for environmental assessment, investigation, and remediation activities. Hazardous Discharge Site Remediation Fund (HDSRF) funds can also be leveraged to obtain funds from other sources such as U.S. Environmental Protection Agency (USEPA)\n\n:::"
+},
+"premier-lender-program": {
+"name": "Premier Lender Program",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "yes",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"accommodation-and-food-services",
+"administrative-and-employment-services",
+"agriculture-forestry-fishing-and-hunting",
+"arts-entertainment-and-recreation",
+"clean-energy",
+"construction",
+"digital-and-print-media",
+"educational-services",
+"finance-and-insurance",
+"health-care-and-social-assistance",
+"manufacturing",
+"life-sciences",
+"mining-quarrying-and-oil-and-gas-extraction",
+"offshore-wind",
+"organizational-or-financial-management",
+"other-services",
+"professional-scientific-and-technical-services",
+"real-estate",
+"retail-trade-and-ecommerce"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.njeda.com/premierlender/",
+"sidebarCardBodyText": "The Premier Lender Program provides New Jersey-based businesses and not-for-profit organizations loan participation and guarantees that can help them overcome the financial obstacles to grow and expand their business.",
+"summaryDescriptionMd": ">+ The Premier Lender Program provides you, as a New Jersey-based business or not-for-profit organization, with loan participation and guarantees to help you overcome financial obstacles to grow and expand your business. ",
+"body": "## Eligibility\n\nBusinesses and nonprofits must commit to create or retain 1 new full-time job for every $65,000. There is an application fee of $1,000.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nBusinesses can receive loan participation of up to $2 million or line of credit guarantees up to $750,000.\n\n:::"
+},
+"state-tax-credit-subsidy-program": {
+"name": "State Tax Credit Subsidy Program",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njhmfa"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://www.nj.gov/dca/hmfa/developers/docs/multifamily/STCS_ProgramFundGuidelines.pdf",
+"sidebarCardBodyText": "The State Tax Credit Subsidy Program gives loans for affordable and workforce housing.",
+"summaryDescriptionMd": "The State Tax Credit Subsidy Program gives loans for affordable and workforce housing. New Jersey sells tax credits to businesses, then uses that money to help build housing.",
+"body": "## Eligibility\n\n* The project uses 4% Low-Income Housing Tax Credits and HMFA tax-exempt bond financing\n* The project pays New Jersey [prevailing wage](https://www.nj.gov/labor/wageandhour/prevailing-rates/) if using construction financing\n* The project meets the State Tax Credit Subsidy Program and HMFA Multifamily Underwriting Guidelines and Financing Policy requirements \n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nLoans up to $150,000 per unit, with $10 million maximum per project. Projects using HMFA construction loans don't pay sales tax on building materials. Loans can be construction loans that convert to permanent financing, or permanent-only loans.\n\n:::"
+},
+"dep-child-care-facility-grant": {
+"name": "Child Care Facility Grant",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"njdep"
+],
+"businessStage": "operating",
+"employeesRequired": "yes",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"other-services"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://dep.nj.gov/grantandloanprograms/child-care/",
+"sidebarCardBodyText": "The Hazardous Discharge Site Remediation Fund (HDSRF) Child Care Facility Grant can help your child care center to pay for the cleanup of contaminated sites.",
+"summaryDescriptionMd": ">+ :::infoAlert You need to hire an environmental consultant or Licensed Site Remediation Professional to complete a [Preliminary Assessment Report](https://dep.nj.gov/wp-content/uploads/srp/preliminary_assessment_report_ins_online.pdf?version_1_3). :::   The Hazardous Discharge Site Remediation Fund (HDSRF) Child Care Facility Grant provides reimbursement to your child care center for the cleanup of contaminated sites. ",
+"body": "## Eligibility\n\n- Owners or operators of licensed child care centers or child care centers applying for a license through the Department of Children and Families (DCF)\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nOffers a grant reimbursement of up to $1500.\n\n:::"
+},
+"clean-energy-program-residential-new-construction": {
+"name": "New Jersey’s Clean Energy Program - Residential New Construction",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"nj-public-utilities"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"other-services",
+"real-estate",
+"clean-energy"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.NJCleanEnergy.com/RNC",
+"sidebarCardBodyText": "The Residential New Construction Program is set to increase energy efficiency and environmental performance of residential new construction buildings.",
+"summaryDescriptionMd": ">+ The Residential New Construction (RNC) Program is designed to increase the energy efficiency and environmental performance of residential new construction buildings in New Jersey by offering you technical support and incentives if you are a builder complying with these standards. ",
+"body": "## Eligibility\n\n- Must use natural gas and/or electricity as the primary heating fuel supplied by a New Jersey investor‐owned utility\n- Must be newly constructed single family, multi‐single low‐rise, and high‐rise multifamily buildings\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nThe program offers builders and raters varying incentives from $500 to $6,000+ per home.\n\n:::"
+},
+"clean-energy-program-commercial-and-industrial-new-construction": {
+"name": "New Jersey’s Clean Energy Program - Commercial & Industrial New Construction",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"nj-public-utilities"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"clean-energy",
+"other-services",
+"manufacturing"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.NJCleanEnergy.com/commercial-industrial/new-construction-buildings",
+"sidebarCardBodyText": "New Jersey’s Clean Energy Program (NJCEP) encourages energy efficient new construction of commercial and industrial facilities in New Jersey by offering various financial incentives to adopt cost-effective, energy efficient design choices in qualifying new construction and substantial renovation projects.",
+"summaryDescriptionMd": ">+ New Jersey’s Clean Energy Program (NJCEP) encourages you to make energy-efficient design choices in your new construction or substantial renovation projects for commercial and industrial facilities in New Jersey, offering various financial incentives. ",
+"body": "## Eligibility\n\n- Participants must be electric and/or gas customers of New Jersey investor-owned utilities and pay the monthly [Societal Benefits Charge (SBC)](https://www.njcleanenergy.com/files/file/FAQs_pdf_4.pdf)\n- Incentives are offered for new construction and `substantial renovations|substantial-renovation`\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nThere is an entity cap of $4M per fiscal year.\n\n:::"
+},
+"retrofit-nj-program": {
+"name": "RETROFIT NJ Program",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://www.njeda.gov/retrofit/",
+"sidebarCardBodyText": "The RETROFIT NJ program provides grants to large projects that make energy upgrades across single or multiple buildings and campuses.",
+"summaryDescriptionMd": "The Reducing Emissions through Retrofits, Optimization, Fuel-switching, and Innovative Technologies (RETROFIT NJ) program provides grants to large projects that make energy upgrades across single or multiple buildings and campuses.",
+"body": "## Eligibility\n\n* Building owners or tenants can apply. The building must already exist and be used as a commercial, industrial, or institutional building\n* Tenants must have owner approval and a valid lease for one year after the end of the construction project\n* If applying to retrofit an institutional building, it must serve a non-profit or public purpose, like a library, hospital, or school\n* Must be in good standing with the New Jersey Department of Labor and Workforce Development (NJDLWD) and NJ Department of Environmental Protection (NJDEP)\n* Must provide a current tax clearance certificate\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" emailIconText=\"\" }\n\nThe minimum grant award size is $2,500,000. For projects with Thermal Energy Networks (TENs), the maximum grant award size is $12,500,000 per project/Employer Identification Number (EIN). For all other projects, the maximum grant award size is $10,000,000 per project/EIN."
+},
+"clean-energy-program-local-government-energy-audit": {
+"name": "New Jersey’s Clean Energy Program - Local Government Energy Audit",
+"fundingType": "technical assistance",
+"status": "rolling application",
+"agency": [
+"nj-public-utilities"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.NJCleanEnergy.com/LGEA",
+"sidebarCardBodyText": "The LEGA program provides an energy audit for free for facilities owned by municipalities, school districts, non-profits, and government entities.",
+"summaryDescriptionMd": ">+ The Local Government Energy Audit (LGEA) program offers you a free energy audit if you are an eligible municipality, school district, 501(c)(3) non-profit, or other local or state government entity. The energy audit will provide information on how your facilities use energy, identify energy conservation measures that can reduce energy use, and guide you toward financial incentives offered by utilities and the state. ",
+"body": "## Eligibility\n\nThe program is open to:\n\n- Local governments\n- New Jersey state colleges or universities, county colleges, and public schools\n- 501(c)(3) non-profit agencies\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Up to a value of $150,000 per program year, per applicant\n- For larger applicants, if the audit cost exceeds or is expected to exceed $150,000, there is a potential larger cost cap for applicants pursuing the Energy Savings Improvement Program and eligible healthcare entities, not to exceed $300,000\n\n:::"
+},
+"upskill-free-incumbent": {
+"name": "Upskill: Free Incumbent Worker Training Programs",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"njdol"
+],
+"businessStage": "both",
+"employeesRequired": "Yes",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"life-sciences",
+"technology",
+"clean-energy",
+"educational-services",
+"manufacturing",
+"clean-energy",
+"accommodation-and-food-services",
+"digital-and-print-media",
+"finance-and-insurance",
+"other-services"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "",
+"callToActionLink": "https://www.nj.gov/labor/employer-services/business/businessprograms.shtml?open=specialty",
+"sidebarCardBodyText": "Upskill offers grants to New Jersey businesses of any size to improve existing employees’ skills.",
+"summaryDescriptionMd": ">+ Upskill offers you, as a New Jersey business owner of any size, grants to improve your existing employees’ skills. Training may be provided by your business or by an eligible training provider. These should be group-based trainings, not unique to one employee. ",
+"body": "## Eligibility\n\nAny business can apply if it has existing employees who can be trained in a new skill for current and future workforce demands.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nEmployers can receive grants of up to $100,000.\n\n:::"
+},
+"nj-industry-partnerships": {
+"name": "NJ Industry Partnerships",
+"fundingType": "hiring and employee training support",
+"status": "rolling application",
+"agency": [
+"njdol"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "",
+"callToActionLink": "https://www.nj.gov/labor/employer-services/industry-partnerships/",
+"sidebarCardBodyText": "NJ Industry Partnerships can provide you with access to government resources, professional connections, and potential funding opportunities to help your business achieve its goals. The New Jersey Department of Labor, acting as a hub, will connect you with other local voices in your industry to address the economic and logistical needs of your operation.",
+"summaryDescriptionMd": ">+ NJ Industry Partnerships can connect you with government resources, professional connections, and potential funding opportunities to help your business achieve its goals. The New Jersey Department of Labor (NJDOL) acts as a hub, connecting you with other local voices in your industry to address the economic and logistical needs of your operation. ",
+"body": "## Eligibility\n\n- Speak to the regional coordinator listed on your industry's page by using the link in the title\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Businesses can get help filling positions with skilled workers, developing career pathways to ensure a pipeline of future workers, creating ongoing training feedback loops with education, workforce, and economic development partners\n- The program also gives businesses a powerful industry voice to impact policy\n\n:::"
+},
+"small-business-improvement": {
+"name": "Small Business Improvement Grant",
+"fundingType": "grant",
+"status": "first come, first serve",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"accommodation-and-food-services",
+"administrative-and-employment-services",
+"agriculture-forestry-fishing-and-hunting",
+"arts-entertainment-and-recreation",
+"clean-energy",
+"construction",
+"digital-and-print-media",
+"educational-services",
+"finance-and-insurance",
+"health-care-and-social-assistance",
+"life-sciences",
+"manufacturing",
+"mining-quarrying-and-oil-and-gas-extraction",
+"offshore-wind",
+"organizational-or-financial-management",
+"other-services",
+"professional-scientific-and-technical-services",
+"real-estate",
+"retail-trade-and-ecommerce"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.com/small-business-improvement-grant/",
+"sidebarCardBodyText": "The Small Business Improvement Grant offers reimbursement for costs associated with certain building improvements.",
+"summaryDescriptionMd": ">+ The Small Business Improvement Grant offers your business reimbursement for costs associated with completed building improvements or purchased new furniture, fixtures, and equipment made since March 9th, 2020. ",
+"body": "## Eligibility\n\n- Small businesses and nonprofits in the process of making improvements to their business with a minimum expense of $5,000\n- Rent or own and operate from a facility\n- Meet SBA definition of a small business\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nGrants are equal to 50% of eligible total project costs up to $50,000.\n\n:::"
+},
+"nj-cool": {
+"name": "NJ Cool",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"Essex",
+"Middlesex",
+"Atlantic"
+],
+"sector": [
+"construction",
+"other-services",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.gov/njcool/",
+"sidebarCardBodyText": "NJ Cool is a pilot program provide assistance to commercial building owners and tenants with retrofit construction projects to reduce greenhouse gas.",
+"summaryDescriptionMd": ">+ NJ Cool is a New Jersey Economic Development Authority (NJEDA) pilot program providing you with financial assistance if you own or lease a commercial building and are working on retrofit construction projects to reduce operating greenhouse gas emissions from existing commercial buildings in Newark, Edison, and Atlantic City. ",
+"body": "## Eligibility\n\n- Must be a commercial building owner or a commercial tenant with landlord/building owner approval for the proposed project\n- Must have a valid New Jersey tax clearance certificate no older than 180 days at the time of application approval\n- Must be in good standing with the New Jersey Department of Labor and Workforce Development (DOL) and the New Jersey Department of Environmental Protection (DEP)\n- Must demonstrate proof of funding/financing for the estimated project costs plus a 15% project contingency following grant award approval and before finalizing the grant agreement\n- The building must be located in Newark, Edison, or Atlantic City\n- Must meet building occupancy classifications: Mercantile Group M, Assembly Group A-2, or Business Group B per the New Jersey Building Code\n- All work must comply with NJ `prevailing wage|prevailing-wage` and affirmative action requirements\n- Total eligible project costs must be greater than or equal to $100,000 (no upper limit)\n- Projects must not involve new construction or enlargements (adding square footage)\n- Must switch 75% or more of building space heating loads from fossil fuel-based systems to non-combustion-based systems with low to zero direct operating emissions\n- Must replace 75% or more of existing high global warming potential (GWP) refrigerants with lower GWP alternatives\n- The 75% switching requirement applies only to the portions of the building within the tenant’s lease or the building systems affecting the tenant’s space\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nGrant awards will cover 50% of eligible project costs up to a maximum award of $1,000,000 per project (with a minimum award amount of $50,000 per project).\n\n:::"
+},
+"nj-accelerate": {
+"name": "NJ Accelerate",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "early-stage",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"technology",
+"life-sciences",
+"clean-energy",
+"educational-services"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.njeda.com/njaccelerate/",
+"sidebarCardBodyText": "NJ Accelerate supports accelerator programs and their graduate companies. Incentivizes graduate companies to locate and grow in New Jersey.",
+"summaryDescriptionMd": ">+ NJ Accelerate supports your accelerator program and the companies that graduate from it, incentivizing you to locate and grow your business in New Jersey. ",
+"body": "## Eligibility\n\n- Businesses in accelerator programs and graduates of approved accelerators\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- 1:1 matching event sponsorship up to $100,000 for accelerator programs\n- 1:1 matching loan funding up to $250,000 and rent support for up to 6 months for graduate companies\n\n:::"
+},
+"new-jersey-state-trade-expansion-program": {
+"name": "New Jersey State Trade Expansion Program (NJSTEP)",
+"fundingType": "grant",
+"status": "deadline",
+"agency": [
+"nj-bac"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": [
+"woman-owned",
+"minority-owned"
+],
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "09/29/2023",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.nj.gov/state/bac/njstep.shtml",
+"sidebarCardBodyText": "The New Jersey Business Action Center's (NJBAC) State Trade Expansion Program (NJSTEP) provides financial awards to domestic small businesses that are new to exporting and those who currently sell their goods and services to other countries.",
+"summaryDescriptionMd": ">+ The New Jersey Business Action Center's (NJBAC) State Trade Expansion Program (NJSTEP) provides you, as a domestic small business, with financial awards if you are new to exporting or if you currently sell your goods and services to other countries. ",
+"body": "## Eligibility\n\n- Small business as defined by the [Small Business Administration](https://www.sba.gov/size-standards/index.html)\n- In business for at least 1 year as of the date of the application\n- Manufacturing goods or producing services that contain at least 51% U.S. content\n- Registered with NJ START and have a [DUNS number](https://www.dnb.com/duns.html)\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- $15,000-$25,000 per company per grant cycle\n- Website and e-commerce fees to attract international buyers, along with designs for international marketing media\n- Participation in international trade missions, international and U.S. trade events, and Department of Commerce organized trade missions\n- Fees for services provided by the U.S. Commercial Service (USCS)\n\n:::"
+},
+"dep-emobility-grant": {
+"name": "eMobility Rolling Grant Program",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"njdep"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://dep.nj.gov/grantandloanprograms/emobility-rolling-grant-program/",
+"sidebarCardBodyText": "The eMobility rolling grant program provides grants to businesses that provide zero-emission transportation options and services in underserved communities.",
+"summaryDescriptionMd": ">+ The eMobility rolling grant program offers you grants if your business provides zero-emission transportation options and services in [underserved communities.](https://dep.nj.gov/ej/communities/) ",
+"body": "## Eligible Expenses\n\n- Electric vehicles and EV charging stations\n- Program development and operation\n- Property purchase or lease (headquarters for vehicles and charging equipment)\n- Education and outreach\n- Methods to ensure equity\n- Technology (hardware, software, data collection, etc.)\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nPrevious awards have ranged between $100K to $8M.\n\n:::"
+},
+"film-tax-credit": {
+"name": "Film Tax Credit Program",
+"fundingType": "tax credit",
+"status": "first come, first serve",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"arts-entertainment-and-recreation"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.njeda.com/film",
+"sidebarCardBodyText": "The Film Tax Credit Program provides a transferable tax credit to incentivize production companies to film content in New Jersey.",
+"summaryDescriptionMd": ">+ The Film Tax Credit Program provides you a transferable credit against the corporation business tax and the gross income tax to incentivize your production company to film content in New Jersey. ",
+"body": "## Eligibility\n\n- Feature films, television series, or television shows of 22 minutes or more in length, intended for a national or regional audience filmed and produced at a cultural venue receiving State funding\n- 60% of the total film production expenses must be incurred for services and goods purchased through vendors authorized to do business in New Jersey, or\n- Qualified film production expenses (expenses incurred in New Jersey for the production of a film) must exceed $1 million per production\n- Qualified film production expenses incurred for services for use at a sound stage or other location that's located within a 30-mile radius of the intersection of Eighth Ave./Central Park West, Broadway, and West 59th Street/Central Park South, New York, NY eligible for 30%\n\nThese are _not_ eligible:\n\n- Productions featuring news, current events, weather, and market reports or public programming, talk show, sports event, or reality show\n- Productions that solicit funds\n- Productions primarily for private, industrial, corporate, or institutional purposes\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" emailIconText=\"\" }\n\nTax credits up to 35% of qualified film production expenses.\n\n:::"
+},
+"clean-energy-program-combined-heat-and-power-fuel-cells": {
+"name": "New Jersey’s Clean Energy Program - Combined Heat & Power - Fuel Cells",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"nj-public-utilities"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"clean-energy",
+"construction",
+"real-estate",
+"other-services"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.NJCleanEnergy.com/CHP",
+"sidebarCardBodyText": "The program plans to do this by providing generous financial incentives for Combined Heat & Power (CHP) and Fuel Cell (FC) installations.",
+"summaryDescriptionMd": ">+ The Combined Heat and Power - Fuel Cells (CHP-FC) program is here to help you enhance energy efficiency through on-site power generation with recovery and productive use of waste heat. The program offers you generous financial incentives for Combined Heat & Power (CHP) and Fuel Cell (FC) installations to reduce demands on the electric power grid. ",
+"body": "## Eligibility\n\n- CHP or Waste Heat to Power projects must achieve an annual system efficiency of at least 60% (Higher Heating Value - HHV), based on total energy input and total utilized energy output\n- FC systems must achieve an annual electric system efficiency of at least 40% (HHV) based on Net Useful Electric Power plus Net Useful Thermal Production (if any) divided by the Total Fuel Input at HHV\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- No more than $4.5M in new incentive commitments can be made towards ≥40% Fuel Cells during Fiscal Year 2023\n- Of the $4.5M, no single prime mover manufacturer can qualify for a total of $1.5M in incentives for qualifying ≥40% Fuel Cells equipment\n- Natural gas, hydrogen, biogas, and mixed fuel (such as, natural gas and biogas) CHP-FC equipment installed on the customer side of the utility meter is eligible for incentives\n- 100% renewable fueled projects, including biogas and landfill gas-fueled projects which meet CHP program criteria, are also eligible to receive incentives\n\n:::"
+},
+"urban-enterprise-zone": {
+"name": "Urban Enterprise Zone Manufacturers Energy Sales Tax Exemption",
+"fundingType": "tax exemption",
+"status": "first come, first serve",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "yes",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"manufacturing"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.com/uez/",
+"sidebarCardBodyText": "The Urban Enterprise Zone (UEZ) Manufacturers Energy Sales Tax Exemption provides manufacturers in UEZs a sales and use tax exemption for electricity and natural gas.",
+"summaryDescriptionMd": ">+ The Urban Enterprise Zone (UEZ) Manufacturers Energy Sales Tax Exemption provides you, as a manufacturer in a UEZ, with a sales and use tax exemption for electricity and natural gas. ",
+"body": "## Eligibility\n\n- UEZ-certified manufacturers with at least 250 full-time employees\n- At least 50% of employees must be involved in the manufacturing process\n- The energy and utility services must be consumed exclusively at the facility\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nBusinesses receive a sales tax exemption for the purchase of electricity and natural gas for use at the facility.\n\n:::"
+},
+"njbac-cannabis-training-academy": {
+"name": "New Jersey Business Action Center Cannabis Training Academy",
+"fundingType": "technical assistance",
+"status": "rolling application",
+"agency": [
+"nj-bac"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://nj.gov/state/bac/cannabis.shtml",
+"sidebarCardBodyText": "New Jersey Business Action Center's (NJBAC) Cannabis Training Academy is a no-cost, virtual technical assistance and training program for cannabis license applicants. The program includes live question and answer sessions every other week to provide non-legal advice and direction. Instructors and mentors are faculty who are in or have supported the cannabis industry.",
+"summaryDescriptionMd": ">+ The New Jersey Business Action Center's (NJBAC) Cannabis Training Academy offers you a no-cost, virtual technical assistance and training program for cannabis applicants. You can join live question-and-answer sessions every other week to get direction with instructors and mentors who are faculty with experience in the cannabis industry.   The academy does not provide legal advice. ",
+"body": "## Eligibility\n\n- Individuals who are considering applying for a conditional or annual license\n- Must be in the `Impact Zone|impact-zone-business-cannabis` , `social equity business|social-equity-business-cannabis` , `diversely owned|diversely-owned-business-cannabis` , veteran, veteran-disabled, LGBTQ+ and/or microbusiness categories\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" emailIconText=\"\" }\n\n- Assistance filling out application to the New Jersey Cannabis Regulatory Commission, whether it is conditional, annual or conversion\n- General training to create and run a sustainable business operation\n\n:::"
+},
+"brownfield-impact-fund": {
+"name": "Brownfield Impact Fund (USEPA RLF)",
+"fundingType": "loan",
+"status": "first come, first serve",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"waste-management-and-Remediation"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.com/brownfieldsimpactfund/",
+"sidebarCardBodyText": "This is a pilot program by the federal Environmental Protection Agency's Revolving Loan Fund to support cleanups at brownfield sites.",
+"summaryDescriptionMd": "This pilot program, funded by the Federal Environmental Protection Agency's Revolving Loan Fund (USEPA RLF), addresses funding gaps for cleanup projects at brownfield sites. These funds are available for a for-profit or non-profit developer or a public sector entity.",
+"body": "## Eligibility\n\n- Funds must be allocated to environmental cleanup (not assessment or investigation)\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nYou receive low-interest (1-2%) loans of up to $350,000.\n\n:::"
+},
+"special-needs-housing-trust-fund": {
+"name": "Special Needs Housing Trust Fund",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njhmfa"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://www.nj.gov/dca/hmfa/developers/supportivehousing/",
+"sidebarCardBodyText": "The Special Needs Housing Trust Fund provides loans for housing that serves people with special needs.",
+"summaryDescriptionMd": "The Special Needs Housing Trust Fund provides loans for housing that serves people with special needs. This includes people with physical or developmental disabilities, mental illness, or people who experience chronic homelessness.",
+"body": "## Eligibility\n\n* The project includes units that serve people with special needs\n* The project can meet requirements for the Special Needs Housing Trust Fund Program, HMFA Multifamily Underwriting Guidelines and Financing Policy requirements (if applicable)   \n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nThe Trust Fund will not finance more than 80% of the total development cost of any project. Projects receive loans up to $4 million. For projects with both special needs housing and general affordable housing, loans are capped at $150,000 per special needs unit. All loans are repaid from the project's rental income over time.\n\n:::"
+},
+"venture-fund-investments": {
+"name": "Venture Fund Investments",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"technology",
+"life-sciences"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.njeda.com/venturefunds/",
+"sidebarCardBodyText": "NJEDA invests in NJ-based venture capital funds to support innovative companies and create jobs in tech and life sciences.",
+"summaryDescriptionMd": ">+ The New Jersey Economic Development Authority (NJEDA) invests in venture capital funds active in New Jersey's technology and life sciences community. As a venture partner, you can leverage NJEDA investment to increase funds available for emerging innovative companies to grow and create jobs in the state. ",
+"body": "## Eligibility\n\nVenture funds must be actively investing in New Jersey’s innovative industries.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nBusinesses receive investment capital commitments up to $10M.\n\n:::"
+},
+"nj-ignite": {
+"name": "NJ Ignite",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "early-stage",
+"employeesRequired": "yes",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"technology",
+"life-sciences"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.com/njignite",
+"sidebarCardBodyText": "NJ Ignite provides rent support for technology and life sciences startups that are moving to an approved collaborative workspace.",
+"summaryDescriptionMd": ">+ NJ Ignite offers you rent support if you're a technology or life sciences startup moving to an approved collaborative workspace. ",
+"body": "## Eligibility\n\n- Renters can be early-stage technology and life science companies in New Jersey with 10 or fewer employees\n- Less than $1M in trailing 12 months of gross sales from the date of application submission\n- Collaborative workplaces can be entities with a minimum of 5 unique paying tenants over the last 2 years.\n- Renters and collaborative workplaces must apply together\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Benefits for Renters: Rent support grants\n- Benefits for Collaborative Workspaces: A tenant attraction tool\n\n:::"
+},
+"small-business-fund": {
+"name": "Small Business Fund",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": [
+"woman-owned",
+"minority-owned"
+],
+"county": [
+"All"
+],
+"sector": [
+"accommodation-and-food-services",
+"administrative-and-employment-services",
+"agriculture-forestry-fishing-and-hunting",
+"arts-entertainment-and-recreation",
+"clean-energy",
+"construction",
+"digital-and-print-media",
+"educational-services",
+"finance-and-insurance",
+"health-care-and-social-assistance",
+"life-sciences",
+"manufacturing",
+"mining-quarrying-and-oil-and-gas-extraction",
+"offshore-wind",
+"organizational-or-financial-management",
+"other-services",
+"professional-scientific-and-technical-services",
+"real-estate",
+"retail-trade-and-ecommerce"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.njeda.com/smallbusinessfund/",
+"sidebarCardBodyText": "The Small Business Fund can provide financing to your small, New Jersey business for working capital or fixed assets.",
+"summaryDescriptionMd": "The Small Business Fund can provide financing to your small, New Jersey business for working capital or fixed assets. Minority-owned or women-owned businesses may qualify under criteria that support unique circumstances.",
+"body": "## Eligibility\n\n- Small businesses must be in operation for at least 1 full year and nonprofits in operation for at least 3 full years\n- The business or nonprofit must not have more than $3M in total revenue\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nBusinesses receive financing up to $500,000.\n\n:::"
+},
+"section-811-project-rental-assistance": {
+"name": "Section 811 Project Rental Assistance",
+"fundingType": "subsidy",
+"status": "rolling application",
+"agency": [
+"njhmfa"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.nj.gov/dca/hmfa/developers/docs/supportivehousing/sn_811_pro_overview.pdf",
+"sidebarCardBodyText": "Section 811 is a federal program covering the rent gap for extremely low-income adults with disabilities in affordable housing.",
+"summaryDescriptionMd": "Section 811 Project Rental Assistance is a federal program. It provides rental help for people with disabilities living in affordable housing. The subsidy covers the gap between what a tenant can afford and the unit's actual rent. Tenants in these units must qualify for the Section 811 program. This means adults with disabilities, ages 18 to 61, with extremely low income.",
+"body": "## Eligibility\n\n* The project sets aside up to 25% of its units for people with disabilities\n* The project meets all HMFA rules for underwriting and financing policy\n* The project combines rental assistance with 4% or 9% Low-Income Housing Tax Credits, and uses NJHMFA Agency Financing\n* The project has more than 5 units\n* The project is not 100% project-based assisted\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nRental subsidies cover the gap between what tenants can afford and the actual rent. Tenants typically pay 30% of their income toward rent. The subsidy is paid directly to the property owner on behalf of eligible tenants. Up to 25% of units in a project can get Section 811 rental assistance.\n\n:::"
+},
+"apprenticeship-tax-credit": {
+"name": "Apprenticeship Tax Credit Program",
+"fundingType": "tax credit",
+"status": "rolling application",
+"agency": [
+"njdol"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.nj.gov/labor/career-services/apprenticeship/taxcredit.shtml",
+"sidebarCardBodyText": "A State tax credit for business startup costs in the first year of developing an apprenticeship program.",
+"summaryDescriptionMd": ">+ The Apprenticeship Tax Credit Program offers your business a $5,000 tax credit to offset approved startup expenses in the first year of your apprenticeship program. ",
+"body": "## Eligibility\n\n- Your business must be registered in New Jersey\n- Your business must be in the first year of running its apprenticeship program\n- Enroll at least 1 apprentice in your program\n- Your business may qualify for an extra $5,000 tax credit if your apprenticeship program provides opportunities in key industries: manufacturing, construction, healthcare, logistics, pharmaceuticals, transportation, tourism, or renewable energy\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits:\" calloutType=\"conditional\" }\n\nThe tax credit ranges from $5,000 to $10,000. This will cover costs associated with first-year development of a new apprenticeship program.\n\n:::"
+},
+"working-in-newark-neighborhoods": {
+"name": "Working In Newark Neighborhoods (WINN)",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njra"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://njra.us/working-in-newarks-neighborhoods/",
+"sidebarCardBodyText": "WINN offers Newark redevelopment loans, favoring projects with neighborhood plans and strong nonprofit-developer-government partnerships.",
+"summaryDescriptionMd": "The WINN program provides loans for redevelopment projects in Newark. These loans help rebuild Newark neighborhoods, create jobs, and strengthen the community. WINN favors projects with a full neighborhood plan and multiple funding sources. Projects also get priority when nonprofits, developers, businesses, and government work together.",
+"body": "## Eligibility\n\n* The project is located within Newark, New Jersey\n* The project aligns with Newark's redevelopment plans\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nFinancing that covers all project stages: buying property, demolition, site work, and building. These can be direct loans, loan guarantees, and permanent or construction financing.\n\n:::"
+},
+"foreclosure-intervention-program": {
+"name": "Foreclosure Intervention Program (FIP)",
+"fundingType": "grant",
+"status": "rolling application",
+"agency": [
+"njhmfa"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://www.nj.gov/dca/hmfa/homebuyers-and-renters/docs/FIP_Guidelines.pdf",
+"sidebarCardBodyText": "The Foreclosure Intervention Program funds nonprofits to buy and repair vacant homes, then sell them to low-to-middle-income buyers.",
+"summaryDescriptionMd": "The Foreclosure Intervention Program (FIP) helps nonprofit organizations buy and repair vacant or abandoned homes. Developers then sell these homes to low-, moderate-, or middle-income households.",
+"body": "## Eligibility\n\n* The developer is a community development financial institution or other nonprofit organization\n* The developer has experience in home rehabilitation, mortgage servicing and underwriting, real estate financing and acquisition for affordable housing, or community development work\n* The developer has strong knowledge of the New Jersey real estate market\n* The developer finds eligible properties and gets project approval from NJHMFA\n* The developer buys and repairs the properties, hires third-party specialists as needed, and gets certificates of occupancy\n* The developer sells the properties to households earning at or below 120% of Area Median Income\n* By law, the developer must give preference to buyers who hold an NJHMFA-issued mortgage\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nFIP provides a grant of up to $400,000 per eligible property. This funding covers buying and repairing vacant or abandoned homes.\n\n:::"
+},
+"clean-energy-loans": {
+"name": "New Jersey Clean Energy Loans",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "no",
+"certifications": [
+"woman-owned",
+"minority-owned",
+"veteran-owned",
+"disabled-veteran"
+],
+"county": [
+"All"
+],
+"sector": [
+"clean-energy",
+"technology",
+"utilities"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "Both",
+"callToActionLink": "https://www.njeda.gov/njcels/",
+"sidebarCardBodyText": "New Jersey Clean Energy Loans (NJ CELs) will unlock capital for small businesses, catalyze the deployment of clean energy in New Jersey, and support Minority-, Woman-, and Veteran-owned businesses to participate in the State’s energy transition.",
+"summaryDescriptionMd": ">+ New Jersey Clean Energy Loans (NJ CELs) provides your small business with money to support the use of clean energy. You can get bigger benefits if you are a minority-, women-, or veteran-owned business. ",
+"body": "## Eligibility\n\n- Be located in New Jersey with fewer than 750 employees\n- Be seeking to finance a clean energy project and use a clean energy technology that has already been demonstrated in the US or internationally\n- Be in good standing with the New Jersey Department of Labor and Workforce Development and NJ Department of Environmental Protection\n- Have a valid tax clearance certificate no older than 180 days at time of approval\n- Be economically feasible\n- Be requesting a loan of $500,000 to $20M for the project in total (NJEDA and private financing)\n- Be requesting 50% or less of the total loan amount from the NJEDA ($250,000-$10M)\n- Have a term sheet, letter of intent, draft agreement, commitment letter, or similar document from an eligible financial institution.\n- Not be enrolled in any other state State Small Business Credit Initiative (SSBCI) program\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Loans at 3% below the financial institution's interest rate\n- Minority-, Woman-, and Veteran-owned businesses receive an additional 1% interest rate reduction\n- Businesses/projects located in [overburdened communities](https://dep.nj.gov/ej/communities/) receive a 1% interest rate reduction\n\n:::"
+},
+"new-jersey-founders": {
+"name": "New Jersey Founders & Funders",
+"fundingType": "technical assistance",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "early-stage",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"technology",
+"life-sciences",
+"other-services"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "",
+"sidebarCardBodyText": "Founders & Funders enables early-stage New Jersey technology and life sciences companies to meet potential investors in 10-minute, one-on-one “speed dating” sessions to discuss strategy, business models, and funding opportunities.",
+"summaryDescriptionMd": "> Founders & Funders enables you, as an early-stage New Jersey technology or life sciences company, to meet potential investors in 10-minute, one-on-one “speed dating” sessions where you can discuss strategy, business models, and funding opportunities.   To register for this opportunity, contact [NJFoundersFunders@njeda.com](mailto:NJFoundersFunders@njeda.com).",
+"body": "## Eligibility\n\n- Company must be registered to do business in New Jersey and located in New Jersey\n- Company is able to demonstrate some signs of financial or operational traction\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nAbility to meet one-on-one with seasoned investors for feedback and possible funding opportunities.\n\n:::"
+},
+"technology-business-tax": {
+"name": "Technology Business Tax Certificate Transfer (NOL) Program [formerly Net Operating Loss Program]",
+"fundingType": "tax credit",
+"status": "deadline",
+"agency": [
+"njeda"
+],
+"businessStage": "early-stage",
+"employeesRequired": "yes",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"technology",
+"life-sciences",
+"clean-energy",
+"health-care-and-social-assistance",
+"professional-scientific-and-technical-services",
+"other-services"
+],
+"dueDate": "06/30/2024",
+"openDate": "05/01/2024",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.com/nol/",
+"sidebarCardBodyText": "The Technology Business Tax Certificate Program supports qualified, unprofitable New Jersey-based technology or biotechnology businesses.",
+"summaryDescriptionMd": ">+ The Technology Business Tax Certificate Program enables you, as a qualified, unprofitable New Jersey-based technology or biotechnology business, to sell a percentage of your net operating losses (NOL) and unused research and development (R&D) tax credits to unrelated profitable businesses. ",
+"body": "## Eligibility\n\nTechnology or life sciences companies may apply if they have up to 225 employees in the United States with an operating loss for at least the last 2 years.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nBusiness can sell NOL and unused R&D tax credits for up to 80% of their value up to a total amount of $20M.\n\n:::"
+},
+"money-follows-the-person": {
+"name": "Money Follows The Person Program",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njhmfa"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"Bergen",
+"Passaic",
+"Essex",
+"Morris",
+"Hudson",
+"Monmouth",
+"Ocean"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.nj.gov/dca/hmfa/developers/supportivehousing/ ",
+"sidebarCardBodyText": "The Money Follows the Person Program helps people transition from nursing homes and institutions back into community living.",
+"summaryDescriptionMd": "The Money Follows the Person Program helps people move out of nursing homes or other institutions. It supports their move back into their communities.",
+"body": "## Eligibility\n\n* The project is located in 1 of these counties: Bergen, Passaic, Essex, Morris, Hudson, Monmouth, or Ocean\n* The project has up to 5 units for people moving from institutional care into community living\n* The project meets the Money Follows the Person Program guideline requirements\n* The project meets requirements for HMFA Multifamily Underwriting Guidelines and Financing Policy \n\n\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nLoans up to $150,000 total for up to 5 units that serve people transitioning from institutions. Loans are structured as cash flow loans repaid from project income.\n\n:::"
+},
+"revenue-bond-financing": {
+"name": "HMFA Revenue Bond Financing",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njhmfa"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://www.nj.gov/dca/hmfa/developers/multifamily/ ",
+"sidebarCardBodyText": "HMFA Revenue Bond Financing offers tax-exempt or taxable bonds to help pay for multifamily affordable rental housing. \"",
+"summaryDescriptionMd": "HMFA Revenue Bond Financing offers tax-exempt or taxable bonds to help pay for multifamily affordable rental housing. HMFA issues the bonds and lends the money to developers. Developers use the money to build new housing, or to rehabilitate and preserve existing multifamily rental housing.",
+"body": "## Eligibility\n\n* The project meets all HMFA Multifamily Underwriting Guidelines and Financing Policy and Qualified Allocation Plan (QAP) requirements \n* The project involves acquisition, construction, rehabilitation, or preservation of affordable multifamily rental housing\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nBonds that can help pay to build, buy, or fix up housing. Developers who use HMFA bond financing may also qualify for 4% Low-Income Housing Tax Credits.\n\n:::"
+},
+"redevelopment-investment-fund": {
+"name": "Redevelopment Investment Fund (RIF) Program",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njra"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://njra.us/njra-project-financing/",
+"sidebarCardBodyText": "The RIF Program offers loans for property purchase, construction, and long-term financing. The program helps developers who need funding.",
+"summaryDescriptionMd": "The Redevelopment Investment Fund (RIF) Program gives loans at every stage of a project. It helps with buying property, construction, and long-term financing. RIF helps developers who don't have enough funding or can't get bank loans yet.",
+"body": "## Eligibility\n\n- The property is located in an [NJRA-eligible municipality](https://njra.us/njra-municipalities/)\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nLoans for all project stages, from buying property to construction to long-term financing. These can be structured as short-term loans, long-term loans, or permanent financing.\n\n:::"
+},
+"brownfield-assessment-grant": {
+"name": "Brownfield Assessment Grant",
+"fundingType": "grant",
+"status": "first come, first serve",
+"agency": [
+"njeda"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njeda.com/community%20revitalization/",
+"sidebarCardBodyText": "The Brownfield Assessment Grant Program provides grant money to support site assessment at any eligible brownfield site in NJ.",
+"summaryDescriptionMd": ">+ The Brownfield Assessment Grant Program provides you with grant money to support site assessment at any eligible brownfield site in New Jersey. ",
+"body": "## Eligibility\n\n- Available for eligible brownfield sites in the state for the purpose of assessing known or suspected site contamination\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nYou receive a free environmental site assessment to evaluate contamination at brownfield sites.\n\n:::"
+},
+"affordable-housing-support-initiative": {
+"name": "Affordable Housing Support Initiative (AHSI) Program",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njra"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": null,
+"sidebarCardBodyText": "AHSI offers loans to build or repair affordable housing in select New Jersey communities.",
+"summaryDescriptionMd": "The Affordable Housing Support Initiative (AHSI) Program gives loans to help build or repair affordable housing. This program only funds projects in certain New Jersey communities.",
+"body": "## Eligibility\n\nThe local government (municipality) applies for funding, not the developer. The developer and municipality must work together on the application. Projects must also meet these requirements:\n\n* The property is located in an [NJRA-eligible municipality](https://njra.us/njra-municipalities/)\n* The project builds 100%  affordable housing units or repairs existing units\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nLoans when housing developers don't have enough funding from other sources. Without these loans, some projects would cost too much to build.\n\n:::"
+},
+"the-federal-bonding": {
+"name": "The Federal Bonding Program: Assurance for Hiring Risk Workers",
+"fundingType": "hiring and employee training support",
+"status": "rolling application",
+"agency": [
+"njdol"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "yes",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "",
+"callToActionLink": "https://www.nj.gov/labor/employer-services/business/businessprograms.shtml?open=specialty",
+"sidebarCardBodyText": "This program is for businesses considering hiring employees with high-risk factors such as an inconsistent work or credit history, substance abuse, public assistance, or parole. This unique job-placement tool provides employers with a no-cost 6-month federal bond insuring employers against theft, forgery, larceny, or embezzlement for hiring hard-to-place job seekers.",
+"summaryDescriptionMd": ">+ If you're considering hiring employees with high-risk factors such as an inconsistent work or credit history, substance abuse, public assistance, or parole, this unique job-placement tool provides you, as an employer, with a no-cost 6-month federal bond insuring you against theft, forgery, larceny, or embezzlement for hiring hard-to-place job seekers. ",
+"body": "## Eligibility\n\nThe business must be registered in New Jersey.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nBusinesses receive up to $25,000 in a federal bond insuring employers against theft, forgery, larceny, or embezzlement for a term of 6 months.\n\n:::"
+},
+"on-the-job-training-program": {
+"name": "On-the-Job Training Program",
+"fundingType": "hiring and employee training support",
+"status": "first come, first serve",
+"agency": [
+"njdol"
+],
+"businessStage": "both",
+"employeesRequired": "yes",
+"homeBased": "unknown",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": "[]",
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.nj.gov/labor/business-services/business-support/programs-incentives/",
+"sidebarCardBodyText": "This program helps businesses hire and train new employees.",
+"summaryDescriptionMd": "The On-the-Job Training (OJT) program helps businesses hire and train new employees. Employers receive reimbursement for hiring people from specific groups who need job skills training.",
+"body": "## Eligibility\n\n* Employers must be registered in New Jersey\n* Employers must train workers at their job site, using workplace tools or equipment\n* New hires must be unemployed New Jersey residents or residents facing job loss\n* Businesses should offer full-time, long-term jobs that pay above the State minimum wage\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" emailIconText=\"\" }\n\nBusinesses can get back 50% of the wages for training new workers, up to $10,000 or 26 weeks for each employee. Employers may also get no-cost, six-month, $25,000 federal bonds for hiring public assistance recipients.\n\n:::"
+},
+"investments-in-womenled": {
+"name": "Investments in Women-Led Start-ups",
+"fundingType": "technical assistance",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "early-stage",
+"employeesRequired": "n/a",
+"homeBased": "yes",
+"certifications": [
+"woman-owned",
+"minority-owned"
+],
+"county": [
+"All"
+],
+"sector": [
+"technology",
+"life-sciences"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "http://www.njeda.com/goldenseeds",
+"sidebarCardBodyText": "Golden Seeds is a nationwide angel investor network dedicated to investing in women-led startups. The New Jersey chapter of Golden Seeds launched in 2021 to increase available capital for female-led businesses.",
+"summaryDescriptionMd": "Golden Seeds seeks to provide your women-owned business with capital. They are a nationwide angel investor network dedicated to investing startups. The New Jersey chapter of Golden Seeds launched in 2021 to increase available capital for female-led businesses.",
+"body": "## Eligibility\n\n- The product is in the beta (not alpha) stage of development and has been created with input from clients or potential clients\n- The business has some “proof of concept” revenue\n- Typical pre-money valuation is below $5M\n- Typically seeking to raise $250,000-$2M\n- Company must have annual run-rate revenue of over $1M and over 40% of gross margin\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\nAbility to meet one-on-one with seasoned investors for feedback and possible funding opportunities.\n\n:::"
+},
+"healthy-homes-initiative": {
+"name": "New Jersey Healthy Homes Initiative (NJHHI)",
+"fundingType": "loan",
+"status": "rolling application",
+"agency": [
+"njdca"
+],
+"businessStage": "operating",
+"employeesRequired": "n/a",
+"homeBased": "n/a",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": null,
+"callToActionLink": "https://njdcasage.state.nj.us/Portal.asp",
+"sidebarCardBodyText": "The NJ Healthy Homes Initiative funds affordable rental housing for Medicaid/FamilyCare recipients.",
+"summaryDescriptionMd": "The New Jersey Healthy Homes Initiative creates affordable rental housing. It serves people on New Jersey FamilyCare, also called Medicaid. The program adds extra funding on top of other DCA housing programs.",
+"body": "## Eligibility\n\n* Units must be part of a development\n* The development must get funding, or be applying for funding, from 1 of these DCA Housing Production programs: the New Jersey Affordable Housing Trust Fund (Balanced Housing), HOME Housing Production Investment (HPI), HOME CHDO, HOME ARP, or the National Housing Trust Fund. DMAHS and NJDCA can also send Healthy Homes funding to other Federal, State, County, or Local programs\n* Healthy Homes units cannot make up more than 50% of the total units in the development. The total project size cannot go over 10 units. DCA and Medicaid may approve larger projects with more than 10 units. They will review these projects case-by-case\n* Units must follow the federal Home and Community-Based Services (HCBS) Settings Rule. This means units must be part of the surrounding community. They cannot be located with inpatient institutional treatment or on the grounds of a public institution that provides Medicaid services\n* Units on the first floor get priority\n* Units have to be adaptable. Accessible units will get priority.\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" amountIconText=\"\" filingTypeIconText=\"\" frequencyIconText=\"\" phoneIconText=\"\" phoneIconLabel=\"\" emailIconText=\"\" }\n\nThe program offers two types of funding:\n\n1. **Capital funding:** A 30-year loan with 0% interest. DCA forgives the loan if the project meets all requirements\n2. **Repair and Replacement (R&R) reserve:** A savings account that pays for repairs over 30 years\n\nThis funding lowers the developer's costs. It also covers utilities, management fees, taxes, and insurance. Tenants don't pay security deposits because the R&R reserve covers normal wear and tear.\n\n:::"
+},
+"nj-brownfields-assistance": {
+"name": "NJ Brownfields Assistance Center @ NJIT",
+"fundingType": "technical assistance",
+"status": "rolling application",
+"agency": [
+"njeda"
+],
+"businessStage": "both",
+"employeesRequired": "n/a",
+"homeBased": "no",
+"certifications": "[]",
+"county": [
+"All"
+],
+"sector": [
+"waste-management-and-Remediation",
+"construction",
+"real-estate"
+],
+"dueDate": "",
+"openDate": "",
+"programPurpose": "In State",
+"callToActionLink": "https://www.njit.edu/njbrownfields/",
+"sidebarCardBodyText": "The NJ Brownfields Assistance Center provides free guidance, tools, and resources to New Jersey county and municipal governments interested in redeveloping and reclaiming brownfield sites.",
+"summaryDescriptionMd": ">+ The NJ Brownfields Assistance Center provides you with free guidance, tools, and resources if you're part of a New Jersey county or municipal government interested in redeveloping and reclaiming brownfield sites. ",
+"body": "## Eligibility\n\n- The NJ Brownfield Assistance Center @ NJIT provides the tools and resources necessary to reclaim and redevelop brownfield sites\n\n:::largeCallout{ showHeader=\"true\" headerText=\"Benefits\" calloutType=\"conditional\" }\n\n- Free focused assistance to New Jersey county and local governments and nonprofits to develop brownfield redevelopment solutions\n- Assistance to educate and engage communities in an effort to build capacity and a knowledge base on brownfield redevelopment\n\n:::"
+}
+}

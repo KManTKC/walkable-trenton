@@ -35,6 +35,10 @@ jobs:
         id: sales
         continue-on-error: true
         run: set -o pipefail; python3 tools/refresh_sales.py 2>&1 | tee /tmp/sales.log
+      - name: Capital and incentives (Atlas catalog + official additions + live Grants.gov)
+        id: capital
+        continue-on-error: true
+        run: set -o pipefail; python3 tools/refresh_capital.py 2>&1 | tee /tmp/capital.log
       - name: Building footprints for the 3D model (OpenStreetMap + parcels)
         id: footprints
         continue-on-error: true
@@ -61,10 +65,11 @@ jobs:
             echo "--- sales: ${{ steps.sales.outcome }}"; cat /tmp/sales.log 2>/dev/null | tail -20
             echo "--- layers: ${{ steps.layers.outcome }}"; cat /tmp/layers.log 2>/dev/null | tail -20
             echo "--- footprints: ${{ steps.footprints.outcome }}"; cat /tmp/footprints.log 2>/dev/null | tail -8
+            echo "--- capital: ${{ steps.capital.outcome }}"; cat /tmp/capital.log 2>/dev/null | tail -4
           } > data/refresh-log.txt
           git config user.name "atlas-data-bot"
           git config user.email "atlas-data-bot@users.noreply.github.com"
-          for f in data/refresh-log.txt site/atlas/listings.json site/atlas/modiv.json site/atlas/taxlist.json site/atlas/sales.json site/atlas/layers.json site/atlas/buildings.json site/atlas/historic.json site/atlas/taxrate.json; do [ -f "$f" ] && git add "$f"; done
+          for f in data/refresh-log.txt site/atlas/listings.json site/atlas/modiv.json site/atlas/taxlist.json site/atlas/sales.json site/atlas/layers.json site/atlas/buildings.json site/atlas/capital.json site/atlas/historic.json site/atlas/taxrate.json; do [ -f "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -q -m "Data refresh: historic layers and tax rate (automatic)"
           git pull --rebase --autostash -q origin main
           git push -q origin HEAD:main
