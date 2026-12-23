@@ -1,10 +1,10 @@
 name: Refresh public data
 # Pulls official public sources into the prototype: NJ HPO historic layers and Mercer County's general tax rate.
-# Runs monthly, on demand, and whenever these scripts change. Every run writes data/refresh-log.txt, success or not.
+# Runs weekly, on demand, and whenever these scripts change. Every run writes data/refresh-log.txt, success or not.
 on:
   workflow_dispatch:
   schedule:
-    - cron: '23 10 3 * *'
+    - cron: '23 10 * * 1'   # every Monday morning
   push:
     branches: [main]
     paths: ['tools/**', '.github/workflows/refresh-data.yml']
@@ -27,9 +27,10 @@ jobs:
         id: tax
         continue-on-error: true
         run: set -o pipefail; python3 tools/check_tax_rate.py 2>&1 | tee /tmp/tax.log
-      - name: Broker page structure (one-off probe)
+      - name: Broker listings (Segal LaBate, Fennelly, Pott)
+        id: list
         continue-on-error: true
-        run: python3 tools/probe_brokers.py
+        run: set -o pipefail; python3 tools/collect_listings.py 2>&1 | tee /tmp/list.log
       - name: Commit results and log
         if: always()
         run: |
@@ -37,10 +38,11 @@ jobs:
             echo "Refresh run $(date -u +%Y-%m-%dT%H:%MZ)  (run ${{ github.run_id }})"
             echo "--- historic: ${{ steps.hist.outcome }}"; cat /tmp/hist.log 2>/dev/null | tail -40
             echo "--- tax rate: ${{ steps.tax.outcome }}"; cat /tmp/tax.log 2>/dev/null | tail -40
+            echo "--- listings: ${{ steps.list.outcome }}"; cat /tmp/list.log 2>/dev/null | tail -60
           } > data/refresh-log.txt
           git config user.name "atlas-data-bot"
           git config user.email "atlas-data-bot@users.noreply.github.com"
-          for f in data/refresh-log.txt data/broker-probe.txt site/atlas/historic.json site/atlas/taxrate.json; do [ -f "$f" ] && git add "$f"; done
+          for f in data/refresh-log.txt site/atlas/listings.json site/atlas/historic.json site/atlas/taxrate.json; do [ -f "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -q -m "Data refresh: historic layers and tax rate (automatic)"
           git pull --rebase --autostash -q origin main
           git push -q origin HEAD:main
