@@ -54,3 +54,12 @@ In the real Atlas the same scripts run on a schedule and write to Supabase table
 - `site/tour.json` lists each catalytic site's parcels (`parcels: [{id, pin, addr}]`, plus `parcelNote` where the list
   needs confirming). In Lovable these map directly onto a saved assemblage: parcel IDs in, union geometry and total
   acreage computed from the State parcel shapes. Keep them Trenton Forward-curated (not member-editable).
+
+## My organization (claims) and the 3D model
+
+- `002_organization_claims.sql`: claim an organization already in Atlas (`organization_id` set) or add a new one;
+  locations link to Atlas properties, or "no Trenton location" with where they're based. Pending until Trenton
+  Forward verifies (work email domain, website or document). Adjust the `organizations` reference to the real table name.
+- `tools/refresh_footprints.py` → `site/atlas/buildings.json`: OSM building footprints tied to parcels, heights from OSM or
+  tax-list stories (source recorded per building). In Lovable, load into a `building_footprints` table and render with
+  MapLibre fill-extrusion. Improving footprints/stories improves the model automatically.

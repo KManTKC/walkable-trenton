@@ -59,8 +59,8 @@ h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0;l
 </style>
 <aside id="side" aria-label="Atlas navigation">
  <div class="brand"><img src="logo.png" alt="" width="34" height="34"><div><b>Atlas</b><small>Trenton Forward</small></div></div>
- <button id="newq" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New question</button>
- <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sideSearch" type="search" placeholder="Search saved, projects, questions" aria-label="Search saved, projects and questions"></label>
+ <button id="newq" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Ask Atlas</button>
+ <button id="myOrg" type="button" class="orgbtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg><span id="myOrgLabel">My organization</span></button>
  <nav class="navlist" aria-label="Views">
   <button data-view="ask" aria-current="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Ask</button>
   <button data-view="projects"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>Projects</button>
@@ -175,6 +175,17 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 #mapSlot{display:none;position:relative;border-left:1px solid var(--line)}#ask.split #mapSlot{display:block;grid-column:2;grid-row:1/3}
 #ask.split .col{max-width:640px}
 #leaf{position:absolute;inset:0;background:#e9e6df}
+
+.orgbtn{display:flex;align-items:center;gap:10px;width:100%;border:1px solid #ffffff1f;background:#ffffff0d;color:inherit;border-radius:12px;padding:10px 12px;margin:8px 0 4px;font-weight:600;text-align:left}.orgbtn[aria-current=true]{background:#ffffff1f}
+#mSearch{flex:1;min-width:0;max-width:560px;position:relative;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 6px 0 14px;min-height:44px;box-shadow:0 4px 14px #0c16301a;pointer-events:auto;color:var(--muted)}
+#mQ{flex:1;min-width:0;border:0;background:transparent;font:500 14.5px Inter,sans-serif;color:var(--ink);outline:none;min-height:40px}#mQ::-webkit-search-cancel-button{display:none}#mQx{border:0;background:transparent;font-size:20px;color:var(--muted);width:32px;height:32px}
+#mSug{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0c163033;overflow:hidden;z-index:700}#mSug button{display:flex;flex-direction:column;align-items:flex-start;width:100%;border:0;background:transparent;text-align:left;padding:9px 14px;color:var(--ink);font-weight:600;font-size:14px;border-top:1px solid var(--line)}#mSug button:first-child{border-top:0}#mSug button small{color:var(--muted);font-weight:500;font-size:12px}#mSug button:hover,#mSug button.on{background:var(--gold-soft)}#mSug .ask{color:var(--pink)}
+#mapCount{position:absolute;top:62px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);font-size:12.5px;pointer-events:auto}#mapCount:empty{display:none}body.touring #mapCount{display:none}
+.lnkb{border:0;background:transparent;color:var(--pink);font-weight:700;text-decoration:underline;padding:0;font-size:12.5px}
+.orgcard{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px;margin:14px 0}.orgcard h3{font:600 15px Inter,sans-serif;margin:0 0 8px}.orgf{display:grid;gap:10px}.orgf label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted)}.orgf input,.orgf select,.orgf textarea{border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif}.orgf textarea{min-height:80px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-weight:600;font-size:12.5px;color:var(--ink)}.chips button[aria-pressed=true]{background:var(--gold-soft);border-color:var(--gold)}
+.orgacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.orgacts button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:700;min-height:42px;color:var(--ink)}.orgacts .pri{background:var(--pbg);color:var(--pink);border-color:var(--pbg)}
+.orgloc{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}.orgloc b{flex:1;font-size:14px}.orgloc button{border:0;background:transparent;color:var(--muted);text-decoration:underline;font-size:12.5px}.badge2{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--gold-soft);color:var(--ink)}.orgdir{color:var(--muted);font-size:13px}
 #mapUI{position:absolute;inset:0;pointer-events:none;z-index:500}#mapUI>*{pointer-events:auto}#mapUI .mapbar{pointer-events:none}#mapUI .mapbar>*{pointer-events:auto}
 #mTour{display:inline-flex;align-items:center;gap:6px;font-weight:700}#mTour[aria-pressed=true]{background:#d8a652!important;border-color:#d8a652!important;color:#0c1630!important}
 #mapCount{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:560px){#mapCount{display:none}}
@@ -183,6 +194,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 #tourCard .tc-z{color:var(--muted);font-size:12px;margin-bottom:6px}#tourCard p{margin:0 0 6px}#tourCard .tc-p{border-left:3px solid var(--gold);padding:4px 8px;background:var(--gold-soft);border-radius:6px;margin:6px 0;font-size:12.5px}#tourCard .tc-p span{display:block;color:var(--muted);font-size:11.5px}
 #tourCard .tc-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#tourCard .tc-a button,#tourCard .tc-a a{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-weight:600;font-size:13px;color:var(--ink);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}#tourCard .tc-a .pri{background:var(--pbg);color:var(--pink);border-color:var(--pbg)}#tourCard small{display:block;color:var(--muted);font-size:11px;margin-top:6px}
 #ctl3d{position:absolute;right:12px;bottom:110px;display:flex;flex-direction:column;gap:8px}#ctl3d button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:12px;box-shadow:0 4px 12px #0c163022;display:grid;place-items:center}
+#model{position:relative}#ml{position:absolute;inset:0;background:var(--bg)}#mlNote{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:13.5px;max-width:320px;text-align:center;z-index:2}.lp-g.four{grid-template-columns:1fr 1fr}
 #walk{position:relative}#walk iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;top:60px;left:auto;right:12px}
 
@@ -210,7 +222,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 </style>
 <section class="view" id="map" hidden>
  <div id="mapwrap"><div id="leaf"></div>
- <div id="mapUI"> <div class="mapbar"><button class="pill" id="mLayers" aria-pressed="false" aria-haspopup="true" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Layers</span></button><span class="pill" id="mapCount">Ask a question to put results on the map, or tap any spot.</span><span style="flex:1"></span><button class="pill" id="mTour" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 21-7-9a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Tour</span></button></div><div id="layerPanel" hidden role="dialog" aria-label="Map layers"></div><div id="layerLegend" hidden><button id="legendBtn" type="button" aria-expanded="true">Legend</button><div id="legendBody"></div></div><div id="tourCard" hidden></div><div id="ctl3d" hidden><button id="c3Reset" type="button" title="Back to the whole city" aria-label="Back to the whole city"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="c3Tilt" type="button" title="Tilt or look straight down" aria-label="Tilt or look straight down">2D</button></div></div></div>
+ <div id="mapUI"> <div class="mapbar"><button class="pill" id="mLayers" aria-pressed="false" aria-haspopup="true" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Layers</span></button><form id="mSearch" role="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mQ" type="search" placeholder="Search an address, or ask: vacant lots on Perry St" autocomplete="off" aria-label="Search an address or ask a question"><button type="button" id="mQx" aria-label="Clear" hidden>×</button><div id="mSug" hidden role="listbox"></div></form><span style="flex:1"></span><button class="pill" id="mTour" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 21-7-9a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Tour</span></button></div><span class="pill" id="mapCount"></span><div id="layerPanel" hidden role="dialog" aria-label="Map layers"></div><div id="layerLegend" hidden><button id="legendBtn" type="button" aria-expanded="true">Legend</button><div id="legendBody"></div></div><div id="tourCard" hidden></div><div id="ctl3d" hidden><button id="c3Reset" type="button" title="Back to the whole city" aria-label="Back to the whole city"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="c3Tilt" type="button" title="Tilt or look straight down" aria-label="Tilt or look straight down">2D</button></div></div></div>
 </section>
 
 <style>
@@ -248,6 +260,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 <section class="view" id="explore" hidden><div class="page"><div class="col" style="max-width:1000px">
  <h1>Everything in Atlas</h1><p class="lede">Every part of Atlas in one place, A to Z. Each answers the same way: from Atlas records, with sources.</p>
  <div class="grid" id="cats"></div></div></div></section>
+<section class="view" id="org" hidden><div class="page"><div class="col" style="max-width:820px" id="orgBody"></div></div></section>
 <section class="view" id="projects" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><h1 style="margin:0;flex:1">Projects</h1><button id="projNewBtn" type="button">+ New project</button></div>
  <p class="lede">Your workspaces: properties, captures, notes and saved answers together. Kept on this device in the prototype; private to you.</p>
@@ -269,6 +282,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
  <div class="pcols"><div style="display:grid;gap:18px;align-content:start"><div class="box2"><h3>Properties</h3><div class="results" id="pprops"></div></div><div class="box2"><h3>Saved answers</h3><div id="pans"></div></div></div>
  <div style="display:grid;gap:18px;align-content:start"><div class="box2"><h3>Captures</h3><div id="pcaps"></div></div><div class="box2"><h3>Notes</h3><textarea id="pnotes" placeholder="Goals, contacts, next steps…"></textarea></div></div></div>
 </div></div></section>
+<section class="view" id="model" hidden><div id="ml"></div><div id="mlNote" hidden></div></section>
 <section class="view" id="walk" hidden><iframe id="wt" title="Trenton in 3D" allow="fullscreen; screen-wake-lock"></iframe></section>
 </main>
 
@@ -456,6 +470,6 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=31"></script>
 <script src="ask.js?v=48"></script>
-<script src="app.js?v=54"></script>
+<script src="app.js?v=56"></script>
 </body>
 </html>

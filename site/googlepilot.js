@@ -30,7 +30,7 @@ $('start').addEventListener('submit',async e=>{
  try{
   await loadScript(key);
   const {Map3DElement,AltitudeMode,Polygon3DElement}=await google.maps.importLibrary("maps3d"); groundMode=AltitudeMode?.RELATIVE_TO_GROUND||groundMode;Shape3D=Polygon3DElement||null;
-  map=new Map3DElement({center:{lat:sites.city.lat,lng:sites.city.lng,altitude:25},range:sites.city.range,heading:sites.city.heading,tilt:52,mode:'SATELLITE',description:'Photorealistic 3D imagery of Trenton',gestureHandling:'GREEDY'});
+  map=new Map3DElement({center:{lat:sites.city.lat,lng:sites.city.lng,altitude:25},range:sites.city.range,heading:sites.city.heading,tilt:52,mode:'SATELLITE',description:'Photorealistic 3D imagery of Trenton'});
   try{map.defaultUIHidden=true;map.defaultUIDisabled=true}catch(e){}
   try{map.gestureHandling='GREEDY'}catch(e){}   // one finger moves the map (no 'use two fingers' prompt)
   map.addEventListener('gmp-error',()=>mapError('Google could not initialize this 3D map. Check key eligibility, daily quota and browser compatibility.'));

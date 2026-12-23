@@ -10,14 +10,16 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 // ---------- views ----------
 function show(v){
- view=v;for(const id of ['ask','map','walk','explore','projects','project'])$(id).hidden=id!==v;closeMenu();
- document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&v==='walk')||(b.dataset.view==='projects'&&v==='project'))));
+ view=v;for(const id of ['ask','map','walk','model','explore','projects','project','org'])$(id).hidden=id!==v;closeMenu();
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&(v==='walk'||v==='model'))||(b.dataset.view==='projects'&&v==='project'))));
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
- {const t=$('topTitle');if(t)t.textContent=v==='map'||v==='walk'?'Property Explorer':v==='explore'?'More':v==='projects'||v==='project'?'Projects':'Atlas'}
+ {const t=$('topTitle');if(t)t.textContent=v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Property Explorer':v==='explore'?'More':v==='projects'||v==='project'?'Projects':'Atlas'}
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
+ if(v==='model')initModel();
  if(v==='projects')renderProjects();
+ if(v==='org')renderOrg();$('myOrg').setAttribute('aria-current',String(v==='org'));
  if(v==='explore'&&ready)renderExplore();
  placeUI();
 }
@@ -275,7 +277,7 @@ async function share(r){
 const DOTS='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
 const row=(attr,val,label,extra='')=>'<li class="item"><button class="itm" '+attr+'="'+esc(val)+'">'+label+extra+'</button><button class="more3" data-more="'+attr+'" data-val="'+esc(val)+'" aria-label="Options for '+esc(String(label).replace(/<[^>]+>/g,''))+'">'+DOTS+'</button></li>';
 function renderLists(){
- const term=($('sideSearch').value||'').toLowerCase(),okT=t=>!term||String(t).toLowerCase().includes(term);
+ const term=(($('sideSearch')||{}).value||'').toLowerCase(),okT=t=>!term||String(t).toLowerCase().includes(term);
  const pl=projects.filter(p=>okT(p.name));
  $('projectList').innerHTML=pl.length?pl.map(p=>row('data-pid',p.id,esc(p.name),' <span class="cnt">· '+p.props.length+'</span>')).join(''):'<li class="empty">'+(term?'No matching projects.':'Save properties, captures and answers to a project.')+'</li>';
  const rl=recent.filter(okT);
@@ -385,15 +387,15 @@ function renderLayerPanel(){
  const zones=[...new Set(Ask.rows().map(r=>zcode(Ask.layer(r[F.id]).z)).filter(Boolean))].sort();
  const tile=x=>'<button type="button" class="lp-t" data-k="'+x.k+'" aria-pressed="'+layerOn.has(x.k)+'" style="color:'+x.color+'"><i style="background:'+x.color+'"></i><span style="color:var(--ink)">'+esc(x.label)+'<small>'+(layerCounts[x.k]||0).toLocaleString('en-US')+'</small></span></button>';
  const by=Object.fromEntries(LAYERS.map(x=>[x.k,x]));
- const in3d=view==='walk';
- p.innerHTML='<h5>View</h5><div class="lp-g three"><button type="button" class="lp-t" data-base="map" aria-pressed="'+(!in3d&&layerBase==='map')+'">Map</button><button type="button" class="lp-t" data-base="sat" aria-pressed="'+(!in3d&&layerBase==='sat')+'">Satellite</button><button type="button" class="lp-t" data-base="3d" aria-pressed="'+in3d+'">3D</button></div>'
+ const in3d=view==='walk'||view==='model',flat=view==='map'||view==='ask';
+ p.innerHTML='<h5>View</h5><div class="lp-g four"><button type="button" class="lp-t" data-base="map" aria-pressed="'+(flat&&layerBase==='map')+'"><span>Map<small>Streets</small></span></button><button type="button" class="lp-t" data-base="sat" aria-pressed="'+(flat&&layerBase==='sat')+'"><span>Satellite<small>2020 aerial photos</small></span></button><button type="button" class="lp-t" data-base="model" aria-pressed="'+(view==='model')+'"><span>3D model<small>Building footprints</small></span></button><button type="button" class="lp-t" data-base="3d" aria-pressed="'+(view==='walk')+'"><span>3D photo<small>Google, real buildings</small></span></button></div>'
   +(in3d?'':'<div class="lp-g" style="margin-top:6px"><button type="button" class="lp-t" id="lpLines" aria-pressed="'+parcelLines+'"><span>Parcel lines<small>Zoom in to see</small></span></button></div>')
   +LGROUPS.map(([g,ks],gi)=>'<h5>'+esc(g)+(gi===0&&layerOn.size?'<button type="button" id="lpClear">Clear all</button>':'')+'</h5><div class="lp-g">'+ks.map(k=>tile(by[k])).join('')+'</div>'
    +(ks.includes('zone')&&layerOn.has('zone')?'<select id="lpZone" aria-label="Zoning district"><option value="">Any zoning district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')
   +(layerOn.size>1?'<div class="lp-m"><span>Show properties in</span><span class="seg2"><button type="button" data-all="1" aria-pressed="'+layerAll+'">all of them</button><button type="button" data-all="0" aria-pressed="'+!layerAll+'">any of them</button></span></div>':'')
   +'<div class="lp-f">'+(layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match. Tap a dot for its profile.':'Numbers are how many Trenton properties each layer covers.')+'</div>';
  p.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{const k=c.dataset.k;layerOn.has(k)?layerOn.delete(k):layerOn.add(k);layersChanged()});
- p.querySelectorAll('[data-base]').forEach(c=>c.onclick=()=>{const v=c.dataset.base;if(v==='3d'){if(view!=='walk')show('walk');renderLayerPanel();return}layerBase=v;if(view==='walk')show('map');applyBase();renderLayerPanel()});
+ p.querySelectorAll('[data-base]').forEach(c=>c.onclick=()=>{const v=c.dataset.base;if(v==='3d'){if(view!=='walk')show('walk');renderLayerPanel();return}if(v==='model'){if(view!=='model')show('model');renderLayerPanel();return}layerBase=v;if(view==='walk'||view==='model')show('map');applyBase();renderLayerPanel()});
  if($('lpLines'))$('lpLines').onclick=()=>{parcelLines=!parcelLines;applyBase();renderLayerPanel()};
  p.querySelectorAll('[data-all]').forEach(bn=>bn.onclick=()=>{layerAll=bn.dataset.all==='1';layersChanged()});
  const zs=$('lpZone');if(zs)zs.onchange=()=>{layerZone=zs.value;layersChanged()};
@@ -406,7 +408,7 @@ function layerLegend(){
  $('legendBody').innerHTML=on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' · '+layerZone:''))+'</span>').join('')+'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+' properties'+(on.length>1?(layerAll?' in all of these':' in any of these'):'')+'</span>';
 }
 $('legendBtn').onclick=()=>{const b=$('legendBtn'),o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));$('legendBody').hidden=o};
-function layersChanged(){computeLayers();saveLayers();renderLayerPanel();layerLegend();drawLayers();send3dLayers();countLine()}
+function layersChanged(){computeLayers();saveLayers();renderLayerPanel();layerLegend();drawLayers();send3dLayers();modelColors();countLine()}
 $('mLayers').onclick=ev=>{ev.stopPropagation();const p=$('layerPanel');p.hidden=!p.hidden;$('mLayers').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){computeLayers();renderLayerPanel()}};
 document.addEventListener('click',ev=>{const p=$('layerPanel');if(p&&!p.hidden&&!p.contains(ev.target)&&!$('mLayers').contains(ev.target)){p.hidden=true;$('mLayers').setAttribute('aria-expanded','false')}});
 window.AtlasLayers={set:(keys,all=true,zone='')=>{layerOn=new Set(keys);layerAll=all;layerZone=zone;layersChanged();return {hits:layerHits.length,counts:layerCounts}}};
@@ -426,12 +428,12 @@ function goWalk(r){show('walk');if(!r)return;pendingGoto=r[F.id];send()}
 const w3=m=>{try{$('wt').contentWindow.postMessage(m,location.origin)}catch(e){}};
 function send(){if(!pendingGoto)return;w3({type:'atlas:goto',id:pendingGoto})}
 function placeUI(){
- const ui=$('mapUI'),inW=view==='walk';
- if(inW&&ui.parentNode!==$('walk'))$('walk').append(ui);else if(!inW&&ui.parentNode!==$('mapwrap'))$('mapwrap').append(ui);
- $('ctl3d').hidden=!inW;$('tourCard').hidden=!(inW&&touring&&tourStop);
+ const ui=$('mapUI'),inW=view==='walk',inM=view==='model',host=inW?$('walk'):inM?$('model'):$('mapwrap');
+ if(ui.parentNode!==host)host.append(ui);
+ $('ctl3d').hidden=!(inW||inM);$('tourCard').hidden=!(inW&&touring&&tourStop);
  if(!$('layerPanel').hidden)renderLayerPanel();countLine();if(inW)send3dLayers()
 }
-function countLine(){if(view!=='walk')return;$('mapCount').innerHTML=touring?'<b>Tour</b> · Trenton Forward’s 25 catalytic sites':layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · nearest ones shown in 3D':'Drag to move, pinch to zoom · tap any building for its profile'}
+function countLine(){if(view==='model'){$('mapCount').innerHTML=layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · coloured in the model':'3D model from building footprints · tap a building for its profile';return}if(view!=='walk')return;$('mapCount').innerHTML=touring?'<b>Tour</b> · Trenton Forward’s 25 catalytic sites':layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · nearest ones shown in 3D':'Drag to move, pinch to zoom · tap any building for its profile'}
 function send3dLayers(){
  if(!w3ready)return;const c=w3view;if(!layerOn.size||!c){w3({type:'atlas:layers3d',hits:[]});return}
  const R=Math.min(1200,Math.max(350,(c.range||800)*.7));
@@ -442,8 +444,8 @@ async function loadTour(){if(TOUR)return TOUR;try{TOUR=await fetch('../tour.json
 function startTour(){touring=true;document.body.classList.add('touring');$('mTour').setAttribute('aria-pressed','true');if(view!=='walk')show('walk');loadTour();w3({type:'atlas:cmd',cmd:'tour'});countLine()}
 function endTour(){touring=false;tourStop=null;document.body.classList.remove('touring');$('mTour').setAttribute('aria-pressed','false');$('tourCard').hidden=true;w3({type:'atlas:cmd',cmd:'endtour'});countLine()}
 $('mTour').onclick=()=>touring?endTour():startTour();
-$('c3Reset').onclick=()=>{if(touring)endTour();w3({type:'atlas:cmd',cmd:'city'})};
-$('c3Tilt').onclick=()=>{tilted=!tilted;$('c3Tilt').textContent=tilted?'2D':'3D';w3({type:'atlas:cmd',cmd:tilted?'tilt':'flat'})};
+$('c3Reset').onclick=()=>{if(view==='model'){ml&&ml.flyTo({center:[-74.764,40.2205],zoom:14.6,pitch:55,bearing:-20});return}if(touring)endTour();w3({type:'atlas:cmd',cmd:'city'})};
+$('c3Tilt').onclick=()=>{tilted=!tilted;$('c3Tilt').textContent=tilted?'2D':'3D';if(view==='model'){ml&&ml.easeTo({pitch:tilted?55:0,duration:700});return}w3({type:'atlas:cmd',cmd:tilted?'tilt':'flat'})};
 async function renderStop(m){
  const T=await loadTour(),info=(T.stops||[]).find(s=>s.key===m.key);tourStop=m;if(!info)return;
  const P=info.parcels||[],ac=m.acres;
@@ -465,6 +467,134 @@ addEventListener('message',e=>{
  if(d.type==='atlas:stop'&&touring)renderStop(d);
  if(d.type==='atlas:toast')toast(d.text);
 });
+
+// ---------- My organization: claim an organization already on Atlas, or add a new one (kept on this device in the prototype) ----------
+let org=store.get('atlas.org',null),orgEdit=false,orgDraft=null;
+const ORG_TYPES=['Business','Nonprofit','Developer','Lender or investor','Professional services','Institution (school, hospital, university)','Government or agency','Faith-based organization','Other'];
+const ORG_CAPS=['Real estate','Construction and trades','Architecture and engineering','Legal','Finance and lending','Workforce and training','Retail and food','Manufacturing','Health','Arts and culture','Community services','Technology'];
+function renderOrg(){
+ const B=$('orgBody'),e=esc;
+ if(!org&&!orgEdit){
+  B.innerHTML='<h1>My organization</h1><p class="lede">Put your organization on Atlas so partners can find you, and connect it to the places you operate in Trenton.</p>'
+   +'<div class="orgcard"><h3>Find your organization</h3><div class="orgf"><input id="orgFind" placeholder="Organization name" autocomplete="off"></div><p class="orgdir" id="orgFindNote">Many Trenton businesses and organizations are already on Atlas. If yours is, you claim it; if not, you add it.</p><div class="orgacts"><button class="pri" id="orgNew" type="button">Add a new organization</button></div></div>'
+   +'<div class="orgcard"><h3>How it works</h3><ul><li>Claim or add your organization and say how you’re connected to it.</li><li>Connect your locations in Trenton, or note that you serve Trenton from somewhere else.</li><li>Trenton Forward verifies the claim (business email, website or a document) before anything goes public.</li><li>Once verified, your organization shows in Network and on the profiles of the properties you’re connected to. Business information only: no home addresses or personal details.</li></ul></div>';
+  $('orgFind').oninput=()=>{const t=$('orgFind').value.trim();$('orgFindNote').innerHTML=t.length<2?'Many Trenton businesses and organizations are already on Atlas. If yours is, you claim it; if not, you add it.':'In the Atlas app this searches the organizations already on the platform, and you claim the one that’s yours. The directory isn’t loaded in this prototype, so add <b>'+e(t)+'</b> as new to try the flow.'};
+  $('orgNew').onclick=()=>{orgEdit=true;orgDraft={name:$('orgFind').value.trim(),type:'Business',web:'',role:'',email:'',desc:'',caps:[],locs:[],remote:false,remoteWhere:''};renderOrg()};
+  return}
+ if(orgEdit){
+  const d=orgDraft;
+  B.innerHTML='<h1>'+(org?'Edit organization':'Add your organization')+'</h1><p class="lede">Business information only. Trenton Forward reviews it before it appears to anyone else.</p>'
+   +'<div class="orgcard"><h3>About</h3><div class="orgf"><label>Name<input id="oName" value="'+e(d.name)+'"></label><label>Type<select id="oType">'+ORG_TYPES.map(t=>'<option'+(t===d.type?' selected':'')+'>'+e(t)+'</option>').join('')+'</select></label>'
+   +'<label>Website<input id="oWeb" value="'+e(d.web)+'" placeholder="https://"></label><label>What you do<textarea id="oDesc" placeholder="One or two sentences partners would want to know.">'+e(d.desc)+'</textarea></label>'
+   +'<label>Capabilities</label><div class="chips" id="oCaps">'+ORG_CAPS.map(c=>'<button type="button" aria-pressed="'+d.caps.includes(c)+'">'+e(c)+'</button>').join('')+'</div></div></div>'
+   +'<div class="orgcard"><h3>Locations</h3><div id="oLocs"></div><div class="orgf" style="margin-top:8px"><input id="oLocQ" placeholder="Add a Trenton address, e.g. 155 N Broad St" autocomplete="off"></div><p class="orgdir" id="oLocMsg"></p>'
+   +'<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="oRemote"'+(d.remote?' checked':'')+'> We don’t have a location in Trenton</label><div class="orgf" id="oRemoteWrap"'+(d.remote?'':' hidden')+'><label>Where are you based?<input id="oRemoteWhere" value="'+e(d.remoteWhere)+'" placeholder="City, state"></label></div></div>'
+   +'<div class="orgcard"><h3>Your connection</h3><div class="orgf"><label>Your role<input id="oRole" value="'+e(d.role)+'" placeholder="e.g. Owner, Executive Director, Leasing manager"></label><label>Work email (for verification)<input id="oEmail" type="email" value="'+e(d.email)+'" placeholder="you@yourorganization.org"></label>'
+   +'<label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="oAuth"> I’m authorized to represent this organization</label></div>'
+   +'<div class="orgacts"><button class="pri" id="oSave" type="button">'+(org?'Save changes':'Submit for verification')+'</button><button id="oCancel" type="button">Cancel</button></div></div>';
+  const locs=()=>{$('oLocs').innerHTML=d.locs.length?d.locs.map((id,i)=>{const r=Ask.byId(id);return '<div class="orgloc"><b>'+e(r?r[F.addr]:id)+'</b><button type="button" data-rm="'+i+'">Remove</button></div>'}).join(''):'<p class="orgdir">No Trenton locations yet.</p>';
+   $('oLocs').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{d.locs.splice(+b.dataset.rm,1);locs()})};locs();
+  $('oLocQ').onkeydown=ev=>{if(ev.key!=='Enter')return;ev.preventDefault();const t=$('oLocQ').value.trim();if(!t)return;const a=Ask.ask(/^\d/.test(t)?"What's at "+t:t);
+   const r=a&&(a.row||(a.rows&&a.rows.length<=3?a.rows.find(x=>!/^TFP-/.test(x[F.id]))||a.rows[0]:null));
+   if(!r){$('oLocMsg').textContent='No single Trenton property matched “'+t+'”. Try the street number and name.';return}
+   if(!d.locs.includes(r[F.id]))d.locs.push(r[F.id]);$('oLocQ').value='';$('oLocMsg').textContent='';d.remote=false;$('oRemote').checked=false;$('oRemoteWrap').hidden=true;locs()};
+  $('oRemote').onchange=()=>{d.remote=$('oRemote').checked;$('oRemoteWrap').hidden=!d.remote};
+  $('oCaps').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=b.textContent;d.caps.includes(c)?d.caps.splice(d.caps.indexOf(c),1):d.caps.push(c);b.setAttribute('aria-pressed',String(d.caps.includes(c)))});
+  $('oCancel').onclick=()=>{orgEdit=false;renderOrg()};
+  $('oSave').onclick=()=>{Object.assign(d,{name:$('oName').value.trim(),type:$('oType').value,web:$('oWeb').value.trim(),desc:$('oDesc').value.trim(),role:$('oRole').value.trim(),email:$('oEmail').value.trim(),remoteWhere:($('oRemoteWhere')||{}).value?.trim()||''});
+   if(!d.name){toast('Add the organization’s name.');return}if(!d.role){toast('Add your role.');return}if(!$('oAuth').checked){toast('Confirm you’re authorized to represent it.');return}
+   if(!d.locs.length&&!d.remote){toast('Add a Trenton location, or tick “no location in Trenton”.');return}
+   org={...d,status:org?.status||'Pending verification',submitted:org?.submitted||new Date().toLocaleDateString('en-US')};store.set('atlas.org',org);orgEdit=false;renderOrg();renderOrgLabel();toast(org.status==='Pending verification'?'Submitted to Trenton Forward for verification':'Saved')};
+  return}
+ B.innerHTML='<h1>'+e(org.name)+'</h1><p class="lede">'+e(org.type)+(org.web?' · <a href="'+e(org.web)+'" target="_blank" rel="noopener">'+e(org.web.replace(/^https?:\/\//,''))+'</a>':'')+'</p><span class="badge2">'+e(org.status)+'</span> <span class="orgdir">Submitted '+e(org.submitted)+'</span>'
+  +(org.desc?'<div class="orgcard"><h3>What you do</h3><p style="margin:0">'+e(org.desc)+'</p>'+(org.caps.length?'<div class="chips" style="margin-top:10px">'+org.caps.map(c=>'<button type="button" aria-pressed="true" tabindex="-1">'+e(c)+'</button>').join('')+'</div>':'')+'</div>':'')
+  +'<div class="orgcard"><h3>Locations</h3>'+(org.locs.length?org.locs.map(id=>{const r=Ask.byId(id);return '<div class="orgloc"><b>'+e(r?r[F.addr]:id)+'</b>'+(r?'<button type="button" data-open="'+e(id)+'">Open profile</button>':'')+'</div>'}).join(''):'')+(org.remote?'<p class="orgdir">No location in Trenton'+(org.remoteWhere?' · based in '+e(org.remoteWhere):'')+'.</p>':'')+'</div>'
+  +'<div class="orgcard"><h3>What happens next</h3><p style="margin:0 0 6px">Trenton Forward checks that you represent '+e(org.name)+' (work email, website or a document). Until then nothing is public.</p><p class="orgdir" style="margin:0">Once verified: your organization appears in Network, on your locations’ property profiles, and you can add teammates and keep details current. In this prototype it’s kept on this device only.</p>'
+  +'<div class="orgacts"><button class="pri" id="oEdit" type="button">Edit</button><button id="oDrop" type="button">Withdraw</button></div></div>';
+ B.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.open)));
+ $('oEdit').onclick=()=>{orgEdit=true;orgDraft=JSON.parse(JSON.stringify(org));renderOrg()};
+ $('oDrop').onclick=()=>{const keep=org;org=null;store.set('atlas.org',null);renderOrg();renderOrgLabel();undoToast('Organization withdrawn',()=>{org=keep;store.set('atlas.org',org);renderOrg();renderOrgLabel()})};
+}
+function renderOrgLabel(){$('myOrgLabel').textContent=org?org.name:'My organization'}
+renderOrgLabel();$('myOrg').onclick=()=>show('org');
+
+// ---------- search on the map: type an address (suggestions as you type) or ask a question; results stay on the map ----------
+const mQ=$('mQ'),mSug=$('mSug');let sugRows=[],sugAt=-1;
+const normA=t=>String(t||'').toLowerCase().replace(/\bstreet\b/g,'st').replace(/\bavenue\b/g,'ave').replace(/\bboulevard\b/g,'blvd').replace(/\b(north)\b/g,'n').replace(/\b(south)\b/g,'s').replace(/\b(east)\b/g,'e').replace(/\b(west)\b/g,'w').replace(/[.,]/g,'').replace(/\s+/g,' ').trim();
+function suggestAddr(){
+ const t=normA(mQ.value);$('mQx').hidden=!mQ.value;sugAt=-1;
+ if(t.length<3){mSug.hidden=true;return}
+ const starts=[],has=[];
+ for(const r of Ask.rows()){if(/^TFP-/.test(r[F.id])||!r[F.addr])continue;const a=normA(r[F.addr]);if(a.startsWith(t))starts.push(r);else if(a.includes(' '+t)||(/^\d/.test(t)&&a.includes(t)))has.push(r);if(starts.length>=6)break}
+ sugRows=[...starts,...has].slice(0,6);
+ mSug.innerHTML=sugRows.map((r,i)=>'<button type="button" data-i="'+i+'">'+esc(r[F.addr])+'<small>'+esc(Ask.typeOf(r))+(r[F.zip]?' · '+esc(r[F.zip]):'')+'</small></button>').join('')
+  +(/^\d/.test(t)&&sugRows.length?'':'<button type="button" class="ask" data-ask="1">Ask Atlas: “'+esc(mQ.value.trim())+'”<small>Results go on the map</small></button>');
+ mSug.hidden=false;
+ mSug.querySelectorAll('[data-i]').forEach(b=>b.onmousedown=e=>{e.preventDefault();goProperty(sugRows[+b.dataset.i])});
+ const ak=mSug.querySelector('[data-ask]');if(ak)ak.onmousedown=e=>{e.preventDefault();searchAsk(mQ.value.trim())};
+}
+function goProperty(r){
+ mSug.hidden=true;mQ.value=r[F.addr];mQ.blur();openProfile(r);
+ if(view==='model'&&ml)ml.flyTo({center:[r[F.lng],r[F.lat]],zoom:18,pitch:55,duration:1400}),ml.getLayer('sel')&&ml.setFilter('sel',['==',['get','a'],r[F.id]]);
+ else if(view==='walk'){pendingGoto=r[F.id];send()}
+ else if(map)map.flyTo([r[F.lat],r[F.lng]],18,{duration:1})
+}
+function searchAsk(text){
+ mSug.hidden=true;mQ.blur();if(!text)return;
+ const {a}=answerFor(text);if(!a){toast('Atlas could not answer that here. Try Ask Atlas.');return}
+ if(a.row){goProperty(a.row);return}
+ if(a.rows&&a.rows.length){if(a.rows.length<=3&&a.rows.every(r=>r[F.addr]===a.rows[0][F.addr])){goProperty(a.rows.find(x=>!/^TFP-/.test(x[F.id]))||a.rows[0]);return}
+  if(view!=='map')show('map');plot({...a,title:a.title||text});$('mapCount').innerHTML='<b>'+(a.total||a.rows.length).toLocaleString('en-US')+'</b> '+esc(a.title||'results')+' · <button type="button" id="mcOpen" class="lnkb">See the list in Ask</button>';
+  $('mcOpen').onclick=()=>{show('ask');run(text)};return}
+ show('ask');run(text)
+}
+mQ.oninput=suggestAddr;mQ.onfocus=()=>{if(mQ.value.trim().length>=3)suggestAddr()};mQ.onblur=()=>setTimeout(()=>{mSug.hidden=true},150);
+mQ.onkeydown=e=>{const bs=[...mSug.querySelectorAll('button')];if(mSug.hidden||!bs.length)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugAt=(sugAt+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===sugAt))}
+ if(e.key==='Escape'){mSug.hidden=true}};
+$('mSearch').onsubmit=e=>{e.preventDefault();const bs=[...mSug.querySelectorAll('button')];
+ if(!mSug.hidden&&sugAt>=0&&bs[sugAt]){bs[sugAt].dispatchEvent(new MouseEvent('mousedown'));return}
+ const t=mQ.value.trim();if(!t)return;const exact=sugRows.find(r=>normA(r[F.addr])===normA(t));if(exact){goProperty(exact);return}
+ if(/^\d+\s+\S/.test(t)&&sugRows.length===1){goProperty(sugRows[0]);return}searchAsk(t)};
+$('mQx').onclick=()=>{mQ.value='';$('mQx').hidden=true;mSug.hidden=true;mQ.focus()};
+
+// ---------- 3D model: Atlas's own building footprints, extruded by height (MapLibre, loaded on first use) ----------
+let ml=null,mlData=null,mlLoading=null;
+function loadScriptOnce(srcs){return new Promise((ok,no)=>{let i=0;const next=()=>{if(i>=srcs.length)return no(Error('load'));const sc=document.createElement('script');sc.src=srcs[i++];sc.onload=ok;sc.onerror=()=>{sc.remove();next()};document.head.append(sc)};next()})}
+function loadCssOnce(href){const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.append(l)}
+async function initModel(){
+ if(ml){setTimeout(()=>ml.resize(),60);return}if(mlLoading)return;
+ const note=t=>{$('mlNote').hidden=!t;$('mlNote').textContent=t||''};note('Loading the 3D model…');
+ mlLoading=(async()=>{
+  try{if(!window.maplibregl){loadCssOnce('https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css');await loadScriptOnce(['https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js','https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js'])}}
+  catch(e){note('The 3D model library could not load. Check the connection and try again.');mlLoading=null;return}
+  try{const d=await fetch('buildings.json?'+new Date().toISOString().slice(0,10)).then(r=>{if(!r.ok)throw Error();return r.json()});mlData=d}
+  catch(e){note('The building model is being prepared by the weekly data update. Try again shortly.');mlLoading=null;return}
+  // The State basemap's tile levels start at web zoom 8, so tile requests are re-numbered.
+  try{maplibregl.addProtocol('njt',async(params)=>{const m=params.url.match(/njt:\/\/(\d+)\/(\d+)\/(\d+)/);const z=+m[1]-8;
+   const r=await fetch('https://maps.nj.gov/arcgis/rest/services/Basemap/LtGray_NJ_WM/MapServer/tile/'+z+'/'+m[2]+'/'+m[3]);return {data:await r.arrayBuffer()}})}catch(e){}
+  const dark=isDark();
+  ml=new maplibregl.Map({container:'ml',center:[-74.764,40.2205],zoom:14.6,pitch:55,bearing:-20,maxPitch:70,attributionControl:{compact:true},
+   style:{version:8,sources:{base:{type:'raster',tiles:['njt://{z}/{y}/{x}'],tileSize:256,minzoom:8,maxzoom:20,attribution:'Basemap: NJ Office of GIS'}},layers:[{id:'bg',type:'background',paint:{'background-color':dark?'#151b26':'#efece6'}},{id:'base',type:'raster',source:'base',paint:dark?{'raster-brightness-min':.92,'raster-brightness-max':.12,'raster-saturation':-1}:{'raster-opacity':.9}}]}});
+  ml.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+  ml.on('load',()=>{
+   ml.addSource('bld',{type:'geojson',data:modelGeo(),attribution:'Buildings © OpenStreetMap contributors (ODbL) · heights: OSM or NJ tax list'});
+   ml.addLayer({id:'bld',type:'fill-extrusion',source:'bld',paint:{'fill-extrusion-color':['coalesce',['get','c'],['case',['==',['get','s'],3],dark?'#3a4250':'#d9d4ca',dark?'#56607a':'#c4baa8']],'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-opacity':.92,'fill-extrusion-vertical-gradient':true}});
+   ml.addLayer({id:'sel',type:'fill-extrusion',source:'bld',filter:['==',['get','a'],'__none__'],paint:{'fill-extrusion-color':'#d8a652','fill-extrusion-height':['+',['get','h'],.4],'fill-extrusion-opacity':1}});
+   note('');countLine();
+  });
+  ml.on('click','bld',e=>{const f=e.features&&e.features[0];if(!f)return;const id=f.properties.a;ml.setFilter('sel',['==',['get','a'],id||'__none__']);
+   const r=id&&Ask.byId(id);if(r)openProfile(r);else toast('This building is not tied to an Atlas property yet.')});
+  ml.on('mouseenter','bld',()=>ml.getCanvas().style.cursor='pointer');ml.on('mouseleave','bld',()=>ml.getCanvas().style.cursor='');
+ })();
+}
+function modelGeo(){
+ if(!mlData)return {type:'FeatureCollection',features:[]};const [ox,oy]=mlData.origin,k=mlData.scale,col=new Map();
+ if(layerOn.size)for(const [r,x] of layerHits)col.set(r[F.id],x.color);
+ return {type:'FeatureCollection',features:mlData.b.map(([h,s,a,f])=>{const ring=[];for(let i=0;i<f.length;i+=2)ring.push([ox+f[i]/k,oy+f[i+1]/k]);ring.push(ring[0]);
+  const p={h,s,a};const c=a&&col.get(a);if(c)p.c=c;return {type:'Feature',properties:p,geometry:{type:'Polygon',coordinates:[ring]}}})}
+}
+function modelColors(){if(ml&&ml.getSource&&ml.getSource('bld'))ml.getSource('bld').setData(modelGeo())}
 
 // ---------- scopes (what Atlas covers) ----------
 const SCOPES=[
@@ -590,7 +720,7 @@ $('me').onclick=e=>openMenu(e.currentTarget,[
  {title:'Data controls',sub:'Help improve Atlas · your contributions',icon:'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z',run:dataControls},
  {title:'Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme],sub:'Tap to switch light, dark or automatic',icon:'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',run:()=>{theme=({auto:'light',light:'dark',dark:'auto'})[theme];store.set('atlas.theme',theme);applyTheme();toast('Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme])}},
  {title:'Clear this device',sub:'Saved, projects and recent questions',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(!window.confirm||confirm('Clear saved properties, projects and recent questions on this device?')){saved=[];recent=[];projects=[];store.set('atlas.saved',[]);store.set('atlas.recent',[]);store.set('atlas.projects',[]);renderLists();toast('Cleared')}}}]);
-$('sideSearch').oninput=renderLists;
+if($('sideSearch'))$('sideSearch').oninput=renderLists;
 
 // ---------- dictation ----------
 let rec=null;
