@@ -173,7 +173,7 @@ const Ask=(()=>{
   if(!f.any){
    // last try: a bare street name
    const s=norm(t).replace(/\b(the|properties|property|buildings?|on|in|trenton|nj|what|is|are|show|me|find)\b/g,'').trim();
-   if(s.length>2){const ff={street:s,quals:['on '+titleStreet(s)],any:true,labels:[]};const list=rows.filter(r=>matches(r,ff));if(list.length)return answer(order(list,ff),ff)}
+   if(s.length>2){const ff={street:s,quals:['on '+titleStreet(s)],any:true,labels:[]};const list=rows.filter(r=>matches(r,ff));if(list.length)return {...answer(order(list,ff),ff),canonical:'properties on '+s}}
    return {kind:'none',lead:'I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, historic districts, flood zones, listings, assessed value and year built. I could not match that question yet.'}
   }
   return answer(order(rows.filter(r=>matches(r,f)),f),f)

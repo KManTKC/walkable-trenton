@@ -52,7 +52,7 @@ function run(text){
  qa.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{if(b.dataset.scope){scope=b.dataset.scope;setScope()}run(b.dataset.ask)});
  qa.querySelector('[data-saveproj]')?.addEventListener('click',()=>{const p=newProject(a.title,true);p.notes=a.steps.map((x,i)=>(i+1)+'. '+x.h+(x.p?' — '+x.p:'')).join('\n');saveProjects();toast('Saved as project: '+a.title)});
  qa.querySelectorAll('[data-street]').forEach(b=>b.onclick=()=>{scope='properties';setScope();run('properties on '+b.dataset.street)});
- qa.scrollIntoView({behavior:'smooth',block:'start'});
+ requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){qa.scrollIntoView()}});
  if(a.kind==='property')openProfile(a.row);
  if(a.kind==='props'&&a.rows.length)plot(a);
 }
@@ -63,7 +63,7 @@ function card(r){
 }
 function answerFor(text){
  const eff=refine(text),a=scopedAsk(eff);if(!a)return {eff,a};
- ctx.q=(a.kind==='props'&&['properties','navigator'].includes(scope)&&!a.address)?eff:(a.kind==='props'?ctx.q:null);
+ ctx.q=(a.kind==='props'&&['properties','navigator'].includes(scope)&&!a.address)?(a.canonical||eff):(a.kind==='props'?ctx.q:null);
  return {eff,a}
 }
 function answerHTML(a,eff){
@@ -338,7 +338,7 @@ function scopedAsk(text){
  return Ask.ask(text)
 }
 function corridor(text){
- const st=text.toLowerCase().replace(/\b(corridor|scorecard|street|st|avenue|ave|blvd|road|rd|the|on|along|for|how|is|doing|what|about)\b/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ const st=text.toLowerCase().replace(/^\s*(please\s+)?(can you\s+|could you\s+)?(give|show|tell|send|get)\s+(me|us)\s+/,' ').replace(/\b(corridor|scorecard|report|summary|overview|feedback|info|information|details|data|stats|street|st|avenue|ave|blvd|road|rd|the|on|along|for|how|is|are|doing|what|whats|about|of|a|an|me|please|look|at|things)\b/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
  if(!st)return {kind:'none',lead:'Name a street to see its corridor scorecard, for example "Broad Street" or "Hamilton Ave".'};
  const a=Ask.ask('properties on '+st);if(!a||a.kind!=='props'||!a.total)return {kind:'none',lead:'I could not find a corridor named '+esc(st)+' in Atlas records.'};
  const rows=a.rows,n=rows.length,c=k=>rows.filter(k).length,pct=x=>Math.round(100*x/n)+'%';
@@ -540,7 +540,9 @@ async function aerial(box,r){
 // ---------- compare ----------
 let cmp=[];
 function toggleCmp(id){if(cmp.includes(id))cmp=cmp.filter(x=>x!==id);else{if(cmp.length>=4){toast('Compare holds up to 4 properties.');return}cmp.push(id)}renderTray()}
-function renderTray(){$('tray').hidden=cmp.length<1;$('trayTxt').textContent=cmp.length+' to compare';$('trayGo').disabled=cmp.length<2}
+function placeTray(){const t=$('tray'),b=$('box');if(!t||!b||t.hidden)return;const r=b.getBoundingClientRect();t.style.bottom=Math.max(12,innerHeight-r.top+10)+'px'}
+addEventListener('resize',placeTray);
+function renderTray(){$('tray').hidden=cmp.length<1;requestAnimationFrame(placeTray);$('trayTxt').textContent=cmp.length+' to compare';$('trayGo').disabled=cmp.length<2}
 $('trayGo').onclick=()=>{if(cmp.length<2){toast('Add at least two properties to compare.');return}openCompare()};
 $('trayClear').onclick=()=>{cmp=[];renderTray();if(current)openProfile(current)};
 function openCompare(){
@@ -657,7 +659,7 @@ const checks={
  city:r=>Ask.has(r,BIT.city),uez:r=>Ask.has(r,BIT.uez),hist:r=>Ask.has(r,BIT.hist),flood:r=>Ask.has(r,BIT.flood),noflood:r=>!Ask.has(r,BIT.flood),
  listed:r=>Ask.has(r,BIT.listed),notListed:r=>!Ask.has(r,BIT.listed),vacant:r=>Ask.isVacant(r),
  commercial:r=>/Commercial/.test(Ask.typeOf(r)),industrial:r=>/Industrial/.test(Ask.typeOf(r)),
- over10k:r=>(Ask.size(r)?.v||0)>=10000, // the size shown on the card: documented, or the middle of an estimated range
+ over10k:r=>(Ask.size(r)?.v||0)>=10000,over5k:r=>(Ask.size(r)?.v||0)>=5000, // the size shown on the card: documented, or the middle of an estimated range
  onState:r=>/\bstate\b/i.test(r[F.addr]),onBroad:r=>/\bbroad\b/i.test(r[F.addr]),onHamilton:r=>/\bhamilton\b/i.test(r[F.addr]),
  zip08608:r=>String(r[F.zip]).startsWith('08608'),before1900:r=>r[F.year]>0&&r[F.year]<1900,
  register:r=>Ask.isRegister(r),yearUnconfirmed:r=>Ask.yearNote(r[F.id])?.state==='unconfirmed',yearCorrected:r=>Ask.yearNote(r[F.id])?.state==='corrected',local:r=>Ask.isLocal(r),
@@ -690,6 +692,7 @@ async function healthCheck(){
  return {asOf:G.asOf,results:out,pass:out.filter(r=>r.status==='pass').length,changed:out.filter(r=>r.status==='changed').length,fail:out.filter(r=>r.status==='fail').length}
 }
 window.AtlasHealth=healthCheck;
+window.AtlasDebug={ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
 async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
  try{const h=await healthCheck();

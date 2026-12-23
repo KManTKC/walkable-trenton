@@ -414,6 +414,33 @@
     ],
     "min": 1
    }
+  },
+  {
+   "id": "Conversational corridor question",
+   "steps": [
+    "Give me feedback on n broad"
+   ],
+   "scope": "development",
+   "expect": {
+    "kind": "corridor",
+    "min": 1
+   }
+  },
+  {
+   "id": "Bare street, then a follow-up keeps the street",
+   "steps": [
+    "West state street",
+    "Over 5,000 sq ft"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "onState",
+     "over5k"
+    ],
+    "min": 1
+   }
   }
  ]
 }
