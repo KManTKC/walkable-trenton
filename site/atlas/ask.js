@@ -4,15 +4,17 @@
 const Ask=(()=>{
  const F={id:0,addr:1,block:2,lot:3,lat:4,lng:5,zip:6,type:7,av:8,year:9,bldg:10,stories:11,sqft:12,src:13,lo:14,hi:15,flags:16,ask:17,land:18,impr:19};
  const BIT={city:1,uez:2,hist:4,flood:8,listed:16};
- let D=null,rows=[],types=[],programs=[],addrIndex=[];const yearNote={},sales={},sizeNote={},hist={};let taxAsOf=null,salesAsOf=null,LY=null;
+ let layersTried=false,layersReady=Promise.resolve(null),SW=new Map(),RY=null,RSRC='';let D=null,rows=[],types=[],programs=[],addrIndex=[];const yearNote={},sales={},sizeNote={},hist={};let taxAsOf=null,salesAsOf=null,LY=null;
  const EXEMPT=/^(Public property|Public school property|Other school property|Church and charitable property|Other exempt property|Cemeteries and graveyards)$/;
  const ABBR={street:'st',avenue:'ave',av:'ave',boulevard:'blvd',road:'rd',place:'pl',drive:'dr',lane:'ln',court:'ct',terrace:'ter',parkway:'pkwy',north:'n',south:'s',east:'e',west:'w',martin:'mrtn',luther:'luther'};
  const norm=s=>(s||'').toLowerCase().replace(/[.,#']/g,' ').replace(/\s+/g,' ').trim().split(' ').map(w=>ABBR[w]||w).join(' ');
  const LAND={'train station':[40.2178,-74.7546,650],'transit center':[40.2178,-74.7546,650],'state house':[40.2206,-74.7699,450],'downtown':[40.2196,-74.7660,700],'war memorial':[40.2187,-74.7695,400],'mercer county community college':[40.2216,-74.7638,350],'mccc':[40.2216,-74.7638,350],'waterfront':[40.2128,-74.7676,700],'river':[40.2128,-74.7676,700],'trenton makes bridge':[40.2069,-74.7637,500],'cadwalader park':[40.2280,-74.7880,500]};
 
  async function load(){
-  const [p,g,tl,sl,ly]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json?v=2').then(r=>r.json()).catch(()=>[]),fetch('taxlist.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('sales.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('layers.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null)]);
-  D=p;rows=p.rows;types=p.types;programs=g;LY=ly||null;
+  const [p,g,tl,sl]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json?v=2').then(r=>r.json()).catch(()=>[]),fetch('taxlist.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('sales.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  D=p;rows=p.rows;types=p.types;programs=g;
+  // Map layers (zoning, redevelopment, permits…) are the largest file: Atlas answers without them, and they arrive in the background
+  layersReady=fetch('layers.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null).then(ly=>{LY=ly||null;layersTried=true;return LY});
   // Tax-list fields from the State's parcels layer: building size from the description, and the last recorded sale
   if(tl&&tl.byId){taxAsOf=tl.asOf;rows.forEach(r=>{const t=tl.byId[r[F.id]];if(!t)return;const [sq,sd,sp]=t;
    if(sd)sales[r[F.id]]={date:sd,price:sp};
@@ -26,6 +28,7 @@ const Ask=(()=>{
   if(sl&&sl.byId){salesAsOf=sl.asOf;Object.assign(hist,sl.byId);const LS=(sl.livingSpace||{}).byId||{};
    rows.forEach(r=>{const l=LS[r[F.id]];if(l&&l[0]>=300&&!r[F.sqft]){r[F.sqft]=l[0];r[F.src]=1;sizeNote[r[F.id]]={state:'living',date:l[2]}}})}
   addrIndex=rows.map(r=>{const n=norm(r[F.addr]),m=n.match(/^(\d+)(?:[a-z])?(?:-(\d+))?\s+(.*)$/);return m?{lo:+m[1],hi:+(m[2]||m[1]),street:m[3]}:{lo:NaN,hi:NaN,street:n}});
+  SW=new Map();addrIndex.forEach(a=>a.street.split(' ').forEach(w=>{if(w.length>1&&!/^\d/.test(w))SW.set(w,(SW.get(w)||0)+1)}));
   return {count:rows.length,asOf:p.asOf}
  }
  const typeOf=r=>types[r[F.type]]||'Unknown';
@@ -78,7 +81,7 @@ const Ask=(()=>{
  const exempt=r=>EXEMPT.test(typeOf(r));
  // vacant = recorded as vacant land, or no building on record (many City-owned lots are classed as public property)
  const isVacant=r=>/Vacant land|Development land/.test(typeOf(r))||r[F.bldg]==='No building on record';
- let RATE=5.890;const setRate=v=>{RATE=v};const rate=()=>RATE;
+ let RATE=5.890;const setRate=(v,y,src)=>{RATE=v;if(y)RY=y;if(src)RSRC=src};const rate=()=>RATE;
  const tax=r=>(!exempt(r)&&r[F.av]>0)?Math.round(r[F.av]*RATE/100):null;
  const money=n=>n==null?'—':'$'+Math.round(n).toLocaleString('en-US');
  const dist=(a,b,c,d)=>Math.hypot((a-c)*111100,(b-d)*85000);
@@ -159,7 +162,10 @@ const Ask=(()=>{
   const num=+m[1],st=m[3].split(' ').filter(w=>w&&w!=='trenton'&&w!=='nj');
   const out=[];
   addrIndex.forEach((a,i)=>{if(!(num>=a.lo&&num<=a.hi))return;const words=a.street.split(' ');if(st.every(w=>words.includes(w)))out.push([a.lo===num?0:1,i])});
-  let hits=out.sort((x,y)=>x[0]-y[0]).map(x=>rows[x[1]]);
+  out.sort((x,y)=>x[0]-y[0]);
+  // one exact number match beats ranges that merely include the number (155 N Broad St, not 152-162 N Broad St)
+  const exact=out.filter(x=>x[0]===0&&!/^TFP-/.test(rows[x[1]][F.id]));
+  let hits=(exact.length===1?exact:out).map(x=>rows[x[1]]);
   // an Atlas listing record (TFP-) at the same address as a tax parcel is shown on the parcel's profile, not as a second result
   const parcels=hits.filter(r=>!/^TFP-/.test(r[F.id]));
   if(parcels.length)hits=hits.filter(r=>!/^TFP-/.test(r[F.id])||!parcels.some(p=>p[F.addr].toLowerCase()===r[F.addr].toLowerCase()));
@@ -213,11 +219,58 @@ const Ask=(()=>{
  }
  const SRC={tax:'NJ MOD-IV 2026 tax list (assessments, building codes)',sr1a:'NJ SR1A sale records (documented building size)',city:'Atlas City-ownership records',uez:'NJ DCA Urban Enterprise Zone map',hist:'NJ Historic Preservation Office (NJDEP): historic districts and properties',flood:'FEMA flood zones (via NJDEP)',est:'Atlas building-size estimates (shown as ranges)',atlas:'Trenton Forward Atlas, records as of Dec 22, 2026'};
 
+ // ---------- everyday wording: typos in street names, addresses without "St", and questions Atlas answers with a fixed reply ----------
+ function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+ // the closest real street word for a word Atlas does not know ("brod" -> "broad"); null if none is close or the word is already real
+ function fixWord(w){if(!w||SW.has(w)||w.length<4||/^\d/.test(w))return null;const lim=w.length<=5?1:2;let best=null,bd=9,bn=0;
+  for(const [k,n] of SW){if(k.length<3)continue;const d=lev(w,k);if(d<bd||(d===bd&&n>bn)){best=k;bd=d;bn=n}}return bd<=lim?best:null}
+ function fixStreet(st){const ws=st.split(' ');let changed=false;const out=ws.map(w=>{const x=fixWord(w);if(x){changed=true;return x}return w});return changed?out.join(' '):null}
+ const streetKnown=st=>addrIndex.some(a=>(' '+a.street+' ').includes(' '+st+' '));
+ const STOP=new Set(['trenton','nj','new','jersey','please','in','the','a','building','property','lot','now','today']);
+ // "155 north broad", "128 w state" — a number and a street with no St / Ave
+ function looseAddress(t){
+  const m=norm(t).match(/(?:^|\b(?:at|is|about|of|for|owns|on)\s)(\d+[a-z]?(?:-\d+)?)\s+([a-z][a-z ]*)/);if(!m)return null;
+  let ws=m[2].split(' ').filter(Boolean);const cut=ws.findIndex(w=>STOP.has(w)||/^(sq|square|sf|feet|ft|stories|story|years?|acres?|units?|k)$/.test(w));if(cut===0)return null;if(cut>0)ws=ws.slice(0,cut);
+  for(let k=Math.min(ws.length,4);k>=1;k--){const part=ws.slice(0,k);if(part.every(w=>/^[nsew]$/.test(w)))continue;
+   let hits=findAddress(m[1]+' '+part.join(' '));if(hits.length)return {hits,typed:m[1]+' '+part.join(' ')};
+   const fx=fixStreet(part.join(' '));if(fx){hits=findAddress(m[1]+' '+fx);if(hits.length)return {hits,typed:m[1]+' '+part.join(' '),fixed:m[1]+' '+fx}}}
+  return null
+ }
+ const SUGG=['Vacant City-owned lots on Broad Street','Office buildings over 10,000 sq ft','What’s for sale?'];
+ const BUSINESS=/\b(restaurants?|caf[eé]s?|coffee(?: shops?)?|bars?|pubs?|salons?|barbers?|barbershops?|grocer(?:y|ies)|supermarkets?|pharmac(?:y|ies)|daycares?|gyms?|hotels?|banks?|bakery|bakeries|businesses|companies|employers?)\b/;
+ const FOR_SPACE=/\b(space|spaces|room|site|sites|for (?:a|an|my)|to (?:open|start|run)|open(?:ing)? (?:a|an|my)|start(?:ing)? (?:a|an|my)|storefronts?|buildings?|propert(?:y|ies)|lease|rent|sale|vacant|zoned|permit\w*|license\w*)\b/;
+ function ownerLead(r){const a='<b>'+esc(r[F.addr])+'</b>';
+  if(has(r,BIT.city))return 'The City of Trenton owns '+a+', according to Atlas City-ownership records.';
+  if(exempt(r))return a+' is classed as <b>'+esc(typeOf(r).toLowerCase())+'</b> in the tax list. Atlas does not show owner names.';
+  return a+' is privately owned. Atlas does not show owner names. Deeds are public records at the Mercer County Clerk’s office.'}
+ function everyday(t){
+  const l=t.toLowerCase().replace(/[’']/g,"'").replace(/[?!.]+$/,'').trim();
+  if(/^(hi|hello|hey|hiya|yo|good (morning|afternoon|evening)|greetings)( there| atlas)?$/.test(l))
+   return {kind:'reply',lead:'Hi. Ask me about any Trenton property, street or goal, in your own words. A few to try:',chips:SUGG};
+  if(/^(thanks|thank you|thx|ty|great|perfect|ok|okay|cool)( (so much|atlas))?$/.test(l))return {kind:'reply',lead:'You’re welcome. Ask another question whenever you’re ready.',chips:[]};
+  if(/\b(something interesting|surprise me|where (do|should|can) i (start|begin)|what can (you|atlas|i) (do|ask)|how does (this|atlas) work|get(ting)? started)\b|^help( me)?$/.test(l))
+   return {kind:'reply',lead:'A good place to start is the tour of 25 sites that matter for Trenton’s future, from downtown to the neighborhoods. Or ask one of these:',chips:SUGG,tour:true};
+  if(/\b(tax rate|mill rate|rate of tax|tax levy)\b/.test(l)&&!/\d/.test(l))
+   return {kind:'reply',lead:'Trenton’s '+(RY||'')+' general tax rate is <b>'+RATE.toFixed(3)+' per $100</b> of assessed value. A property assessed at $100,000 owes about <b>'+money(100000*RATE/100)+'</b> a year, before any exemptions or abatements.',chips:['What’s at 155 N Broad St?'],sources:[RSRC||'NJ Division of Taxation, Abstract of Ratables (Mercer County)']};
+  if(/\b(who owns|who is the owner|who's the owner|owner of|owners of|owned by who|who bought)\b/.test(l)){
+   const f=understand(t);let hits=f.address?findAddress(f.address):[];if(!hits.length){const la=looseAddress(t.replace(/\b(who owns|who is the owner of|who's the owner of|owners? of)\b/i,' at '));if(la)hits=la.hits}
+   if(hits.length===1)return {kind:'reply',row:hits[0],lead:ownerLead(hits[0]),chips:[],sources:[SRC.atlas,SRC.tax]};
+   return {kind:'reply',lead:'Atlas does not show owner names. It can tell you whether a property is owned by the City, another public body or a private owner. Ask with an address, for example “Who owns 155 N Broad St?”',chips:['City-owned properties on Broad Street']}}
+  if(BUSINESS.test(l)&&!FOR_SPACE.test(l)&&!/\b(grants?|loans?|programs?|funding|incentives?)\b/.test(l)){
+   const w=l.match(BUSINESS)[0];
+   return {kind:'reply',lead:'Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list '+esc(w)+'. Public records describe the property, not the business inside it. If you’re looking for space for one, try these:',chips:['Retail space for lease','Storefronts for sale in the Urban Enterprise Zone','Open a business']}}
+  return null
+ }
+
  function ask(text){
   const t=text.trim();if(!t)return null;
+  {const e=everyday(t);if(e)return e}
   const f=understand(t);
   if(f.address&&!f.any){
-   const hits=findAddress(f.address);
+   let hits=findAddress(f.address),fixed='';
+   if(!hits.length){const n=norm(f.address),m=n.match(/^(\S+)\s+(.*)$/),fx=m&&fixStreet(m[2]);if(fx){hits=findAddress(m[1]+' '+fx);if(hits.length)fixed=f.address}}
+   if(hits.length===1)return {kind:'property',row:hits[0],lead:'Here is <b>'+esc(hits[0][F.addr])+'</b>.'+(fixed?' (You typed “'+esc(fixed)+'”.)':''),sources:[SRC.atlas]};
    if(hits.length===1)return {kind:'property',row:hits[0],lead:'Here is <b>'+esc(hits[0][F.addr])+'</b>.',sources:[SRC.atlas]};
    if(hits.length>1)return {kind:'props',rows:hits,total:hits.length,lead:'I found <b>'+hits.length+' records</b> at or around '+esc(titleStreet(f.address))+'. Pick one:',quality:'',sources:[SRC.atlas]};
    return {kind:'none',lead:'I could not find '+esc(titleStreet(f.address))+' in Atlas records. Check the number and street, or ask about the street, for example "properties on '+esc(titleStreet(f.address.replace(/^\S+\s+/,'')))+'".'}
@@ -227,17 +280,25 @@ const Ask=(()=>{
    return {kind:'programs',programs:list,lead:'Here are <b>'+list.length+' funding programs</b> Atlas tracks that may fit. Eligibility is set by each program, so confirm with the source.',sources:['Program pages linked on each card']}
   }
   if(!f.any){
+   // an address written without St / Ave ("155 north broad")
+   {const la=looseAddress(t);if(la){const h=la.hits;if(h.length===1)return {kind:'property',row:h[0],lead:'Here is <b>'+esc(h[0][F.addr])+'</b>.'+(la.fixed?' (You typed “'+esc(la.typed)+'”.)':''),sources:[SRC.atlas]};
+    return {kind:'props',rows:h,total:h.length,lead:'I found <b>'+h.length+' records</b> at or around '+esc(titleStreet(la.fixed||la.typed))+'. Pick one:',quality:'',sources:[SRC.atlas]}}}
    // last try: a bare street name
    const s=norm(t).replace(/\b(the|properties|property|buildings?|on|in|trenton|nj|what|is|are|show|me|find)\b/g,'').trim();
+   if(s.length>2&&!streetKnown(s)){const fx=fixStreet(s);if(fx&&streetKnown(fx)){const ff={street:fx,quals:['on '+titleStreet(fx)],any:true,labels:[],fixed:s};const list=rows.filter(r=>matches(r,ff));if(list.length)return {...answer(order(list,ff),ff),canonical:'properties on '+fx}}}
    if(s.length>2){const ff={street:s,quals:['on '+titleStreet(s)],any:true,labels:[]};const list=rows.filter(r=>matches(r,ff));if(list.length)return {...answer(order(list,ff),ff),canonical:'properties on '+s}}
    return {kind:'none',lead:'I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, historic districts, flood zones, listings, assessed value and year built. I could not match that question yet.'}
   }
+  if(f.street&&!streetKnown(f.street)){const fx=fixStreet(f.street);
+   if(fx&&streetKnown(fx)){f.fixed=f.street;f.quals=f.quals.map(q=>q.startsWith('on ')?'on '+titleStreet(fx):q);f.street=fx}
+   else return {kind:'none',lead:'I couldn’t find a street called “'+esc(titleStreet(f.street))+'” in Trenton. Check the spelling, or ask about a nearby street.'}}
   return answer(order(rows.filter(r=>matches(r,f)),f),f)
  }
  function answer(list,f){
   const n=list.length,label=f.typeLabel||(n===1?'property':'properties');
   const quals=f.quals.join(', ');
   let lead=n?('<b>'+n.toLocaleString('en-US')+' '+label+'</b>'+(quals?' '+esc(quals):'')+' in Trenton.'):('No '+label+(quals?' '+esc(quals):'')+' in Atlas records.');
+  if(f.fixed)lead='Showing <b>'+esc(titleStreet(f.street))+'</b> (you typed “'+esc(f.fixed)+'”). '+lead;
   if(f.sort&&n)lead+=' Sorted by '+({size:'size, largest first',low:'assessed value, lowest first',high:'assessed value, highest first',old:'year built, oldest first',new:'year built, newest first'})[f.sort]+'.';
   const doc=list.filter(r=>r[F.sqft]).length,est=list.filter(r=>!r[F.sqft]&&r[F.lo]).length;
   let quality='';
@@ -250,5 +311,6 @@ const Ask=(()=>{
  }
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
- return {soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ const needsLayers=t=>{if(LY||layersTried)return false;const f=understand(t);return !!(f.oz||f.zone||f.redev||f.kcs||f.permitFrom)};
+ return {layersReady:()=>layersReady,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();

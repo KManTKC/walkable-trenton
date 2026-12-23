@@ -22,6 +22,17 @@ a{color:var(--gold-ink)}
 h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .app{display:grid;grid-template-columns:268px minmax(0,1fr);height:100dvh}
+.check{display:flex;gap:8px;align-items:center;margin:4px 0 12px;font-size:14px;color:var(--ink)}
+.actions .moreb{min-width:40px;justify-content:center}
+.pmore{position:relative}
+.pmenu{position:absolute;z-index:30;top:46px;right:0;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column}
+.pmenu[hidden]{display:none}
+.pmenu button,.pmenu a{border:0!important;background:none!important;justify-content:flex-start;border-radius:8px!important;min-height:38px;width:100%;text-align:left;font-weight:500!important}
+.pmenu button:hover,.pmenu a:hover{background:var(--gold-soft)!important}
+#myOrg[hidden]{display:none}
+.ghd{all:unset;cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit}
+.ghd:hover,.ghd[aria-current=true]{color:var(--gold)}
+.ghd:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -59,17 +70,16 @@ h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0;l
 </style>
 <aside id="side" aria-label="Atlas navigation">
  <div class="brand"><img src="logo.png" alt="" width="34" height="34"><div><b>Atlas</b><small>Trenton Forward</small></div></div>
- <button id="newq" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Ask Atlas</button>
- <button id="myOrg" type="button" class="orgbtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg><span id="myOrgLabel">My organization</span></button>
+ <button id="newq" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New question</button>
+ <button id="myOrg" type="button" class="orgbtn" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg><span id="myOrgLabel">My organization</span></button>
  <nav class="navlist" aria-label="Views">
-  <button data-view="ask" aria-current="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Ask</button>
-  <button data-view="projects"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>Projects</button>
   <button data-view="map"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Property Explorer</button>
+  <button data-view="capital"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg>Capital</button>
   <button data-view="explore"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>More</button>
  </nav>
- <div class="group"><h4>Projects <button id="newProject" class="mini" aria-label="New project">+</button></h4><ul id="projectList"></ul></div>
+ <div class="group"><h4><button type="button" class="ghd" data-view="projects">Projects</button> <button id="newProject" class="mini" aria-label="New project">+</button></h4><ul id="projectList"></ul></div>
  <div class="group"><h4>Recent</h4><ul id="recentList"></ul></div>
- <div class="sidefoot"><span id="dataNote">Loading Atlas data…</span><br><span style="color:#b69a61">Private by default.</span> Public facts are source-linked; nothing you save is published.
+ <div class="sidefoot"><span id="dataNote">Loading Atlas data…</span>
   <button id="me" type="button" class="me" aria-haspopup="menu"><span class="avatar">G</span><span><b>Guest</b><small>Sign in for member tools</small></span></button></div>
 </aside>
 
@@ -128,7 +138,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 .res small{grid-column:1;color:var(--muted);font-size:13px}
 .res .num{grid-row:1/3;grid-column:2;text-align:right;font-size:13px;color:var(--muted)}
 .res .num strong{display:block;color:var(--ink);font-size:14px;font-weight:600}
-.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;margin-right:4px;vertical-align:1px}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;margin-right:1px;vertical-align:1px;text-decoration:none}
 .t-city{background:#e3eefb;color:#1d4f8a}.t-uez{background:#e8f2ec;color:#2f6f4e}.t-list{background:var(--gold-soft);color:var(--gold-ink)}.t-hist{background:#f1e8f4;color:#6a3f7d}.t-flood{background:#fbe9e5;color:#9a3d2f}
 .more{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .more button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:40px;font-weight:600;font-size:13.5px}
@@ -148,6 +158,15 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 #send{width:40px;height:40px;border-radius:12px;border:0;background:var(--pbg);color:var(--pink);display:grid;place-items:center;flex:none}
 #send:disabled{opacity:.35}
 .hint{max-width:780px;margin:6px auto 0;text-align:center;font-size:12px;color:var(--muted)}
+@media(max-width:600px){
+ .hello{min-height:0;justify-content:flex-start;gap:12px;padding:4px 0 8px}
+ .hello>p{display:none}
+ .hello img{width:44px;height:44px}
+ .hello h1{font-size:27px}
+ #chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:100%;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #chips::-webkit-scrollbar{display:none}
+ #chips .chip{flex:none}
+}
 </style>
 <section class="view" id="ask">
  <div id="thread"><div class="col" id="col">
@@ -242,7 +261,11 @@ blockquote.note{margin:0 0 8px;padding:8px 12px;border-left:3px solid var(--gold
 #tourCard .tc-z{color:var(--muted);font-size:12px;margin-bottom:6px}#tourCard p{margin:0 0 6px}#tourCard .tc-p{border-left:3px solid var(--gold);padding:4px 8px;background:var(--gold-soft);border-radius:6px;margin:6px 0;font-size:12.5px}#tourCard .tc-p span{display:block;color:var(--muted);font-size:11.5px}
 #tourCard .tc-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#tourCard .tc-a button,#tourCard .tc-a a{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-weight:600;font-size:13px;color:var(--ink);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}#tourCard .tc-a .pri{background:var(--pbg);color:var(--pink);border-color:var(--pbg)}#tourCard small{display:block;color:var(--muted);font-size:11px;margin-top:6px}
 #ctl3d{position:absolute;right:12px;bottom:110px;display:flex;flex-direction:column;gap:8px}#ctl3d button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:12px;box-shadow:0 4px 12px #0c163022;display:grid;place-items:center}
-#model{position:relative}#ml{position:absolute;inset:0;background:var(--bg)}#mlNote{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:13.5px;max-width:320px;text-align:center;z-index:2}.lp-g.four{grid-template-columns:1fr 1fr}
+#model{position:relative}#ml{position:absolute;inset:0;background:var(--bg)}#mlNote{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:13.5px;max-width:320px;text-align:center;z-index:2}.lp-g.four{grid-template-columns:1fr 1fr}.lp-g.three{grid-template-columns:1fr 1fr 1fr}
+.seg3d{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.seg3d button{border:0;background:none;border-radius:9px;padding:7px 8px;font:inherit;font-weight:600;font-size:13px;color:var(--ink);text-align:left;cursor:pointer}
+.seg3d button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.seg3d button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 #walk{position:relative}#walk iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;top:60px;left:auto;right:12px}
 
@@ -307,7 +330,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 .dangerlink{border:0;background:transparent;color:var(--muted);font-size:12.5px;text-decoration:underline}
 </style>
 <section class="view" id="explore" hidden><div class="page"><div class="col" style="max-width:1000px">
- <h1>Everything in Atlas</h1><p class="lede">Every part of Atlas in one place, A to Z. Each answers the same way: from Atlas records, with sources.</p>
+ <h1>More in Atlas</h1><p class="lede">Tools beyond the sidebar, A to Z. Property Explorer, Capital and your Projects are in the sidebar.</p>
  <div class="grid" id="cats"></div></div></div></section>
 <section class="view" id="capital" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><h1 style="margin:0;flex:1">Capital and incentives</h1><button id="capAdd" type="button" class="capadd">+ Add a program</button></div>
@@ -536,12 +559,13 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <dialog id="projDlg"><form method="dialog" id="projForm"><h2 id="projTitle">Add to a project</h2><p>Projects keep properties, notes and captures together.</p>
  <label class="field"><span>Project</span><select id="projSel"></select></label>
  <label class="field" id="projNewWrap"><span>New project name</span><input type="text" id="projNew" placeholder="e.g. North Broad redevelopment"></label>
+ <label class="check" id="projNoteWrap" hidden><input type="checkbox" id="projNote"> <span>Add a note, photos or a follow-up now</span></label>
  <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Save</button></div></form></dialog>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="../parcels.js?v=31"></script>
-<script src="ask.js?v=48"></script>
-<script src="app.js?v=64"></script>
+<script src="../parcels.js?v=32"></script>
+<script src="ask.js?v=49"></script>
+<script src="app.js?v=65"></script>
 </body>
 </html>

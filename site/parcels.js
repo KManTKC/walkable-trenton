@@ -5,7 +5,8 @@ const Parcels=(()=>{
  const T=.003,LIMIT={w:-74.83,s:40.17,e:-74.70,n:40.27},cache=new Map(),pending=new Map();
  const NJGIN='https://maps.nj.gov/arcgis/rest/services/Framework/Cadastral/MapServer/0/query';
  let byPin=new Map(),city=new Set(),failures=0;
- fetch('owners.json').then(r=>r.ok?r.json():null).then(d=>{if(d)city=new Set(d.cityOwned)}).catch(()=>{});
+ // owners.json sits beside this script, whichever page loads it
+ fetch(new URL('owners.json',(document.currentScript&&document.currentScript.src)||location.href)).then(r=>r.ok?r.json():null).then(d=>{if(d)city=new Set(d.cityOwned)}).catch(()=>{});
  function index(points){byPin=new Map();for(const r of points){const k='1111_'+r[2]+'_'+r[3];let a=byPin.get(k);if(!a)byPin.set(k,a=[]);a.push(r)}}
  const key=(i,j)=>i+':'+j,tile=(lat,lng)=>[Math.floor(lng/T),Math.floor(lat/T)];
  function query(w,s,e,n){

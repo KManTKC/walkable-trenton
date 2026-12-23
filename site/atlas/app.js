@@ -47,10 +47,11 @@ function run(text){
  if(!ready){toast('Atlas data is still loading…');return}
  hello.remove();
  if(focus){if(!startsNewTopic(text)){propertyTurn(focus,text);return}clearFocus()}
+ if(Ask.needsLayers(text)){toast('Loading zoning and planning layers…');Ask.layersReady().then(()=>run(text));return}
  lastQ=text;const {eff,a}=answerFor(text);if(!a)return;lastAnswer=a;
  recent=[text,...recent.filter(x=>x!==text)].slice(0,8);store.set('atlas.recent',recent);renderLists();
  const col=$('col'),qa=document.createElement('div');
- qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a">'+answerHTML(a,eff)+(a.kind!=='none'?fbHTML()+'<div class="ansave"><button type="button">Save to project</button></div>':'')+'</div>';
+ qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a">'+answerHTML(a,eff)+(a.kind!=='none'&&a.kind!=='reply'?fbHTML()+'<div class="ansave"><button type="button">Save to project</button></div>':'')+'</div>';
  col.append(qa);
  qa.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  addAskButtons(qa);
@@ -59,6 +60,7 @@ function run(text){
  qa.querySelectorAll('.fb').forEach(el=>wireFb(el,text,eff,a));
  qa.querySelectorAll('.ansave button').forEach(b=>b.onclick=()=>saveAnswer(text,eff,a,b));
  qa.querySelectorAll('[data-cmp3]').forEach(b=>b.onclick=()=>{cmp=b.dataset.cmp3.split('|');renderTray();openCompare()});
+ qa.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{closeProfile();setFocus(Ask.byId(b.dataset.focus))});
  qa.querySelectorAll('[data-brief]').forEach(b=>b.onclick=()=>siteBrief(Ask.byId(b.dataset.brief)));
  qa.querySelector('[data-map]')?.addEventListener('click',()=>{plot(a);show('map')});
  qa.querySelector('[data-walk]')?.addEventListener('click',()=>{plot(a);goWalk(a.rows[0])});
@@ -66,11 +68,12 @@ function run(text){
  qa.querySelector('[data-saveproj]')?.addEventListener('click',()=>{const p=newProject(a.title,true);p.notes=a.steps.map((x,i)=>(i+1)+'. '+x.h+(x.p?' — '+x.p:'')).join('\n');saveProjects();toast('Saved as project: '+a.title)});
  qa.querySelectorAll('[data-street]').forEach(b=>b.onclick=()=>{scope='properties';setScope();run('properties on '+b.dataset.street)});
  requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){qa.scrollIntoView()}});
- if(a.kind==='property')openProfile(a.row);
+ if(a.kind==='property'||(a.kind==='reply'&&a.row))openProfile(a.row);
+ qa.querySelector('[data-tour]')?.addEventListener('click',()=>startTour());
  if(a.kind==='props'&&a.rows.length)plot(a);
 }
 function card(r){
- const s=Ask.size(r),tags=[Ask.has(r,BIT.listed)?'<span class="tag t-list">For sale</span>':'',Ask.isLease(r)?'<span class="tag t-list">For lease</span>':'',Ask.has(r,BIT.city)?'<span class="tag t-city">City-owned</span>':'',Ask.has(r,BIT.uez)?'<span class="tag t-uez">UEZ</span>':'',Ask.has(r,BIT.hist)?'<span class="tag t-hist">Historic</span>':'',Ask.has(r,BIT.flood)?'<span class="tag t-flood">Flood zone</span>':''].join('');
+ const s=Ask.size(r),tags=[Ask.has(r,BIT.listed)?'<span class="tag t-list">For sale</span>':'',Ask.isLease(r)?'<span class="tag t-list">For lease</span>':'',Ask.has(r,BIT.city)?'<span class="tag t-city">City-owned</span>':'',Ask.has(r,BIT.uez)?'<abbr class="tag t-uez" title="Urban Enterprise Zone">UEZ</abbr>':'',Ask.has(r,BIT.hist)?'<span class="tag t-hist">Historic</span>':'',Ask.has(r,BIT.flood)?'<span class="tag t-flood">Flood zone</span>':''].filter(Boolean).join(' ')+' ';
  const right=r[F.ask]?'<strong>'+money(r[F.ask])+'</strong>asking':s?('<strong>'+(s.kind==='estimate'?'~':'')+s.v.toLocaleString('en-US')+' sq ft</strong>'+(s.kind==='estimate'?'estimated':'documented')):r[F.av]?'<strong>'+money(r[F.av])+'</strong>assessed':'';
  return '<button class="res" data-id="'+esc(r[F.id])+'"><b>'+esc(r[F.addr]||'Address not on record')+'</b><span class="num">'+right+'</span><small>'+tags+esc(Ask.typeOf(r))+(r[F.bldg]?' · '+esc(r[F.bldg]):'')+'</small></button>'
 }
@@ -81,7 +84,8 @@ function answerFor(text){
 }
 function answerHTML(a,eff){
  if(a.kind==='none'){logUnanswered(lastQ);return '<p class="lead">'+a.lead+'</p><div class="teach"><b>Know the answer?</b> Teach Atlas. What you share goes to Trenton Forward for review before anyone else sees it.<button data-teach="'+esc(lastQ)+'">Teach Atlas</button></div><div class="more">'+SUGGEST.slice(0,3).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>'}
- if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div><div class="more"><button data-brief="'+esc(a.row[F.id])+'" class="primary">Make a site brief</button><button data-walk>See it in 3D</button></div>';
+ if(a.kind==='reply')return '<p class="lead">'+a.lead+'</p>'+(a.row?'<div class="results">'+card(a.row)+'</div>':'')+((a.chips&&a.chips.length)||a.tour?'<div class="more">'+(a.tour?'<button class="primary" data-tour>Take the tour</button>':'')+(a.chips||[]).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>':'')+(a.sources?srcLine(a.sources):'');
+ if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div><div class="more"><button class="primary" data-focus="'+esc(a.row[F.id])+'">Ask about this property</button></div>';
  if(a.kind==='path')return pathHTML(a);
  if(a.kind==='soon')return '<p class="lead">'+a.lead+'</p><ul class="quality" style="padding-left:18px">'+a.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="more"><button data-ask="'+esc(SUGGEST[0])+'">Try a property question</button></div>';
  if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p><div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more"><button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div>'+srcLine(a.sources);
@@ -190,7 +194,10 @@ function openProfile(r){
  $('pcrumb').textContent=type;
  $('pbody').innerHTML='<div class="aerial" id="pAerial"></div><div class="eyebrow">'+esc(type)+(Ask.has(r,BIT.listed)?' · FOR SALE':'')+'</div><h2>'+esc(r[F.addr]||'Address not on record')+'</h2>'
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(yearText(r)?' · '+yearText(r):'')+'</p>'
-  +trustChips(r)+'<div class="actions"><button class="primary" id="pAskThis">Ask about this property</button><button id="pBrief">Site brief</button><button id="pCmp" aria-pressed="'+cmp.includes(r[F.id])+'">'+(cmp.includes(r[F.id])?'In compare':'Compare')+'</button><button id="pWalk">See in 3D</button><button id="pProj" aria-pressed="'+!!inProj+'">'+(inProj?'Saved · '+esc(inProj.name):'Save to project')+'</button><button id="pCap">Capture</button><button id="pShare">Share</button><a href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a></div>'
+  +trustChips(r)+'<div class="actions"><button class="primary" id="pAskThis">Ask about this property</button><button id="pProj" aria-pressed="'+!!inProj+'">'+(inProj?'Saved · '+esc(inProj.name):'Save')+'</button><button id="pShare">Share</button>'
+  +'<span class="pmore"><button id="pMore" class="moreb" aria-haspopup="menu" aria-expanded="false" aria-label="More actions">•••</button><div class="pmenu" id="pMenu" role="menu" hidden>'
+  +'<button role="menuitem" id="pWalk">See in 3D</button><button role="menuitem" id="pBrief">Print site brief</button><button role="menuitem" id="pCmp">'+(cmp.includes(r[F.id])?'Remove from compare':'Add to compare')+'</button>'
+  +'<a role="menuitem" href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a><button role="menuitem" id="pFix">Suggest a correction</button></div></span></div>'
   +'<div class="psec" data-key="1"><h3>Key facts</h3><div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
   +fact('Building size',sizeVal,sizeNote+asof(r[F.sqft]?(r[F.src]===1?'sr1a':'tax'):r[F.lo]?'est':null),'wide')
@@ -213,7 +220,8 @@ function openProfile(r){
  $('pbody').querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen));if($('capAllBtn'))$('capAllBtn').onclick=()=>{closeProfile();show('capital')};
  sectionize($('pbody'));
  $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);$('pAskThis').onclick=()=>{closeProfile();setFocus(r)};
- $('pShare').onclick=()=>share(r);$('pProj').onclick=()=>addToProject(r);$('pCap').onclick=()=>openCapture(r);
+ $('pShare').onclick=()=>share(r);$('pProj').onclick=()=>addToProject(r);$('pFix').onclick=()=>suggest(r);
+ {const mb=$('pMore'),mm=$('pMenu');mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden))};mm.onclick=()=>{mm.hidden=true;mb.setAttribute('aria-expanded','false')};}
  $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');
  selectOnMap(r);
  try{history.replaceState(null,'','#p/'+encodeURIComponent(r[F.id]))}catch(e){}
@@ -280,6 +288,10 @@ async function share(r){
 // ---------- side lists ----------
 const DOTS='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
 const row=(attr,val,label,extra='')=>'<li class="item"><button class="itm" '+attr+'="'+esc(val)+'">'+label+extra+'</button><button class="more3" data-more="'+attr+'" data-val="'+esc(val)+'" aria-label="Options for '+esc(String(label).replace(/<[^>]+>/g,''))+'">'+DOTS+'</button></li>';
+// Admin tools (health check) show only with ?admin=1 once, remembered on this device
+const ADMIN=(()=>{try{const u=new URLSearchParams(location.search).get('admin');if(u!==null)localStorage.setItem('atlas.admin',u==='0'?'':'1');return !!localStorage.getItem('atlas.admin')}catch(e){return false}})();
+// A recent question that is already in this conversation scrolls back to it, like a past chat; otherwise it is asked again
+function openRecent(t){const qs=[...$('col').querySelectorAll('.q span')].filter(x=>x.textContent===t);if(qs.length){show('ask');const el=qs[qs.length-1].closest('.q');try{el.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){el.scrollIntoView()}}else run(t)}
 function renderLists(){
  const term=(($('sideSearch')||{}).value||'').toLowerCase(),okT=t=>!term||String(t).toLowerCase().includes(term);
  const pl=projects.filter(p=>okT(p.name));
@@ -287,7 +299,7 @@ function renderLists(){
  const rl=recent.filter(okT);
  $('recentList').innerHTML=rl.length?rl.map(t=>row('data-rq',t,esc(t))).join('')+(term?'':'<li><button class="clearall" id="clearRecent">Clear all recent</button></li>'):'<li class="empty">'+(term?'No matching questions.':'Your questions appear here.')+'</li>';
  $('projectList').querySelectorAll('.itm[data-pid]').forEach(b=>b.onclick=()=>openProject(b.dataset.pid));
- $('recentList').querySelectorAll('.itm[data-rq]').forEach(b=>b.onclick=()=>run(b.dataset.rq));
+ $('recentList').querySelectorAll('.itm[data-rq]').forEach(b=>b.onclick=()=>openRecent(b.dataset.rq));
  $('clearRecent')?.addEventListener('click',()=>{recent=[];store.set('atlas.recent',recent);renderLists();toast('Recent questions cleared')});
  document.querySelectorAll('#side .more3').forEach(b=>b.onclick=e=>{e.stopPropagation();itemMenu(b,b.dataset.more,b.dataset.val)});
 }
@@ -400,7 +412,8 @@ function renderLayerPanel(){
  const tile=x=>'<button type="button" class="lp-t" data-k="'+x.k+'" aria-pressed="'+layerOn.has(x.k)+'" style="color:'+x.color+'"><i style="background:'+x.color+'"></i><span style="color:var(--ink)">'+esc(x.label)+'<small>'+(layerCounts[x.k]||0).toLocaleString('en-US')+'</small></span></button>';
  const by=Object.fromEntries(LAYERS.map(x=>[x.k,x]));
  const in3d=view==='walk'||view==='model',flat=view==='map'||view==='ask';
- p.innerHTML='<h5>View</h5><div class="lp-g four"><button type="button" class="lp-t" data-base="map" aria-pressed="'+(flat&&layerBase==='map')+'"><span>Map<small>Streets</small></span></button><button type="button" class="lp-t" data-base="sat" aria-pressed="'+(flat&&layerBase==='sat')+'"><span>Satellite<small>2020 aerial photos</small></span></button><button type="button" class="lp-t" data-base="model" aria-pressed="'+(view==='model')+'"><span>3D model<small>Building footprints</small></span></button><button type="button" class="lp-t" data-base="3d" aria-pressed="'+(view==='walk')+'"><span>3D photo<small>Google, real buildings</small></span></button></div>'
+ p.innerHTML='<h5>View</h5><div class="lp-g three"><button type="button" class="lp-t" data-base="map" aria-pressed="'+(flat&&layerBase==='map')+'"><span>Map<small>Streets</small></span></button><button type="button" class="lp-t" data-base="sat" aria-pressed="'+(flat&&layerBase==='sat')+'"><span>Satellite<small>2020 aerial photos</small></span></button><button type="button" class="lp-t" data-base="3dany" aria-pressed="'+in3d+'"><span>3D<small>Buildings in 3D</small></span></button></div>'
+  +(in3d?'<div class="seg3d" role="group" aria-label="3D style"><button type="button" data-base="model" aria-pressed="'+(view==='model')+'">Model<small>Atlas footprints</small></button><button type="button" data-base="3d" aria-pressed="'+(view==='walk')+'">Photo<small>Google, real buildings</small></button></div>':'')
   +(in3d?'':'<div class="lp-g" style="margin-top:6px"><button type="button" class="lp-t" id="lpLines" aria-pressed="'+parcelLines+'"><span>Parcel lines<small>Zoom in to see</small></span></button></div>')
   +LGROUPS.map(([g,ks],gi)=>'<h5>'+esc(g)+(gi===0&&layerOn.size?'<button type="button" id="lpClear">Clear all</button>':'')+'</h5><div class="lp-g">'+ks.map(k=>tile(by[k])).join('')+'</div>'
    +(ks.includes('zone')&&layerOn.has('zone')?'<select id="lpZone" aria-label="Zoning district"><option value="">Any zoning district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')
@@ -409,7 +422,7 @@ function renderLayerPanel(){
     +'<button type="button" data-all="0" aria-pressed="'+!layerAll+'"><b>Any property in at least one</b><span>'+esc(list('or'))+', each in its own color</span><em>'+layerN.any.toLocaleString('en-US')+' properties, each counted once</em>'+(()=>{const ks=Object.keys(layerN.by).map(Number).sort((a,b)=>b-a);return ks.length>1?'<span class="lp-ov">'+ks.map(k=>(k===names.length?'in all '+k:'in '+k)+': '+layerN.by[k].toLocaleString('en-US')).join(' · ')+'<br>Overlaps get a gold ring on the map.</span>':''})()+'</button></div>'})():'')
   +'<div class="lp-f">'+(layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match. Tap a dot for its profile.':'Numbers are how many Trenton properties each layer covers.')+'</div>';
  p.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{const k=c.dataset.k;layerOn.has(k)?layerOn.delete(k):layerOn.add(k);layersChanged()});
- p.querySelectorAll('[data-base]').forEach(c=>c.onclick=()=>{const v=c.dataset.base;if(v==='3d'){if(view!=='walk')show('walk');renderLayerPanel();return}if(v==='model'){if(view!=='model')show('model');renderLayerPanel();return}layerBase=v;if(view==='walk'||view==='model')show('map');applyBase();renderLayerPanel()});
+ p.querySelectorAll('[data-base]').forEach(c=>c.onclick=()=>{let v=c.dataset.base;if(v==='3dany'){if(view==='walk'||view==='model')return;v=store.get('atlas.3d','3d')}if(v==='3d'||v==='model')store.set('atlas.3d',v);if(v==='3d'){if(view!=='walk')show('walk');renderLayerPanel();return}if(v==='model'){if(view!=='model')show('model');renderLayerPanel();return}layerBase=v;if(view==='walk'||view==='model')show('map');applyBase();renderLayerPanel()});
  if($('lpLines'))$('lpLines').onclick=()=>{parcelLines=!parcelLines;applyBase();renderLayerPanel()};
  p.querySelectorAll('[data-all]').forEach(bn=>bn.onclick=()=>{layerAll=bn.dataset.all==='1';layersChanged()});
  const zs=$('lpZone');if(zs)zs.onchange=()=>{layerZone=zs.value;layersChanged()};
@@ -487,10 +500,8 @@ addEventListener('message',e=>{
 // ---------- Connected property: put a property into the conversation, then keep asking about it ----------
 let focus=null;
 const AREA_M=400;
-function addAskButtons(root){root.querySelectorAll('button.res[data-id]').forEach(b=>{if(b.parentNode.classList.contains('resrow'))return;const w=document.createElement('div');w.className='resrow';b.replaceWith(w);w.append(b);
- const k=document.createElement('button');k.type='button';k.className='askit';k.title='Ask about this property';k.setAttribute('aria-label','Ask about '+b.querySelector('b').textContent);
- k.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask</span>';
- k.onclick=()=>setFocus(Ask.byId(b.dataset.id));w.append(k)})}
+// Result rows open the property; follow-up questions about it go through the composer (connected property), so rows carry no extra buttons.
+function addAskButtons(){}
 function startsNewTopic(t){
  // a different address, or a search across the city, starts a new topic; "near it", "this property" etc. stay on the property
  if(/\b(this|it|its|here|nearby|near it|around it|next door|the property|the building|same block)\b/i.test(t))return false;
@@ -862,7 +873,7 @@ function modelColors(){if(ml&&ml.getSource&&ml.getSource('bld'))ml.getSource('bl
 
 // ---------- scopes (what Atlas covers) ----------
 const SCOPES=[
- {id:'navigator',name:'Ask Atlas',icon:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 6.5-2 5-5 2 2-5z',desc:'Turns a goal into a guided pathway: properties, capital, people and next steps.',ready:true},
+ {id:'navigator',name:'All of Trenton',icon:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 6.5-2 5-5 2 2-5z',desc:'Turns a goal into a guided pathway: properties, capital, people and next steps.',ready:true},
  {id:'properties',name:'Property Explorer',icon:'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6',desc:'Every parcel in Trenton on the map or in 3D, with layers, the catalytic-sites tour and corridor scorecards for any street.',ready:true},
  {id:'capital',name:'Capital and incentives',icon:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',desc:'Grants, loans, tax credits and zone benefits that may fit a project.',ready:true},
  {id:'network',name:'Network',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',desc:'Organizations, businesses and professionals who can move a project forward.',ready:false,items:['Organizations and professionals by capability, with evidenced experience','Banks, CDFIs and investors active in Trenton','Introductions through Trenton Forward (members)']},
@@ -870,7 +881,7 @@ const SCOPES=[
 ];
 function svg(d){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'}
 const scopeObj=()=>SCOPES.find(x=>x.id===scope)||SCOPES[0];
-function setScope(){$('scopeName').textContent=scopeObj().name;q.placeholder=scope==='navigator'?'What are you trying to get done in Trenton?':scope==='properties'?'Ask about any property or street…':'Ask about '+scopeObj().name.toLowerCase()+'…'}
+function setScope(){$('scopeName').textContent=scopeObj().name;q.placeholder=scope==='navigator'?(matchMedia('(max-width:600px)').matches?'Ask about Trenton…':'What are you trying to get done in Trenton?'):scope==='properties'?'Ask about any property or street…':'Ask about '+scopeObj().name.toLowerCase()+'…'}
 function scopedAsk(text){
  const sc=scopeObj();
  if(!sc.ready)return {kind:'soon',lead:'<b>'+esc(sc.name)+'</b> is part of Atlas and connects when this moves into the Atlas app. It will answer questions like:',items:sc.items};
@@ -952,11 +963,15 @@ function renderExplore(){
   if(x.id==='properties')return '<button class="cat" data-go="map"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st">'+Ask.rows().length.toLocaleString('en-US')+' properties · map, 3D and tour</span></button>';
   return '<button class="cat" data-scope="'+x.id+'"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st'+(x.ready?'':' soon')+'">'+(x.ready?counts[x.id]||'Ready':'Connects with the Atlas app')+'</span></button>'};
  const FOLD='M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z',CHAT='M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z';
- const items=[{name:'Ask',icon:CHAT,desc:'Ask Atlas anything about Trenton. It turns a goal into a pathway: properties, capital, people and next steps.',st:'Start with a question',go:'ask'},
-  {name:'Projects',icon:FOLD,desc:'Your workspaces: properties, captures, notes, comparisons and saved answers together.',st:projects.length+' project'+(projects.length===1?'':'s'),go:'projects'},
-  ...SCOPES.filter(x=>x.id!=='navigator').map(x=>x.id==='properties'?{...x,go:'map'}:x.id==='capital'?{...x,go:'capital',st:CAPN?CAPN.toLocaleString('en-US')+' programs · updated weekly':'Grants, loans, credits and incentives'}:x)].sort((x,y)=>x.name.localeCompare(y.name));
- $('cats').innerHTML=items.map(x=>x.go?'<button class="cat" data-go="'+x.go+'"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st">'+esc(x.st||(x.id==='properties'?Ask.rows().length.toLocaleString('en-US')+' properties · map, 3D and tour':''))+'</span></button>':card(x)).join('');
+ // More lists only what the sidebar doesn't: Property Explorer, Capital and Projects live there
+ const TOUR='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',BAR='M4 20V10M10 20V4M16 20v-7M22 20H2',ORG='M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18';
+ const items=[{name:'Catalytic sites tour',icon:TOUR,desc:'25 sites that matter for Trenton’s future, from downtown to the neighborhoods, in 3D.',st:'25 sites',act:'tour'},
+  {name:'Corridor scorecards',icon:BAR,desc:'Vacancy, City ownership, commercial mix and zones along any street.',st:'Any street',act:'corridor'},
+  {name:'My organization',icon:ORG,desc:'Claim or add your business or organization, with or without a Trenton location.',st:'Profile',go:'org'},
+  ...SCOPES.filter(x=>!['navigator','properties','capital'].includes(x.id))].sort((x,y)=>x.name.localeCompare(y.name));
+ $('cats').innerHTML=items.map(x=>(x.go||x.act)?'<button class="cat" '+(x.go?'data-go="'+x.go+'"':'data-act="'+x.act+'"')+'><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st">'+esc(x.st||(x.id==='properties'?Ask.rows().length.toLocaleString('en-US')+' properties · map, 3D and tour':''))+'</span></button>':card(x)).join('');
  $('cats').querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;setScope();show('ask');q.focus();if(!scopeObj().ready)run('What will '+scopeObj().name+' cover?');else if(scope==='navigator'){$('newq').click()}});
+ $('cats').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{if(b.dataset.act==='tour')startTour();else{scope='navigator';setScope();run('Broad Street corridor')}});
  $('cats').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='ask'){scope='navigator';setScope();$('newq').click();return}show(b.dataset.go)});
 }
 document.querySelectorAll('[data-view="explore"]').forEach(b=>b.addEventListener('click',renderExplore));
@@ -977,10 +992,11 @@ $('plus').onclick=e=>openMenu(e.currentTarget,[
  {title:'Attach a photo or file',sub:'Adds it to a capture',icon:'M21 12.5 12.5 21a5 5 0 0 1-7-7L14 5.5a3.5 3.5 0 0 1 5 5L10.5 19a2 2 0 0 1-3-3L15 8.5',run:()=>{openCapture(current);setTimeout(()=>$('capFile').click(),50)}},
  {title:'Start a project',sub:'Group properties, notes and captures',icon:'M3 7h6l2 2h10v11H3z',run:()=>newProject()}]);
 $('me').onclick=e=>openMenu(e.currentTarget,[
+ {title:'My organization',sub:'Claim or add your business or organization',icon:'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18',run:()=>show('org')},
  {title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
  {title:'Membership',sub:'What members get',icon:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z',run:()=>toast('Members: introductions, shared projects, documents and verified contacts.')},
  {title:'How Atlas answers',sub:'From Atlas records, with sources. No AI.',icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>{show('ask');hello.remove();const d=document.createElement('div');d.className='a';d.innerHTML='<p class="lead"><b>How Atlas answers.</b> Your question is matched to Atlas records: property type, street, size, City ownership, zones, listings, value and year built. Every number is counted from those records, sources are listed, and anything unknown is said plainly. No AI writes the answers.</p>';$('col').append(d);d.scrollIntoView({behavior:'smooth'})}},
- {title:'Atlas health check',sub:'Run the golden questions',icon:'M22 12h-4l-3 9L9 3l-3 9H2',run:showHealth},
+ ...(ADMIN?[{title:'Atlas health check',sub:'Admin · run the golden questions',icon:'M22 12h-4l-3 9L9 3l-3 9H2',run:showHealth}]:[]),
  {title:'Data controls',sub:'Help improve Atlas · your contributions',icon:'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z',run:dataControls},
  {title:'Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme],sub:'Tap to switch light, dark or automatic',icon:'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',run:()=>{theme=({auto:'light',light:'dark',dark:'auto'})[theme];store.set('atlas.theme',theme);applyTheme();toast('Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme])}},
  {title:'Clear this device',sub:'Saved, projects and recent questions',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(!window.confirm||confirm('Clear saved properties, projects and recent questions on this device?')){saved=[];recent=[];projects=[];store.set('atlas.saved',[]);store.set('atlas.recent',[]);store.set('atlas.projects',[]);renderLists();toast('Cleared')}}}]);
@@ -1064,13 +1080,17 @@ function fillProjects(sel,withNew){sel.innerHTML=(withNew?'<option value="">+ Ne
 // One picker for everything that can be saved: properties, answers, captures
 let lastPid=store.get('atlas.lastProject','');
 function pickProject(title,done){
+ if(!/^Save .+ to a project$/.test(title))$('projNoteWrap').hidden=true;
  fillProjects($('projSel'),true);$('projSel').value=proj(lastPid)?lastPid:(projects[0]?.id||'');
  $('projTitle').textContent=title;$('projNew').value='';$('projNewWrap').hidden=!!$('projSel').value;
  $('projSel').onchange=()=>$('projNewWrap').hidden=!!$('projSel').value;
  $('projDlg').onclose=()=>{if($('projDlg').returnValue!=='ok')return;let p=proj($('projSel').value);if(!p)p=newProject($('projNew').value.trim()||'Untitled project',true);lastPid=p.id;store.set('atlas.lastProject',p.id);done(p);saveProjects()};
  $('projDlg').returnValue='';$('projDlg').showModal()
 }
-function addToProject(r){pickProject('Save '+r[F.addr]+' to a project',p=>{if(!p.props.includes(r[F.id]))p.props.push(r[F.id]);toast('Saved to '+p.name);if(current===r)openProfile(r)})}
+document.addEventListener('click',e=>{const mm=$('pMenu');if(mm&&!mm.hidden&&!e.target.closest('.pmore')){mm.hidden=true;$('pMore')?.setAttribute('aria-expanded','false')}});
+function addToProject(r){$('projNote').checked=false;$('projNoteWrap').hidden=false;
+ pickProject('Save '+r[F.addr]+' to a project',p=>{if(!p.props.includes(r[F.id]))p.props.push(r[F.id]);const note=$('projNote').checked;
+  if(note){saveProjects();if(current)closeProfile();openProject(p.id);showCapForm(r)}else{toast('Saved to '+p.name);if(current===r)openProfile(r)}})}
 function saveAnswer(text,eff,a,btn){
  const lead=(a.lead||a.title||'').replace(/<[^>]+>/g,'').slice(0,280),ids=(a.rows||(a.row?[a.row]:[])).slice(0,50).map(r=>r[F.id]);
  pickProject('Save this answer to a project',p=>{p.answers.unshift({q:eff||text,lead,ids,when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})});toast('Answer saved to '+p.name);if(btn){btn.textContent='Saved to '+p.name;btn.disabled=true}})
@@ -1289,7 +1309,7 @@ const checks={
  noOwnerNames:r=>r.length===20&&!r.some(v=>typeof v==='string'&&/\b(LLC|INC|CORP|TRUST|ESTATE)\b/.test(v)&&v!==r[F.addr]&&v!==r[F.bldg])
 };
 async function healthCheck(){
- const G=await fetch('golden.json?'+Date.now()).then(r=>r.json());await historicReady;await listingsReady;
+ const G=await fetch('golden.json?'+Date.now()).then(r=>r.json());await historicReady;await Ask.layersReady();await listingsReady;
  const keep={scope,q:ctx.q},out=[];
  for(const t of G.tests){
   scope=t.scope||'navigator';ctx.q=null;let a=null,eff='';const res={id:t.id,q:t.steps.join(' → '),status:'pass',got:'',why:[]};
@@ -1388,7 +1408,7 @@ function histLines(r){
 // ---------- tax rate: taxrate.json is written by the monthly refresh job from NJ Division of Taxation abstracts ----------
 let TR=null;
 const rateNote=()=>{const cur=TR&&TR.confirmed?{year:TR.year,rate:TR.rate}:(TR&&TR.current)||{year:2025,rate:5.890};return cur.year+' Trenton rate '+cur.rate.toFixed(3)+' × assessment'+(TR&&!TR.confirmed&&TR.year>cur.year?' · '+TR.year+' rate of '+TR.rate.toFixed(3)+' published, awaiting confirmation':'')};
-fetch('taxrate.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;TR=t;const cur=t.confirmed?t:(t.current||{year:2025,rate:5.890});Ask.setRate(cur.rate);
+fetch('taxrate.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;TR=t;const cur=t.confirmed?t:(t.current||{year:2025,rate:5.890});Ask.setRate(cur.rate,cur.year,t.confirmed?(t.publisher||'NJ Division of Taxation'):(cur.source||'Mercer County tax rate'));
  SOURCES.rate.name='Trenton general tax rate ('+cur.rate.toFixed(3)+' per $100)';SOURCES.rate.asOf=cur.year+'-01-01';SOURCES.rate.label=cur.year+' tax year';
  SOURCES.rate.stale=(!t.confirmed&&t.year>cur.year)?'the '+t.year+' rate ('+t.rate.toFixed(3)+') is published and awaiting confirmation':'a newer rate may apply';
  if(current&&$('profile').classList.contains('open'))openProfile(current)}).catch(()=>{});
@@ -1468,7 +1488,8 @@ function permitsHTML(r){
 renderLists();
 Ask.load().then(info=>{
  ready=true;Parcels.index(Ask.rows());renderExplore();setScope();
- $('dataNote').textContent=info.count.toLocaleString('en-US')+' Trenton properties from Atlas public records, as of Dec 22, 2026. Owner names are never shown.';
+ Ask.layersReady().then(()=>{try{layersChanged();if(current)openProfile(current)}catch(e){}});
+ $('dataNote').textContent=info.count.toLocaleString('en-US')+' properties · updated Dec 22, 2026';
  const h=decodeURIComponent(location.hash.slice(1));
  if(h.startsWith('p/'))openProfile(Ask.byId(h.slice(2)));
  else if(h==='walk')show('walk');else if(h==='map')show('map');

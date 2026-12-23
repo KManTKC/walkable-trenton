@@ -554,6 +554,82 @@
     ],
     "min": 1
    }
+  },
+  {
+   "id": "Address without St",
+   "steps": [
+    "what's at 155 north broad"
+   ],
+   "expect": {
+    "kind": "property",
+    "address": "155 N Broad"
+   }
+  },
+  {
+   "id": "Street typo",
+   "steps": [
+    "vacant lots on brod street"
+   ],
+   "expect": {
+    "kind": "props",
+    "min": 10
+   }
+  },
+  {
+   "id": "Unknown street says so",
+   "steps": [
+    "vacant lots on zzzqq street"
+   ],
+   "expect": {
+    "kind": "none"
+   }
+  },
+  {
+   "id": "Owner question",
+   "steps": [
+    "who owns 128 W State St"
+   ],
+   "expect": {
+    "kind": "reply",
+    "address": "128 W State"
+   }
+  },
+  {
+   "id": "Tax rate",
+   "steps": [
+    "what is the tax rate"
+   ],
+   "expect": {
+    "kind": "reply"
+   }
+  },
+  {
+   "id": "Greeting",
+   "steps": [
+    "hello"
+   ],
+   "expect": {
+    "kind": "reply"
+   }
+  },
+  {
+   "id": "Business types are not property types",
+   "steps": [
+    "coffee shops"
+   ],
+   "expect": {
+    "kind": "reply"
+   }
+  },
+  {
+   "id": "Space for a business is a property search",
+   "steps": [
+    "space for a restaurant"
+   ],
+   "expect": {
+    "kind": "props",
+    "min": 100
+   }
   }
  ]
 }
