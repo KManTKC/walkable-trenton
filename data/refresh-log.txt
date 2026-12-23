@@ -1,4 +1,4 @@
-Refresh run 2026-12-23T07:04Z  (run 51268303057)
+Refresh run 2026-12-23T07:17Z  (run 51272375166)
 --- historic: success
 {"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
 statuses (districts): [None]
@@ -28,10 +28,15 @@ demographics (ACS) FAILED ACS not available: 2024: Expecting value: line 1 colum
 contaminated sites (NJDEP KCSL) ok 136
 construction permits (NJ DCA) ok 4654
 [{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": false, "error": "ACS not available: 2024: Expecting value: line 1 column 1 (char 0); 2023: Expecting value: line 1 column 1 (char 0); 2022: Expecting value: line 1 column 1 (char 0)"}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
---- footprints: success
-osm buildings 45490
-parcels 27312
-{"buildings": 22513, "linkedToAtlas": 22084, "byHeightSource": [1, 12, 20889, 1611]}
+--- footprints: failure
+  File "/home/runner/work/walkable-trenton/walkable-trenton/tools/refresh_footprints.py", line 109, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/work/walkable-trenton/walkable-trenton/tools/refresh_footprints.py", line 48, in main
+    els = overpass(); print('osm buildings', len(els))
+  File "/home/runner/work/walkable-trenton/walkable-trenton/tools/refresh_footprints.py", line 35, in overpass
+    raise RuntimeError('Overpass unavailable: %s' % last)
+RuntimeError: Overpass unavailable: Expecting value: line 1 column 1 (char 0)
 --- capital: success
-{"total": 275, "atlas": 102, "curated": 26, "state": 3, "federal_live": 144, "open_or_rolling": 139}
-[{"source": "grants.gov", "ok": true, "count": 144}]
+{"total": 174, "atlas": 102, "curated": 26, "state": 3, "federal_live": 43, "open_or_rolling": 53}
+[{"source": "grants.gov", "ok": true, "count": 43}]
