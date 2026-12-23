@@ -342,24 +342,25 @@ const LAYERS=[
  {k:'permit',label:'Recent permits',color:'#0f766e',note:'Last 2 years, NJ DCA',t:r=>{const d=yrsAgo(2);return (Ask.layer(r[F.id]).pm||[]).some(p=>p[0]>=d)}},
  {k:'sold',label:'Recent sales',color:'#475569',note:'Last 2 years, SR1A',t:r=>Ask.soldSince(r,yrsAgo(2))},
  {k:'hist',label:'Historic',color:'#b45309',note:'Designated, listed or eligible',t:r=>Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)}];
-const BOTH={k:'both',label:'In all chosen layers',color:'#d8a652'};let layerN={all:0,any:0};
+const BOTH={k:'both',label:'In all chosen layers',color:'#d8a652'};let layerN={all:0,any:0,by:{}};
 let layerOn=new Set(),layerAll=true,layerZone='',layerHits=[],layerCounts={};
 try{const sv=JSON.parse(localStorage.getItem('atlasLayers')||'null');if(sv){layerOn=new Set(sv.on||[]);layerAll=sv.all!==false;layerZone=sv.zone||''}}catch(e){}
 const saveLayers=()=>{try{localStorage.setItem('atlasLayers',JSON.stringify({on:[...layerOn],all:layerAll,zone:layerZone}))}catch(e){}};
 function computeLayers(){
- const on=LAYERS.filter(x=>layerOn.has(x.k));layerHits=[];layerCounts={};layerN={all:0,any:0};
+ const on=LAYERS.filter(x=>layerOn.has(x.k));layerHits=[];layerCounts={};layerN={all:0,any:0,by:{}};
  const rs=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id])&&r[F.lat]);
  for(const x of LAYERS)layerCounts[x.k]=0;
  for(const r of rs){let first=null,n=0;
   for(const x of LAYERS){if(!x.t(r))continue;layerCounts[x.k]++;if(layerOn.has(x.k)){n++;if(!first)first=x}}
-  if(on.length&&n===on.length)layerN.all++;if(n>0)layerN.any++;
-  if(on.length&&(layerAll?n===on.length:n>0))layerHits.push([r,on.length>1&&layerAll?BOTH:first])}
+  if(on.length&&n===on.length)layerN.all++;if(n>0){layerN.any++;layerN.by[n]=(layerN.by[n]||0)+1}
+  if(on.length&&(layerAll?n===on.length:n>0))layerHits.push([r,on.length>1&&layerAll?BOTH:first,n])}
 }
 function drawLayers(){
  if(!map)return;layerLayer.clearLayers();if(!layerOn.size)return;
  const b=map.getBounds().pad(.1);let n=0;
- for(const [r,x] of layerHits){if(!b.contains([r[F.lat],r[F.lng]]))continue;
-  L.circleMarker([r[F.lat],r[F.lng]],{radius:5,weight:1,color:'#fff',fillColor:x.color,fillOpacity:.85}).on('click',ev=>{L.DomEvent.stopPropagation(ev);openProfile(r)}).addTo(layerLayer);
+ const multi=!layerAll&&layerOn.size>1;
+ for(const [r,x,n] of layerHits){if(!b.contains([r[F.lat],r[F.lng]]))continue;const ov=multi&&n>1;
+  L.circleMarker([r[F.lat],r[F.lng]],{radius:ov?7:5,weight:ov?3:1,color:ov?'#d8a652':'#fff',fillColor:x.color,fillOpacity:.85}).on('click',ev=>{L.DomEvent.stopPropagation(ev);openProfile(r)}).addTo(layerLayer);
   if(++n>=3000)break}
 }
 // Basemap: street map, the State's 2020 aerial photos, or the 3D view; optional parcel lines (State parcel map tiles)
@@ -396,7 +397,7 @@ function renderLayerPanel(){
    +(ks.includes('zone')&&layerOn.has('zone')?'<select id="lpZone" aria-label="Zoning district"><option value="">Any zoning district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')
   +(layerOn.size>1?(()=>{const names=LAYERS.filter(x=>layerOn.has(x.k)).map(x=>x.label.toLowerCase()),list=(w)=>names.length===2?names[0]+' '+w+' '+names[1]:names.slice(0,-1).join(', ')+', '+w+' '+names[names.length-1];
    return '<h5>With '+names.length+' layers on, show</h5><div class="lp-match"><button type="button" data-all="1" aria-pressed="'+layerAll+'"><b>Only properties that are all of these</b><span>'+esc(list('and'))+'</span><em>'+layerN.all.toLocaleString('en-US')+' properties</em></button>'
-    +'<button type="button" data-all="0" aria-pressed="'+!layerAll+'"><b>Any property in at least one</b><span>'+esc(list('or'))+', each in its own color</span><em>'+layerN.any.toLocaleString('en-US')+' properties</em></button></div>'})():'')
+    +'<button type="button" data-all="0" aria-pressed="'+!layerAll+'"><b>Any property in at least one</b><span>'+esc(list('or'))+', each in its own color</span><em>'+layerN.any.toLocaleString('en-US')+' properties, each counted once</em>'+(()=>{const ks=Object.keys(layerN.by).map(Number).sort((a,b)=>b-a);return ks.length>1?'<span class="lp-ov">'+ks.map(k=>(k===names.length?'in all '+k:'in '+k)+': '+layerN.by[k].toLocaleString('en-US')).join(' · ')+'<br>Overlaps get a gold ring on the map.</span>':''})()+'</button></div>'})():'')
   +'<div class="lp-f">'+(layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match. Tap a dot for its profile.':'Numbers are how many Trenton properties each layer covers.')+'</div>';
  p.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{const k=c.dataset.k;layerOn.has(k)?layerOn.delete(k):layerOn.add(k);layersChanged()});
  p.querySelectorAll('[data-base]').forEach(c=>c.onclick=()=>{const v=c.dataset.base;if(v==='3d'){if(view!=='walk')show('walk');renderLayerPanel();return}if(v==='model'){if(view!=='model')show('model');renderLayerPanel();return}layerBase=v;if(view==='walk'||view==='model')show('map');applyBase();renderLayerPanel()});
@@ -409,7 +410,7 @@ function layerLegend(){
  const on=LAYERS.filter(x=>layerOn.has(x.k));
  $('mLayers').querySelector('span').innerHTML='Layers'+(on.length?' <b>'+on.length+'</b>':'');$('mLayers').setAttribute('aria-pressed',String(!!on.length));
  $('layerLegend').hidden=!on.length;
- $('legendBody').innerHTML=(on.length>1&&layerAll?'<span><i style="background:'+BOTH.color+'"></i>All of: '+esc(on.map(x=>x.label).join(' + '))+'</span>':on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' · '+layerZone:''))+'</span>').join(''))+'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+' properties'+(on.length>1?(layerAll?' that are all of these':' in at least one'):'')+'</span>';
+ $('legendBody').innerHTML=(on.length>1&&layerAll?'<span><i style="background:'+BOTH.color+'"></i>All of: '+esc(on.map(x=>x.label).join(' + '))+'</span>':on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' · '+layerZone:''))+'</span>').join(''))+(on.length>1&&!layerAll&&Object.keys(layerN.by).length>1?'<span><i style="background:transparent;box-shadow:0 0 0 2px #d8a652"></i>In more than one layer ('+(layerN.any-(layerN.by[1]||0)).toLocaleString('en-US')+')</span>':'')+'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+' properties'+(on.length>1?(layerAll?' that are all of these':' in at least one, each counted once'):'')+'</span>';
 }
 $('legendBtn').onclick=()=>{const b=$('legendBtn'),o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));$('legendBody').hidden=o};
 function layersChanged(){computeLayers();saveLayers();renderLayerPanel();layerLegend();drawLayers();send3dLayers();modelColors();countLine()}
