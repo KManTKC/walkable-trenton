@@ -1,4 +1,4 @@
-Refresh run 2026-12-23T03:19Z  (run 51233982501)
+Refresh run 2026-12-23T03:29Z  (run 51236867865)
 --- historic: success
 {"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
 statuses (districts): [None]
@@ -18,7 +18,6 @@ unmatched: Segal LaBate | 1545 Lamberton Road |  | For sale
 --- sales: success
 [{"file": "Sales2020.zip", "records": 204689, "trenton": 1343, "matched": 1265}, {"file": "Sales2021.zip", "records": 244019, "trenton": 1557, "matched": 1481}, {"file": "Sales2022.zip", "records": 246261, "trenton": 1771, "matched": 1689}, {"file": "Sales2023.zip", "records": 194389, "trenton": 1606, "matched": 1524}, {"file": "Sales2024.zip", "records": 167598, "trenton": 1265, "matched": 1199}, {"file": "Sales2025.zip", "records": 171949, "trenton": 1267, "matched": 1207}, {"file": "Sales2026.zip", "records": 170664, "trenton": 1083, "matched": 1039}, {"file": "YTDSR1A2026.zip", "records": 169935, "trenton": 1083, "matched": 1039}, {"file": "YTDSR1A2027.zip", "records": 66079, "trenton": 324, "matched": 305}]
 {"properties": 7508, "sales": 9648, "usable": 2737, "withLivingSpace": 7293}
-letters per column window (layout check): {"56-60": 0.0, "61-65": 0.0, "66-70": 0.0, "71-75": 0.0, "76-80": 0.0, "81-85": 0.0, "86-90": 0.0, "91-95": 0.0, "96-100": 0.68, "101-105": 0.0, "106-110": 0.0, "111-115": 0.0, "116-120": 0.0, "121-125": 0.0, "126-130": 0.0, "131-135": 0.0, "136-140": 0.0, "141-145": 0.0, "146-150": 0.0, "151-155": 0.0, "156-160": 0.0, "161-165": 0.0, "166-170": 0.0, "171-175": 0.0, "176-180": 0.0, "181-185": 0.0, "186-190": 0.0, "191-195": 0.0, "196-200": 0.0, "201-205": 0.0, "206-210": 0.0, "211-215": 0.0, "216-220": 0.0, "221-225": 0.0, "226-230": 0.0, "231-235": 0.0, "236-240": 0.0, "241-245": 0.0, "246-250": 0.0, "251-255": 0.0, "256-260": 0.0, "261-265": 0.0, "266-270": 0.0, "271-275": 0.0, "276-280": 0.0, "281-285": 0.0, "286-290": 0.0, "291-295": 0.0, "296-300": 0.02, "301-305": 3.87, "306-310": 3.97, "311-315": 1.61, "316-320": 0.1, "321-325": 0.0, "326-330": 0.0, "331-335": 0.0, "336-340": 0.0}
 party types (seller,buyer): {"None>None": 10748}
 --- layers: success
 zoning ok 25943
