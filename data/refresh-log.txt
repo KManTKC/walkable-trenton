@@ -1,6 +1,6 @@
-Refresh run 2026-12-23T01:55Z  (run 51222282810)
+Refresh run 2026-12-23T02:09Z  (run 51224471066)
 --- historic: success
-{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
+{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
@@ -15,3 +15,6 @@ unmatched: Segal LaBate | 1545 Lamberton Road |  | For lease
 unmatched: Segal LaBate | 1545 Lamberton Road |  | For sale
 --- tax-list fields: success
 {"records": 27312, "matched": 25943, "withSqft": 1297, "withSale": 24954}
+--- sales: success
+[{"file": "Sales2020.zip", "records": 204689, "trenton": 1343, "matched": 1238}, {"file": "Sales2021.zip", "records": 244019, "trenton": 1557, "matched": 1459}, {"file": "Sales2022.zip", "records": 246261, "trenton": 1771, "matched": 1651}, {"file": "Sales2023.zip", "records": 194389, "trenton": 1606, "matched": 1508}, {"file": "Sales2024.zip", "records": 167598, "trenton": 1265, "matched": 1176}, {"file": "Sales2025.zip", "records": 171949, "trenton": 1267, "matched": 1191}, {"file": "Sales2026.zip", "records": 170664, "trenton": 1083, "matched": 1019}, {"file": "YTDSR1A2026.zip", "records": 169935, "trenton": 1083, "matched": 1019}, {"file": "YTDSR1A2027.zip", "records": 66079, "trenton": 324, "matched": 298}]
+{"properties": 7356, "sales": 9480, "usable": 2682, "withLivingSpace": 7155}
