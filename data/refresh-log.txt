@@ -1,7 +1,24 @@
-Refresh run 2026-12-23T01:23Z  (run 51217415234)
+Refresh run 2026-12-23T01:28Z  (run 51218234835)
 --- historic: success
-{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
+{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
 {"year": 2026, "rate": 6.201, "source": "https://www.nj.gov/treasury/taxation/pdf/lpt/ratables/Mercer2026.pdf", "line": "11 Trenton City 6.201 53.53% 0) 0 0 2,000,798,607 4,198,815,507"}
+--- listings: success
+[{"source": "Segal LaBate", "read": 55, "trenton": 42, "matched": 34, "error": null}, {"source": "Fennelly", "read": 20, "trenton": 0, "matched": 0, "error": null}, {"source": "Pott Real Estate", "read": 7, "trenton": 7, "matched": 0, "error": null}]
+unmatched: Segal LaBate | 318 322 east state street | 08611 | 
+unmatched: Segal LaBate | 08611 | 08611 | For sale
+unmatched: Segal LaBate | 08609 | 08609 | For lease
+unmatched: Segal LaBate | 27 Perry | 08618 | For sale
+unmatched: Segal LaBate | 39-43 East State STreet | 08611 | For sale
+unmatched: Segal LaBate | 1545 Lamberton Road |  | For lease
+unmatched: Segal LaBate | 1545 Lamberton Road |  | For sale
+unmatched: Segal LaBate | 214 220 South Broad Street |  | For lease
+unmatched: Pott Real Estate | Trenton | 08608 | For lease
+unmatched: Pott Real Estate | Trenton | 08608 | For lease
+unmatched: Pott Real Estate | Trenton | 08608 | For lease
+unmatched: Pott Real Estate | Trenton | 08608 | For lease
+unmatched: Pott Real Estate | Trenton | 08608 | For lease
+unmatched: Pott Real Estate | Trenton | 08611 | For lease
+unmatched: Pott Real Estate | Trenton | 08611 | For lease
