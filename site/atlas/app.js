@@ -145,7 +145,7 @@ function siteBrief(r){
  const bldg=r[F.bldg]&&r[F.bldg]!=='No building on record'?r[F.bldg].toLowerCase():'';
  const summary=(Ask.isVacant(r)?'A '+(r[F.bldg]==='No building on record'?'parcel with no building on record':'vacant parcel'):'A '+(bldg?bldg+' ':'')+type.toLowerCase()+' building'+(r[F.sqft]?' of '+r[F.sqft].toLocaleString('en-US')+' sq ft':(r[F.lo]&&r[F.hi])?' of an estimated '+r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft':''))
   +(r[F.av]?', assessed at '+money(r[F.av]):'')+(inc.length?', in the '+inc.join(' and the ').replace('Urban Enterprise Zone','Urban Enterprise Zone'):'')+'. '+(Ask.has(r,BIT.city)?'Owned by the City of Trenton.':owner==='Public owner'?'Publicly owned.':'Privately owned.')+(r[F.ask]?' Listed for sale at '+money(r[F.ask])+'.':'');
- const rowsT=[['Property type',type],['Building',r[F.bldg]||'Not described in the tax list'],['Year built',yearText(r,true)],['Building size',sizeTxt],['Block and lot',(r[F.block]||'—')+' · '+(r[F.lot]||'—')],['Assessed value',money(r[F.av])+(r[F.land]!=null?' (land '+money(r[F.land])+', building '+money(r[F.impr])+')':'')],['Estimated annual tax',tax?money(tax)+' at the 2025 Trenton rate of 5.890':Ask.exempt(r)?'Tax-exempt class':'—'],['Ownership',owner],['Location incentives',inc.length?inc.join(', '):'None found (checked UEZ, historic districts, flood zones)'],...(r[F.ask]?[['Asking price',money(r[F.ask])+' (reported listing)']]:[])];
+ const rowsT=[['Property type',type],['Building',r[F.bldg]||'Not described in the tax list'],['Year built',yearText(r,true)],['Building size',sizeTxt],['Block and lot',(r[F.block]||'—')+' · '+(r[F.lot]||'—')],['Assessed value',money(r[F.av])+(r[F.land]!=null?' (land '+money(r[F.land])+', building '+money(r[F.impr])+')':'')],['Estimated annual tax',tax?money(tax)+' ('+rateNote().replace(' × assessment','')+')':Ask.exempt(r)?'Tax-exempt class':'—'],['Ownership',owner],['Location incentives',inc.length?inc.join(', '):'None found (checked UEZ, historic districts, flood zones)'],...(r[F.ask]?[['Asking price',money(r[F.ask])+' (reported listing)']]:[])];
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
  $('briefDoc').innerHTML='<div class="aerial" id="bAerial" style="margin:0 0 16px;border-radius:10px;height:240px"></div><header class="bh"><img src="logo.png" alt="" width="44" height="44"><div><b>Site brief</b><small>Prepared '+esc(today)+' with Trenton Forward Atlas</small></div></header>'
   +'<h1>'+esc(r[F.addr]||'Address not on record')+'</h1><p class="bsum">'+esc(summary)+'</p>'
@@ -182,7 +182,7 @@ function openProfile(r){
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
   +fact('Building size',sizeVal,sizeNote+asof(r[F.sqft]?(r[F.src]===1?'sr1a':'tax'):r[F.lo]?'est':null),'wide')
   +fact('Assessed value',money(r[F.av]),(r[F.land]!=null?'Land '+money(r[F.land])+' · building '+money(r[F.impr]):'')+asof('tax'))
-  +fact('Estimated tax',tax?money(tax)+'/yr':Ask.exempt(r)?'Exempt':'—',(tax?'2025 Trenton rate 5.890 × assessment'+asof('rate'):Ask.exempt(r)?'Tax-exempt class'+asof('tax'):''))
+  +fact('Estimated tax',tax?money(tax)+'/yr':Ask.exempt(r)?'Exempt':'—',(tax?rateNote()+asof('rate'):Ask.exempt(r)?'Tax-exempt class'+asof('tax'):''))
   +fact('Ownership',owner,(Ask.has(r,BIT.city)?'Atlas City-ownership records':'Owner names are not shown')+asof(Ask.has(r,BIT.city)?'city':'tax'))
   +fact('Block and lot',esc(r[F.block]||'—')+' · '+esc(r[F.lot]||'—'),esc(r[F.id]))
   +fact('Location incentives',incentives.length?esc(incentives.join(', ')):'None found',(incentives.length?'Confirm eligibility with each program':'Checked: UEZ, historic districts, flood zones')+asof('maps'),'wide')
@@ -739,6 +739,14 @@ function histLines(r){
   .sort((a,b)=>(/^IDENTIFIED/.test(a.s)?1:0)-(/^IDENTIFIED/.test(b.s)?1:0))
   .map(x=>{const name=x.kind==='d'?x.n:(/_HD$/.test(x.s)&&x.hd?x.hd:x.n);const reg=[x.nr&&'National Register '+yr(x.nr),x.sr&&'NJ Register '+yr(x.sr),x.loc&&!/^LOCALLY/.test(x.s)&&'locally designated '+yr(x.loc),/^LOCALLY/.test(x.s)&&x.loc&&'since '+yr(x.loc)].filter(Boolean).join(', ');return '<li><b>'+esc(name||'Historic resource')+'</b><small>'+esc(HSTAT(x.s))+(reg?' · '+esc(reg):'')+'</small></li>'})
 }
+
+// ---------- tax rate: taxrate.json is written by the monthly refresh job from NJ Division of Taxation abstracts ----------
+let TR=null;
+const rateNote=()=>{const cur=TR&&TR.confirmed?{year:TR.year,rate:TR.rate}:(TR&&TR.current)||{year:2025,rate:5.890};return cur.year+' Trenton rate '+cur.rate.toFixed(3)+' × assessment'+(TR&&!TR.confirmed&&TR.year>cur.year?' · '+TR.year+' rate of '+TR.rate.toFixed(3)+' published, awaiting confirmation':'')};
+fetch('taxrate.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;TR=t;const cur=t.confirmed?t:(t.current||{year:2025,rate:5.890});Ask.setRate(cur.rate);
+ SOURCES.rate.name='Trenton general tax rate ('+cur.rate.toFixed(3)+' per $100)';SOURCES.rate.asOf=cur.year+'-01-01';SOURCES.rate.label=cur.year+' tax year';
+ SOURCES.rate.stale=(!t.confirmed&&t.year>cur.year)?'the '+t.year+' rate ('+t.rate.toFixed(3)+') is published and awaiting confirmation':'a newer rate may apply';
+ if(current&&$('profile').classList.contains('open'))openProfile(current)}).catch(()=>{});
 
 // ---------- start ----------
 renderLists();

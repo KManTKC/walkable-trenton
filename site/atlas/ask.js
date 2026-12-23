@@ -44,7 +44,8 @@ const Ask=(()=>{
  const exempt=r=>EXEMPT.test(typeOf(r));
  // vacant = recorded as vacant land, or no building on record (many City-owned lots are classed as public property)
  const isVacant=r=>/Vacant land|Development land/.test(typeOf(r))||r[F.bldg]==='No building on record';
- const tax=r=>(!exempt(r)&&r[F.av]>0)?Math.round(r[F.av]*5.890/100):null;
+ let RATE=5.890;const setRate=v=>{RATE=v};const rate=()=>RATE;
+ const tax=r=>(!exempt(r)&&r[F.av]>0)?Math.round(r[F.av]*RATE/100):null;
  const money=n=>n==null?'—':'$'+Math.round(n).toLocaleString('en-US');
  const dist=(a,b,c,d)=>Math.hypot((a-c)*111100,(b-d)*85000);
 
@@ -190,5 +191,5 @@ const Ask=(()=>{
  }
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
- return {setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ return {setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();

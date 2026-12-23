@@ -48,7 +48,9 @@ def main():
     cand = []
     for l in lines:
         nums = [float(n) for n in re.findall(r'(?<![\d.])\d{1,2}\.\d{3}(?![\d])', l)]
-        if len(nums) >= 3: cand.append((l, max(nums)))
+        m = re.search(r'Trenton City\s+(\d{1,2}\.\d{3})\s+\d{2}\.\d{2}%', l)   # abstract: general tax rate, then equalization ratio
+        if m: cand.insert(0, (l, float(m.group(1))))
+        elif len(nums) >= 3: cand.append((l, max(nums)))
     if not cand:
         near = [re.sub(r'\s+', ' ', l) for l in text.splitlines() if re.search(r'renton|TRENTON|E 11|11 ', l)][:8]
         print('Lines that mention Trenton:', json.dumps(near)); print('Text length:', len(text), 'OCR:', ocr)
