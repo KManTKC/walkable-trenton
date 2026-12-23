@@ -36,6 +36,13 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         pdf = os.path.join(d, 'r.pdf'); open(pdf, 'wb').write(data)
         text = subprocess.run(['pdftotext', '-layout', pdf, '-'], capture_output=True, text=True, check=True).stdout
+        ocr = False
+        if not re.search(r'trenton', text, re.I):   # scanned PDF with no text layer: read it with OCR
+            ocr = True
+            subprocess.run(['pdftoppm', '-r', '300', '-gray', pdf, os.path.join(d, 'pg')], check=True)
+            text = ''
+            for img in sorted(f for f in os.listdir(d) if f.startswith('pg')):
+                text += subprocess.run(['tesseract', os.path.join(d, img), '-', '--psm', '6'], capture_output=True, text=True).stdout + '\n'
     # the "breakdown of general tax rate" table lists component rates per district, then the total general rate
     lines = [re.sub(r'\s+', ' ', l).strip() for l in text.splitlines() if re.search(r'\bTrenton\b', l, re.I)]
     cand = []
@@ -46,7 +53,9 @@ def main():
     line, rate = cand[0]
     hist = old.get('history', [])
     if old.get('year') and old.get('year') != year: hist = [{k: old[k] for k in ('year', 'rate', 'source') if k in old}] + hist
-    out = {'year': year, 'rate': rate, 'source': url, 'publisher': 'NJ Division of Taxation, Abstract of Ratables (Mercer County)',
+    confirmed = (not ocr) and old.get('year') == year and old.get('rate') == rate and old.get('confirmed', False)
+    out = {'year': year, 'rate': rate, 'confirmed': bool(confirmed), 'readBy': 'OCR (scanned PDF): a person must confirm' if ocr else 'PDF text: a person must confirm',
+           'current': old.get('current') or {'year': 2025, 'rate': 5.890, 'source': 'Mercer County 2025 Breakdown of General Tax Rate'}, 'source': url, 'publisher': 'NJ Division of Taxation, Abstract of Ratables (Mercer County)',
            'checked': datetime.date.today().isoformat(), 'line': line, 'otherTrentonLines': [c[0] for c in cand[1:4]], 'history': hist[:10]}
     json.dump(out, open(OUT, 'w'), indent=1)
     print(json.dumps({k: out[k] for k in ('year', 'rate', 'source', 'line')}))
