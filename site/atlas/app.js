@@ -10,13 +10,14 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 // ---------- views ----------
 function show(v){
- view=v;for(const id of ['ask','map','walk','explore','project'])$(id).hidden=id!==v;closeMenu();
- document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&v==='walk'))));
+ view=v;for(const id of ['ask','map','walk','explore','projects','project'])$(id).hidden=id!==v;closeMenu();
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&v==='walk')||(b.dataset.view==='projects'&&v==='project'))));
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
- {const t=$('topTitle');if(t)t.textContent=v==='map'||v==='walk'?'Property Explorer':v==='explore'?'Explore':v==='project'?'Project':'Atlas'}
+ {const t=$('topTitle');if(t)t.textContent=v==='map'||v==='walk'?'Property Explorer':v==='explore'?'More':v==='projects'||v==='project'?'Projects':'Atlas'}
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
+ if(v==='projects')renderProjects();
  placeUI();
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
@@ -44,12 +45,13 @@ function run(text){
  lastQ=text;const {eff,a}=answerFor(text);if(!a)return;lastAnswer=a;
  recent=[text,...recent.filter(x=>x!==text)].slice(0,8);store.set('atlas.recent',recent);renderLists();
  const col=$('col'),qa=document.createElement('div');
- qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a">'+answerHTML(a,eff)+(a.kind!=='none'?fbHTML():'')+'</div>';
+ qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a">'+answerHTML(a,eff)+(a.kind!=='none'?fbHTML()+'<div class="ansave"><button type="button">Save to project</button></div>':'')+'</div>';
  col.append(qa);
  qa.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  qa.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow));
  qa.querySelectorAll('[data-teach]').forEach(b=>b.onclick=()=>suggest(null,{question:b.dataset.teach}));
  qa.querySelectorAll('.fb').forEach(el=>wireFb(el,text,eff,a));
+ qa.querySelectorAll('.ansave button').forEach(b=>b.onclick=()=>saveAnswer(text,eff,a,b));
  qa.querySelectorAll('[data-cmp3]').forEach(b=>b.onclick=()=>{cmp=b.dataset.cmp3.split('|');renderTray();openCompare()});
  qa.querySelectorAll('[data-brief]').forEach(b=>b.onclick=()=>siteBrief(Ask.byId(b.dataset.brief)));
  qa.querySelector('[data-map]')?.addEventListener('click',()=>{plot(a);show('map')});
@@ -173,7 +175,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('briefView').hidden)$('br
 function fact(label,value,note,cls=''){return '<div class="fact '+cls+'"><span>'+label+'</span><b>'+value+'</b>'+(note?'<small>'+note+'</small>':'')+'</div>'}
 function openProfile(r){
  if(!r)return;current=r;
- const s=Ask.size(r),tax=Ask.tax(r),type=Ask.typeOf(r),isSaved=saved.includes(r[F.id]);
+ const s=Ask.size(r),tax=Ask.tax(r),type=Ask.typeOf(r),inProj=projects.find(p=>p.props.includes(r[F.id]));
  const owner=Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(type)?'Public owner':'Private owner';
  const sizeVal=r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft<span class="badge b-ver">DOCUMENTED</span>':(r[F.lo]&&r[F.hi])?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft<span class="badge b-est">ESTIMATE</span>':'Not on record<span class="badge b-unk">UNKNOWN</span>';
  const sizeNote=r[F.sqft]?esc(Ask_srcName(r[F.src]))+(Ask.sizeNote(r[F.id])?.state==='living'?' (living space reported with the '+fmtD(Ask.sizeNote(r[F.id]).date)+' sale)':Ask.sizeNote(r[F.id])?.state==='added'?' (building description; added Dec 22, 2026)':Ask.sizeNote(r[F.id])?.state==='updated'?' (updated from '+Ask.sizeNote(r[F.id]).from.toLocaleString('en-US')+' sq ft to the current tax list)':''):(r[F.lo]?'Atlas estimate from building code and lot; verify before relying on it.':'No documented building size yet.');
@@ -182,7 +184,7 @@ function openProfile(r){
  $('pcrumb').textContent=type;
  $('pbody').innerHTML='<div class="aerial" id="pAerial"></div><div class="eyebrow">'+esc(type)+(Ask.has(r,BIT.listed)?' · FOR SALE':'')+'</div><h2>'+esc(r[F.addr]||'Address not on record')+'</h2>'
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(yearText(r)?' · '+yearText(r):'')+'</p>'
-  +trustChips(r)+'<div class="actions"><button class="primary" id="pBrief">Site brief</button><button id="pCmp" aria-pressed="'+cmp.includes(r[F.id])+'">'+(cmp.includes(r[F.id])?'In compare':'Compare')+'</button><button id="pWalk">Walk here in 3D</button><button id="pSave" aria-pressed="'+isSaved+'">'+(isSaved?'Saved':'Save')+'</button><button id="pProj">Add to project</button><button id="pCap">Capture</button><button id="pShare">Share</button><a href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a></div>'
+  +trustChips(r)+'<div class="actions"><button class="primary" id="pBrief">Site brief</button><button id="pCmp" aria-pressed="'+cmp.includes(r[F.id])+'">'+(cmp.includes(r[F.id])?'In compare':'Compare')+'</button><button id="pWalk">See in 3D</button><button id="pProj" aria-pressed="'+!!inProj+'">'+(inProj?'Saved · '+esc(inProj.name):'Save to project')+'</button><button id="pCap">Capture</button><button id="pShare">Share</button><a href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a></div>'
   +'<div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
   +fact('Building size',sizeVal,sizeNote+asof(r[F.sqft]?(r[F.src]===1?'sr1a':'tax'):r[F.lo]?'est':null),'wide')
@@ -203,7 +205,6 @@ function openProfile(r){
   +'<div class="member"><b>Members see more.</b> Request an introduction, see verified contacts and documents, and share projects with your team. These connect when this moves into Atlas.</div>';
  $('pbody').querySelectorAll('button.lnk[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);
- $('pSave').onclick=()=>{const id=r[F.id];saved=saved.includes(id)?saved.filter(x=>x!==id):[id,...saved].slice(0,50);store.set('atlas.saved',saved);renderLists();openProfile(r);toast(saved.includes(id)?'Saved':'Removed from saved')};
  $('pShare').onclick=()=>share(r);$('pProj').onclick=()=>addToProject(r);$('pCap').onclick=()=>openCapture(r);
  $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');
  selectOnMap(r);
@@ -244,13 +245,10 @@ const row=(attr,val,label,extra='')=>'<li class="item"><button class="itm" '+att
 function renderLists(){
  const term=($('sideSearch').value||'').toLowerCase(),okT=t=>!term||String(t).toLowerCase().includes(term);
  const pl=projects.filter(p=>okT(p.name));
- $('projectList').innerHTML=pl.length?pl.map(p=>row('data-pid',p.id,esc(p.name),' <span class="cnt">· '+p.props.length+'</span>')).join(''):'<li class="empty">'+(term?'No matching projects.':'Group properties, notes and captures.')+'</li>';
- const sl=saved.map(id=>Ask.byId(id)).filter(r=>r&&okT(r[F.addr]));
- $('savedList').innerHTML=sl.length?sl.map(r=>row('data-sid',r[F.id],esc(r[F.addr]))).join(''):'<li class="empty">'+(term?'No matching saved properties.':'Properties you save appear here.')+'</li>';
+ $('projectList').innerHTML=pl.length?pl.map(p=>row('data-pid',p.id,esc(p.name),' <span class="cnt">· '+p.props.length+'</span>')).join(''):'<li class="empty">'+(term?'No matching projects.':'Save properties, captures and answers to a project.')+'</li>';
  const rl=recent.filter(okT);
  $('recentList').innerHTML=rl.length?rl.map(t=>row('data-rq',t,esc(t))).join('')+(term?'':'<li><button class="clearall" id="clearRecent">Clear all recent</button></li>'):'<li class="empty">'+(term?'No matching questions.':'Your questions appear here.')+'</li>';
  $('projectList').querySelectorAll('.itm[data-pid]').forEach(b=>b.onclick=()=>openProject(b.dataset.pid));
- $('savedList').querySelectorAll('.itm[data-sid]').forEach(b=>b.onclick=()=>{openProfile(Ask.byId(b.dataset.sid));document.body.classList.remove('side-open')});
  $('recentList').querySelectorAll('.itm[data-rq]').forEach(b=>b.onclick=()=>run(b.dataset.rq));
  $('clearRecent')?.addEventListener('click',()=>{recent=[];store.set('atlas.recent',recent);renderLists();toast('Recent questions cleared')});
  document.querySelectorAll('#side .more3').forEach(b=>b.onclick=e=>{e.stopPropagation();itemMenu(b,b.dataset.more,b.dataset.val)});
@@ -438,7 +436,7 @@ addEventListener('message',e=>{
 
 // ---------- scopes (what Atlas covers) ----------
 const SCOPES=[
- {id:'navigator',name:'Navigator',icon:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 6.5-2 5-5 2 2-5z',desc:'Turns a goal into a guided pathway: properties, capital, people and next steps.',ready:true},
+ {id:'navigator',name:'Ask Atlas',icon:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 6.5-2 5-5 2 2-5z',desc:'Turns a goal into a guided pathway: properties, capital, people and next steps.',ready:true},
  {id:'properties',name:'Property Explorer',icon:'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6',desc:'Every parcel in Trenton on the map or in 3D, with layers, the catalytic-sites tour and corridor scorecards for any street.',ready:true},
  {id:'capital',name:'Capital and incentives',icon:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',desc:'Grants, loans, tax credits and zone benefits that may fit a project.',ready:true},
  {id:'network',name:'Network',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',desc:'Organizations, businesses and professionals who can move a project forward.',ready:false,items:['Organizations and professionals by capability, with evidenced experience','Banks, CDFIs and investors active in Trenton','Introductions through Trenton Forward (members)']},
@@ -527,7 +525,7 @@ function renderExplore(){
  const card=x=>{
   if(x.id==='properties')return '<button class="cat" data-go="map"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st">'+Ask.rows().length.toLocaleString('en-US')+' properties · map, 3D and tour</span></button>';
   return '<button class="cat" data-scope="'+x.id+'"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st'+(x.ready?'':' soon')+'">'+(x.ready?counts[x.id]||'Ready':'Connects with the Atlas app')+'</span></button>'};
- $('cats').innerHTML=SCOPES.map(card).join('');
+ $('cats').innerHTML=SCOPES.filter(x=>x.id!=='navigator'&&x.id!=='properties').map(card).join('');
  $('cats').querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;setScope();show('ask');q.focus();if(!scopeObj().ready)run('What will '+scopeObj().name+' cover?');else if(scope==='navigator'){$('newq').click()}});
  $('cats').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 }
@@ -573,28 +571,69 @@ $('mic').onclick=()=>{
 // ---------- projects and captures (kept on this device in the prototype) ----------
 const saveProjects=()=>{store.set('atlas.projects',projects);renderLists()};
 const proj=id=>projects.find(p=>p.id===id);
-function newProject(name,stay){const p={id:'p'+Date.now().toString(36),name:name||'Untitled project',props:[],notes:'',caps:[],created:new Date().toLocaleDateString('en-US')};projects=[p,...projects];saveProjects();if(!stay)openProject(p.id);return p}
-$('newProject').onclick=()=>newProject();
-let openPid=null;
-function openProject(id){
- const p=proj(id);if(!p)return;openPid=id;show('project');
- $('pname').value=p.name;$('pnotes').value=p.notes||'';
- $('pmeta').textContent='Created '+p.created+' · '+p.props.length+' properties · '+p.caps.length+' captures · kept on this device in the prototype';
- const rows=p.props.map(Ask.byId).filter(Boolean);
- $('pprops').innerHTML=rows.length?rows.map(card).join(''):'<p class="quality">No properties yet. Open any property and choose “Add to project”.</p>';
- $('pprops').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
- $('pcaps').innerHTML=p.caps.length?p.caps.map(c=>'<div class="cap">'+esc(c.text)+'<small>'+esc(c.when)+(c.prop?' · '+esc(c.prop):'')+(c.file?' · 📎 '+esc(c.file):'')+'</small></div>').join(''):'<p class="quality">Use + in the question box, or Capture on a property, to add observations.</p>'
+function newProject(name,stay){const p={id:'p'+Date.now().toString(36),name:name||'Untitled project',props:[],notes:'',caps:[],answers:[],created:new Date().toLocaleDateString('en-US')};projects=[p,...projects];saveProjects();if(!stay)openProject(p.id);return p}
+// Saved properties now live in a project
+if(saved.length){let p=projects.find(x=>x.name==='Saved properties');if(!p){p={id:'p'+Date.now().toString(36),name:'Saved properties',props:[],notes:'',caps:[],answers:[],created:new Date().toLocaleDateString('en-US')};projects.push(p)}
+ saved.forEach(id=>{if(!p.props.includes(id))p.props.push(id)});saved=[];store.set('atlas.saved',[]);store.set('atlas.projects',projects)}
+projects.forEach(p=>{p.caps=p.caps||[];p.answers=p.answers||[];p.props=p.props||[]});
+$('newProject').onclick=()=>newProject();$('projNewBtn').onclick=()=>newProject();
+function renderProjects(){
+ $('projGrid').innerHTML='<button class="projc" id="projNewCard"><b>+ New project</b><small>Start a workspace for a deal, a corridor or a client.</small></button>'+projects.map(p=>'<button class="projc" data-pid="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><small>'+p.props.length+' properties · '+p.caps.length+' captures · '+(p.answers||[]).length+' saved answers</small><small>Created '+esc(p.created)+'</small></button>').join('');
+ $('projNewCard').onclick=()=>newProject();
+ $('projGrid').querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>openProject(b.dataset.pid));
 }
+let openPid=null,capFileData=null;
+function openProject(id){
+ const p=proj(id);if(!p)return;if(openPid!==id){$('pwAddForm').hidden=true;$('pwCapForm').hidden=true}openPid=id;show('project');
+ $('pname').value=p.name;$('pnotes').value=p.notes||'';
+ $('pmeta').textContent='Created '+p.created+' · '+p.props.length+' properties · '+p.caps.length+' captures · '+p.answers.length+' saved answers · kept on this device in the prototype';
+ const rows=p.props.map(Ask.byId).filter(Boolean);
+ $('pprops').innerHTML=rows.length?rows.map(r=>'<div class="pcard" style="position:relative">'+card(r)+'<button class="rmprop" data-rm="'+esc(r[F.id])+'" aria-label="Remove from project">×</button></div>').join(''):'<p class="quality">No properties yet. Use “Add property”, or “Save to project” on any property.</p>';
+ $('pprops').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
+ $('pprops').querySelectorAll('[data-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const pid=b.dataset.rm;p.props=p.props.filter(x=>x!==pid);saveProjects();openProject(id);undoToast('Removed from '+p.name,()=>{p.props.push(pid);saveProjects();openProject(id)})});
+ $('pcaps').innerHTML=p.caps.length?p.caps.map((c,i)=>'<div class="cap"><button class="rm" data-ci="'+i+'">Delete</button>'+esc(c.text)+(c.img?'<img src="'+c.img+'" alt="Capture photo">':'')+'<small>'+esc(c.when)+(c.prop?' · '+esc(c.prop):'')+(c.file&&!c.img?' · 📎 '+esc(c.file):'')+'</small></div>').join(''):'<p class="quality">No captures yet. Tap “+ Capture” to note what you saw, with a photo if you like.</p>';
+ $('pcaps').querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ci,c=p.caps[i];p.caps.splice(i,1);saveProjects();openProject(id);undoToast('Capture deleted',()=>{p.caps.splice(i,0,c);saveProjects();openProject(id)})});
+ $('pans').innerHTML=p.answers.length?p.answers.map((x,i)=>'<div class="ans"><button class="rm" data-ai="'+i+'">Remove</button><b>'+esc(x.q)+'</b>'+esc(x.lead)+'<small>Saved '+esc(x.when)+'</small><button class="lnk2" data-again="'+i+'">Ask again</button>'+(x.ids&&x.ids.length?'<button class="lnk2" data-addall="'+i+'">Add its '+x.ids.length+' properties</button>':'')+'</div>').join(''):'<p class="quality">Answers you save from Ask appear here.</p>';
+ $('pans').querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{p.answers.splice(+b.dataset.ai,1);saveProjects();openProject(id)});
+ $('pans').querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{show('ask');run(p.answers[+b.dataset.again].q)});
+ $('pans').querySelectorAll('[data-addall]').forEach(b=>b.onclick=()=>{const x=p.answers[+b.dataset.addall];let n=0;x.ids.forEach(i=>{if(!p.props.includes(i)){p.props.push(i);n++}});saveProjects();openProject(id);toast(n+' properties added')});
+ $('pwCmp').hidden=rows.length<2;$('pwMap').hidden=!rows.length;$('pwAsk').hidden=!rows.length;
+ $('pwCapProp').innerHTML='<option value="">Not about one property</option>'+rows.map(r=>'<option value="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</option>').join('');
+}
+$('pwCap').onclick=()=>{$('pwCapForm').hidden=false;$('pwAddForm').hidden=true;$('pwCapText').value='';$('pwCapFile').value='';$('pwCapFileName').textContent='';capFileData=null;$('pwCapText').focus()};
+$('pwCapCancel').onclick=()=>{$('pwCapForm').hidden=true};
+$('pwCapFile').onchange=()=>{const f=$('pwCapFile').files[0];capFileData=null;$('pwCapFileName').textContent=f?f.name:'';
+ if(f&&/^image\//.test(f.type)){const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);capFileData=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(u)};img.src=u}};
+$('pwCapForm').onsubmit=e=>{e.preventDefault();const p=proj(openPid);if(!p)return;const text=$('pwCapText').value.trim();if(!text&&!capFileData){toast('Write a note or add a photo.');return}
+ const r=Ask.byId($('pwCapProp').value);
+ p.caps.unshift({text,when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}),prop:r?r[F.addr]:'',file:$('pwCapFile').files[0]?.name||'',img:capFileData||''});
+ try{saveProjects()}catch(err){p.caps[0].img='';saveProjects();toast('Saved without the photo: this device is out of room for images.')}
+ $('pwCapForm').hidden=true;openProject(openPid);toast('Capture saved')};
+$('pwAdd').onclick=()=>{$('pwAddForm').hidden=false;$('pwCapForm').hidden=true;$('pwAddQ').value='';$('pwAddMsg').textContent='';$('pwAddQ').focus()};
+$('pwAddForm').onsubmit=e=>{e.preventDefault();const p=proj(openPid),t=$('pwAddQ').value.trim();if(!p||!t)return;
+ const a=Ask.ask(/^\d/.test(t)?"What's at "+t:t);const r=a&&(a.row||(a.rows&&a.rows.length<=3?a.rows.find(x=>!/^TFP-/.test(x[F.id]))||a.rows[0]:null));
+ if(!r){$('pwAddMsg').textContent='No single property matched “'+t+'”. Try the street number and name, e.g. 155 N Broad St.';return}
+ if(!p.props.includes(r[F.id]))p.props.push(r[F.id]);saveProjects();$('pwAddForm').hidden=true;openProject(openPid);toast(r[F.addr]+' added')};
+$('pwMap').onclick=()=>{const p=proj(openPid);if(!p)return;const rows=p.props.map(Ask.byId).filter(Boolean);plot({rows,total:rows.length,title:'properties in '+p.name});show('map')};
+$('pwCmp').onclick=()=>{const p=proj(openPid);if(!p)return;cmp=p.props.slice(0,4);renderTray();openCompare()};
+$('pwAsk').onclick=()=>{const p=proj(openPid);if(!p)return;show('ask');q.value='';q.placeholder='Ask about '+p.name+'…';q.focus()};
 $('pname').onchange=()=>{const p=proj(openPid);if(p){p.name=$('pname').value.trim()||'Untitled project';saveProjects()}};
 $('pnotes').oninput=()=>{const p=proj(openPid);if(p){p.notes=$('pnotes').value;store.set('atlas.projects',projects)}};
-$('pdelete').onclick=()=>{const p=proj(openPid);if(!p)return;const backup=JSON.parse(JSON.stringify(p)),at=projects.indexOf(p);projects=projects.filter(x=>x.id!==openPid);saveProjects();show('ask');undoToast('Project deleted',()=>{projects.splice(at,0,backup);saveProjects()})};
+$('pdelete').onclick=()=>{const p=proj(openPid);if(!p)return;const backup=JSON.parse(JSON.stringify(p)),at=projects.indexOf(p);projects=projects.filter(x=>x.id!==openPid);saveProjects();show('projects');undoToast('Project deleted',()=>{projects.splice(at,0,backup);saveProjects()})};
 function fillProjects(sel,withNew){sel.innerHTML=(withNew?'<option value="">+ New project</option>':'<option value="">No project</option>')+projects.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')}
-function addToProject(r){
- fillProjects($('projSel'),true);if(projects.length)$('projSel').value=projects[0].id;
- $('projTitle').textContent='Add '+r[F.addr]+' to a project';$('projNew').value='';$('projNewWrap').hidden=!!$('projSel').value;
+// One picker for everything that can be saved: properties, answers, captures
+let lastPid=store.get('atlas.lastProject','');
+function pickProject(title,done){
+ fillProjects($('projSel'),true);$('projSel').value=proj(lastPid)?lastPid:(projects[0]?.id||'');
+ $('projTitle').textContent=title;$('projNew').value='';$('projNewWrap').hidden=!!$('projSel').value;
  $('projSel').onchange=()=>$('projNewWrap').hidden=!!$('projSel').value;
- $('projDlg').onclose=()=>{if($('projDlg').returnValue!=='ok')return;let p=proj($('projSel').value);if(!p)p=newProject($('projNew').value.trim()||'Untitled project',true);if(!p.props.includes(r[F.id]))p.props.push(r[F.id]);saveProjects();toast('Added to '+p.name);openProfile(r)};
+ $('projDlg').onclose=()=>{if($('projDlg').returnValue!=='ok')return;let p=proj($('projSel').value);if(!p)p=newProject($('projNew').value.trim()||'Untitled project',true);lastPid=p.id;store.set('atlas.lastProject',p.id);done(p);saveProjects()};
  $('projDlg').returnValue='';$('projDlg').showModal()
+}
+function addToProject(r){pickProject('Save '+r[F.addr]+' to a project',p=>{if(!p.props.includes(r[F.id]))p.props.push(r[F.id]);toast('Saved to '+p.name);if(current===r)openProfile(r)})}
+function saveAnswer(text,eff,a,btn){
+ const lead=(a.lead||a.title||'').replace(/<[^>]+>/g,'').slice(0,280),ids=(a.rows||(a.row?[a.row]:[])).slice(0,50).map(r=>r[F.id]);
+ pickProject('Save this answer to a project',p=>{p.answers.unshift({q:eff||text,lead,ids,when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})});toast('Answer saved to '+p.name);if(btn){btn.textContent='Saved to '+p.name;btn.disabled=true}})
 }
 function openCapture(r){
  fillProjects($('capProject'),false);const home=r?projects.find(p=>p.props.includes(r[F.id])):null;if(home)$('capProject').value=home.id;else if(openPid)$('capProject').value=openPid;
