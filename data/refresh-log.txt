@@ -1,6 +1,6 @@
-Refresh run 2026-12-23T01:48Z  (run 51221483657)
+Refresh run 2026-12-23T01:55Z  (run 51222282810)
 --- historic: success
-{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
+{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
@@ -14,4 +14,4 @@ unmatched: Segal LaBate | 39-43 East State STreet | 08611 | For sale
 unmatched: Segal LaBate | 1545 Lamberton Road |  | For lease
 unmatched: Segal LaBate | 1545 Lamberton Road |  | For sale
 --- tax-list fields: success
-{"records": 27312, "matched": 25943, "withSqft": 1302, "withSale": 24954}
+{"records": 27312, "matched": 25943, "withSqft": 1297, "withSale": 24954}
