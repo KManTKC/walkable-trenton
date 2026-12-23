@@ -105,12 +105,13 @@ def main():
     def acs():
         V = {'B01003_001E': 'pop', 'B19013_001E': 'income', 'B01002_001E': 'age', 'B25003_001E': 'occ', 'B25003_002E': 'own', 'B25002_001E': 'units', 'B25002_003E': 'vacant',
              'B25064_001E': 'rent', 'B25077_001E': 'value', 'B17001_001E': 'povU', 'B17001_002E': 'pov', 'B23025_003E': 'lf', 'B23025_005E': 'unemp'}
+        errs = []
         for yr in (datetime.date.today().year - 2, datetime.date.today().year - 3, datetime.date.today().year - 4):
             try:
                 base = 'https://api.census.gov/data/%d/acs/acs5?get=NAME,%s' % (yr, ','.join(V))
                 T = get(base + '&for=tract:*&in=state:34%20county:021', tries=2); C = get(base + '&for=place:74000&in=state:34', tries=2)
-            except Exception:
-                continue
+            except Exception as e:
+                errs.append('%d: %s' % (yr, str(e)[:80])); continue
             def conv(row, head):
                 d = dict(zip(head, row)); o = {'name': d['NAME']}
                 for k, v in V.items():
@@ -122,7 +123,7 @@ def main():
             out['tracts'] = {r[-3] + r[-2] + r[-1]: conv(r, T[0]) for r in T[1:]}
             out['city'] = conv(C[1], C[0]); out['acsYear'] = '%d-%d ACS 5-year' % (yr - 4, yr)
             return len(out['tracts'])
-        raise RuntimeError('ACS not available')
+        raise RuntimeError('ACS not available: ' + '; '.join(errs))
     step('demographics (ACS)', acs)
 
     def kcs():

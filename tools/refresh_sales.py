@@ -67,6 +67,7 @@ def main():
     this = datetime.date.today().year
     names = ['Sales%d.zip' % y for y in range(2020, this + 1)] + ['YTDSR1A%d.zip' % y for y in (this, this + 1)]
     byId, sizes, report, seen, ptypes = {}, {}, [], set(), {}
+    prof, prof_n = {}, [0]
     for name in names:
         try:
             data = urllib.request.urlopen(urllib.request.Request(BASE + name, headers=UA), timeout=300).read()
@@ -80,6 +81,9 @@ def main():
                 n_all += 1
                 if cut(line, 'county') != '11' or cut(line, 'district') != '11': continue   # Mercer County, Trenton City
                 n_tr += 1
+                for w in range(55, 338, 5):   # layout check: share of letters per 5-column window (counts only; no text is kept or printed)
+                    prof[w] = prof.get(w, 0) + sum(ch.isalpha() for ch in line[w:w + 5])
+                prof_n[0] += 1
                 block = norm_part(cut(line, 'block')); lot = norm_part(cut(line, 'lot'))
                 bs, ls = cut(line, 'bsuf').strip(), cut(line, 'lsuf').strip()
                 def variants(base, suf):
@@ -108,6 +112,7 @@ def main():
                       'withLivingSpace': len(sizes)}}
     json.dump(out, open(OUT, 'w'), separators=(',', ':'))
     print(json.dumps(report)); print(json.dumps(out['counts']))
+    print('letters per column window (layout check):', json.dumps({'%d-%d' % (w + 1, w + 5): round(v / max(prof_n[0], 1), 2) for w, v in sorted(prof.items())}))
     print('party types (seller,buyer):', json.dumps({'%s>%s' % k: v for k, v in sorted(ptypes.items(), key=lambda x: -x[1])[:12]}))
 
 if __name__ == '__main__':
