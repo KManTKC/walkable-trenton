@@ -893,7 +893,7 @@ function scopedAsk(text){
 }
 function corridor(text){
  const st=text.toLowerCase().replace(/^\s*(please\s+)?(can you\s+|could you\s+)?(give|show|tell|send|get)\s+(me|us)\s+/,' ').replace(/\b(corridor|scorecard|report|summary|overview|feedback|info|information|details|data|stats|street|st|avenue|ave|blvd|road|rd|the|on|along|for|how|is|are|doing|what|whats|about|of|a|an|me|please|look|at|things)\b/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
- if(!st)return {kind:'none',lead:'Name a street to see its corridor scorecard, for example "Broad Street" or "Hamilton Ave".'};
+ if(!st)return {kind:'reply',lead:'Which street? Pick a corridor, or type any Trenton street, for example “Perry Street corridor”.',chips:['Broad Street corridor','State Street corridor','Hamilton Avenue corridor','Clinton Avenue corridor','Warren Street corridor','Princeton Avenue corridor','Chambers Street corridor','Perry Street corridor']};
  const a=Ask.ask('properties on '+st);if(!a||a.kind!=='props'||!a.total)return {kind:'none',lead:'I could not find a corridor named '+esc(st)+' in Atlas records.'};
  const rows=a.rows,n=rows.length,c=k=>rows.filter(k).length,pct=x=>Math.round(100*x/n)+'%';
  const vac=c(Ask.isVacant),city=c(r=>Ask.has(r,BIT.city)),uez=c(r=>Ask.has(r,BIT.uez)),com=c(r=>/Commercial|Office|Retail|Mixed|Industrial/.test(Ask.typeOf(r))),listed=c(r=>Ask.has(r,BIT.listed)),doc=c(r=>r[F.sqft]);
@@ -971,7 +971,7 @@ function renderExplore(){
   ...SCOPES.filter(x=>!['navigator','properties','capital'].includes(x.id))].sort((x,y)=>x.name.localeCompare(y.name));
  $('cats').innerHTML=items.map(x=>(x.go||x.act)?'<button class="cat" '+(x.go?'data-go="'+x.go+'"':'data-act="'+x.act+'"')+'><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st">'+esc(x.st||(x.id==='properties'?Ask.rows().length.toLocaleString('en-US')+' properties · map, 3D and tour':''))+'</span></button>':card(x)).join('');
  $('cats').querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;setScope();show('ask');q.focus();if(!scopeObj().ready)run('What will '+scopeObj().name+' cover?');else if(scope==='navigator'){$('newq').click()}});
- $('cats').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{if(b.dataset.act==='tour')startTour();else{scope='navigator';setScope();run('Broad Street corridor')}});
+ $('cats').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{if(b.dataset.act==='tour')startTour();else{scope='navigator';setScope();$('newq').click();run('Corridor scorecard')}});
  $('cats').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='ask'){scope='navigator';setScope();$('newq').click();return}show(b.dataset.go)});
 }
 document.querySelectorAll('[data-view="explore"]').forEach(b=>b.addEventListener('click',renderExplore));
