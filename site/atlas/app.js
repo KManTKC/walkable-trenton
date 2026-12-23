@@ -10,15 +10,16 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 // ---------- views ----------
 function show(v){
- view=v;for(const id of ['ask','map','walk','model','explore','projects','project','org'])$(id).hidden=id!==v;closeMenu();
+ view=v;for(const id of ['ask','map','walk','model','explore','projects','project','org','capital'])$(id).hidden=id!==v;closeMenu();
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&(v==='walk'||v==='model'))||(b.dataset.view==='projects'&&v==='project'))));
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
- {const t=$('topTitle');if(t)t.textContent=v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Property Explorer':v==='explore'?'More':v==='projects'||v==='project'?'Projects':'Atlas'}
+ {const t=$('topTitle');if(t)t.textContent=v==='capital'?'Capital':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Property Explorer':v==='explore'?'More':v==='projects'||v==='project'?'Projects':'Atlas'}
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
  if(v==='model')initModel();
  if(v==='projects')renderProjects();
+ if(v==='capital')openCapital();
  if(v==='org')renderOrg();$('myOrg').setAttribute('aria-current',String(v==='org'));
  if(v==='explore'&&ready)renderExplore();
  placeUI();
@@ -200,13 +201,14 @@ function openProfile(r){
   +'</div></div>'
   +marketHTML(r)
   +(Ask.histInfo(r[F.id]).length?'<div class="psec"><h3>Historic designation</h3><ul class="hl">'+histLines(r).join('')+'</ul>'+asof('hpo')+'</div>':'')
-  +planningHTML(r)+neighborhoodHTML(r)+envHTML(r)+salesHTML(r)+compsHTML(r)+permitsHTML(r)
+  +planningHTML(r)+capHTML(r)+neighborhoodHTML(r)+envHTML(r)+salesHTML(r)+compsHTML(r)+permitsHTML(r)
   +disagreeHTML(r)
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +'<div class="psec"><h3>Sources and dates</h3><ul class="srcs">'+srcKeys(r).map(srcItem).join('')+'</ul></div>'
   +mySuggestions(r)+'<div class="teach"><b>See something wrong or missing?</b> Suggest a fact or correction, with a source if you have one. Trenton Forward reviews it before it changes the record.<button id="pSuggest">Suggest a fact</button></div>'
   +'<div class="member"><b>Members see more.</b> Request an introduction, see verified contacts and documents, and share projects with your team. These connect when this moves into Atlas.</div>';
  $('pbody').querySelectorAll('button.lnk[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
+ $('pbody').querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen));if($('capAllBtn'))$('capAllBtn').onclick=()=>{closeProfile();show('capital')};
  sectionize($('pbody'));
  $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);
  $('pShare').onclick=()=>share(r);$('pProj').onclick=()=>addToProject(r);$('pCap').onclick=()=>openCapture(r);
@@ -215,7 +217,7 @@ function openProfile(r){
  try{history.replaceState(null,'','#p/'+encodeURIComponent(r[F.id]))}catch(e){}
 }
 // Profile sections: a jump bar and open/close sections, so a thorough card stays easy to move through.
-const SHORT=[[/^Key facts/,'Key facts'],[/^On the market/,'Market'],[/^Historic/,'Historic'],[/^Zoning/,'Zoning'],[/^Neighbo/,'Neighborhood'],[/^Environ/,'Environment'],[/^Sales/,'Sales'],[/^Compar|^Nearby|^Recent sales nearby/,'Nearby sales'],[/^Permits/,'Permits'],[/differ|disagree/i,'Records differ'],[/^What to check/,'Next steps'],[/^Sources/,'Sources'],[/^Your suggestions/,'Your suggestions']];
+const SHORT=[[/^Key facts/,'Key facts'],[/^On the market/,'Market'],[/^Historic/,'Historic'],[/^Zoning/,'Zoning'],[/^Capital/,'Capital'],[/^Neighbo/,'Neighborhood'],[/^Environ/,'Environment'],[/^Sales/,'Sales'],[/^Compar|^Nearby|^Recent sales nearby/,'Nearby sales'],[/^Permits/,'Permits'],[/differ|disagree/i,'Records differ'],[/^What to check/,'Next steps'],[/^Sources/,'Sources'],[/^Your suggestions/,'Your suggestions']];
 const OPEN_DEFAULT=/^(Key facts|Market|Zoning|Records differ)$/;
 let secState=store.get('atlas.sections',{});
 function sectionize(body){
@@ -480,6 +482,104 @@ addEventListener('message',e=>{
  if(d.type==='atlas:toast')toast(d.text);
 });
 
+// ---------- Capital and incentives: the full catalog (Atlas records + official additions + live federal listings + partner programs) ----------
+let CAP=null,CAPN=0,capF={kind:new Set(),uses:new Set(),who:new Set(),level:new Set(),certs:new Set(),open:false,trenton:false},capShown=40,capCur=null;
+const CAPK={grant:'Grant',loan:'Loan',loan_guarantee:'Loan guarantee',tax_credit:'Tax credit',tax_benefit:'Tax benefit',equity:'Equity',technical_assistance:'Technical help',unknown:'Other'};
+const CAPU={real_estate:'Buy or lease property',construction:'Build or renovate',housing:'Housing',environmental:'Environmental cleanup',energy:'Energy and EV',workforce:'Hiring and training',operations:'Working capital',equipment:'Equipment',startup:'Startup and R&D',historic:'Historic',food:'Food',arts:'Arts and culture',planning:'Planning and advice',community:'Community',equity:'Investment',hiring:'Hiring'};
+const CAPW={small_business:'Small business',business:'Any business',nonprofit:'Nonprofit',developer:'Developer',property_owner:'Property owner',local_government:'Local government',startup:'Startup',investor:'Investor'};
+const CAPL={city:'City of Trenton',county:'Mercer County',state:'State of New Jersey',federal:'Federal',lender:'Lenders and banks',foundation:'Foundations',partner:'Partners'};
+const CAPS={open:'Open',rolling:'Rolling',upcoming:'Upcoming',closed:'Closed',unknown:'Check status'};
+const CAPC={'minority-owned':'Minority-owned','woman-owned':'Women-owned','veteran-owned':'Veteran-owned','disabled-veteran-owned':'Disabled veteran-owned','small-business-enterprise':'Small business enterprise'};
+let partnerProgs=store.get('atlas.partnerPrograms',[]);
+async function loadCapital(){if(CAP)return CAP;try{const d=await fetch('capital.json?'+new Date().toISOString().slice(0,10)).then(r=>r.json());CAP=d}catch(e){CAP={programs:[],counts:{}}}CAPN=(CAP.programs||[]).length;return CAP}
+loadCapital();
+const capAll=()=>[...partnerProgs.map(p=>({...p,partner:true})),...(CAP?CAP.programs:[])];
+const capRank=p=>(p.geo==='trenton'?0:p.geo==='county'?1:2)*10+({open:0,rolling:1,upcoming:2,unknown:3,closed:5}[p.availability]??4);
+function capMatch(p,q){
+ const f=capF;if(f.kind.size&&!f.kind.has(p.kind))return false;if(f.level.size&&!f.level.has(p.partner?'partner':p.level))return false;
+ if(f.uses.size&&!(p.uses||[]).some(u=>f.uses.has(u)))return false;if(f.who.size&&!(p.who||[]).some(u=>f.who.has(u)||(u==='any')))return false;
+ if(f.certs.size&&!(p.certs||[]).some(u=>f.certs.has(u)))return false;if(f.open&&!['open','rolling'].includes(p.availability))return false;if(f.trenton&&!['trenton','county'].includes(p.geo))return false;
+ if(q){const t=(p.name+' '+p.provider+' '+(p.summary||'')+' '+(p.applicants||'')+' '+(p.activities||'')+' '+(p.uses||[]).map(u=>CAPU[u]||u).join(' ')).toLowerCase();if(!q.split(/\s+/).every(w=>t.includes(w)))return false}
+ return true}
+async function openCapital(){
+ await loadCapital();const c=CAP.counts||{};
+ $('capMeta').innerHTML='<b>'+capAll().length.toLocaleString('en-US')+'</b> programs: Atlas’s reviewed catalog, Trenton Forward additions, the State’s funding library'+(c.federal_live?', <b>'+c.federal_live.toLocaleString('en-US')+'</b> live federal opportunities':'')+(partnerProgs.length?' and your partner submissions':'')+'. Updated '+esc(fmtD(CAP.asOf||''))+'; federal listings refresh weekly.';
+ renderCapFilters();renderCap()}
+function renderCapFilters(){
+ const P=capAll(),cnt=(k,v)=>P.filter(p=>k==='uses'||k==='who'||k==='certs'?(p[k]||[]).includes(v):k==='level'?(p.partner?'partner':p.level)===v:p[k]===v).length;
+ const grp=(title,key,map)=>'<h5>'+title+'</h5><div class="chips">'+Object.entries(map).filter(([v])=>cnt(key,v)).map(([v,l])=>'<button type="button" data-cf="'+key+'" data-v="'+v+'" aria-pressed="'+capF[key].has(v)+'">'+esc(l)+' <span class="orgdir">'+cnt(key,v)+'</span></button>').join('')+'</div>';
+ $('capFilters').innerHTML='<h5>Quick</h5><div class="chips"><button type="button" data-cq="open" aria-pressed="'+capF.open+'">Open or rolling now</button><button type="button" data-cq="trenton" aria-pressed="'+capF.trenton+'">Trenton and Mercer only</button></div>'
+  +grp('I need it for','uses',CAPU)+grp('Type','kind',CAPK)+grp('Who it’s for','who',CAPW)+grp('From','level',CAPL)+grp('Ownership certifications','certs',CAPC)
+  +'<div class="orgacts"><button type="button" id="cfClear">Clear filters</button></div>';
+ $('capFilters').querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{const S=capF[b.dataset.cf],v=b.dataset.v;S.has(v)?S.delete(v):S.add(v);b.setAttribute('aria-pressed',String(S.has(v)));capShown=40;renderCap()});
+ $('capFilters').querySelectorAll('[data-cq]').forEach(b=>b.onclick=()=>{capF[b.dataset.cq]=!capF[b.dataset.cq];b.setAttribute('aria-pressed',String(capF[b.dataset.cq]));capShown=40;renderCap()});
+ $('cfClear').onclick=()=>{for(const k of ['kind','uses','who','level','certs'])capF[k].clear();capF.open=capF.trenton=false;renderCapFilters();renderCap()};
+}
+function capCard(p){const st=p.availability||'unknown';
+ return '<button class="pcap" data-cap="'+esc(p.id)+'"><div class="t"><b>'+esc(p.name)+'</b><span class="st2 st-'+esc(st)+'">'+esc(CAPS[st]||st)+(p.deadline&&st!=='closed'?' · due '+esc(fmtD(p.deadline)):'')+'</span></div>'
+  +'<div class="pv">'+esc(p.provider)+' · '+esc(CAPK[p.kind]||p.kind)+(p.geo==='trenton'?' · Trenton':p.geo==='county'?' · Mercer County':'')+'</div><p>'+esc(p.summary||'')+'</p>'
+  +'<div class="tg">'+(p.partner?'<span class="kb pbadge">Partner · '+esc(p.status||'pending review')+'</span>':'')+(p.source==='grants.gov'?'<span class="kb">Live federal listing</span>':'')+(p.uses||[]).slice(0,3).map(u=>'<span class="kb">'+esc(CAPU[u]||u)+'</span>').join('')+(p.certs||[]).slice(0,2).map(u=>'<span class="kb">'+esc(CAPC[u]||u)+'</span>').join('')+'</div></button>'}
+function renderCap(){
+ const q=($('capQ').value||'').trim().toLowerCase(),sort=$('capSort').value;
+ let L=capAll().filter(p=>capMatch(p,q));
+ L.sort(sort==='az'?(a,b)=>a.name.localeCompare(b.name):sort==='deadline'?(a,b)=>((a.deadline&&a.availability!=='closed')?a.deadline:'9999').localeCompare((b.deadline&&b.availability!=='closed')?b.deadline:'9999')||capRank(a)-capRank(b):(a,b)=>capRank(a)-capRank(b)||a.name.localeCompare(b.name));
+ const nf=['kind','uses','who','level','certs'].reduce((t,k)=>t+capF[k].size,0)+(capF.open?1:0)+(capF.trenton?1:0);
+ $('capFilt').textContent='Filters'+(nf?' · '+nf:'');$('capFilt').classList.toggle('on',!!nf);
+ $('capChips').innerHTML=[...(capF.open?[['open','','Open or rolling']]:[]),...(capF.trenton?[['trenton','','Trenton and Mercer']]:[]),...['uses','kind','who','level','certs'].flatMap(k=>[...capF[k]].map(v=>[k,v,({uses:CAPU,kind:CAPK,who:CAPW,level:CAPL,certs:CAPC}[k][v]||v)]))].map(([k,v,l])=>'<button type="button" data-rk="'+k+'" data-rv="'+esc(v)+'">'+esc(l)+' ×</button>').join('');
+ $('capChips').querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{const k=b.dataset.rk;if(k==='open'||k==='trenton')capF[k]=false;else capF[k].delete(b.dataset.rv);renderCapFilters();renderCap()});
+ $('capList').innerHTML=L.length?'<p class="orgdir" style="margin:4px 0 8px">'+L.length.toLocaleString('en-US')+' program'+(L.length===1?'':'s')+'</p>'+L.slice(0,capShown).map(capCard).join(''):'<p class="quality">No programs match. Try fewer filters or a different word.</p>';
+ $('capMore').innerHTML=L.length>capShown?'<button type="button" id="capMoreBtn">Show more ('+(L.length-capShown).toLocaleString('en-US')+' left)</button>':'';
+ if($('capMoreBtn'))$('capMoreBtn').onclick=()=>{capShown+=40;renderCap()};
+ $('capList').querySelectorAll('[data-cap]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.cap));
+}
+function openCapProgram(id){
+ const p=capAll().find(x=>x.id===id);if(!p)return;capCur=p;const st=p.availability||'unknown',row=(k,v)=>v?'<dt>'+k+'</dt><dd>'+v+'</dd>':'';
+ $('csBody').innerHTML='<div class="eyebrow">'+esc(CAPK[p.kind]||p.kind)+' · '+esc(CAPL[p.partner?'partner':p.level]||p.level)+'</div><h2>'+esc(p.name)+'</h2><p class="orgdir" style="margin:0">'+esc(p.provider)+'</p>'
+  +'<p><span class="st2 st-'+esc(st)+'">'+esc(CAPS[st]||st)+'</span>'+(p.deadline?' <span class="orgdir">Deadline '+esc(fmtD(p.deadline))+'</span>':'')+'</p><p>'+esc(p.summary||'')+'</p>'
+  +'<dl>'+row('Who qualifies',esc(p.applicants||''))+row('Eligible uses',esc(p.activities||''))+row('Amount and terms',p.amount&&!/^Unknown|unknown from/i.test(p.amount)?esc(p.amount):'')+row('Conditions',esc(p.conditions||''))+row('Timing',esc(p.deadlineNote||''))
+  +row('Where',esc({trenton:'Trenton',county:'Mercer County',statewide:'New Jersey',national:'United States',regional:'New York and New Jersey region'}[p.geo]||p.geo||''))+row('Used for',(p.uses||[]).map(u=>esc(CAPU[u]||u)).join(', '))+row('Certifications',(p.certs||[]).map(u=>esc(CAPC[u]||u)).join(', '))+row('Contact',p.mail?esc(p.mail):'')+'</dl>'
+  +(p.url?'<a class="go" href="'+esc(p.url)+'" target="_blank" rel="noopener">'+(p.source==='grants.gov'?'Open on Grants.gov':'Go to the official program')+' ↗</a>':'')
+  +'<p class="src">'+(p.partner?'Submitted by your organization. Pending Trenton Forward review: only you can see it.':'Source: '+esc((CAP.sources||{})[p.source]||p.source)+(p.reviewed?' · reviewed '+esc(fmtD(p.reviewed)):'')+'. Always confirm current terms with the provider.')+'</p>'
+  +(p.partner?'':'<p class="src"><button type="button" class="lnkb" id="csFix">Something out of date? Tell Trenton Forward</button></p>');
+ if($('csFix'))$('csFix').onclick=()=>suggest(null,{question:'Update for '+p.name+': '});
+ $('capSheet').hidden=false}
+$('csClose').onclick=()=>{$('capSheet').hidden=true};$('capSheet').onclick=e=>{if(e.target===$('capSheet'))$('capSheet').hidden=true};
+$('csSave').onclick=()=>{const p=capCur;if(!p)return;pickProject('Save “'+p.name+'” to a project',pr=>{pr.answers.unshift({q:p.name,lead:(CAPK[p.kind]||'')+' · '+p.provider+(p.deadline?' · deadline '+fmtD(p.deadline):'')+'. '+(p.summary||'').slice(0,200),ids:[],when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})});toast('Saved to '+pr.name)})};
+$('capQ').oninput=()=>{capShown=40;renderCap()};$('capSort').onchange=renderCap;
+$('capFilt').onclick=()=>{const f=$('capFilters');f.hidden=!f.hidden;$('capFilt').setAttribute('aria-expanded',String(!f.hidden))};
+// Programs that may fit a property (shown on its profile)
+function capFor(r){
+ if(!CAP)return [];const l=Ask.layer(r[F.id]),want=new Set(),match=new Set();
+ if(Ask.has(r,BIT.uez))match.add('uez');if(Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)){match.add('historic');want.add('historic')}
+ if((l.ks||[]).length||(l.kn||0)>0){match.add('contaminated');want.add('environmental')}if(l.oz||l.oz2)match.add('oz');
+ if(Ask.isVacant(r)){want.add('real_estate');want.add('construction');want.add('housing')}else{want.add('construction');want.add('real_estate')}
+ return capAll().filter(p=>p.availability!=='closed'&&p.source!=='grants.gov'&&((p.match||[]).some(m=>match.has(m))||(p.uses||[]).some(u=>want.has(u)&&(u==='historic'||u==='environmental'))||(p.geo==='trenton'&&(p.uses||[]).some(u=>want.has(u)))))
+  .sort((a,b)=>((b.match||[]).filter(m=>match.has(m)).length-(a.match||[]).filter(m=>match.has(m)).length)||capRank(a)-capRank(b)).slice(0,6)}
+function capHTML(r){const L=capFor(r);if(!L.length)return '';
+ return '<div class="psec"><h3>Capital that may fit</h3><ul class="hl">'+L.map(p=>'<li><button type="button" class="lnk" data-capopen="'+esc(p.id)+'"><b>'+esc(p.name)+'</b></button><small>'+esc(CAPK[p.kind]||p.kind)+' · '+esc(p.provider)+' · '+esc(CAPS[p.availability]||'')+'</small></li>').join('')+'</ul><em class="asof">Based on this property’s location and records (zone, historic status, contamination, vacancy). Eligibility depends on the applicant: confirm with each program. <button type="button" class="lnkb" id="capAllBtn">Browse all programs</button></em></div>'}
+// Partner programs: added by an organization, pending Trenton Forward review
+function capPartnerForm(){
+ if(!org){toast('Set up My organization first: partner programs are tied to a verified organization.');show('org');return}
+ $('cfUses').innerHTML=Object.entries(CAPU).filter(([k])=>!['equity','hiring'].includes(k)).map(([k,l])=>'<button type="button" data-u="'+k+'" aria-pressed="false">'+esc(l)+'</button>').join('');
+ $('cfUses').querySelectorAll('button').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')));
+ ['cfName','cfSum','cfWho','cfAmt','cfDue','cfUrl','cfMail'].forEach(k=>$(k).value='');$('cfRolling').checked=false;
+ $('capForm').onclose=()=>{if($('capForm').returnValue!=='ok')return;const name=$('cfName').value.trim(),sum=$('cfSum').value.trim();if(!name||!sum){toast('Add a name and what it does.');return}
+  addPartner([{name,kind:$('cfKind').value,geo:$('cfGeo').value,summary:sum,applicants:$('cfWho').value.trim(),uses:[...$('cfUses').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.u),amount:$('cfAmt').value.trim(),deadline:$('cfRolling').checked?'':$('cfDue').value,availability:$('cfRolling').checked?'rolling':$('cfDue').value?'open':'unknown',url:$('cfUrl').value.trim(),mail:$('cfMail').value.trim()}])};
+ $('capForm').returnValue='';$('capForm').showModal()}
+function addPartner(list){
+ const now=new Date().toISOString().slice(0,10);list.forEach((p,i)=>partnerProgs.unshift({...p,id:'partner:'+Date.now().toString(36)+i,provider:org.name,level:'partner',source:'partner',status:'pending review',submitted:now,who:p.who||tagWho(p.applicants||'')}));
+ store.set('atlas.partnerPrograms',partnerProgs);toast(list.length+' program'+(list.length>1?'s':'')+' submitted for review');openCapital()}
+const tagWho=t=>[['small_business',/small business/i],['nonprofit',/non-?profit/i],['developer',/develop/i],['startup',/start-?up/i]].filter(([,re])=>re.test(t)).map(([k])=>k);
+const CSV_COLS=['name','type','summary','who_qualifies','used_for','amount_terms','deadline','rolling','where','link','contact_email'];
+$('cfTpl').onclick=()=>{const ex=['Example Facade Grant','grant','Matching grants for storefront facade improvements on commercial corridors.','Trenton small businesses and property owners','construction;real_estate','Up to $10,000, 1:1 match','2027-03-31','no','trenton','https://example.org/facade','grants@example.org'];
+ const csv=CSV_COLS.join(',')+'\n'+ex.map(v=>'"'+v.replace(/"/g,'""')+'"').join(',')+'\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='atlas-partner-programs-template.csv';a.click()};
+$('cfCsv').onchange=async()=>{const f=$('cfCsv').files[0];if(!f)return;const text=await f.text(),rows=parseCSV(text);if(rows.length<2){toast('The file has no programs.');return}
+ const head=rows[0].map(h=>h.trim().toLowerCase()),ix=k=>head.indexOf(k),get=(r,k)=>(ix(k)>=0?r[ix(k)]||'':'').trim(),kinds=Object.keys(CAPK);
+ const list=rows.slice(1).filter(r=>get(r,'name')&&!/^example/i.test(get(r,'name'))).map(r=>({name:get(r,'name'),kind:kinds.includes(get(r,'type'))?get(r,'type'):'grant',summary:get(r,'summary'),applicants:get(r,'who_qualifies'),uses:get(r,'used_for').split(/[;|]/).map(x=>x.trim()).filter(x=>CAPU[x]),amount:get(r,'amount_terms'),deadline:/^\d{4}-\d{2}-\d{2}$/.test(get(r,'deadline'))?get(r,'deadline'):'',availability:/^y/i.test(get(r,'rolling'))?'rolling':get(r,'deadline')?'open':'unknown',geo:['trenton','county','statewide','national'].includes(get(r,'where'))?get(r,'where'):'statewide',url:get(r,'link'),mail:get(r,'contact_email')}));
+ if(!list.length){toast('No programs found (the example row is skipped).');return}$('capForm').close('cancel');addPartner(list)};
+function parseCSV(t){const out=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'&&t[i+1]==='"'){cur+='"';i++}else if(c==='"')q=false;else cur+=c}else if(c==='"')q=true;else if(c===','){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);out.push(row);row=[];cur=''}else cur+=c}if(cur||row.length){row.push(cur);out.push(row)}return out.filter(r=>r.some(x=>x.trim()))}
+$('capAdd').onclick=capPartnerForm;
+
 // ---------- My organization: claim an organization already on Atlas, or add a new one (kept on this device in the prototype) ----------
 let org=store.get('atlas.org',null),orgEdit=false,orgDraft=null;
 const ORG_TYPES=['Business','Nonprofit','Developer','Lender or investor','Professional services','Institution (school, hospital, university)','Government or agency','Faith-based organization','Other'];
@@ -556,10 +656,12 @@ function orgProfile(B){
  B.innerHTML='<div class="oprof"><div class="ocover"></div><div class="ohead"><div class="ologo">'+(org.logo?'<img src="'+org.logo+'" alt="">':e(initials))+'</div><div class="ometa"><h1>'+e(org.name)+'</h1>'+(org.tag?'<p class="otag">'+e(org.tag)+'</p>':'')+'<p class="orgdir">'+[e(org.ind||org.type),e(where),org.size?e(org.size)+' people':''].filter(Boolean).join(' · ')+'</p>'
   +'<span class="badge2">'+e(org.status)+'</span></div><div class="orgacts"><button class="pri" id="oEdit" type="button">Edit profile</button><button id="oShare" type="button">Share</button><button id="oDrop" type="button">Withdraw</button></div></div>'
   +'<nav class="otabs">'+tabs.map(([k,t])=>'<button type="button" data-ot="'+k+'" aria-pressed="'+(orgTab===k)+'">'+t+'</button>').join('')+'</nav></div>'+body
+  +(orgTab==='about'?'<div class="orgcard"><h3>Programs you offer</h3>'+(partnerProgs.length?partnerProgs.map(p=>'<div class="orgloc"><b>'+e(p.name)+'<small style="display:block;color:var(--muted);font-weight:500">'+e(CAPK[p.kind]||p.kind)+' · '+e(p.status)+' · submitted '+e(fmtD(p.submitted))+'</small></b><button type="button" data-pp="'+e(p.id)+'">View</button></div>').join(''):'<p class="orgdir">Grants, loans or services you offer can be listed in Capital and incentives after Trenton Forward reviews them.</p>')+'<div class="orgacts"><button type="button" id="oAddProg">+ Add a program</button></div></div>':'')
   +'<p class="orgdir">'+(org.status==='Pending verification'?'Pending: Trenton Forward checks that you represent '+e(org.name)+' (work email, website or a document). Nothing is public until then. ':'')+'In this prototype the profile is kept on this device only.</p>';
  B.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{orgTab=b.dataset.ot;orgProfile(B)});
  B.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.open)));
  B.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{const r=Ask.byId(b.dataset.map);show('map');goProperty(r)});
+ B.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.pp));if($('oAddProg'))$('oAddProg').onclick=capPartnerForm;
  B.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{org.team.splice(+b.dataset.tm,1);store.set('atlas.org',org);orgProfile(B)});
  if($('oTadd'))$('oTadd').onclick=()=>{const n=$('oTn').value.trim(),r=$('oTr').value.trim();if(!n){toast('Add a name.');return}org.team=[...(org.team||[]),{n,r}];store.set('atlas.org',org);orgProfile(B);toast('Added. They’re shown once they accept.')};
  $('oEdit').onclick=()=>{orgEdit=true;orgDraft=JSON.parse(JSON.stringify(org));renderOrg()};
@@ -738,7 +840,7 @@ function renderExplore(){
  const FOLD='M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z',CHAT='M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z';
  const items=[{name:'Ask',icon:CHAT,desc:'Ask Atlas anything about Trenton. It turns a goal into a pathway: properties, capital, people and next steps.',st:'Start with a question',go:'ask'},
   {name:'Projects',icon:FOLD,desc:'Your workspaces: properties, captures, notes, comparisons and saved answers together.',st:projects.length+' project'+(projects.length===1?'':'s'),go:'projects'},
-  ...SCOPES.filter(x=>x.id!=='navigator').map(x=>x.id==='properties'?{...x,go:'map'}:x)].sort((x,y)=>x.name.localeCompare(y.name));
+  ...SCOPES.filter(x=>x.id!=='navigator').map(x=>x.id==='properties'?{...x,go:'map'}:x.id==='capital'?{...x,go:'capital',st:CAPN?CAPN.toLocaleString('en-US')+' programs · updated weekly':'Grants, loans, credits and incentives'}:x)].sort((x,y)=>x.name.localeCompare(y.name));
  $('cats').innerHTML=items.map(x=>x.go?'<button class="cat" data-go="'+x.go+'"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st">'+esc(x.st||(x.id==='properties'?Ask.rows().length.toLocaleString('en-US')+' properties · map, 3D and tour':''))+'</span></button>':card(x)).join('');
  $('cats').querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;setScope();show('ask');q.focus();if(!scopeObj().ready)run('What will '+scopeObj().name+' cover?');else if(scope==='navigator'){$('newq').click()}});
  $('cats').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='ask'){scope='navigator';setScope();$('newq').click();return}show(b.dataset.go)});

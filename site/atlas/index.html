@@ -176,6 +176,23 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 #ask.split .col{max-width:640px}
 #leaf{position:absolute;inset:0;background:#e9e6df}
 
+
+.capadd{border:0;background:var(--pbg);color:var(--pink);border-radius:999px;padding:9px 16px;font-weight:700;min-height:40px}
+.capbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}.capsearch{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:44px;color:var(--muted)}.capsearch input{flex:1;border:0;background:transparent;font:500 14.5px Inter,sans-serif;color:var(--ink);outline:none;min-height:40px}
+.capfbtn,#capSort{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:44px;font-weight:700;color:var(--ink)}.capfbtn[aria-expanded=true],.capfbtn.on{border-color:var(--gold);background:var(--gold-soft)}
+#capFilters{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:6px 14px 12px;margin-bottom:10px}#capFilters h5{margin:10px 0 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+#capChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#capChips button{border:1px solid var(--gold);background:var(--gold-soft);border-radius:999px;padding:5px 10px;font-weight:600;font-size:12.5px;color:var(--ink)}
+.pcap{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;margin:0 0 8px;color:var(--ink)}.pcap:hover{border-color:var(--gold)}
+.pcap .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.pcap b{font-size:15px;flex:1;min-width:200px}.pcap .pv{color:var(--muted);font-size:12.5px;margin:2px 0 6px}.pcap p{margin:0;font-size:13.5px;color:var(--ink);opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st2{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}.st-open,.st-rolling{background:#2f8a5a22;color:#2f8a5a}.st-upcoming{background:#d8a65233;color:inherit}.st-closed{background:#9a3d2f22;color:#b4523f}.st-unknown{background:rgba(128,128,128,.15);color:var(--muted)}
+.kb{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600;color:var(--muted)}.pbadge{background:var(--pbg);color:var(--pink);border-color:var(--pbg)}
+.pcap .tg{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+#capMore button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--ink);margin:6px 0 20px}
+#capSheet{position:fixed;inset:0;z-index:95;background:#0c163066;display:flex;justify-content:flex-end}#capSheet[hidden]{display:none}.cs-in{width:min(520px,100%);height:100%;background:var(--card);display:flex;flex-direction:column;box-shadow:-12px 0 40px #0c16302e}
+.cs-bar{display:flex;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}.cs-bar button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;font-weight:700;color:var(--ink)}#csSave{background:var(--pbg);color:var(--pink);border-color:var(--pbg)}
+#csBody{overflow:auto;padding:16px 20px 30px}#csBody h2{margin:6px 0 4px;font-size:24px;line-height:1.15}#csBody dl{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;font-size:14px;margin:12px 0}#csBody dt{color:var(--muted);font-weight:600}#csBody dd{margin:0}
+#csBody .go{display:inline-flex;margin:8px 0;border-radius:999px;padding:10px 16px;background:#d8a652;color:#0c1630;font-weight:800;text-decoration:none}#csBody .src{color:var(--muted);font-size:12px;margin-top:12px}
+#capForm{max-width:620px;width:calc(100% - 24px);border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:18px}#capForm::backdrop{background:#0c163066}
 .orgbtn{display:flex;align-items:center;gap:10px;width:100%;border:1px solid #ffffff1f;background:#ffffff0d;color:inherit;border-radius:12px;padding:10px 12px;margin:8px 0 4px;font-weight:600;text-align:left}.orgbtn[aria-current=true]{background:#ffffff1f}
 #mSearch{flex:1;min-width:0;max-width:560px;position:relative;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 6px 0 14px;min-height:44px;box-shadow:0 4px 14px #0c16301a;pointer-events:auto;color:var(--muted)}
 #mQ{flex:1;min-width:0;border:0;background:transparent;font:500 14.5px Inter,sans-serif;color:var(--ink);outline:none;min-height:40px}#mQ::-webkit-search-cancel-button{display:none}#mQx{border:0;background:transparent;font-size:20px;color:var(--muted);width:32px;height:32px}
@@ -269,6 +286,26 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 <section class="view" id="explore" hidden><div class="page"><div class="col" style="max-width:1000px">
  <h1>Everything in Atlas</h1><p class="lede">Every part of Atlas in one place, A to Z. Each answers the same way: from Atlas records, with sources.</p>
  <div class="grid" id="cats"></div></div></div></section>
+<section class="view" id="capital" hidden><div class="page"><div class="col" style="max-width:1000px">
+ <div class="ptitle"><h1 style="margin:0;flex:1">Capital and incentives</h1><button id="capAdd" type="button" class="capadd">+ Add a program</button></div>
+ <p class="lede" id="capMeta">Loading programs…</p>
+ <div class="capbar"><label class="capsearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="capQ" type="search" placeholder="Search programs, e.g. facade, brownfield, hiring, historic" autocomplete="off"></label>
+  <button id="capFilt" type="button" class="capfbtn" aria-expanded="false">Filters</button><select id="capSort" aria-label="Sort"><option value="fit">Best for Trenton first</option><option value="deadline">Deadline soonest</option><option value="az">A to Z</option></select></div>
+ <div id="capFilters" hidden></div><div id="capChips"></div>
+ <div id="capList"></div><div id="capMore"></div>
+</div></div></section>
+<div id="capSheet" hidden role="dialog" aria-label="Program details"><div class="cs-in"><div class="cs-bar"><button id="csClose" type="button">Close</button><span style="flex:1"></span><button id="csSave" type="button">Save to project</button></div><div id="csBody"></div></div></div>
+<dialog id="capForm"><form method="dialog" id="cfForm"><h2>Add a program</h2><p>For partners: share a grant, loan, credit or service you offer. Trenton Forward reviews it before it appears to anyone else.</p>
+ <div class="orgf"><label>Program name<input id="cfName" required></label>
+ <div class="cfg"><label>Type<select id="cfKind"><option value="grant">Grant</option><option value="loan">Loan</option><option value="loan_guarantee">Loan guarantee</option><option value="tax_credit">Tax credit</option><option value="tax_benefit">Tax benefit or abatement</option><option value="equity">Equity investment</option><option value="technical_assistance">Technical help or training</option></select></label>
+ <label>Where<select id="cfGeo"><option value="trenton">Trenton only</option><option value="county">Mercer County</option><option value="statewide">New Jersey</option><option value="national">National</option></select></label></div>
+ <label>What it does<textarea id="cfSum" required placeholder="Two or three sentences: what it funds and why it matters."></textarea></label>
+ <label>Who qualifies<textarea id="cfWho" placeholder="e.g. Trenton small businesses with fewer than 25 employees"></textarea></label>
+ <label>Used for</label><div class="chips" id="cfUses"></div>
+ <div class="cfg"><label>Amount and terms<input id="cfAmt" placeholder="e.g. $5,000–$50,000 at 3%"></label><label>Deadline<input id="cfDue" type="date"></label><label style="justify-content:flex-end"><span style="display:flex;gap:6px;align-items:center;font-weight:600;color:var(--ink)"><input id="cfRolling" type="checkbox"> Rolling, no deadline</span></label></div>
+ <label>Program link<input id="cfUrl" type="url" placeholder="https://"></label><label>Contact email for applicants<input id="cfMail" type="email"></label></div>
+ <p class="orgdir" style="margin:10px 0 0">Have several? <button type="button" class="lnkb" id="cfTpl">Download the spreadsheet template</button>, fill it in, then <label class="lnkb" style="cursor:pointer">upload it<input id="cfCsv" type="file" accept=".csv,text/csv" hidden></label>.</p>
+ <div class="orgacts"><button value="cancel">Cancel</button><button value="ok" class="pri" id="cfSubmit">Submit for review</button></div></form></dialog>
 <section class="view" id="org" hidden><div class="page"><div class="col" style="max-width:820px" id="orgBody"></div></div></section>
 <section class="view" id="projects" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><h1 style="margin:0;flex:1">Projects</h1><button id="projNewBtn" type="button">+ New project</button></div>
@@ -479,6 +516,6 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=31"></script>
 <script src="ask.js?v=48"></script>
-<script src="app.js?v=61"></script>
+<script src="app.js?v=62"></script>
 </body>
 </html>

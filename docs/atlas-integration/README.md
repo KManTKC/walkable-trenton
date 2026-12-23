@@ -63,3 +63,14 @@ In the real Atlas the same scripts run on a schedule and write to Supabase table
 - `tools/refresh_footprints.py` → `site/atlas/buildings.json`: OSM building footprints tied to parcels, heights from OSM or
   tax-list stories (source recorded per building). In Lovable, load into a `building_footprints` table and render with
   MapLibre fill-extrusion. Improving footprints/stories improves the model automatically.
+
+## Capital and incentives catalog
+
+- `tools/refresh_capital.py` → `site/atlas/capital.json`. Sources: the 102 approved programs exported from Atlas
+  (`tools/data/capital_atlas_export.json`), Trenton Forward additions from official pages (`tools/data/capital_curated.json`),
+  Business.NJ.gov funding library tags (MIT, NJ Innovation Authority; `tools/data/navigator_fundings_tags.json`), and live
+  Grants.gov federal listings (Search2 API, no key) refreshed in the weekly job.
+- `003_capital_catalog_partners.sql` extends Atlas's `capital_programs` with tags, live listings and partner submissions
+  (pending until a Trenton Forward reviewer approves). The prototype keeps partner submissions on the device and offers a
+  CSV template (name, type, summary, who_qualifies, used_for, amount_terms, deadline, rolling, where, link, contact_email).
+- Most records still say "check status": availability needs a periodic review against each official page.

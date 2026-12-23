@@ -38,6 +38,11 @@ def L(v):
 def tags(text, pats):
     t = (text or '').lower(); return [k for k, p in pats if re.search(p, t)]
 
+def iso_date(v):
+    v = (v or '').strip(); m = re.match(r'^(\d{1,2})/(\d{1,2})/(\d{4})$', v)
+    if m: return '%s-%02d-%02d' % (m.group(3), int(m.group(1)), int(m.group(2)))
+    return v if re.match(r'^\d{4}-\d{2}-\d{2}$', v) else ''
+
 def compact(p):
     return {k: v for k, v in p.items() if v not in (None, '', [], {})}
 
@@ -127,6 +132,11 @@ def main():
         except Exception: pass
     progs = atlas + curated + state + fed
     today = datetime.date.today().isoformat()
+    for p in progs:   # deadlines: dates go in 'deadline', wording in 'deadlineNote'
+        d = p.get('deadline', '')
+        if d and not iso_date(d): p['deadlineNote'] = d; p.pop('deadline')
+        elif d: p['deadline'] = iso_date(d)
+        p['uses'] = sorted(set('workforce' if u == 'hiring' else u for u in p.get('uses', [])))
     for p in progs:   # a past deadline means closed, whatever the source said
         if p.get('deadline') and re.match(r'\d{4}-\d{2}-\d{2}', p['deadline']) and p['deadline'] < today and p.get('availability') in ('open', 'upcoming', 'rolling', 'unknown'): p['availability'] = 'closed'
     out = {'asOf': today, 'counts': {'total': len(progs), 'atlas': len(atlas), 'curated': len(curated), 'state': len(state), 'federal_live': len(fed),
