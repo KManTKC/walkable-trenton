@@ -54,16 +54,24 @@ def inring(x, y, R):
         j = i
     return c
 
+CELL = 0.002   # grid cell (~200 m) so each polygon only tests the properties near it
+GRID = {}
+def grid(pts):
+    if not GRID:
+        for pt in pts: GRID.setdefault((int(pt[1] // CELL), int(pt[2] // CELL)), []).append(pt)
+    return GRID
+
 def assign(feats, pts, key, label):
     """Point-in-polygon: give each Atlas property the attributes of the polygon that contains it."""
-    hit = 0
+    hit = 0; G = grid(pts)
     for f in feats:
         ps = polys(f.get('geometry'))
         xs = [c[0] for p in ps for r in p for c in r]; ys = [c[1] for p in ps for r in p for c in r]
         if not xs: continue
         x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys); val = label(f.get('properties') or {})
         if val is None: continue
-        for pid, x, y, rec in pts:
+        near = [pt for gx in range(int(x0 // CELL), int(x1 // CELL) + 1) for gy in range(int(y0 // CELL), int(y1 // CELL) + 1) for pt in G.get((gx, gy), ())]
+        for pid, x, y, rec in near:
             if key in rec or not (x0 <= x <= x1 and y0 <= y <= y1): continue
             if any(p and inring(x, y, p[0]) and not any(inring(x, y, h) for h in p[1:]) for p in ps): rec[key] = val; hit += 1
     return hit
@@ -135,7 +143,8 @@ def main():
                                                    'cea': a.get('CEA_STATUS'), 'deed': a.get('DN_STATUS'), 'eng': a.get('EC_STATUS'), 'npl': a.get('NPL_STATUS'), 'date': dt,
                                                    'lat': round(lat, 6), 'lng': round(lng, 6)}.items() if v not in (None, '', ' ')})
             best = None
-            for pid, x, y, rec in pts:
+            G = grid(pts); cx, cy = int(lng // CELL), int(lat // CELL)
+            for pid, x, y, rec in [pt for gx in range(cx - 2, cx + 3) for gy in range(cy - 2, cy + 3) for pt in G.get((gx, gy), ())]:
                 if abs(x - lng) > 0.003 or abs(y - lat) > 0.003: continue
                 dd = d(lat, lng, y, x)
                 if dd <= 250: rec.setdefault('kn', []).append(i)
