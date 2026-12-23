@@ -485,7 +485,10 @@ function renderOrg(){
   const d=orgDraft;
   B.innerHTML='<h1>'+(org?'Edit organization':'Add your organization')+'</h1><p class="lede">Business information only. Trenton Forward reviews it before it appears to anyone else.</p>'
    +'<div class="orgcard"><h3>About</h3><div class="orgf"><label>Name<input id="oName" value="'+e(d.name)+'"></label><label>Type<select id="oType">'+ORG_TYPES.map(t=>'<option'+(t===d.type?' selected':'')+'>'+e(t)+'</option>').join('')+'</select></label>'
-   +'<label>Website<input id="oWeb" value="'+e(d.web)+'" placeholder="https://"></label><label>What you do<textarea id="oDesc" placeholder="One or two sentences partners would want to know.">'+e(d.desc)+'</textarea></label>'
+   +'<label>Tagline<input id="oTag" value="'+e(d.tag||'')+'" placeholder="e.g. Building the future of downtown Trenton"></label>'
+   +'<div class="cfg"><label>Industry<input id="oInd" value="'+e(d.ind||'')+'" placeholder="e.g. Economic development"></label><label>Size<select id="oSize">'+['','1–10','11–50','51–200','201–500','500+'].map(x=>'<option'+(x===(d.size||'')?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Founded<input id="oFounded" inputmode="numeric" value="'+e(d.founded||'')+'" placeholder="Year"></label></div>'
+   +'<label>Website<input id="oWeb" value="'+e(d.web)+'" placeholder="https://"></label><label>About<textarea id="oDesc" placeholder="What you do, who you serve and what you’re working on in Trenton.">'+e(d.desc)+'</textarea></label>'
+   +'<label>Logo<span class="pwrow" style="margin:0"><label class="filebtn">Upload logo<input id="oLogo" type="file" accept="image/*" hidden></label><span id="oLogoPrev">'+(d.logo?'<img src="'+d.logo+'" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:cover">':'')+'</span></span></label>'
    +'<label>Capabilities</label><div class="chips" id="oCaps">'+ORG_CAPS.map(c=>'<button type="button" aria-pressed="'+d.caps.includes(c)+'">'+e(c)+'</button>').join('')+'</div></div></div>'
    +'<div class="orgcard"><h3>Locations</h3><div id="oLocs"></div><div class="orgf" style="margin-top:8px"><input id="oLocQ" placeholder="Add a Trenton address, e.g. 155 N Broad St" autocomplete="off"></div><p class="orgdir" id="oLocMsg"></p>'
    +'<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="oRemote"'+(d.remote?' checked':'')+'> We don’t have a location in Trenton</label><div class="orgf" id="oRemoteWrap"'+(d.remote?'':' hidden')+'><label>Where are you based?<input id="oRemoteWhere" value="'+e(d.remoteWhere)+'" placeholder="City, state"></label></div></div>'
@@ -500,19 +503,55 @@ function renderOrg(){
    if(!d.locs.includes(r[F.id]))d.locs.push(r[F.id]);$('oLocQ').value='';$('oLocMsg').textContent='';d.remote=false;$('oRemote').checked=false;$('oRemoteWrap').hidden=true;locs()};
   $('oRemote').onchange=()=>{d.remote=$('oRemote').checked;$('oRemoteWrap').hidden=!d.remote};
   $('oCaps').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=b.textContent;d.caps.includes(c)?d.caps.splice(d.caps.indexOf(c),1):d.caps.push(c);b.setAttribute('aria-pressed',String(d.caps.includes(c)))});
+  $('oLogo').onchange=()=>{const f=$('oLogo').files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,256/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);d.logo=c.toDataURL('image/png');$('oLogoPrev').innerHTML='<img src="'+d.logo+'" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:cover">';URL.revokeObjectURL(u)};img.src=u};
   $('oCancel').onclick=()=>{orgEdit=false;renderOrg()};
-  $('oSave').onclick=()=>{Object.assign(d,{name:$('oName').value.trim(),type:$('oType').value,web:$('oWeb').value.trim(),desc:$('oDesc').value.trim(),role:$('oRole').value.trim(),email:$('oEmail').value.trim(),remoteWhere:($('oRemoteWhere')||{}).value?.trim()||''});
+  $('oSave').onclick=()=>{Object.assign(d,{tag:$('oTag').value.trim(),ind:$('oInd').value.trim(),size:$('oSize').value,founded:$('oFounded').value.trim(),name:$('oName').value.trim(),type:$('oType').value,web:$('oWeb').value.trim(),desc:$('oDesc').value.trim(),role:$('oRole').value.trim(),email:$('oEmail').value.trim(),remoteWhere:($('oRemoteWhere')||{}).value?.trim()||''});
    if(!d.name){toast('Add the organization’s name.');return}if(!d.role){toast('Add your role.');return}if(!$('oAuth').checked){toast('Confirm you’re authorized to represent it.');return}
    if(!d.locs.length&&!d.remote){toast('Add a Trenton location, or tick “no location in Trenton”.');return}
    org={...d,status:org?.status||'Pending verification',submitted:org?.submitted||new Date().toLocaleDateString('en-US')};store.set('atlas.org',org);orgEdit=false;renderOrg();renderOrgLabel();toast(org.status==='Pending verification'?'Submitted to Trenton Forward for verification':'Saved')};
   return}
- B.innerHTML='<h1>'+e(org.name)+'</h1><p class="lede">'+e(org.type)+(org.web?' · <a href="'+e(org.web)+'" target="_blank" rel="noopener">'+e(org.web.replace(/^https?:\/\//,''))+'</a>':'')+'</p><span class="badge2">'+e(org.status)+'</span> <span class="orgdir">Submitted '+e(org.submitted)+'</span>'
-  +(org.desc?'<div class="orgcard"><h3>What you do</h3><p style="margin:0">'+e(org.desc)+'</p>'+(org.caps.length?'<div class="chips" style="margin-top:10px">'+org.caps.map(c=>'<button type="button" aria-pressed="true" tabindex="-1">'+e(c)+'</button>').join('')+'</div>':'')+'</div>':'')
-  +'<div class="orgcard"><h3>Locations</h3>'+(org.locs.length?org.locs.map(id=>{const r=Ask.byId(id);return '<div class="orgloc"><b>'+e(r?r[F.addr]:id)+'</b>'+(r?'<button type="button" data-open="'+e(id)+'">Open profile</button>':'')+'</div>'}).join(''):'')+(org.remote?'<p class="orgdir">No location in Trenton'+(org.remoteWhere?' · based in '+e(org.remoteWhere):'')+'.</p>':'')+'</div>'
-  +'<div class="orgcard"><h3>What happens next</h3><p style="margin:0 0 6px">Trenton Forward checks that you represent '+e(org.name)+' (work email, website or a document). Until then nothing is public.</p><p class="orgdir" style="margin:0">Once verified: your organization appears in Network, on your locations’ property profiles, and you can add teammates and keep details current. In this prototype it’s kept on this device only.</p>'
-  +'<div class="orgacts"><button class="pri" id="oEdit" type="button">Edit</button><button id="oDrop" type="button">Withdraw</button></div></div>';
+ orgProfile(B);
+}
+let orgTab='about';
+function orgEnrich(){
+ // What Atlas already knows about the organization's locations: public records, not claims.
+ const rows=(org.locs||[]).map(Ask.byId).filter(Boolean),out={facts:[],activity:[]};
+ rows.forEach(r=>{const l=Ask.layer(r[F.id]),z=zcode(l.z);
+  if(z)out.facts.push([r[F.addr],'Zoning '+z+(ZNAME[z]?' · '+ZNAME[z]:'')]);
+  if(l.oz||l.oz2)out.facts.push([r[F.addr],l.oz?'In an Opportunity Zone':'In a 2027 nominated Opportunity Zone']);
+  if(Ask.has(r,BIT.uez))out.facts.push([r[F.addr],'In the Urban Enterprise Zone']);
+  if(l.rd)out.facts.push([r[F.addr],'Redevelopment area: '+l.rd[0]]);
+  if(Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r))out.facts.push([r[F.addr],'Historic property']);
+  (l.pm||[]).slice(0,3).forEach(p=>out.activity.push([p[0],r[F.addr],'Construction permit: '+[p[1],p[2]].filter(Boolean).join(' · ')+(p[3]?' · '+money(p[3]):''),'NJ DCA']));
+  Ask.history(r[F.id]).slice(0,2).forEach(x=>out.activity.push([x[0],r[F.addr],'Property sold'+(x[1]>100?' · '+money(x[1]):''),'NJ Taxation']));
+  (Ask.listingsFor(r[F.id])||[]).filter(x=>x.active).forEach(x=>out.activity.push([x.seen||'',r[F.addr],x.status+(x.price?' · '+money(x.price):''),x.src]))});
+ out.activity.sort((a,b)=>String(b[0]).localeCompare(String(a[0])));return {rows,...out}
+}
+function orgProfile(B){
+ const e=esc,E=orgEnrich(),initials=org.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+ const where=E.rows.length?'Trenton, NJ'+(E.rows.length>1?' · '+E.rows.length+' locations':''):org.remote?(org.remoteWhere||'Outside Trenton')+' · serves Trenton':'';
+ const tabs=[['about','About'],['locations','Locations'],['activity','Activity'],['team','Team']];
+ let body='';
+ if(orgTab==='about')body='<div class="orgcard"><h3>Overview</h3>'+(org.desc?'<p style="margin:0 0 10px">'+e(org.desc)+'</p>':'<p class="orgdir">Add an overview so partners know what you do.</p>')
+   +'<dl class="odl">'+[['Website',org.web?'<a href="'+e(org.web)+'" target="_blank" rel="noopener">'+e(org.web.replace(/^https?:\/\//,''))+'</a>':''],['Industry',e(org.ind||'')],['Type',e(org.type)],['Size',org.size?e(org.size)+' people':''],['Founded',e(org.founded||'')],['Based',e(where)]].filter(x=>x[1]).map(x=>'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>').join('')+'</dl>'
+   +(org.caps.length?'<h3 style="margin-top:12px">Specialties</h3><div class="chips">'+org.caps.map(c=>'<button type="button" aria-pressed="true" tabindex="-1">'+e(c)+'</button>').join('')+'</div>':'')+'</div>'
+   +'<div class="orgcard"><h3>From public records <span class="orgdir" style="font-weight:500">· filled in by Atlas</span></h3>'+(E.facts.length?'<ul class="ofacts">'+E.facts.map(f=>'<li><b>'+e(f[1])+'</b><small>'+e(f[0])+'</small></li>').join('')+'</ul>':'<p class="orgdir">Connect a Trenton location and Atlas adds what public records say about it: zoning, incentives, permits and sales.</p>')
+   +'<p class="orgdir" style="margin:8px 0 0">In the Atlas app this also draws on NJ business registration and your website, and you approve anything before it shows.</p></div>';
+ if(orgTab==='locations')body='<div class="orgcard"><h3>Locations</h3>'+(E.rows.length?E.rows.map(r=>'<div class="orgloc"><b>'+e(r[F.addr])+'<small style="display:block;color:var(--muted);font-weight:500">'+e(Ask.typeOf(r))+(r[F.sqft]?' · '+r[F.sqft].toLocaleString('en-US')+' sq ft':'')+'</small></b><button type="button" data-open="'+e(r[F.id])+'">Open profile</button><button type="button" data-map="'+e(r[F.id])+'">On the map</button></div>').join(''):'')+(org.remote?'<p class="orgdir">No location in Trenton'+(org.remoteWhere?' · based in '+e(org.remoteWhere):'')+'.</p>':'')+'</div>';
+ if(orgTab==='activity')body='<div class="orgcard"><h3>Activity at your locations</h3>'+(E.activity.length?E.activity.slice(0,20).map(a=>'<div class="oact"><span class="oad">'+e(a[0]?fmtD(a[0]):'')+'</span><div><b>'+e(a[2])+'</b><small>'+e(a[1])+' · '+e(a[3])+'</small></div></div>').join(''):'<p class="orgdir">No permits, sales or listings on record yet for your locations.</p>')+'<p class="orgdir" style="margin:8px 0 0">From public records. Once verified, you can also post updates (hiring, openings, projects) here.</p></div>';
+ if(orgTab==='team')body='<div class="orgcard"><h3>Team</h3><div id="oTeam">'+((org.team||[]).length?org.team.map((t,i)=>'<div class="orgloc"><span class="oav">'+e(t.n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())+'</span><b>'+e(t.n)+'<small style="display:block;color:var(--muted);font-weight:500">'+e(t.r)+'</small></b><button type="button" data-tm="'+i+'">Remove</button></div>').join(''):'<p class="orgdir">Add the people partners should contact. They’re only shown once they accept the invitation.</p>')+'</div>'
+   +'<div class="orgf" style="grid-template-columns:1fr 1fr auto;align-items:end;margin-top:8px"><label>Name<input id="oTn"></label><label>Role<input id="oTr" placeholder="e.g. Director of Development"></label><div class="orgacts" style="margin:0"><button type="button" id="oTadd">Add</button></div></div></div>';
+ B.innerHTML='<div class="oprof"><div class="ocover"></div><div class="ohead"><div class="ologo">'+(org.logo?'<img src="'+org.logo+'" alt="">':e(initials))+'</div><div class="ometa"><h1>'+e(org.name)+'</h1>'+(org.tag?'<p class="otag">'+e(org.tag)+'</p>':'')+'<p class="orgdir">'+[e(org.ind||org.type),e(where),org.size?e(org.size)+' people':''].filter(Boolean).join(' · ')+'</p>'
+  +'<span class="badge2">'+e(org.status)+'</span></div><div class="orgacts"><button class="pri" id="oEdit" type="button">Edit profile</button><button id="oShare" type="button">Share</button><button id="oDrop" type="button">Withdraw</button></div></div>'
+  +'<nav class="otabs">'+tabs.map(([k,t])=>'<button type="button" data-ot="'+k+'" aria-pressed="'+(orgTab===k)+'">'+t+'</button>').join('')+'</nav></div>'+body
+  +'<p class="orgdir">'+(org.status==='Pending verification'?'Pending: Trenton Forward checks that you represent '+e(org.name)+' (work email, website or a document). Nothing is public until then. ':'')+'In this prototype the profile is kept on this device only.</p>';
+ B.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{orgTab=b.dataset.ot;orgProfile(B)});
  B.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.open)));
+ B.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{const r=Ask.byId(b.dataset.map);show('map');goProperty(r)});
+ B.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{org.team.splice(+b.dataset.tm,1);store.set('atlas.org',org);orgProfile(B)});
+ if($('oTadd'))$('oTadd').onclick=()=>{const n=$('oTn').value.trim(),r=$('oTr').value.trim();if(!n){toast('Add a name.');return}org.team=[...(org.team||[]),{n,r}];store.set('atlas.org',org);orgProfile(B);toast('Added. They’re shown once they accept.')};
  $('oEdit').onclick=()=>{orgEdit=true;orgDraft=JSON.parse(JSON.stringify(org));renderOrg()};
+ $('oShare').onclick=()=>toast(org.status==='Verified'?'Link copied':'You can share the profile once it’s verified.');
  $('oDrop').onclick=()=>{const keep=org;org=null;store.set('atlas.org',null);renderOrg();renderOrgLabel();undoToast('Organization withdrawn',()=>{org=keep;store.set('atlas.org',org);renderOrg();renderOrgLabel()})};
 }
 function renderOrgLabel(){$('myOrgLabel').textContent=org?org.name:'My organization'}
