@@ -1198,6 +1198,13 @@ async function healthCheck(){
   out.push(res)
  }
  scope=keep.scope;setScope();ctx.q=keep.q;
+ // Capital catalog: loaded, every program linked, filters return results
+ {const res={id:'Capital catalog',q:'Capital and incentives',status:'pass',got:'',why:[]};
+  try{await loadCapital();const P=(CAP&&CAP.programs)||[];res.got=P.length+' programs · '+P.filter(p=>['open','rolling'].includes(p.availability)).length+' open or rolling';
+   if(P.length<100)res.why.push('Fewer than 100 programs');const nolink=P.filter(p=>!p.url).length;if(nolink)res.why.push(nolink+' without an official link');
+   for(const u of ['environmental','historic','housing','workforce'])if(!P.some(p=>(p.uses||[]).includes(u)))res.why.push('No programs tagged '+u);
+   if(!P.some(p=>p.geo==='trenton'))res.why.push('No Trenton-specific programs')}catch(e){res.why.push('Error: '+e.message)}
+  if(res.why.length)res.status='fail';out.push(res)}
  // Layers must draw the same way in every view: flat map dots, 3D model colours, 3D photo parcels.
  {const saved={on:new Set(layerOn),all:layerAll,zone:layerZone};
   for(const [keys,all] of [[['city','vacant'],false],[['city','vacant','redev'],false],[['city','vacant','redev'],true],[['sale'],true]]){

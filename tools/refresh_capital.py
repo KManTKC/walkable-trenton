@@ -10,7 +10,7 @@ Sources, in order of trust:
             refreshed weekly. Listings only (title, agency, dates, link); details stay on Grants.gov.
 Partner programs are added in the app and reviewed by Trenton Forward before they are published (see docs/atlas-integration).
 """
-import json, os, re, datetime, urllib.request
+import html, json, os, re, datetime, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'tools/data')
@@ -91,6 +91,11 @@ def from_navigator(nav, have):
 # Grants.gov: federal opportunities open to the kinds of applicants Atlas serves, in relevant categories
 GG_GROUPS = [('nonprofit', '12|13'), ('local_government', '01|02|08'), ('small_business', '23|22'), ('any', '25|99')]
 GG_CATS = 'CD|HO|BC|EN|ENV|RD|ELT|IIJ|T|AR|HU|NR'
+# Agencies whose programs fund community and economic development; research institutes, embassies and land agencies are left out.
+GG_AGENCY = re.compile(r'^(EPA|HUD|DOC-EDA|DOL|SBA|DOT|DOE|NEA|NEH|IMLS|TREAS|USDT|HHS-ACF|AC|DHS-FEMA|DOJ-OJP|ED-OESE|CNCS)', re.I)
+GG_SKIP = re.compile(r'^(RFI\b|Request for Information|Notice of Intent|NOI\b)', re.I)
+GG_OFFTOPIC = re.compile(r'aviation|nuclear|indemnity|jazz masters|newspaper|research grants|research labs|clinical|international', re.I)
+def gg_keep(code, title): return bool(GG_AGENCY.match(code or '')) and not GG_SKIP.match((title or '').strip()) and not GG_OFFTOPIC.search(title or '')
 def from_grants_gov():
     seen = {}
     for who, elig in GG_GROUPS:
@@ -107,9 +112,10 @@ def from_grants_gov():
     out = []
     for oid, r in seen.items():
         h = r['h']; who = sorted(w for w in r['who'] if w != 'any')
+        if not gg_keep(h.get('agencyCode') or h.get('agency') or '', h.get('title')): continue
         def iso(s):
             m = re.match(r'(\d{2})/(\d{2})/(\d{4})', s or ''); return '%s-%s-%s' % (m.group(3), m.group(1), m.group(2)) if m else ''
-        out.append(compact({'id': 'gg:' + str(oid), 'name': h.get('title', '').strip(), 'provider': h.get('agencyName') or h.get('agencyCode') or 'Federal agency', 'level': 'federal', 'kind': 'grant',
+        out.append(compact({'id': 'gg:' + str(oid), 'name': html.unescape(h.get('title', '')).strip(), 'provider': h.get('agencyName') or h.get('agencyCode') or 'Federal agency', 'agency': h.get('agencyCode') or '', 'level': 'federal', 'kind': 'grant',
             'summary': 'Federal funding opportunity %s from %s. Full eligibility, amounts and instructions are in the Grants.gov listing.' % (h.get('number', ''), h.get('agencyName') or h.get('agencyCode') or 'a federal agency'),
             'geo': 'national', 'availability': 'open' if h.get('oppStatus') == 'posted' else 'upcoming', 'deadline': iso(h.get('closeDate')), 'opened': iso(h.get('openDate')),
             'url': 'https://www.grants.gov/search-results-detail/%s' % oid, 'source_url': 'https://www.grants.gov/', 'source': 'grants.gov',
@@ -128,7 +134,7 @@ def main():
     except Exception as e:
         fed = []; log.append({'source': 'grants.gov', 'ok': False, 'error': str(e)[:200]})
         try:   # keep last week's federal listings rather than dropping them
-            fed = [p for p in json.load(open(OUT))['programs'] if p.get('source') == 'grants.gov']
+            fed = [{**p, 'name': html.unescape(p['name'])} for p in json.load(open(OUT))['programs'] if p.get('source') == 'grants.gov' and gg_keep(p.get('agency') or p.get('provider'), html.unescape(p.get('name', '')))]
         except Exception: pass
     progs = atlas + curated + state + fed
     today = datetime.date.today().isoformat()
