@@ -36,6 +36,8 @@ jobs:
         continue-on-error: true
         run: set -o pipefail; python3 tools/refresh_sales.py 2>&1 | tee /tmp/sales.log
       - name: Zoning, redevelopment, Opportunity Zones, demographics, contaminated sites, permits
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
         id: layers
         continue-on-error: true
         run: set -o pipefail; python3 tools/refresh_layers.py 2>&1 | tee /tmp/layers.log

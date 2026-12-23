@@ -20,7 +20,7 @@ BASE = 'https://www.nj.gov/treasury/taxation/lpt/statdata/'
 POS = {'county': (1, 2), 'district': (3, 4), 'un': (34, 34), 'nu': (35, 37), 'reported': (38, 46), 'verified': (47, 55),
        'deed': (339, 344), 'recorded': (345, 350), 'block': (351, 355), 'bsuf': (356, 359), 'lot': (360, 364), 'lsuf': (365, 368),
        'cls': (627, 629), 'year': (653, 656), 'living': (657, 663),
-       'seller': (110, 144), 'buyer': (204, 238)}   # name columns: read in memory for classification only
+       'seller': (110, 144), 'buyer': (204, 238)}   # name columns: blank in the public files as of Dec 2026; read in memory for classification only
 
 GOV = re.compile(r'\b(CITY OF|TOWNSHIP OF|COUNTY OF|STATE OF|BOROUGH OF|HOUSING AUTH\w*|AUTHORITY|REDEVELOP\w*|N\.?\s?J\.? (DEPT|DEPARTMENT|ECONOMIC|HOUSING|TRANSIT)|NEW JERSEY (DEPT|DEPARTMENT|ECONOMIC|HOUSING|TRANSIT|STATE)|BOARD OF EDUCATION|UNITED STATES|U\.?S\.? (DEPT|GOVT|SECRETARY)|SECRETARY OF HOUSING|FANNIE MAE|FREDDIE MAC|FEDERAL (NATIONAL|HOME))\b')
 BIZ = re.compile(r'\b(LLC|L\.L\.C|INC|CORP|CORPORATION|COMPANY|CO\.?$|LP|L\.P|LLP|LTD|BANK|N\.A\.?|ASSOC|ASSOCIATION|PROPERTIES|PROPERTY|HOLDINGS|REALTY|INVESTMENTS?|GROUP|PARTNERS|ENTERPRISES|DEVELOPMENT|MANAGEMENT|CAPITAL|VENTURES|CHURCH|MINISTR|TEMPLE|FOUNDATION|FUND|MORTGAGE|SERVICING|LENDING|HOMES|REAL ESTATE)\b')
@@ -67,7 +67,6 @@ def main():
     this = datetime.date.today().year
     names = ['Sales%d.zip' % y for y in range(2020, this + 1)] + ['YTDSR1A%d.zip' % y for y in (this, this + 1)]
     byId, sizes, report, seen, ptypes = {}, {}, [], set(), {}
-    prof, prof_n = {}, [0]
     for name in names:
         try:
             data = urllib.request.urlopen(urllib.request.Request(BASE + name, headers=UA), timeout=300).read()
@@ -81,9 +80,6 @@ def main():
                 n_all += 1
                 if cut(line, 'county') != '11' or cut(line, 'district') != '11': continue   # Mercer County, Trenton City
                 n_tr += 1
-                for w in range(55, 338, 5):   # layout check: share of letters per 5-column window (counts only; no text is kept or printed)
-                    prof[w] = prof.get(w, 0) + sum(ch.isalpha() for ch in line[w:w + 5])
-                prof_n[0] += 1
                 block = norm_part(cut(line, 'block')); lot = norm_part(cut(line, 'lot'))
                 bs, ls = cut(line, 'bsuf').strip(), cut(line, 'lsuf').strip()
                 def variants(base, suf):
@@ -112,7 +108,6 @@ def main():
                       'withLivingSpace': len(sizes)}}
     json.dump(out, open(OUT, 'w'), separators=(',', ':'))
     print(json.dumps(report)); print(json.dumps(out['counts']))
-    print('letters per column window (layout check):', json.dumps({'%d-%d' % (w + 1, w + 5): round(v / max(prof_n[0], 1), 2) for w, v in sorted(prof.items())}))
     print('party types (seller,buyer):', json.dumps({'%s>%s' % k: v for k, v in sorted(ptypes.items(), key=lambda x: -x[1])[:12]}))
 
 if __name__ == '__main__':

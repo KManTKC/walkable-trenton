@@ -16,16 +16,26 @@ In the real Atlas the same scripts run on a schedule and write to Supabase table
 
 ## Buyer and seller names (restricted)
 
-- The prototype never stores names. `refresh_sales.py` reads the two name columns in memory, keeps only the party
-  type (business, government, individual, estate/trust/sheriff), and discards the names.
-- In production, set `ATLAS_PARTIES_SINK` to a server-side writer (service role, never in the browser) that inserts
-  names into `sale_parties`. Never commit names to a repository or a public file.
+- Finding (Dec 22, 2026): the State's public SR1A files leave the buyer and seller name columns blank, so party
+  types come back empty and the prototype shows none. Names therefore have to come from another lawful source,
+  most likely the Mercer County Clerk's recorded deeds (check its terms of use; it may need a paid or manual
+  process, which needs Kwaku's approval first).
+- The prototype never stores names. `refresh_sales.py` classifies any name it finds in memory only and keeps just
+  the party type (business, government, individual, estate/trust/sheriff).
+- In production, the deed-source loader writes names into `sale_parties` through a server-side writer (service
+  role, never in the browser; `ATLAS_PARTIES_SINK` in the SR1A script is the hook if the State ever restores
+  names). Never commit names to a repository or a public file.
 - Access levels, row-level security, the view log and removal requests are in `001_sale_parties_and_layers.sql`.
 - Members see business and agency names. Individuals' names are visible only to users with an unexpired
   `access_grants` row, and every view is logged in `restricted_view_log`.
 - No mailing or home addresses are stored for parties.
 - Daniel's Law: honor removal requests by setting `suppressed = true`; target 10 business days. Confirm with counsel
   before opening the restricted level to anyone outside Trenton Forward.
+
+## Demographics key
+
+- The Census API now answers only with a key. Get a free key at https://api.census.gov/data/key_signup.html and
+  add it as the repository secret `CENSUS_API_KEY` (production: an Edge Function secret).
 
 ## Sources
 

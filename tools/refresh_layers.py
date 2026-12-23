@@ -108,7 +108,7 @@ def main():
         errs = []
         for yr in (datetime.date.today().year - 2, datetime.date.today().year - 3, datetime.date.today().year - 4):
             try:
-                base = 'https://api.census.gov/data/%d/acs/acs5?get=NAME,%s' % (yr, ','.join(V))
+                base = 'https://api.census.gov/data/%d/acs/acs5?get=NAME,%s' % (yr, ','.join(V)) + ('&key=' + os.environ['CENSUS_API_KEY'] if os.environ.get('CENSUS_API_KEY') else '')
                 T = get(base + '&for=tract:*&in=state:34%20county:021', tries=2); C = get(base + '&for=place:74000&in=state:34', tries=2)
             except Exception as e:
                 errs.append('%d: %s' % (yr, str(e)[:80])); continue
