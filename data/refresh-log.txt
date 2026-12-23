@@ -1,6 +1,6 @@
-Refresh run 2026-12-23T06:13Z  (run 51261845208)
+Refresh run 2026-12-23T07:04Z  (run 51268303057)
 --- historic: success
-{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
+{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
@@ -32,3 +32,6 @@ construction permits (NJ DCA) ok 4654
 osm buildings 45490
 parcels 27312
 {"buildings": 22513, "linkedToAtlas": 22084, "byHeightSource": [1, 12, 20889, 1611]}
+--- capital: success
+{"total": 275, "atlas": 102, "curated": 26, "state": 3, "federal_live": 144, "open_or_rolling": 139}
+[{"source": "grants.gov", "ok": true, "count": 144}]
