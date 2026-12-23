@@ -480,6 +480,21 @@
      "sold2016"
     ]
    }
+  },
+  {
+   "id": "Sold since a year, on a street",
+   "steps": [
+    "properties sold since 2024 on State Street"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "sold2024",
+     "onState"
+    ],
+    "min": 1
+   }
   }
  ]
 }

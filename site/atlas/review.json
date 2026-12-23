@@ -52,19 +52,19 @@
   {
    "id": "NJP-111137072",
    "addr": "200 W State St",
-   "field": "Last sale",
-   "atlas": "Not shown",
+   "field": "Last sale (resolved)",
+   "atlas": "State sales record: Apr 24, 2025, $389,000",
    "others": [
     [
-     "PropertyShark",
-     "Aug 23, 2005, $485,000"
+     "Tax list (last sale field)",
+     "Aug 23, 2005, $485,000 (not yet updated)"
     ],
     [
      "NJPropertyRecords",
      "Apr 29, 2025, $100,000"
     ]
    ],
-   "note": "Size agrees within 1% (4,756 vs 4,708 sq ft). The aggregators disagree on the last sale; confirm with the deed record."
+   "note": "The State\u2019s own 2025 sales file records the April 2025 sale at $389,000, so Atlas now shows that. The tax list\u2019s last-sale field lags."
   }
  ]
 }

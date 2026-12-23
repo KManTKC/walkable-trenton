@@ -171,7 +171,7 @@ function openProfile(r){
  const s=Ask.size(r),tax=Ask.tax(r),type=Ask.typeOf(r),isSaved=saved.includes(r[F.id]);
  const owner=Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(type)?'Public owner':'Private owner';
  const sizeVal=r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft<span class="badge b-ver">DOCUMENTED</span>':(r[F.lo]&&r[F.hi])?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft<span class="badge b-est">ESTIMATE</span>':'Not on record<span class="badge b-unk">UNKNOWN</span>';
- const sizeNote=r[F.sqft]?esc(Ask_srcName(r[F.src]))+(Ask.sizeNote(r[F.id])?.state==='added'?' (building description; added Dec 22, 2026)':Ask.sizeNote(r[F.id])?.state==='updated'?' (updated from '+Ask.sizeNote(r[F.id]).from.toLocaleString('en-US')+' sq ft to the current tax list)':''):(r[F.lo]?'Atlas estimate from building code and lot; verify before relying on it.':'No documented building size yet.');
+ const sizeNote=r[F.sqft]?esc(Ask_srcName(r[F.src]))+(Ask.sizeNote(r[F.id])?.state==='living'?' (living space reported with the '+fmtD(Ask.sizeNote(r[F.id]).date)+' sale)':Ask.sizeNote(r[F.id])?.state==='added'?' (building description; added Dec 22, 2026)':Ask.sizeNote(r[F.id])?.state==='updated'?' (updated from '+Ask.sizeNote(r[F.id]).from.toLocaleString('en-US')+' sq ft to the current tax list)':''):(r[F.lo]?'Atlas estimate from building code and lot; verify before relying on it.':'No documented building size yet.');
  const incentives=[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)?'Historic district':'',Ask.has(r,BIT.flood)?'Flood zone':''].filter(Boolean);
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
  $('pcrumb').textContent=type;
@@ -190,11 +190,13 @@ function openProfile(r){
   +'</div>'
   +marketHTML(r)
   +(Ask.histInfo(r[F.id]).length?'<div class="psec"><h3>Historic designation</h3><ul class="hl">'+histLines(r).join('')+'</ul>'+asof('hpo')+'</div>':'')
+  +salesHTML(r)+compsHTML(r)
   +disagreeHTML(r)
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +'<div class="psec"><h3>Sources and dates</h3><ul class="srcs">'+srcKeys(r).map(srcItem).join('')+'</ul></div>'
   +mySuggestions(r)+'<div class="teach"><b>See something wrong or missing?</b> Suggest a fact or correction, with a source if you have one. Trenton Forward reviews it before it changes the record.<button id="pSuggest">Suggest a fact</button></div>'
   +'<div class="member"><b>Members see more.</b> Request an introduction, see verified contacts and documents, and share projects with your team. These connect when this moves into Atlas.</div>';
+ $('pbody').querySelectorAll('button.lnk[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);
  $('pSave').onclick=()=>{const id=r[F.id];saved=saved.includes(id)?saved.filter(x=>x!==id):[id,...saved].slice(0,50);store.set('atlas.saved',saved);renderLists();openProfile(r);toast(saved.includes(id)?'Saved':'Removed from saved')};
  $('pShare').onclick=()=>share(r);$('pProj').onclick=()=>addToProject(r);$('pCap').onclick=()=>openCapture(r);
@@ -668,6 +670,7 @@ const checks={
  zip08608:r=>String(r[F.zip]).startsWith('08608'),before1900:r=>r[F.year]>0&&r[F.year]<1900,
  lease:r=>Ask.isLease(r),register:r=>Ask.isRegister(r),yearUnconfirmed:r=>Ask.yearNote(r[F.id])?.state==='unconfirmed',yearCorrected:r=>Ask.yearNote(r[F.id])?.state==='corrected',local:r=>Ask.isLocal(r),
  sizeIs24595:r=>r[F.sqft]===24595,sold2016:r=>(Ask.sale(r[F.id])||{}).date==='2016-12-21'&&(Ask.sale(r[F.id])||{}).price===150000,
+ sold2024:r=>Ask.history(r[F.id]).some(x=>x[0]>='2024-01-01'&&(x[2]||x[1]>100))||((Ask.sale(r[F.id])||{}).date||'')>='2024',
  noOwnerNames:r=>r.length===20&&!r.some(v=>typeof v==='string'&&/\b(LLC|INC|CORP|TRUST|ESTATE)\b/.test(v)&&v!==r[F.addr]&&v!==r[F.bldg])
 };
 async function healthCheck(){
@@ -780,6 +783,16 @@ function disagreeHTML(r){const it=REV.filter(x=>x.id===r[F.id]);if(!it.length)re
 function saleText(r){const s=Ask.sale(r[F.id]);if(!s)return null;const d=new Date(s.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
  return s.price>100?{v:money(s.price),n:d}:s.price>0?{v:'Nominal transfer',n:d+' · recorded at '+money(s.price)+' (not a market sale)'}:{v:'Price not recorded',n:'Deed recorded '+d}}
 function saleFact(r){const t=saleText(r);return t?fact('Last recorded sale',t.v,esc(t.n)+'<em class="asof f-ok">NJ tax list (deed record)</em>'):''}
+
+// ---------- sales history and nearby comparable sales (NJ SR1A files since 2020) ----------
+function salesHTML(r){
+ const H=Ask.history(r[F.id]);if(!H.length)return '';
+ return '<div class="psec"><h3>Sales history</h3><ul class="hl">'+H.slice(0,8).map(x=>'<li><b>'+(x[1]>100?money(x[1]):x[1]>0?'Nominal ('+money(x[1])+')':'Price not recorded')+'</b><small>'+fmtD(x[0])+' · '+(x[2]?'Market sale (used by the State to compare values)':'Not counted as a market sale by the State'+(x[3]?' (reason code '+esc(x[3])+')':''))+'</small></li>').join('')+'</ul><em class="asof f-ok">NJ Division of Taxation sales records, 2020 to '+esc(fmtD(Ask.salesAsOf()))+'. Buyer and seller names are not shown.</em></div>'
+}
+function compsHTML(r){
+ const C=Ask.comps(r);if(!C.length)return '';
+ return '<div class="psec"><h3>Recent sales nearby</h3><ul class="hl">'+C.map(c=>{const sq=c.row[F.sqft];return '<li><button class="lnk" data-id="'+esc(c.row[F.id])+'"><b>'+esc(c.row[F.addr])+' · '+money(c.sale.price)+(sq?' · $'+Math.round(c.sale.price/sq).toLocaleString('en-US')+'/sq ft':'')+'</b><small>'+fmtD(c.sale.date)+' · '+Math.round(c.d*3.281).toLocaleString('en-US')+' ft away · '+esc(Ask.typeOf(c.row))+(sq?' · '+sq.toLocaleString('en-US')+' sq ft':'')+'</small></button></li>'}).join('')+'</ul><em class="asof f-ok">Market sales of the same property type within about 2,000 ft in the last 3 years.</em></div>'
+}
 
 // ---------- start ----------
 renderLists();

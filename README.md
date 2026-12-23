@@ -29,5 +29,7 @@ A Claude-style Atlas home: one Ask box answered from Atlas records without AI (`
 ### Public data refresh (weekly, `.github/workflows/refresh-data.yml`)
 - `tools/refresh_historic.py`: NJ HPO historic districts and properties → `site/atlas/historic.json`
 - `tools/check_tax_rate.py`: Trenton general tax rate from NJ Division of Taxation abstracts (OCR) → `site/atlas/taxrate.json`; a new rate is shown as "awaiting confirmation" until a person confirms it
+- `tools/refresh_modiv.py`: tax-list fields for every Trenton parcel from NJ OGIS (owner names redacted by the State) → `site/atlas/modiv.json`, compact `taxlist.json` (size from building description, last recorded sale)
+- `tools/refresh_sales.py`: every recorded Trenton sale since 2020 from NJ Division of Taxation SR1A files → `site/atlas/sales.json` (property fields only; buyer and seller names are never read)
 - `tools/collect_listings.py`: broker listings (Segal LaBate, Fennelly, Pott) → `site/atlas/listings.json`. Facts and links only; listings that disappear are kept as "no longer listed"
 - Every run writes `data/refresh-log.txt`

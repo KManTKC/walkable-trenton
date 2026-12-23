@@ -4,14 +4,14 @@
 const Ask=(()=>{
  const F={id:0,addr:1,block:2,lot:3,lat:4,lng:5,zip:6,type:7,av:8,year:9,bldg:10,stories:11,sqft:12,src:13,lo:14,hi:15,flags:16,ask:17,land:18,impr:19};
  const BIT={city:1,uez:2,hist:4,flood:8,listed:16};
- let D=null,rows=[],types=[],programs=[],addrIndex=[];const yearNote={},sales={},sizeNote={};let taxAsOf=null;
+ let D=null,rows=[],types=[],programs=[],addrIndex=[];const yearNote={},sales={},sizeNote={},hist={};let taxAsOf=null,salesAsOf=null;
  const EXEMPT=/^(Public property|Public school property|Other school property|Church and charitable property|Other exempt property|Cemeteries and graveyards)$/;
  const ABBR={street:'st',avenue:'ave',av:'ave',boulevard:'blvd',road:'rd',place:'pl',drive:'dr',lane:'ln',court:'ct',terrace:'ter',parkway:'pkwy',north:'n',south:'s',east:'e',west:'w',martin:'mrtn',luther:'luther'};
  const norm=s=>(s||'').toLowerCase().replace(/[.,#']/g,' ').replace(/\s+/g,' ').trim().split(' ').map(w=>ABBR[w]||w).join(' ');
  const LAND={'train station':[40.2178,-74.7546,650],'transit center':[40.2178,-74.7546,650],'state house':[40.2206,-74.7699,450],'downtown':[40.2196,-74.7660,700],'war memorial':[40.2187,-74.7695,400],'mercer county community college':[40.2216,-74.7638,350],'mccc':[40.2216,-74.7638,350],'waterfront':[40.2128,-74.7676,700],'river':[40.2128,-74.7676,700],'trenton makes bridge':[40.2069,-74.7637,500],'cadwalader park':[40.2280,-74.7880,500]};
 
  async function load(){
-  const [p,g,tl]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json?v=2').then(r=>r.json()).catch(()=>[]),fetch('taxlist.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  const [p,g,tl,sl]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json?v=2').then(r=>r.json()).catch(()=>[]),fetch('taxlist.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('sales.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null)]);
   D=p;rows=p.rows;types=p.types;programs=g;
   // Tax-list fields from the State's parcels layer: building size from the description, and the last recorded sale
   if(tl&&tl.byId){taxAsOf=tl.asOf;rows.forEach(r=>{const t=tl.byId[r[F.id]];if(!t)return;const [sq,sd,sp]=t;
@@ -22,6 +22,9 @@ const Ask=(()=>{
   const YR=new Date().getFullYear(),byIdx=new Map(rows.map(r=>[r[F.id],r]));
   rows.forEach(r=>{const y=r[F.year];if(!y)return;if(y<1800||y>YR){yearNote[r[F.id]]={raw:y,state:'unconfirmed'};r[F.year]=null}});
   try{const c=await fetch('corrections.json?v=2').then(r=>r.json());(c.corrections||[]).forEach(x=>{const r=byIdx.get(x.id);if(!r||x.field!=='year')return;if(x.approved){r[F.year]=x.to;yearNote[x.id]={raw:x.from,state:'corrected',to:x.to,by:x.approvedBy||'Trenton Forward'}}else if(yearNote[x.id])yearNote[x.id].proposed=x.to})}catch(e){}
+  // Every recorded sale since 2020 (state SR1A files) and living space from those sales
+  if(sl&&sl.byId){salesAsOf=sl.asOf;Object.assign(hist,sl.byId);const LS=(sl.livingSpace||{}).byId||{};
+   rows.forEach(r=>{const l=LS[r[F.id]];if(l&&l[0]>=300&&!r[F.sqft]){r[F.sqft]=l[0];r[F.src]=1;sizeNote[r[F.id]]={state:'living',date:l[2]}}})}
   addrIndex=rows.map(r=>{const n=norm(r[F.addr]),m=n.match(/^(\d+)(?:[a-z])?(?:-(\d+))?\s+(.*)$/);return m?{lo:+m[1],hi:+(m[2]||m[1]),street:m[3]}:{lo:NaN,hi:NaN,street:n}});
   return {count:rows.length,asOf:p.asOf}
  }
@@ -43,6 +46,15 @@ const Ask=(()=>{
   return HM.size
  }
  const histInfo=id=>HM.get(id)||[];
+ // a real sale: the State counted it as usable, or it has a price over $100
+ const realSales=id=>(hist[id]||[]).filter(x=>x[0]&&(x[2]||x[1]>100)).map(x=>({date:x[0],price:x[1],usable:!!x[2],code:x[3]}));
+ const soldBetween=(r,a,b)=>{const L=realSales(r[F.id]);const ls=sales[r[F.id]];if(!L.length&&ls&&ls.price>100)L.push(ls);return L.some(x=>x.date>=a&&(!b||x.date<=b))};
+ function comps(r,n=5){
+  if(!r[F.lat])return [];const t=typeOf(r),since=new Date(Date.now()-3*365*864e5).toISOString().slice(0,10),out=[];
+  rows.forEach(x=>{if(x===r||!x[F.lat]||typeOf(x)!==t)return;const d=dist(r[F.lat],r[F.lng],x[F.lat],x[F.lng]);if(d>600)return;
+   const s=realSales(x[F.id]).find(y=>y.usable&&y.price>1000&&y.date>=since);if(s)out.push({row:x,sale:s,d})});
+  return out.sort((a,b)=>a.d-b.d).slice(0,n)
+ }
  // ---------- broker listings (collected weekly from brokers' own pages) ----------
  let LM=new Map();
  function setListings(L){
@@ -93,6 +105,10 @@ const Ask=(()=>{
   for(const [re,test,label] of TYPES)if(re.test(tt)){if(label==='vacant lots')f.vacant=true;else f.type=test;f.typeLabel=label;break}
   if(/\bcity[- ]?owned|owned by the city|city property|city's\b/.test(t)){f.city=true;f.quals.push('owned by the City')}
   if(/\b(uez|enterprise zone)\b/.test(t)){f.uez=true;f.quals.push('in the Urban Enterprise Zone')}
+  {const y=new Date().getFullYear();let m;
+   if((m=t.match(/\bsold (?:since|after) (\d{4})\b/))){f.soldFrom=m[1]+'-01-01';f.quals.push('sold since '+m[1])}
+   else if((m=t.match(/\bsold in (\d{4})\b/))){f.soldFrom=m[1]+'-01-01';f.soldTo=m[1]+'-12-31';f.quals.push('sold in '+m[1])}
+   else if(/\b(recently sold|sold recently|sold (in )?(the )?(last|past) (year|12 months))\b/.test(t)){const d=new Date(Date.now()-365*864e5).toISOString().slice(0,10);f.soldFrom=d;f.quals.push('sold in the last 12 months')}}
   if(/\bfor (lease|rent)\b|\bto (lease|rent)\b|\bleasing\b|\bfor-lease\b/.test(t)){f.lease=true;f.quals.push('for lease on a broker’s site')}
   if(/\b(national|state|nj|new jersey)\s+register\b|\bon the register\b|\bregister[- ]listed\b|\blisted historic\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.register=true;f.quals.push('listed on the National or NJ Register')}
   else if(/\blocal(ly)?\s+(designated\s+)?historic|\blocal landmark/.test(t)&&!PROGRAM_WORDS.test(t)){f.localHist=true;f.quals.push('in a locally designated historic district or landmark')}
@@ -121,7 +137,7 @@ const Ask=(()=>{
   else if(/\b(oldest)\b/.test(t))f.sort='old';
   else if(/\b(newest)\b/.test(t))f.sort='new';
   f.programs=PROGRAM_WORDS.test(t);
-  f.any=!!(f.lease||f.register||f.localHist||f.indiv||f.notListed||f.vacant||f.type||f.city||f.uez||f.hist||f.flood||f.noFlood||f.listed||f.min||f.max||f.avMax||f.yearMax||f.yearMin||f.zip||f.near||f.street);
+  f.any=!!(f.soldFrom||f.lease||f.register||f.localHist||f.indiv||f.notListed||f.vacant||f.type||f.city||f.uez||f.hist||f.flood||f.noFlood||f.listed||f.min||f.max||f.avMax||f.yearMax||f.yearMin||f.zip||f.near||f.street);
   return f
  }
  const titleStreet=s=>s.trim().replace(/\b\w/g,c=>c.toUpperCase());
@@ -144,6 +160,7 @@ const Ask=(()=>{
   if(f.city&&!has(r,BIT.city))return false;
   if(f.uez&&!has(r,BIT.uez))return false;
   if(f.hist&&!has(r,BIT.hist))return false;
+  if(f.soldFrom&&!soldBetween(r,f.soldFrom,f.soldTo))return false;
   if(f.lease&&!isLease(r))return false;
   if(f.register&&!isRegister(r))return false;if(f.localHist&&!isLocal(r))return false;if(f.indiv&&!isIndiv(r))return false;
   if(f.flood&&!has(r,BIT.flood))return false;
@@ -215,5 +232,5 @@ const Ask=(()=>{
  }
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
- return {linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ return {history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();
