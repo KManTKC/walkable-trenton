@@ -1,7 +1,7 @@
-Refresh run 2026-12-23T00:29Z  (run 51208272326)
+Refresh run 2026-12-23T00:43Z  (run 51210864263)
 --- historic: success
 {"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
-statuses (districts): ['ELIGIBLE', 'IDENTIFIED', 'LISTED', 'LOCALLY_DESIGNATED']
-statuses (properties): ['ELIGIBLE_HD', 'ELIGIBLE_INDV', 'IDENTIFIED_HD', 'IDENTIFIED_INDV', 'LISTED_HD', 'LISTED_INDV', 'LOCALLY_DESIGNATED_HD', 'NHL_INDV']
+statuses (districts): [None]
+statuses (properties): [None]
 --- tax rate: success
 {"year": 2026, "rate": 6.201, "source": "https://www.nj.gov/treasury/taxation/pdf/lpt/ratables/Mercer2026.pdf", "line": "11 Trenton City 6.201 53.53% 0) 0 0 2,000,798,607 4,198,815,507"}
