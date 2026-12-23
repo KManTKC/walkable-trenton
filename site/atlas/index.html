@@ -82,6 +82,26 @@ h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0;l
 .deal .dacts .pri{background:var(--pbg);color:var(--pink);border-color:var(--pbg)}
 .hneed{border:0;padding:0;margin:0 0 8px}.hneed legend{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
 #helpDlg textarea,#helpDlg input[type=email]{width:100%;box-sizing:border-box}
+.guide .gq{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:680px}
+.gdone{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13.5px}
+.gqq{color:var(--muted)}.gans{font-weight:700;color:var(--ink)}.gdone .lnkb{margin-left:auto}
+.gcur{border:1px solid var(--gold);border-radius:14px;padding:12px 14px;background:var(--card)}
+.gnum{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.gcur h4{margin:4px 0 8px;font-size:17px}
+.gopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.gopts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.gopts button:hover:not(:disabled){border-color:var(--gold)}.gopts button:disabled{opacity:.45;cursor:default}
+.gopts small{font-weight:500;font-size:12px;color:var(--muted)}
+.gcustom{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+.gcustom input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;width:130px}
+.gcustom input[data-gst]{width:200px}
+.gcustom button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+.gnav{display:flex;justify-content:space-between;margin-top:10px}
+.gres{margin-top:14px}
+.guide .lnkb{all:unset;cursor:pointer;color:var(--gold);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.guide .lnkb:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+.areg.flash{animation:aflash .6s ease}
+@keyframes aflash{from{opacity:.55}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -627,6 +647,6 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=52"></script>
-<script src="app.js?v=70"></script>
+<script src="app.js?v=72"></script>
 </body>
 </html>
