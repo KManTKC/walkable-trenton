@@ -630,6 +630,37 @@
     "kind": "props",
     "min": 100
    }
+  },
+  {
+   "id": "Corridor for a street with a messy tax-list name",
+   "steps": [
+    "mlk corridor"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "corridor",
+    "min": 200
+   }
+  },
+  {
+   "id": "Corridor with no street asks which one",
+   "steps": [
+    "corridor scorecard"
+   ],
+   "expect": {
+    "kind": "streets"
+   }
+  },
+  {
+   "id": "Corridor street typo",
+   "steps": [
+    "brunswik corridor"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "corridor",
+    "min": 100
+   }
   }
  ]
 }

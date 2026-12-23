@@ -28,7 +28,7 @@ const Ask=(()=>{
   if(sl&&sl.byId){salesAsOf=sl.asOf;Object.assign(hist,sl.byId);const LS=(sl.livingSpace||{}).byId||{};
    rows.forEach(r=>{const l=LS[r[F.id]];if(l&&l[0]>=300&&!r[F.sqft]){r[F.sqft]=l[0];r[F.src]=1;sizeNote[r[F.id]]={state:'living',date:l[2]}}})}
   addrIndex=rows.map(r=>{const n=norm(r[F.addr]),m=n.match(/^(\d+)(?:[a-z])?(?:-(\d+))?\s+(.*)$/);return m?{lo:+m[1],hi:+(m[2]||m[1]),street:m[3]}:{lo:NaN,hi:NaN,street:n}});
-  SW=new Map();addrIndex.forEach(a=>a.street.split(' ').forEach(w=>{if(w.length>1&&!/^\d/.test(w))SW.set(w,(SW.get(w)||0)+1)}));
+  buildStreets();SW=new Map();addrIndex.forEach(a=>a.street.split(' ').forEach(w=>{if(w.length>1&&!/^\d/.test(w))SW.set(w,(SW.get(w)||0)+1)}));
   return {count:rows.length,asOf:p.asOf}
  }
  const typeOf=r=>types[r[F.type]]||'Unknown';
@@ -197,7 +197,8 @@ const Ask=(()=>{
   if(f.yearMin&&!(r[F.year]&&r[F.year]>f.yearMin))return false;
   if(f.zip&&r[F.zip]!==f.zip)return false;
   if(f.near&&dist(r[F.lat],r[F.lng],f.near.lat,f.near.lng)>f.near.r)return false;
-  if(f.street){const i=rows.indexOf(r);const words=(addrIndex[i]||{street:''}).street;if(!(' '+words+' ').includes(' '+f.street+' '))return false}
+  if(f.streetKey){if(SK.get(r[F.id])!==f.streetKey)return false}
+  else if(f.street){const i=rows.indexOf(r);const words=(addrIndex[i]||{street:''}).street;if(!(' '+words+' ').includes(' '+f.street+' '))return false}
   return true
  }
  function order(list,f){
@@ -263,6 +264,39 @@ const Ask=(()=>{
   return null
  }
 
+ // ---------- streets: one clean list from the tax list's spellings ("Mrtn King Jr Blv", "Rose St-middle A") ----------
+ const SUF={st:'st',street:'st',ave:'ave',av:'ave',avenue:'ave',blvd:'blvd',blv:'blvd',bl:'blvd',boulevard:'blvd',rd:'rd',road:'rd',pl:'pl',place:'pl',dr:'dr',drive:'dr',ln:'ln',lane:'ln',ct:'ct',court:'ct',ter:'ter',terr:'ter',terrace:'ter',way:'way',aly:'aly',al:'aly',alley:'aly',pkwy:'pkwy',parkway:'pkwy',sq:'sq',square:'sq',cir:'cir',circle:'cir',row:'row',hwy:'hwy',highway:'hwy'};
+ const SUFNAME={st:'St',ave:'Ave',blvd:'Blvd',rd:'Rd',pl:'Pl',dr:'Dr',ln:'Ln',ct:'Ct',ter:'Ter',way:'Way',aly:'Alley',pkwy:'Pkwy',sq:'Sq',cir:'Cir',row:'Row',hwy:'Hwy'};
+ const SOFT=new Set(['luther','jr','junior','dr']);
+ function streetKey(addr){
+  let a=(addr||'').toLowerCase().replace(/[.,#']/g,' ').trim();
+  const m=a.match(/^[\d\-\/a-z]*\d[\da-z\-\/]*\s+(.+)$/);if(m)a=m[1];else if(/\d/.test(a.split(/\s+/)[0]))return '';
+  a=a.replace(/-.*$/,'').replace(/\s+(rear|r|front|unit.*|bldg.*|lot.*)$/,'').trim();
+  let w=a.split(/\s+/).filter(Boolean);if(w.length>1&&/^(n|s|e|w|north|south|east|west)$/.test(w[0]))w=w.slice(1);
+  w=w.map(x=>x==='martin'||x==='mlk'?'mrtn':x==='king'?'king':x);
+  while(w.length>2&&/^([a-z]|ext|extension)$/.test(w[w.length-1]))w.pop();
+  const last=w[w.length-1];if(w.length>1&&SUF[last])w[w.length-1]=SUF[last];
+  if(w.length<2&&SUF[w[0]])return '';
+  return w.join(' ')
+ }
+ let STREETS=[],SK=new Map();
+ function buildStreets(){const m=new Map();rows.forEach(r=>{const k=streetKey(r[F.addr]);if(!k)return;SK.set(r[F.id],k);m.set(k,(m.get(k)||0)+1)});
+  const nice=k=>k.split(' ').map((x,i,a)=>i===a.length-1&&SUFNAME[x]?SUFNAME[x]:x==='mrtn'?'Martin Luther':x==='jr'?'Jr':x.charAt(0).toUpperCase()+x.slice(1)).join(' ');
+  STREETS=[...m].map(([key,n])=>({key,n,name:nice(key)})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name))}
+ // streets matching typed words, best first ("broad" -> Broad St; "hamilton ave" -> Hamilton Ave; "mlk" -> Martin Luther King Jr Blvd)
+ function findStreets(text){
+  let w=(text||'').toLowerCase().replace(/[.,#']/g,' ').split(/\s+/).filter(Boolean).map(x=>x==='martin'||x==='mlk'?'mrtn':x);
+  while(w.length>1&&/^(n|s|e|w|north|south|east|west)$/.test(w[0]))w.shift();
+  let suf=null;if(w.length>1&&SUF[w[w.length-1]]){suf=SUF[w[w.length-1]];w=w.slice(0,-1)}
+  w=w.filter(x=>!SOFT.has(x)&&!(w.length>1&&SUF[x]&&x!=='parkway'&&x!=='way'&&x!=='row'));if(!w.length)return [];
+  const core=k=>{const t=k.split(' ');return SUFNAME[t[t.length-1]]&&t.length>1?{w:t.slice(0,-1).filter(x=>!SOFT.has(x)),s:t[t.length-1]}:{w:t.filter(x=>!SOFT.has(x)),s:null}};
+  const hit=ws=>STREETS.filter(x=>{const c=core(x.key);return ws.every(y=>c.w.includes(y))&&(!suf||c.s===suf)});
+  let out=hit(w);
+  if(!out.length){const fx=w.map(x=>fixWord(x)||x);if(fx.join(' ')!==w.join(' '))out=hit(fx).map(x=>({...x,fixed:true}))}
+  // a whole-name match beats a partial one ("state" -> State St before State House Plz)
+  return out.sort((a,b)=>{const ea=core(a.key).w.length===w.length?1:0,eb=core(b.key).w.length===w.length?1:0;return eb-ea||b.n-a.n})
+ }
+
  function ask(text){
   const t=text.trim();if(!t)return null;
   {const e=everyday(t);if(e)return e}
@@ -289,7 +323,9 @@ const Ask=(()=>{
    if(s.length>2){const ff={street:s,quals:['on '+titleStreet(s)],any:true,labels:[]};const list=rows.filter(r=>matches(r,ff));if(list.length)return {...answer(order(list,ff),ff),canonical:'properties on '+s}}
    return {kind:'none',lead:'I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, historic districts, flood zones, listings, assessed value and year built. I could not match that question yet.'}
   }
-  if(f.street&&!streetKnown(f.street)){const fx=fixStreet(f.street);
+  if(f.street&&!streetKnown(f.street)){const fs=findStreets(f.street);
+   if(fs.length){f.streetKey=fs[0].key;if(fs[0].fixed)f.fixed=f.street;f.street=fs[0].name.toLowerCase();f.quals=f.quals.map(q=>q.startsWith('on ')?'on '+fs[0].name:q);return answer(order(rows.filter(r=>matches(r,f)),f),f)}
+   const fx=fixStreet(f.street);
    if(fx&&streetKnown(fx)){f.fixed=f.street;f.quals=f.quals.map(q=>q.startsWith('on ')?'on '+titleStreet(fx):q);f.street=fx}
    else return {kind:'none',lead:'I couldn’t find a street called “'+esc(titleStreet(f.street))+'” in Trenton. Check the spelling, or ask about a nearby street.'}}
   return answer(order(rows.filter(r=>matches(r,f)),f),f)
@@ -312,5 +348,5 @@ const Ask=(()=>{
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
  const needsLayers=t=>{if(LY||layersTried)return false;const f=understand(t);return !!(f.oz||f.zone||f.redev||f.kcs||f.permitFrom)};
- return {layersReady:()=>layersReady,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ return {streets:()=>STREETS,streetKey:id=>SK.get(id)||'',findStreets,layersReady:()=>layersReady,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();

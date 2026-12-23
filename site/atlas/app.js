@@ -51,7 +51,7 @@ function run(text){
  lastQ=text;const {eff,a}=answerFor(text);if(!a)return;lastAnswer=a;
  recent=[text,...recent.filter(x=>x!==text)].slice(0,8);store.set('atlas.recent',recent);renderLists();
  const col=$('col'),qa=document.createElement('div');
- qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a">'+answerHTML(a,eff)+(a.kind!=='none'&&a.kind!=='reply'?fbHTML()+'<div class="ansave"><button type="button">Save to project</button></div>':'')+'</div>';
+ qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a">'+answerHTML(a,eff)+(!['none','reply','streets'].includes(a.kind)?fbHTML()+'<div class="ansave"><button type="button">Save to project</button></div>':'')+'</div>';
  col.append(qa);
  qa.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  addAskButtons(qa);
@@ -70,6 +70,7 @@ function run(text){
  requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){qa.scrollIntoView()}});
  if(a.kind==='property'||(a.kind==='reply'&&a.row))openProfile(a.row);
  qa.querySelector('[data-tour]')?.addEventListener('click',()=>startTour());
+ qa.querySelectorAll('.stpick').forEach(wireStreetPicker);
  if(a.kind==='props'&&a.rows.length)plot(a);
 }
 function card(r){
@@ -88,7 +89,8 @@ function answerHTML(a,eff){
  if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div><div class="more"><button class="primary" data-focus="'+esc(a.row[F.id])+'">Ask about this property</button></div>';
  if(a.kind==='path')return pathHTML(a);
  if(a.kind==='soon')return '<p class="lead">'+a.lead+'</p><ul class="quality" style="padding-left:18px">'+a.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="more"><button data-ask="'+esc(SUGGEST[0])+'">Try a property question</button></div>';
- if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p><div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more"><button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div>'+srcLine(a.sources);
+ if(a.kind==='streets')return '<p class="lead">'+a.lead+'</p><div class="stpick"><input type="search" class="stq" placeholder="Search '+Ask.streets().length.toLocaleString('en-US')+' streets…" aria-label="Search streets" value="'+esc(a.filter||'')+'"><div class="stlist"></div></div>';
+ if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p><div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more"><button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div>'+((a.others&&a.others.length)?'<p class="quality">Did you mean another street? '+a.others.map(o=>'<button class="lnkb" data-ask="'+esc(o)+' corridor">'+esc(o)+'</button>').join(' · ')+'</p>':'')+srcLine(a.sources);
  if(a.kind==='programs')return '<p class="lead">'+a.lead+'</p><div class="results">'+a.programs.map(p=>'<div class="prog"><b>'+esc(p.n)+'</b><small>'+esc(p.by)+' · '+esc(p.ty)+'</small><div>'+esc(p.t)+'</div>'+(p.u?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">Program source ↗</a>':'')+progFresh(p)+'</div>').join('')+'</div>'+srcLine(a.sources);
  const top=a.rows.slice(0,8).map(card).join('');
  return '<p class="lead">'+a.lead+'</p>'+confBar(a.rows)+(a.quality&&/left out/.test(a.quality)?'<p class="quality">Properties with no size on record are left out of size filters.</p>':'')+(top?'<div class="results">'+top+'</div>':'')
@@ -891,15 +893,24 @@ function scopedAsk(text){
  if(sc.id==='navigator')return navigate(text);
  return Ask.ask(text)
 }
+// Street picker: every street in Trenton, busiest first; typing filters it
+function wireStreetPicker(box){
+ const inp=box.querySelector('.stq'),list=box.querySelector('.stlist'),all=Ask.streets();
+ const draw=()=>{const t=inp.value.trim();let L=t?Ask.findStreets(t):all;if(!t)L=all.slice(0,24);
+  list.innerHTML=L.length?L.slice(0,60).map(x=>'<button type="button" data-st="'+esc(x.name)+'"><b>'+esc(x.name)+'</b><small>'+x.n.toLocaleString('en-US')+' propert'+(x.n===1?'y':'ies')+'</small></button>').join('')+(L.length>60?'<p class="quality">'+(L.length-60)+' more. Keep typing to narrow it down.</p>':''):'<p class="quality">No street matches “'+esc(t)+'”.</p>';
+  if(!t)list.insertAdjacentHTML('beforeend','<p class="quality">Showing the 24 busiest of '+all.length.toLocaleString('en-US')+' streets. Type to find any other.</p>')};
+ inp.oninput=draw;list.onclick=e=>{const b=e.target.closest('[data-st]');if(b)run(b.dataset.st+' corridor')};draw()}
 function corridor(text){
- const st=text.toLowerCase().replace(/^\s*(please\s+)?(can you\s+|could you\s+)?(give|show|tell|send|get)\s+(me|us)\s+/,' ').replace(/\b(corridor|scorecard|report|summary|overview|feedback|info|information|details|data|stats|street|st|avenue|ave|blvd|road|rd|the|on|along|for|how|is|are|doing|what|whats|about|of|a|an|me|please|look|at|things)\b/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
- if(!st)return {kind:'reply',lead:'Which street? Pick a corridor, or type any Trenton street, for example “Perry Street corridor”.',chips:['Broad Street corridor','State Street corridor','Hamilton Avenue corridor','Clinton Avenue corridor','Warren Street corridor','Princeton Avenue corridor','Chambers Street corridor','Perry Street corridor']};
- const a=Ask.ask('properties on '+st);if(!a||a.kind!=='props'||!a.total)return {kind:'none',lead:'I could not find a corridor named '+esc(st)+' in Atlas records.'};
- const rows=a.rows,n=rows.length,c=k=>rows.filter(k).length,pct=x=>Math.round(100*x/n)+'%';
+ const st=text.toLowerCase().replace(/^\s*(please\s+)?(can you\s+|could you\s+)?(give|show|tell|send|get)\s+(me|us)\s+/,' ').replace(/\b(corridors?|scorecards?|report|summary|overview|feedback|info|information|details|data|stats|the|on|along|for|how|is|are|doing|what|whats|about|of|an|me|please|look|at|things|trenton)\b/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ if(!st)return {kind:'streets',lead:'Every street in Trenton has a scorecard. Search for one, or pick from the busiest corridors.'};
+ const found=Ask.findStreets(st);
+ if(!found.length)return {kind:'streets',lead:'I couldn’t find a street called “'+esc(st)+'” in Trenton. Search the list:',filter:st};
+ const best=found[0],others=found.slice(1,4),a={rows:Ask.rows().filter(r=>Ask.streetKey(r[F.id])===best.key)};
+const rows=a.rows,n=rows.length,c=k=>rows.filter(k).length,pct=x=>Math.round(100*x/n)+'%';
  const vac=c(Ask.isVacant),city=c(r=>Ask.has(r,BIT.city)),uez=c(r=>Ask.has(r,BIT.uez)),com=c(r=>/Commercial|Office|Retail|Mixed|Industrial/.test(Ask.typeOf(r))),listed=c(r=>Ask.has(r,BIT.listed)),doc=c(r=>r[F.sqft]);
  const av=rows.map(r=>r[F.av]).filter(x=>x>0).sort((x,y)=>x-y),med=av.length?av[Math.floor(av.length/2)]:null;
- const name=st.replace(/\b\w/g,x=>x.toUpperCase());
- return {kind:'corridor',street:st,rows,total:n,title:'properties on '+name,lead:'<b>'+esc(name)+' corridor</b>: '+n.toLocaleString('en-US')+' properties in Atlas records.',
+ const name=best.name;
+ return {kind:'corridor',street:best.name,others:others.map(x=>x.name),fixed:best.fixed?st:'',rows,total:n,title:'properties on '+name,lead:(best.fixed?'Showing <b>'+esc(name)+'</b> (you typed “'+esc(st)+'”). ':'')+'<b>'+esc(name)+' corridor</b>: '+n.toLocaleString('en-US')+' properties in Atlas records.',
   stats:[['Vacant or no building',vac.toLocaleString('en-US'),pct(vac)+' of the corridor'],['City-owned',city.toLocaleString('en-US'),pct(city)],['Commercial and industrial',com.toLocaleString('en-US'),pct(com)],['In the Urban Enterprise Zone',uez.toLocaleString('en-US'),pct(uez)],['Median assessed value',money(med),'Across '+av.length.toLocaleString('en-US')+' assessed properties'],['Listed for sale',listed.toLocaleString('en-US'),doc.toLocaleString('en-US')+' with documented building size']],
   sources:[Ask.SRC.atlas,Ask.SRC.tax,Ask.SRC.city,Ask.SRC.uez]}
 }
