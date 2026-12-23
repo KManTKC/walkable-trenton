@@ -145,7 +145,7 @@ function siteBrief(r){
  const bldg=r[F.bldg]&&r[F.bldg]!=='No building on record'?r[F.bldg].toLowerCase():'';
  const summary=(Ask.isVacant(r)?'A '+(r[F.bldg]==='No building on record'?'parcel with no building on record':'vacant parcel'):'A '+(bldg?bldg+' ':'')+type.toLowerCase()+' building'+(r[F.sqft]?' of '+r[F.sqft].toLocaleString('en-US')+' sq ft':(r[F.lo]&&r[F.hi])?' of an estimated '+r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft':''))
   +(r[F.av]?', assessed at '+money(r[F.av]):'')+(inc.length?', in the '+inc.join(' and the ').replace('Urban Enterprise Zone','Urban Enterprise Zone'):'')+'. '+(Ask.has(r,BIT.city)?'Owned by the City of Trenton.':owner==='Public owner'?'Publicly owned.':'Privately owned.')+(r[F.ask]?' Listed for sale at '+money(r[F.ask])+'.':'');
- const rowsT=[['Property type',type],['Building',r[F.bldg]||'Not described in the tax list'],['Year built',yearText(r,true)],['Building size',sizeTxt],['Block and lot',(r[F.block]||'—')+' · '+(r[F.lot]||'—')],['Assessed value',money(r[F.av])+(r[F.land]!=null?' (land '+money(r[F.land])+', building '+money(r[F.impr])+')':'')],['Estimated annual tax',tax?money(tax)+' ('+rateNote().replace(' × assessment','')+')':Ask.exempt(r)?'Tax-exempt class':'—'],['Ownership',owner],['Location incentives',inc.length?inc.join(', '):'None found (checked UEZ, historic districts, flood zones)'],...(r[F.ask]?[['Asking price',money(r[F.ask])+' (reported listing)']]:[])];
+ const rowsT=[['Property type',type],['Building',r[F.bldg]||'Not described in the tax list'],['Year built',yearText(r,true)],['Building size',sizeTxt],['Last recorded sale',(t=>t?t.v+' · '+t.n:'Not on record')(saleText(r))],['Block and lot',(r[F.block]||'—')+' · '+(r[F.lot]||'—')],['Assessed value',money(r[F.av])+(r[F.land]!=null?' (land '+money(r[F.land])+', building '+money(r[F.impr])+')':'')],['Estimated annual tax',tax?money(tax)+' ('+rateNote().replace(' × assessment','')+')':Ask.exempt(r)?'Tax-exempt class':'—'],['Ownership',owner],['Location incentives',inc.length?inc.join(', '):'None found (checked UEZ, historic districts, flood zones)'],...(r[F.ask]?[['Asking price',money(r[F.ask])+' (reported listing)']]:[])];
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
  $('briefDoc').innerHTML='<div class="aerial" id="bAerial" style="margin:0 0 16px;border-radius:10px;height:240px"></div><header class="bh"><img src="logo.png" alt="" width="44" height="44"><div><b>Site brief</b><small>Prepared '+esc(today)+' with Trenton Forward Atlas</small></div></header>'
   +'<h1>'+esc(r[F.addr]||'Address not on record')+'</h1><p class="bsum">'+esc(summary)+'</p>'
@@ -171,7 +171,7 @@ function openProfile(r){
  const s=Ask.size(r),tax=Ask.tax(r),type=Ask.typeOf(r),isSaved=saved.includes(r[F.id]);
  const owner=Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(type)?'Public owner':'Private owner';
  const sizeVal=r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft<span class="badge b-ver">DOCUMENTED</span>':(r[F.lo]&&r[F.hi])?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft<span class="badge b-est">ESTIMATE</span>':'Not on record<span class="badge b-unk">UNKNOWN</span>';
- const sizeNote=r[F.sqft]?esc(Ask_srcName(r[F.src])):(r[F.lo]?'Atlas estimate from building code and lot; verify before relying on it.':'No documented building size yet.');
+ const sizeNote=r[F.sqft]?esc(Ask_srcName(r[F.src]))+(Ask.sizeNote(r[F.id])?.state==='added'?' (building description; added Dec 22, 2026)':Ask.sizeNote(r[F.id])?.state==='updated'?' (updated from '+Ask.sizeNote(r[F.id]).from.toLocaleString('en-US')+' sq ft to the current tax list)':''):(r[F.lo]?'Atlas estimate from building code and lot; verify before relying on it.':'No documented building size yet.');
  const incentives=[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)?'Historic district':'',Ask.has(r,BIT.flood)?'Flood zone':''].filter(Boolean);
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
  $('pcrumb').textContent=type;
@@ -182,6 +182,7 @@ function openProfile(r){
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
   +fact('Building size',sizeVal,sizeNote+asof(r[F.sqft]?(r[F.src]===1?'sr1a':'tax'):r[F.lo]?'est':null),'wide')
   +fact('Assessed value',money(r[F.av]),(r[F.land]!=null?'Land '+money(r[F.land])+' · building '+money(r[F.impr]):'')+asof('tax'))
+  +saleFact(r)
   +fact('Estimated tax',tax?money(tax)+'/yr':Ask.exempt(r)?'Exempt':'—',(tax?rateNote()+asof('rate'):Ask.exempt(r)?'Tax-exempt class'+asof('tax'):''))
   +fact('Ownership',owner,(Ask.has(r,BIT.city)?'Atlas City-ownership records':'Owner names are not shown')+asof(Ask.has(r,BIT.city)?'city':'tax'))
   +fact('Block and lot',esc(r[F.block]||'—')+' · '+esc(r[F.lot]||'—'),esc(r[F.id]))
@@ -666,6 +667,7 @@ const checks={
  onState:r=>/\bstate\b/i.test(r[F.addr]),onBroad:r=>/\bbroad\b/i.test(r[F.addr]),onHamilton:r=>/\bhamilton\b/i.test(r[F.addr]),
  zip08608:r=>String(r[F.zip]).startsWith('08608'),before1900:r=>r[F.year]>0&&r[F.year]<1900,
  lease:r=>Ask.isLease(r),register:r=>Ask.isRegister(r),yearUnconfirmed:r=>Ask.yearNote(r[F.id])?.state==='unconfirmed',yearCorrected:r=>Ask.yearNote(r[F.id])?.state==='corrected',local:r=>Ask.isLocal(r),
+ sizeIs24595:r=>r[F.sqft]===24595,sold2016:r=>(Ask.sale(r[F.id])||{}).date==='2016-12-21'&&(Ask.sale(r[F.id])||{}).price===150000,
  noOwnerNames:r=>r.length===20&&!r.some(v=>typeof v==='string'&&/\b(LLC|INC|CORP|TRUST|ESTATE)\b/.test(v)&&v!==r[F.addr]&&v!==r[F.bldg])
 };
 async function healthCheck(){
@@ -757,9 +759,10 @@ fetch('taxrate.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json(
 // ---------- on the market: broker listings collected weekly (facts + link to the broker's page) ----------
 const fmtD=d=>d?new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
 function marketHTML(r){
- const L=Ask.listingsFor(r[F.id]);if(!L.length)return '';
+ const L=Ask.listingsFor(r[F.id]),T=Ask.linkedListing(r);if(!L.length&&!T)return '';
+ const tfp=T?'<li><b>Atlas listing'+(T[F.ask]?' · '+money(T[F.ask]):'')+'</b><small>'+esc(T[F.id])+' · '+esc(Ask.typeOf(T))+(T[F.sqft]?' · '+T[F.sqft].toLocaleString('en-US')+' sq ft as listed':'')+' · published in Atlas</small></li>':'';
  L.sort((x,y)=>(y.active?1:0)-(x.active?1:0));
- return '<div class="psec"><h3>On the market</h3><ul class="hl">'+L.map(l=>'<li><b>'+esc(l.active?l.status:'No longer listed')+(l.price&&!/Sold|Leased/.test(l.status)?' · '+(l.priceText&&/month/.test(l.priceText)?esc(l.priceText):money(l.price)):'')+(l.size?' · '+l.size.toLocaleString('en-US')+' sq ft':'')+'</b><small>'+esc(l.src)+(l.type?' · '+esc(l.type):'')+(l.unit?' · '+esc(l.unit):'')+' · '+(l.active?'seen '+fmtD(l.lastSeen)+(l.firstSeen!==l.lastSeen?', first seen '+fmtD(l.firstSeen):''):'last seen '+fmtD(l.lastSeen)+(l.status?' ('+esc(l.status)+')':''))+(l.url?' · <a href="'+esc(l.url)+'" target="_blank" rel="noopener">View listing ↗</a>':'')+'</small></li>').join('')+'</ul><em class="asof f-'+fresh('brokers')+'">From the broker’s own website, checked weekly. Not verified by Trenton Forward.</em></div>'
+ return '<div class="psec"><h3>On the market</h3><ul class="hl">'+tfp+L.map(l=>'<li><b>'+esc(l.active?l.status:'No longer listed')+(l.price&&!/Sold|Leased/.test(l.status)?' · '+(l.priceText&&/month/.test(l.priceText)?esc(l.priceText):money(l.price)):'')+(l.size?' · '+l.size.toLocaleString('en-US')+' sq ft':'')+'</b><small>'+esc(l.src)+(l.type?' · '+esc(l.type):'')+(l.unit?' · '+esc(l.unit):'')+' · '+(l.active?'seen '+fmtD(l.lastSeen)+(l.firstSeen!==l.lastSeen?', first seen '+fmtD(l.firstSeen):''):'last seen '+fmtD(l.lastSeen)+(l.status?' ('+esc(l.status)+')':''))+(l.url?' · <a href="'+esc(l.url)+'" target="_blank" rel="noopener">View listing ↗</a>':'')+'</small></li>').join('')+'</ul><em class="asof f-'+fresh('brokers')+'">From the broker’s own website, checked weekly. Not verified by Trenton Forward.</em></div>'
 }
 let LST=null;
 const listingsReady=(async()=>{
@@ -772,6 +775,11 @@ const listingsReady=(async()=>{
 let REV=[];fetch('review.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).then(d=>{if(d){REV=d.items||[];if(current&&$('profile').classList.contains('open'))openProfile(current)}}).catch(()=>{});
 function disagreeHTML(r){const it=REV.filter(x=>x.id===r[F.id]);if(!it.length)return '';
  return '<div class="psec disagree"><h3>Sources disagree</h3>'+it.map(x=>'<p><b>'+esc(x.field)+'</b>: Atlas has '+esc(x.atlas)+'; '+x.others.map(o=>esc(o[0])+' says '+esc(o[1])).join('; ')+'.</p><small>'+esc(x.note)+' Under review by Trenton Forward.</small>').join('')+'</div>'}
+
+// ---------- last recorded sale (NJ tax list via the State's parcels layer) ----------
+function saleText(r){const s=Ask.sale(r[F.id]);if(!s)return null;const d=new Date(s.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+ return s.price>100?{v:money(s.price),n:d}:s.price>0?{v:'Nominal transfer',n:d+' · recorded at '+money(s.price)+' (not a market sale)'}:{v:'Price not recorded',n:'Deed recorded '+d}}
+function saleFact(r){const t=saleText(r);return t?fact('Last recorded sale',t.v,esc(t.n)+'<em class="asof f-ok">NJ tax list (deed record)</em>'):''}
 
 // ---------- start ----------
 renderLists();

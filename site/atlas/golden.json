@@ -454,6 +454,32 @@
     ],
     "min": 1
    }
+  },
+  {
+   "id": "Size filled from the tax-list description",
+   "steps": [
+    "What's at 127 Academy St?"
+   ],
+   "expect": {
+    "kind": "property",
+    "address": "127 Academy",
+    "every": [
+     "sizeIs24595"
+    ]
+   }
+  },
+  {
+   "id": "Last recorded sale shown",
+   "steps": [
+    "What's at 226 W State St?"
+   ],
+   "expect": {
+    "kind": "property",
+    "address": "226 W State",
+    "every": [
+     "sold2016"
+    ]
+   }
   }
  ]
 }

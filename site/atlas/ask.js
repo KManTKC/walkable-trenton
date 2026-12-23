@@ -4,15 +4,19 @@
 const Ask=(()=>{
  const F={id:0,addr:1,block:2,lot:3,lat:4,lng:5,zip:6,type:7,av:8,year:9,bldg:10,stories:11,sqft:12,src:13,lo:14,hi:15,flags:16,ask:17,land:18,impr:19};
  const BIT={city:1,uez:2,hist:4,flood:8,listed:16};
- let D=null,rows=[],types=[],programs=[],addrIndex=[];const yearNote={};
+ let D=null,rows=[],types=[],programs=[],addrIndex=[];const yearNote={},sales={},sizeNote={};let taxAsOf=null;
  const EXEMPT=/^(Public property|Public school property|Other school property|Church and charitable property|Other exempt property|Cemeteries and graveyards)$/;
  const ABBR={street:'st',avenue:'ave',av:'ave',boulevard:'blvd',road:'rd',place:'pl',drive:'dr',lane:'ln',court:'ct',terrace:'ter',parkway:'pkwy',north:'n',south:'s',east:'e',west:'w',martin:'mrtn',luther:'luther'};
  const norm=s=>(s||'').toLowerCase().replace(/[.,#']/g,' ').replace(/\s+/g,' ').trim().split(' ').map(w=>ABBR[w]||w).join(' ');
  const LAND={'train station':[40.2178,-74.7546,650],'transit center':[40.2178,-74.7546,650],'state house':[40.2206,-74.7699,450],'downtown':[40.2196,-74.7660,700],'war memorial':[40.2187,-74.7695,400],'mercer county community college':[40.2216,-74.7638,350],'mccc':[40.2216,-74.7638,350],'waterfront':[40.2128,-74.7676,700],'river':[40.2128,-74.7676,700],'trenton makes bridge':[40.2069,-74.7637,500],'cadwalader park':[40.2280,-74.7880,500]};
 
  async function load(){
-  const [p,g]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json?v=2').then(r=>r.json()).catch(()=>[])]);
+  const [p,g,tl]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json?v=2').then(r=>r.json()).catch(()=>[]),fetch('taxlist.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null)]);
   D=p;rows=p.rows;types=p.types;programs=g;
+  // Tax-list fields from the State's parcels layer: building size from the description, and the last recorded sale
+  if(tl&&tl.byId){taxAsOf=tl.asOf;rows.forEach(r=>{const t=tl.byId[r[F.id]];if(!t)return;const [sq,sd,sp]=t;
+   if(sd)sales[r[F.id]]={date:sd,price:sp};
+   if(sq>0){if(!r[F.sqft]){r[F.sqft]=sq;r[F.src]=2;sizeNote[r[F.id]]={state:'added'}}else if(r[F.src]===2&&Math.abs(r[F.sqft]-sq)>Math.max(5,sq*0.01)){sizeNote[r[F.id]]={state:'updated',from:r[F.sqft]};r[F.sqft]=sq}}})}
   // Year built: impossible values (before 1700, after this year) and the placeholder 1700 are not shown as fact.
   // Approved corrections in corrections.json replace them, always keeping the original value.
   const YR=new Date().getFullYear(),byIdx=new Map(rows.map(r=>[r[F.id],r]));
@@ -127,8 +131,13 @@ const Ask=(()=>{
   const num=+m[1],st=m[3].split(' ').filter(w=>w&&w!=='trenton'&&w!=='nj');
   const out=[];
   addrIndex.forEach((a,i)=>{if(!(num>=a.lo&&num<=a.hi))return;const words=a.street.split(' ');if(st.every(w=>words.includes(w)))out.push([a.lo===num?0:1,i])});
-  return out.sort((x,y)=>x[0]-y[0]).map(x=>rows[x[1]]).slice(0,6)
+  let hits=out.sort((x,y)=>x[0]-y[0]).map(x=>rows[x[1]]);
+  // an Atlas listing record (TFP-) at the same address as a tax parcel is shown on the parcel's profile, not as a second result
+  const parcels=hits.filter(r=>!/^TFP-/.test(r[F.id]));
+  if(parcels.length)hits=hits.filter(r=>!/^TFP-/.test(r[F.id])||!parcels.some(p=>p[F.addr].toLowerCase()===r[F.addr].toLowerCase()));
+  return hits.slice(0,6)
  }
+ function linkedListing(r){if(/^TFP-/.test(r[F.id]))return null;return rows.find(x=>/^TFP-/.test(x[F.id])&&x[F.addr].toLowerCase()===r[F.addr].toLowerCase())||null}
  function matches(r,f){
   if(f.type&&!f.type(typeOf(r)))return false;
  if(f.vacant&&!isVacant(r))return false;
@@ -206,5 +215,5 @@ const Ask=(()=>{
  }
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
- return {setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ return {linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();

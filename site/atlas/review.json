@@ -39,19 +39,15 @@
   {
    "id": "NJP-111150310",
    "addr": "127 Academy St",
-   "field": "Building size",
-   "atlas": "Not on record",
+   "field": "Duplicate record",
+   "atlas": "Tax parcel (24,595 sq ft, now filled from the tax list) and listing TFP-012 (60,970 sq ft portfolio)",
    "others": [
     [
-     "NJParcels (tax list description)",
-     "24,595 sq ft; 29,948 sq ft interior"
-    ],
-    [
      "Segal LaBate listing",
-     "24,595 sq ft"
+     "24,595 sq ft, $3,075,000"
     ]
    ],
-   "note": "The size exists in the tax list's building description but did not come through to Atlas. Also listed in Atlas as TFP-012 (portfolio); the two records should be linked."
+   "note": "The listing record now shows on the parcel profile. Confirm whether TFP-012 covers more than one parcel."
   },
   {
    "id": "NJP-111137072",
