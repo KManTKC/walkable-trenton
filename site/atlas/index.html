@@ -174,6 +174,12 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 #mapSlot{display:none;position:relative;border-left:1px solid var(--line)}#ask.split #mapSlot{display:block;grid-column:2;grid-row:1/3}
 #ask.split .col{max-width:640px}
 #leaf{position:absolute;inset:0;background:#e9e6df}
+#mLayers{pointer-events:auto}#mLayers b{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#d8a652!important;color:#0c1630!important;font-size:11px;text-align:center;font-weight:800}
+#layerLegend{position:absolute;z-index:500;left:12px;top:60px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px);pointer-events:none}#layerLegend span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px}#layerLegend i,#layerPanel i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}#layerLegend .ll-n{font-weight:700}
+#layerPanel{position:absolute;z-index:600;top:56px;right:12px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 80px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0003;padding:10px 12px;font-size:13px}
+#layerPanel .lp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px}#layerPanel .lp-h button{all:unset;cursor:pointer;color:var(--muted);font-size:12px;text-decoration:underline;flex:none}#layerPanel .lp-h b{display:block;flex:1;white-space:nowrap;font-size:14px}#layerPanel .lp-r{display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid var(--line);cursor:pointer}#layerPanel .lp-r span{flex:1;line-height:1.25}#layerPanel .lp-r small{display:block;color:var(--muted);font-size:11px}#layerPanel .lp-r em{font-style:normal;color:var(--muted);font-size:12px}
+#layerPanel select{width:100%;margin:0 0 6px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit}#layerPanel .lp-m{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}#layerPanel .lp-f{margin-top:8px;color:var(--muted);font-size:12px}
+
 .mapbar{position:absolute;z-index:500;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center;pointer-events:none}
 .mapbar>*{pointer-events:auto}
 .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13.5px;box-shadow:0 2px 10px #0c16301a}
@@ -184,7 +190,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 </style>
 <section class="view" id="map" hidden>
  <div id="mapwrap"><div id="leaf"></div>
- <div class="mapbar"><span class="seg2"><button data-sub="map" aria-pressed="true">Map</button><button data-sub="walk" aria-pressed="false">3D</button></span><span class="pill" id="mapCount">Ask a question to put results on the map, or tap any spot.</span><span style="flex:1"></span><button class="pill" id="mCity" aria-pressed="false">City-owned</button><button class="pill" id="mVacant" aria-pressed="false">Vacant</button></div></div>
+ <div class="mapbar"><span class="seg2"><button data-sub="map" aria-pressed="true">Map</button><button data-sub="walk" aria-pressed="false">3D</button></span><span class="pill" id="mapCount">Ask a question to put results on the map, or tap any spot.</span><span style="flex:1"></span><button class="pill" id="mLayers" aria-pressed="false" aria-haspopup="true">Layers</button></div><div id="layerLegend" hidden></div><div id="layerPanel" hidden role="dialog" aria-label="Map layers"></div></div>
 </section>
 
 <style>
@@ -398,7 +404,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=31"></script>
-<script src="ask.js?v=47"></script>
-<script src="app.js?v=48"></script>
+<script src="ask.js?v=48"></script>
+<script src="app.js?v=49"></script>
 </body>
 </html>

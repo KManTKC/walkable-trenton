@@ -267,7 +267,6 @@ function undoToast(text,undo){
 
 // ---------- map ----------
 let baseLayer=null,map=null,resLayer=null,layerLayer=null,selLayer=null,parcelLayer=null,plotted=null;
-const layerState={city:false,vacant:false};
 function initMap(){
  if(map){setTimeout(()=>map.invalidateSize(),50);return}
  if(!window.L){$('mapCount').textContent='Map library could not load.';return}
@@ -283,6 +282,7 @@ function initMap(){
  });
  map.on('moveend',drawLayers);
  if(plotted)drawPlot();setTimeout(()=>map.invalidateSize(),50);
+ Promise.all([historicReady,listingsReady]).then(()=>{if(layerOn.size)layersChanged();else layerLegend()});
 }
 function plot(a){plotted=a;if(map)drawPlot();if(view==='ask')placeMap()}
 function drawPlot(){
@@ -291,18 +291,61 @@ function drawPlot(){
  $('mapCount').innerHTML=plotted?('<b>'+(plotted.total||list.length).toLocaleString('en-US')+'</b> '+esc(plotted.title||'results')+(plotted.total>3000?' (first 3,000 shown)':'')):'Tap any spot for its profile.';
  if(list.length){const b=L.latLngBounds(list.map(r=>[r[F.lat],r[F.lng]]));map.fitBounds(b.pad(.15),{maxZoom:17})}
 }
-function drawLayers(){
- if(!map)return;layerLayer.clearLayers();if(!layerState.city&&!layerState.vacant)return;
- const b=map.getBounds();let n=0;
- for(const r of Ask.rows()){
-  if(!b.contains([r[F.lat],r[F.lng]]))continue;
-  const c=layerState.city&&Ask.has(r,BIT.city),v=layerState.vacant&&Ask.isVacant(r);if(!c&&!v)continue;
-  L.circleMarker([r[F.lat],r[F.lng]],{radius:5,weight:1,color:c?'#1d4f8a':'#9a3d2f',fillColor:c?'#2f6fb5':'#c4553f',fillOpacity:.75}).on('click',ev=>{L.DomEvent.stopPropagation(ev);openProfile(r)}).addTo(layerLayer);
-  if(++n>=2500)break
- }
+// Map layers: switch on any mix; with "match all", only properties in every chosen layer show.
+const zcode=z=>z?String(z).split(':')[0].trim().toUpperCase():'';
+const yrsAgo=n=>new Date(Date.now()-n*365*864e5).toISOString().slice(0,10);
+const LAYERS=[
+ {k:'sale',label:'For sale',color:'#c2410c',note:'Active broker listings',t:r=>Ask.has(r,BIT.listed)},
+ {k:'lease',label:'For lease',color:'#db2777',note:'Broker sites',t:r=>Ask.isLease(r)},
+ {k:'city',label:'City-owned',color:'#2f6fb5',note:'Tax list',t:r=>Ask.has(r,BIT.city)},
+ {k:'vacant',label:'Vacant land',color:'#9a3d2f',note:'No building on record',t:r=>Ask.isVacant(r)},
+ {k:'oz',label:'Opportunity Zone',color:'#15803d',note:'Current or 2026 nominated',t:r=>{const l=Ask.layer(r[F.id]);return !!(l.oz||l.oz2)}},
+ {k:'redev',label:'Redevelopment area',color:'#7c3aed',note:'City redevelopment plans',t:r=>!!Ask.layer(r[F.id]).rd},
+ {k:'zone',label:'Zoning district',color:'#0e7490',note:'2023 zoning map',t:r=>{const z=zcode(Ask.layer(r[F.id]).z);return !!z&&(!layerZone||z===layerZone)}},
+ {k:'kcs',label:'Contaminated site',color:'#a16207',note:'NJDEP list, on the property',t:r=>{const l=Ask.layer(r[F.id]);return !!(l.ks&&l.ks.length)}},
+ {k:'permit',label:'Recent permits',color:'#0f766e',note:'Last 2 years, NJ DCA',t:r=>{const d=yrsAgo(2);return (Ask.layer(r[F.id]).pm||[]).some(p=>p[0]>=d)}},
+ {k:'sold',label:'Recent sales',color:'#475569',note:'Last 2 years, SR1A',t:r=>Ask.soldSince(r,yrsAgo(2))},
+ {k:'hist',label:'Historic',color:'#b45309',note:'Designated, listed or eligible',t:r=>Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)}];
+let layerOn=new Set(),layerAll=true,layerZone='',layerHits=[],layerCounts={};
+try{const sv=JSON.parse(localStorage.getItem('atlasLayers')||'null');if(sv){layerOn=new Set(sv.on||[]);layerAll=sv.all!==false;layerZone=sv.zone||''}}catch(e){}
+const saveLayers=()=>{try{localStorage.setItem('atlasLayers',JSON.stringify({on:[...layerOn],all:layerAll,zone:layerZone}))}catch(e){}};
+function computeLayers(){
+ const on=LAYERS.filter(x=>layerOn.has(x.k));layerHits=[];layerCounts={};
+ const rs=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id])&&r[F.lat]);
+ for(const x of LAYERS)layerCounts[x.k]=0;
+ for(const r of rs){let first=null,n=0;
+  for(const x of LAYERS){if(!x.t(r))continue;layerCounts[x.k]++;if(layerOn.has(x.k)){n++;if(!first)first=x}}
+  if(on.length&&(layerAll?n===on.length:n>0))layerHits.push([r,first])}
 }
-function toggle(name,id){layerState[name]=!layerState[name];$(id).setAttribute('aria-pressed',String(layerState[name]));drawLayers()}
-$('mCity').onclick=()=>toggle('city','mCity');$('mVacant').onclick=()=>toggle('vacant','mVacant');
+function drawLayers(){
+ if(!map)return;layerLayer.clearLayers();if(!layerOn.size)return;
+ const b=map.getBounds().pad(.1);let n=0;
+ for(const [r,x] of layerHits){if(!b.contains([r[F.lat],r[F.lng]]))continue;
+  L.circleMarker([r[F.lat],r[F.lng]],{radius:5,weight:1,color:'#fff',fillColor:x.color,fillOpacity:.85}).on('click',ev=>{L.DomEvent.stopPropagation(ev);openProfile(r)}).addTo(layerLayer);
+  if(++n>=3000)break}
+}
+function renderLayerPanel(){
+ const p=$('layerPanel');if(!p)return;p.onclick=e=>e.stopPropagation();
+ const zones=[...new Set(Ask.rows().map(r=>zcode(Ask.layer(r[F.id]).z)).filter(Boolean))].sort();
+ p.innerHTML='<div class="lp-h"><b>Map layers</b><button id="lpClear" type="button">Clear all</button></div>'+
+  LAYERS.map(x=>'<label class="lp-r"><input type="checkbox" data-k="'+x.k+'"'+(layerOn.has(x.k)?' checked':'')+'><i style="background:'+x.color+'"></i><span>'+esc(x.label)+'<small>'+esc(x.note)+'</small></span><em>'+(layerCounts[x.k]||0).toLocaleString('en-US')+'</em></label>'+
+   (x.k==='zone'?'<select id="lpZone" aria-label="Zoning district"><option value="">Any district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')+
+  '<div class="lp-m"><span>With two or more layers, show properties in</span><span class="seg2"><button type="button" data-all="1" aria-pressed="'+layerAll+'">all of them</button><button type="button" data-all="0" aria-pressed="'+!layerAll+'">any of them</button></span></div>'+
+  '<div class="lp-f">'+(layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match. Tap a dot for its profile.':'Switch on a layer to see it on the map.')+' Sources and dates are on each property profile.</div>';
+ p.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{c.checked?layerOn.add(c.dataset.k):layerOn.delete(c.dataset.k);layersChanged()});
+ p.querySelectorAll('[data-all]').forEach(bn=>bn.onclick=()=>{layerAll=bn.dataset.all==='1';layersChanged()});
+ const zs=$('lpZone');if(zs)zs.onchange=()=>{layerZone=zs.value;layerOn.add('zone');layersChanged()};
+ $('lpClear').onclick=()=>{layerOn.clear();layerZone='';layersChanged()};
+}
+function layerLegend(){
+ const on=LAYERS.filter(x=>layerOn.has(x.k));$('mLayers').innerHTML='Layers'+(on.length?' <b>'+on.length+'</b>':'');$('mLayers').setAttribute('aria-pressed',String(!!on.length));
+ $('layerLegend').hidden=!on.length;
+ $('layerLegend').innerHTML=on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' '+layerZone:''))+'</span>').join('')+'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+(on.length>1?(layerAll?' in all':' in any'):'')+'</span>';
+}
+function layersChanged(){computeLayers();saveLayers();renderLayerPanel();layerLegend();drawLayers()}
+$('mLayers').onclick=ev=>{ev.stopPropagation();const p=$('layerPanel');p.hidden=!p.hidden;if(!p.hidden){computeLayers();renderLayerPanel()}};
+document.addEventListener('click',ev=>{const p=$('layerPanel');if(p&&!p.hidden&&!p.contains(ev.target)&&ev.target!==$('mLayers'))p.hidden=true});
+window.AtlasLayers={set:(keys,all=true,zone='')=>{layerOn=new Set(keys);layerAll=all;layerZone=zone;layersChanged();return {hits:layerHits.length,counts:layerCounts}}};
 async function selectOnMap(r){
  if(!map)return;selLayer.clearLayers();
  L.circleMarker([r[F.lat],r[F.lng]],{radius:9,color:'#0c1630',weight:3,fillColor:'#d8a652',fillOpacity:1}).addTo(selLayer);

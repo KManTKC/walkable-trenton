@@ -250,5 +250,5 @@ const Ask=(()=>{
  }
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
- return {layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ return {soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();
