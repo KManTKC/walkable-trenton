@@ -1,12 +1,12 @@
-Refresh run 2026-12-23T07:17Z  (run 51272375166)
+Refresh run 2026-12-23T15:23Z  (run 51366060446)
 --- historic: success
-{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
+{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
 {"year": 2026, "rate": 6.201, "source": "https://www.nj.gov/treasury/taxation/pdf/lpt/ratables/Mercer2026.pdf", "line": "11 Trenton City 6.201 53.53% 0) 0 0 2,000,798,607 4,198,815,507"}
 --- listings: success
-[{"source": "Segal LaBate", "read": 55, "trenton": 42, "matched": 36, "error": null}, {"source": "Fennelly", "read": 20, "trenton": 0, "matched": 0, "error": null}, {"source": "Pott Real Estate", "read": 7, "trenton": 7, "matched": 7, "error": null}]
+[{"source": "Segal LaBate", "read": 55, "trenton": 42, "matched": 36, "error": null}, {"source": "Fennelly", "read": 0, "trenton": 0, "matched": 0, "error": null}, {"source": "Pott Real Estate", "read": 7, "trenton": 7, "matched": 7, "error": null}]
 unmatched: Segal LaBate | 08611 | 08611 | For sale
 unmatched: Segal LaBate | 08609 | 08609 | For lease
 unmatched: Segal LaBate | 27 Perry | 08618 | For sale
@@ -28,15 +28,10 @@ demographics (ACS) FAILED ACS not available: 2024: Expecting value: line 1 colum
 contaminated sites (NJDEP KCSL) ok 136
 construction permits (NJ DCA) ok 4654
 [{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": false, "error": "ACS not available: 2024: Expecting value: line 1 column 1 (char 0); 2023: Expecting value: line 1 column 1 (char 0); 2022: Expecting value: line 1 column 1 (char 0)"}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
---- footprints: failure
-  File "/home/runner/work/walkable-trenton/walkable-trenton/tools/refresh_footprints.py", line 109, in <module>
-    main()
-    ~~~~^^
-  File "/home/runner/work/walkable-trenton/walkable-trenton/tools/refresh_footprints.py", line 48, in main
-    els = overpass(); print('osm buildings', len(els))
-  File "/home/runner/work/walkable-trenton/walkable-trenton/tools/refresh_footprints.py", line 35, in overpass
-    raise RuntimeError('Overpass unavailable: %s' % last)
-RuntimeError: Overpass unavailable: Expecting value: line 1 column 1 (char 0)
+--- footprints: success
+osm buildings 45490
+parcels 27312
+{"buildings": 22513, "linkedToAtlas": 22084, "byHeightSource": [1, 12, 20889, 1611]}
 --- capital: success
-{"total": 174, "atlas": 102, "curated": 26, "state": 3, "federal_live": 43, "open_or_rolling": 53}
-[{"source": "grants.gov", "ok": true, "count": 43}]
+{"total": 172, "atlas": 102, "curated": 26, "state": 3, "federal_live": 41, "open_or_rolling": 51}
+[{"source": "grants.gov", "ok": true, "count": 41}]
