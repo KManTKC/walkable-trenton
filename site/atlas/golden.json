@@ -176,8 +176,7 @@
     "every": [
      "listed"
     ],
-    "baseline": 20,
-    "min": 1
+    "min": 20
    }
   },
   {
@@ -438,6 +437,20 @@
     "every": [
      "onState",
      "over5k"
+    ],
+    "min": 1
+   }
+  },
+  {
+   "id": "For lease (broker listings)",
+   "steps": [
+    "office space for lease"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "lease"
     ],
     "min": 1
    }

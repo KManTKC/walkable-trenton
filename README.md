@@ -25,3 +25,9 @@ A Claude-style Atlas home: one Ask box answered from Atlas records without AI (`
 - **Was this right?** on every answer. A thumbs-down asks what was wrong and goes to review as a pending suggestion.
 - **Source dates on every fact.** `SOURCES` in app.js gives each source a date and a maximum age. Facts past it show "May be out of date"; unknown dates say "Date not recorded". Programs carry `checked` in programs.json (null until Trenton Forward verifies them).
 - **Golden questions** in `golden.json`, run from the account menu (Atlas health check) or `AtlasHealth()` in the console. Same code path as the Ask box. Add a test whenever a bug is fixed.
+
+### Public data refresh (weekly, `.github/workflows/refresh-data.yml`)
+- `tools/refresh_historic.py`: NJ HPO historic districts and properties → `site/atlas/historic.json`
+- `tools/check_tax_rate.py`: Trenton general tax rate from NJ Division of Taxation abstracts (OCR) → `site/atlas/taxrate.json`; a new rate is shown as "awaiting confirmation" until a person confirms it
+- `tools/collect_listings.py`: broker listings (Segal LaBate, Fennelly, Pott) → `site/atlas/listings.json`. Facts and links only; listings that disappear are kept as "no longer listed"
+- Every run writes `data/refresh-log.txt`

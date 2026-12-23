@@ -39,6 +39,16 @@ const Ask=(()=>{
   return HM.size
  }
  const histInfo=id=>HM.get(id)||[];
+ // ---------- broker listings (collected weekly from brokers' own pages) ----------
+ let LM=new Map();
+ function setListings(L){
+  LM=new Map();const idx=new Map(rows.map(r=>[r[F.id],r]));
+  (L.listings||[]).forEach(l=>{if(!l.id)return;(LM.get(l.id)||LM.set(l.id,[]).get(l.id)).push(l);const r=idx.get(l.id);if(r&&l.active&&/^(For sale|Business for sale)$/.test(l.status))r[F.flags]|=BIT.listed});
+  return LM.size
+ }
+ const listingsFor=id=>LM.get(id)||[];
+ const isLease=r=>listingsFor(r[F.id]).some(l=>l.active&&l.status==='For lease');
+
  const isRegister=r=>histInfo(r[F.id]).some(x=>/NHL|LISTED/.test(x.s||'')||x.nr||x.sr);
  const isLocal=r=>histInfo(r[F.id]).some(x=>/LOCALLY/.test(x.s||'')||x.loc);
  const isIndiv=r=>histInfo(r[F.id]).some(x=>/_INDV$/.test(x.s||'')&&designated(x));
@@ -79,13 +89,14 @@ const Ask=(()=>{
   for(const [re,test,label] of TYPES)if(re.test(tt)){if(label==='vacant lots')f.vacant=true;else f.type=test;f.typeLabel=label;break}
   if(/\bcity[- ]?owned|owned by the city|city property|city's\b/.test(t)){f.city=true;f.quals.push('owned by the City')}
   if(/\b(uez|enterprise zone)\b/.test(t)){f.uez=true;f.quals.push('in the Urban Enterprise Zone')}
+  if(/\bfor (lease|rent)\b|\bto (lease|rent)\b|\bleasing\b|\bfor-lease\b/.test(t)){f.lease=true;f.quals.push('for lease on a broker’s site')}
   if(/\b(national|state|nj|new jersey)\s+register\b|\bon the register\b|\bregister[- ]listed\b|\blisted historic\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.register=true;f.quals.push('listed on the National or NJ Register')}
   else if(/\blocal(ly)?\s+(designated\s+)?historic|\blocal landmark/.test(t)&&!PROGRAM_WORDS.test(t)){f.localHist=true;f.quals.push('in a locally designated historic district or landmark')}
   else if(/\bindividually (listed|eligible|designated)\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.indiv=true;f.quals.push('individually listed or eligible as historic')}
   else if(/\bhistoric\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.hist=true;f.quals.push('historic (designated, listed or eligible)')}
   if(/\bflood\b/.test(t)){if(/\b(not|outside|out of|no)\b[^.]*flood/.test(t)){f.noFlood=true;f.quals.push('outside a flood zone')}else{f.flood=true;f.quals.push('in a flood zone')}}
   if(/\b(not|isn't|aren't|no longer|never|un)[- ]?(for sale|for lease|listed|on the market|available)\b/.test(t)){f.notListed=true;f.quals.push('not listed for sale')}
-  else if(/\b(for sale|for lease|listed|on the market|available)\b/.test(t)){f.listed=true;f.quals.push('listed for sale or lease')}
+  else if(/\bfor sale\b/.test(t)||(!f.lease&&/\b(listed|on the market|available)\b/.test(t))){f.listed=true;f.quals.push('listed for sale')}
   let m=t.match(/\b(?:over|more than|at least|above|bigger than|larger than|minimum(?: of)?|min)\s*\$?([\d,.]+)\s*(k)?\s*(?:sq\.?\s*f(?:ee)?t|square\s*f(?:ee|oo)t|sf)\b/);
   if(m){f.min=parseNum(m[1],m[2]);f.quals.push('over '+f.min.toLocaleString('en-US')+' sq ft')}
   m=t.match(/\b(?:under|less than|below|smaller than|at most|max(?:imum)?(?: of)?)\s*\$?([\d,.]+)\s*(k)?\s*(?:sq\.?\s*f(?:ee)?t|square\s*f(?:ee|oo)t|sf)\b/);
@@ -106,7 +117,7 @@ const Ask=(()=>{
   else if(/\b(oldest)\b/.test(t))f.sort='old';
   else if(/\b(newest)\b/.test(t))f.sort='new';
   f.programs=PROGRAM_WORDS.test(t);
-  f.any=!!(f.register||f.localHist||f.indiv||f.notListed||f.vacant||f.type||f.city||f.uez||f.hist||f.flood||f.noFlood||f.listed||f.min||f.max||f.avMax||f.yearMax||f.yearMin||f.zip||f.near||f.street);
+  f.any=!!(f.lease||f.register||f.localHist||f.indiv||f.notListed||f.vacant||f.type||f.city||f.uez||f.hist||f.flood||f.noFlood||f.listed||f.min||f.max||f.avMax||f.yearMax||f.yearMin||f.zip||f.near||f.street);
   return f
  }
  const titleStreet=s=>s.trim().replace(/\b\w/g,c=>c.toUpperCase());
@@ -124,6 +135,7 @@ const Ask=(()=>{
   if(f.city&&!has(r,BIT.city))return false;
   if(f.uez&&!has(r,BIT.uez))return false;
   if(f.hist&&!has(r,BIT.hist))return false;
+  if(f.lease&&!isLease(r))return false;
   if(f.register&&!isRegister(r))return false;if(f.localHist&&!isLocal(r))return false;if(f.indiv&&!isIndiv(r))return false;
   if(f.flood&&!has(r,BIT.flood))return false;
   if(f.noFlood&&has(r,BIT.flood))return false;
@@ -194,5 +206,5 @@ const Ask=(()=>{
  }
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
- return {setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ return {setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();

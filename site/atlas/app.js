@@ -57,7 +57,7 @@ function run(text){
  if(a.kind==='props'&&a.rows.length)plot(a);
 }
 function card(r){
- const s=Ask.size(r),tags=[Ask.has(r,BIT.listed)?'<span class="tag t-list">For sale</span>':'',Ask.has(r,BIT.city)?'<span class="tag t-city">City-owned</span>':'',Ask.has(r,BIT.uez)?'<span class="tag t-uez">UEZ</span>':'',Ask.has(r,BIT.hist)?'<span class="tag t-hist">Historic</span>':'',Ask.has(r,BIT.flood)?'<span class="tag t-flood">Flood zone</span>':''].join('');
+ const s=Ask.size(r),tags=[Ask.has(r,BIT.listed)?'<span class="tag t-list">For sale</span>':'',Ask.isLease(r)?'<span class="tag t-list">For lease</span>':'',Ask.has(r,BIT.city)?'<span class="tag t-city">City-owned</span>':'',Ask.has(r,BIT.uez)?'<span class="tag t-uez">UEZ</span>':'',Ask.has(r,BIT.hist)?'<span class="tag t-hist">Historic</span>':'',Ask.has(r,BIT.flood)?'<span class="tag t-flood">Flood zone</span>':''].join('');
  const right=r[F.ask]?'<strong>'+money(r[F.ask])+'</strong>asking':s?('<strong>'+(s.kind==='estimate'?'~':'')+s.v.toLocaleString('en-US')+' sq ft</strong>'+(s.kind==='estimate'?'estimated':'documented')):r[F.av]?'<strong>'+money(r[F.av])+'</strong>assessed':'';
  return '<button class="res" data-id="'+esc(r[F.id])+'"><b>'+esc(r[F.addr]||'Address not on record')+'</b><span class="num">'+right+'</span><small>'+tags+esc(Ask.typeOf(r))+(r[F.bldg]?' · '+esc(r[F.bldg]):'')+'</small></button>'
 }
@@ -187,6 +187,7 @@ function openProfile(r){
   +fact('Block and lot',esc(r[F.block]||'—')+' · '+esc(r[F.lot]||'—'),esc(r[F.id]))
   +fact('Location incentives',incentives.length?esc(incentives.join(', ')):'None found',(incentives.length?'Confirm eligibility with each program':'Checked: UEZ, historic districts, flood zones')+asof('maps'),'wide')
   +'</div>'
+  +marketHTML(r)
   +(Ask.histInfo(r[F.id]).length?'<div class="psec"><h3>Historic designation</h3><ul class="hl">'+histLines(r).join('')+'</ul>'+asof('hpo')+'</div>':'')
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +'<div class="psec"><h3>Sources and dates</h3><ul class="srcs">'+srcKeys(r).map(srcItem).join('')+'</ul></div>'
@@ -611,6 +612,7 @@ const SOURCES={
  sr1a:{name:'NJ SR1A sale record (documented building size)',asOf:'2026-12-22',label:'via Atlas, Dec 22, 2026',maxDays:540,note:'Sale date not in this export'},
  est:{name:'Atlas building-size estimate (a range, not a measurement)',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:365},
  city:{name:'Atlas City-ownership records',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:90},
+ brokers:{name:'Broker listing pages (Segal LaBate, Fennelly, Pott Real Estate)',asOf:null,label:'loading',maxDays:10,stale:'listings may have changed'},
  hpo:{name:'NJ Historic Preservation Office: historic districts and properties (NJDEP GIS)',asOf:null,label:'loading',maxDays:120},
  maps:{name:'UEZ map (NJ DCA), historic districts (NJDEP), flood zones (FEMA via NJDEP)',asOf:null,label:'via Atlas, Dec 22, 2026',note:'Original map dates not recorded'},
  listing:{name:'Reported listing, as published in Atlas',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:30}
@@ -619,7 +621,7 @@ function fresh(k){const s=SOURCES[k];if(!s||!s.asOf)return 'unknown';return (TOD
 const FRESHTXT={ok:'Current',stale:'May be out of date',unknown:'Date not recorded'};
 function asof(k){if(!k||!SOURCES[k])return '';const f=fresh(k),s=SOURCES[k];return '<em class="asof f-'+f+'">'+esc(s.label)+(f==='stale'?' · '+esc(s.stale||'may be out of date'):f==='unknown'&&s.note?' · '+esc(s.note.toLowerCase()):'')+'</em>'}
 function srcItem(k){const s=SOURCES[k],f=fresh(k);return '<li><span>'+esc(s.name)+'<small>'+esc(s.label)+(s.note?' · '+esc(s.note):'')+(f==='stale'&&s.stale?' · '+esc(s.stale):'')+'</small></span><i class="fchip f-'+f+'">'+FRESHTXT[f]+'</i></li>'}
-function srcKeys(r){const k=['atlas','tax'];if(r[F.av]&&!Ask.exempt(r))k.push('rate');if(r[F.src]===1)k.push('sr1a');if(r[F.lo]&&!r[F.sqft])k.push('est');if(Ask.has(r,BIT.city))k.push('city');if(Ask.histInfo(r[F.id]).length)k.push('hpo');k.push('maps');if(Ask.has(r,BIT.listed))k.push('listing');return k}
+function srcKeys(r){const k=['atlas','tax'];if(r[F.av]&&!Ask.exempt(r))k.push('rate');if(r[F.src]===1)k.push('sr1a');if(r[F.lo]&&!r[F.sqft])k.push('est');if(Ask.has(r,BIT.city))k.push('city');if(Ask.histInfo(r[F.id]).length)k.push('hpo');if(Ask.listingsFor(r[F.id]).length)k.push('brokers');k.push('maps');if(Ask.has(r,BIT.listed))k.push('listing');return k}
 function srcLine(list){
  const map=[[/Atlas, records/,'atlas'],[/MOD-IV/,'tax'],[/SR1A/,'sr1a'],[/estimate/,'est'],[/City-ownership/,'city'],[/Enterprise|historic|flood/i,'maps']];
  return '<p class="src">Sources: '+list.map(x=>{const m=map.find(([re])=>re.test(x)),k=m&&m[1];return esc(x)+(k&&!/Dec 22, 2026|2026 tax/.test(x)?' ('+esc(SOURCES[k].label)+')':'')}).join(' · ')+'</p>'
@@ -662,11 +664,11 @@ const checks={
  over10k:r=>(Ask.size(r)?.v||0)>=10000,over5k:r=>(Ask.size(r)?.v||0)>=5000, // the size shown on the card: documented, or the middle of an estimated range
  onState:r=>/\bstate\b/i.test(r[F.addr]),onBroad:r=>/\bbroad\b/i.test(r[F.addr]),onHamilton:r=>/\bhamilton\b/i.test(r[F.addr]),
  zip08608:r=>String(r[F.zip]).startsWith('08608'),before1900:r=>r[F.year]>0&&r[F.year]<1900,
- register:r=>Ask.isRegister(r),yearUnconfirmed:r=>Ask.yearNote(r[F.id])?.state==='unconfirmed',yearCorrected:r=>Ask.yearNote(r[F.id])?.state==='corrected',local:r=>Ask.isLocal(r),
+ lease:r=>Ask.isLease(r),register:r=>Ask.isRegister(r),yearUnconfirmed:r=>Ask.yearNote(r[F.id])?.state==='unconfirmed',yearCorrected:r=>Ask.yearNote(r[F.id])?.state==='corrected',local:r=>Ask.isLocal(r),
  noOwnerNames:r=>r.length===20&&!r.some(v=>typeof v==='string'&&/\b(LLC|INC|CORP|TRUST|ESTATE)\b/.test(v)&&v!==r[F.addr]&&v!==r[F.bldg])
 };
 async function healthCheck(){
- const G=await fetch('golden.json?'+Date.now()).then(r=>r.json());await historicReady;
+ const G=await fetch('golden.json?'+Date.now()).then(r=>r.json());await historicReady;await listingsReady;
  const keep={scope,q:ctx.q},out=[];
  for(const t of G.tests){
   scope=t.scope||'navigator';ctx.q=null;let a=null,eff='';const res={id:t.id,q:t.steps.join(' → '),status:'pass',got:'',why:[]};
@@ -750,6 +752,20 @@ fetch('taxrate.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json(
  SOURCES.rate.name='Trenton general tax rate ('+cur.rate.toFixed(3)+' per $100)';SOURCES.rate.asOf=cur.year+'-01-01';SOURCES.rate.label=cur.year+' tax year';
  SOURCES.rate.stale=(!t.confirmed&&t.year>cur.year)?'the '+t.year+' rate ('+t.rate.toFixed(3)+') is published and awaiting confirmation':'a newer rate may apply';
  if(current&&$('profile').classList.contains('open'))openProfile(current)}).catch(()=>{});
+
+// ---------- on the market: broker listings collected weekly (facts + link to the broker's page) ----------
+const fmtD=d=>d?new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+function marketHTML(r){
+ const L=Ask.listingsFor(r[F.id]);if(!L.length)return '';
+ L.sort((x,y)=>(y.active?1:0)-(x.active?1:0));
+ return '<div class="psec"><h3>On the market</h3><ul class="hl">'+L.map(l=>'<li><b>'+esc(l.active?l.status:'No longer listed')+(l.price&&!/Sold|Leased/.test(l.status)?' · '+(l.priceText&&/month/.test(l.priceText)?esc(l.priceText):money(l.price)):'')+(l.size?' · '+l.size.toLocaleString('en-US')+' sq ft':'')+'</b><small>'+esc(l.src)+(l.type?' · '+esc(l.type):'')+(l.unit?' · '+esc(l.unit):'')+' · '+(l.active?'seen '+fmtD(l.lastSeen)+(l.firstSeen!==l.lastSeen?', first seen '+fmtD(l.firstSeen):''):'last seen '+fmtD(l.lastSeen)+(l.status?' ('+esc(l.status)+')':''))+(l.url?' · <a href="'+esc(l.url)+'" target="_blank" rel="noopener">View listing ↗</a>':'')+'</small></li>').join('')+'</ul><em class="asof f-'+fresh('brokers')+'">From the broker’s own website, checked weekly. Not verified by Trenton Forward.</em></div>'
+}
+let LST=null;
+const listingsReady=(async()=>{
+ await new Promise(r=>{const t=setInterval(()=>{if(ready){clearInterval(t);r()}},100)});
+ try{const L=await fetch('listings.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null);if(!L)return 0;LST=L;
+  SOURCES.brokers.asOf=L.asOf;SOURCES.brokers.label=fmtD(L.asOf);const n=Ask.setListings(L);if(current&&$('profile').classList.contains('open'))openProfile(current);return n}catch(e){return 0}
+})();
 
 // ---------- start ----------
 renderLists();
