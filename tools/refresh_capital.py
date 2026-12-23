@@ -43,6 +43,25 @@ def iso_date(v):
     if m: return '%s-%02d-%02d' % (m.group(3), int(m.group(1)), int(m.group(2)))
     return v if re.match(r'^\d{4}-\d{2}-\d{2}$', v) else ''
 
+MONEY = r'\$\s?([\d,.]+)\s*(million|billion|k\b|thousand)?'
+def _v(num, unit):
+    v = float(num.replace(',', '').rstrip('.')); u = (unit or '').lower()
+    return v * (1e6 if u == 'million' else 1e9 if u == 'billion' else 1e3 if u in ('k', 'thousand') else 1)
+def amounts(text):
+    """Award size only when the terms say it plainly: 'up to $X' or '$X–$Y'. Program budgets and fees are ignored."""
+    t = text or ''
+    m = re.search(MONEY + r'\s*(?:–|-|to)\s*' + MONEY, t, re.I)
+    if m and not re.search(r'(program|pilot|fund|total|budget|allocat)\w*\s*$', t[:m.start()][-40:], re.I):
+        lo, hi = _v(m.group(1), m.group(2)), _v(m.group(3), m.group(4))
+        if 1000 <= lo < hi: return lo, hi
+    m = re.search(r'(?:up to|maximum(?: of)?|max\.?|not to exceed)\s*' + MONEY, t, re.I)
+    if m:
+        after = t[m.end():m.end() + 30].lower()
+        if not re.search(r'program|pilot|in total|total|available|fund', after):
+            v = _v(m.group(1), m.group(2))
+            if v >= 1000: return None, v
+    return None, None
+
 def compact(p):
     return {k: v for k, v in p.items() if v not in (None, '', [], {})}
 
@@ -63,7 +82,7 @@ def from_curated():
     d = json.load(open(os.path.join(DATA, 'capital_curated.json'))); out = []
     for c in d['programs']:
         t = c.get('tags', {})
-        out.append(compact({'id': 'tf:' + c['slug'], 'name': c['name'], 'provider': c['provider'], 'level': c['level'], 'kind': c['kind'], 'summary': c['summary'], 'applicants': c['applicants'],
+        out.append(compact({'id': 'tf:' + c['slug'], 'name': c['name'], 'provider': c['provider'], 'level': c['level'], 'kind': c['kind'], 'summary': c['summary'], 'applicants': c['applicants'], 'amount': c.get('amount', ''),
             'geo': c['geo'], 'availability': c['availability'], 'url': c['url'], 'source_url': c['url'], 'reviewed': d['reviewed'], 'source': 'curated',
             'uses': t.get('uses') or tags(c['summary'], USES), 'who': t.get('who') or tags(c['applicants'], WHO), 'certs': t.get('certs', []), 'match': t.get('match', [])}))
     return out
@@ -94,8 +113,13 @@ GG_CATS = 'CD|HO|BC|EN|ENV|RD|ELT|IIJ|T|AR|HU|NR'
 # Agencies whose programs fund community and economic development; research institutes, embassies and land agencies are left out.
 GG_AGENCY = re.compile(r'^(EPA|HUD|DOC-EDA|DOL|SBA|DOT|DOE|NEA|NEH|IMLS|TREAS|USDT|HHS-ACF|AC|DHS-FEMA|DOJ-OJP|ED-OESE|CNCS)', re.I)
 GG_SKIP = re.compile(r'^(RFI\b|Request for Information|Notice of Intent|NOI\b)', re.I)
-GG_OFFTOPIC = re.compile(r'aviation|nuclear|indemnity|jazz masters|newspaper|research grants|research labs|clinical|international', re.I)
+GG_OFFTOPIC = re.compile(r'aviation|nuclear|indemnity|jazz masters|newspaper|research grants|research labs|clinical|international|alaska|tribe|tribal|native american|native hawaiian|hawaii|puerto rico|pacific|insular|guam|virgin islands', re.I)
 def gg_keep(code, title): return bool(GG_AGENCY.match(code or '')) and not GG_SKIP.match((title or '').strip()) and not GG_OFFTOPIC.search(title or '')
+def tidy(t):
+    # ALL-CAPS federal titles read badly: switch to title case, keeping short acronyms
+    if t.isupper() and len(t) > 12:
+        t = ' '.join(w if (len(w) <= 4 and w.isalpha() and w not in ('LAND', 'ACT', 'AND', 'FOR', 'THE', 'OF')) else w.capitalize() for w in t.split())
+    return t
 def from_grants_gov():
     seen = {}
     for who, elig in GG_GROUPS:
@@ -115,7 +139,7 @@ def from_grants_gov():
         if not gg_keep(h.get('agencyCode') or h.get('agency') or '', h.get('title')): continue
         def iso(s):
             m = re.match(r'(\d{2})/(\d{2})/(\d{4})', s or ''); return '%s-%s-%s' % (m.group(3), m.group(1), m.group(2)) if m else ''
-        out.append(compact({'id': 'gg:' + str(oid), 'name': html.unescape(h.get('title', '')).strip(), 'provider': h.get('agencyName') or h.get('agencyCode') or 'Federal agency', 'agency': h.get('agencyCode') or '', 'level': 'federal', 'kind': 'grant',
+        out.append(compact({'id': 'gg:' + str(oid), 'name': tidy(html.unescape(h.get('title', '')).strip()), 'provider': h.get('agencyName') or h.get('agencyCode') or 'Federal agency', 'agency': h.get('agencyCode') or '', 'level': 'federal', 'kind': 'grant',
             'summary': 'Federal funding opportunity %s from %s. Full eligibility, amounts and instructions are in the Grants.gov listing.' % (h.get('number', ''), h.get('agencyName') or h.get('agencyCode') or 'a federal agency'),
             'geo': 'national', 'availability': 'open' if h.get('oppStatus') == 'posted' else 'upcoming', 'deadline': iso(h.get('closeDate')), 'opened': iso(h.get('openDate')),
             'url': 'https://www.grants.gov/search-results-detail/%s' % oid, 'source_url': 'https://www.grants.gov/', 'source': 'grants.gov',
@@ -134,7 +158,7 @@ def main():
     except Exception as e:
         fed = []; log.append({'source': 'grants.gov', 'ok': False, 'error': str(e)[:200]})
         try:   # keep last week's federal listings rather than dropping them
-            fed = [{**p, 'name': html.unescape(p['name'])} for p in json.load(open(OUT))['programs'] if p.get('source') == 'grants.gov' and gg_keep(p.get('agency') or p.get('provider'), html.unescape(p.get('name', '')))]
+            fed = [{**p, 'name': tidy(html.unescape(p['name']))} for p in json.load(open(OUT))['programs'] if p.get('source') == 'grants.gov' and gg_keep(p.get('agency') or p.get('provider'), html.unescape(p.get('name', '')))]
         except Exception: pass
     progs = atlas + curated + state + fed
     today = datetime.date.today().isoformat()
@@ -143,6 +167,10 @@ def main():
         if d and not iso_date(d): p['deadlineNote'] = d; p.pop('deadline')
         elif d: p['deadline'] = iso_date(d)
         p['uses'] = sorted(set('workforce' if u == 'hiring' else u for u in p.get('uses', [])))
+        lo, hi = amounts(p.get('amount', '')) if p.get('amount') and not re.match(r'^(unknown|amount and terms unknown)', p.get('amount', ''), re.I) else (None, None)
+        p.pop('amountMin', None); p.pop('amountMax', None)
+        if hi: p['amountMax'] = int(hi)
+        if lo and hi and lo < hi: p['amountMin'] = int(lo)
     for p in progs:   # a past deadline means closed, whatever the source said
         if p.get('deadline') and re.match(r'\d{4}-\d{2}-\d{2}', p['deadline']) and p['deadline'] < today and p.get('availability') in ('open', 'upcoming', 'rolling', 'unknown'): p['availability'] = 'closed'
     out = {'asOf': today, 'counts': {'total': len(progs), 'atlas': len(atlas), 'curated': len(curated), 'state': len(state), 'federal_live': len(fed),
