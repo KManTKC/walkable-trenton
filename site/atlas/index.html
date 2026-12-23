@@ -39,6 +39,49 @@ h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0;l
 .stlist button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 11px;text-align:left;font:inherit;cursor:pointer}
 .stlist button:hover{border-color:var(--gold)}.stlist button b{font-size:13.5px}.stlist button small{font-size:11.5px;color:var(--muted)}
 .stlist .quality{grid-column:1/-1}
+.refine{margin:12px 0 4px;display:flex;flex-direction:column;gap:8px}
+.rpills{display:flex;flex-wrap:wrap;gap:6px}
+.rpill{display:inline-flex;align-items:center;gap:2px;background:var(--gold-soft);color:var(--ink);border:1px solid var(--gold);border-radius:999px;padding:3px 4px 3px 11px;font-size:13px;font-weight:600}
+.rpill button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;font-size:16px;line-height:1;color:var(--ink)}
+.rpill button:hover{background:rgba(0,0,0,.12)}
+.rcats{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rcats>span{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.rcats button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.rcats button:hover{border-color:var(--gold)}
+#refPop{position:fixed;z-index:80;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden}
+#refPop[hidden]{display:none}
+#refPop.sheet{left:0;right:0;bottom:0;top:auto;width:auto;max-height:80vh;border-radius:18px 18px 0 0}
+.rhead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 6px}
+.rclose{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:2px 6px;border-radius:8px}
+.rbody{overflow:auto;padding:4px 14px 8px;display:flex;flex-direction:column;gap:2px}
+.ropt{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-radius:8px;cursor:pointer;font-size:14px}
+.ropt:hover{background:var(--gold-soft)}
+.ropt input{margin-top:3px;accent-color:var(--gold)}
+.ropt span{display:flex;flex:1;justify-content:space-between;gap:8px}
+.ropt small{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.rtwo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px}
+.rtwo label,.rsel{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+.rsel{margin-top:8px}
+.rtwo input,.rsel input,.rsel select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 10px;font:inherit;font-size:15px;font-weight:500}
+.rpre{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.rpre button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.rpre button:hover{border-color:var(--gold)}
+.rnote{font-size:12px;color:var(--muted);margin:6px 2px 0}
+.rfoot{display:flex;justify-content:space-between;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line)}
+.rclear{all:unset;cursor:pointer;font-size:13px;color:var(--muted);padding:8px 4px}
+.rgo{border-radius:999px;padding:9px 16px;font-weight:700;font:inherit;font-weight:700;cursor:pointer;background:var(--pbg);color:var(--pink);border:1px solid var(--pbg)}
+.rgo:disabled{opacity:.5;cursor:default}
+.deal{margin:14px 0 6px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.deal h4{margin:0 0 8px;font-size:14px;letter-spacing:.02em}
+.deal ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:d}
+.deal li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;counter-increment:d}
+.deal li:before{content:counter(d);width:24px;height:24px;border-radius:50%;background:var(--gold-soft);color:var(--ink);display:grid;place-items:center;font-size:12.5px;font-weight:700}
+.deal li b{display:block;font-size:14px}.deal li p{margin:2px 0 6px;font-size:13px;color:var(--muted)}
+.deal .dacts{display:flex;flex-wrap:wrap;gap:6px}
+.deal .dacts button,.deal .dacts a{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.deal .dacts .pri{background:var(--pbg);color:var(--pink);border-color:var(--pbg)}
+.hneed{border:0;padding:0;margin:0 0 8px}.hneed legend{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+#helpDlg textarea,#helpDlg input[type=email]{width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -562,6 +605,18 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  <label class="field"><span>Project</span><select id="capProject"></select></label>
  <p id="capAbout" style="margin:0"></p>
  <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Save capture</button></div></form></dialog>
+<dialog id="helpDlg"><form method="dialog" id="helpForm"><h2>Ask Trenton Forward for help</h2><p id="helpAbout"></p>
+ <fieldset class="hneed"><legend>What would help most?</legend>
+  <label class="ropt"><input type="radio" name="need" value="intro-program" checked><span>An introduction to the program’s staff</span></label>
+  <label class="ropt"><input type="radio" name="need" value="application"><span>Help starting or reviewing an application</span></label>
+  <label class="ropt"><input type="radio" name="need" value="lender"><span>A lender, investor or partner</span></label>
+  <label class="ropt"><input type="radio" name="need" value="property"><span>Information about the property or a contact for it</span></label>
+  <label class="ropt"><input type="radio" name="need" value="other"><span>Something else</span></label></fieldset>
+ <label class="field"><span>Anything we should know</span><textarea id="helpNote" rows="3" placeholder="Your timeline, budget or what you’ve tried so far"></textarea></label>
+ <label class="field"><span>Email for a reply</span><input type="email" id="helpEmail" placeholder="you@example.org" autocomplete="email"></label>
+ <label class="check"><input type="checkbox" id="helpTrack" checked> <span>Track this as a next step in a project</span></label>
+ <p class="rnote" id="helpNoteProto">Prototype: requests are saved on this device. In Atlas they go to Trenton Forward’s team, who reply within two business days.</p>
+ <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" id="helpSend" value="send">Send request</button></div></form></dialog>
 <dialog id="projDlg"><form method="dialog" id="projForm"><h2 id="projTitle">Add to a project</h2><p>Projects keep properties, notes and captures together.</p>
  <label class="field"><span>Project</span><select id="projSel"></select></label>
  <label class="field" id="projNewWrap"><span>New project name</span><input type="text" id="projNew" placeholder="e.g. North Broad redevelopment"></label>
@@ -571,7 +626,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=32"></script>
-<script src="ask.js?v=50"></script>
-<script src="app.js?v=68"></script>
+<script src="ask.js?v=52"></script>
+<script src="app.js?v=70"></script>
 </body>
 </html>

@@ -297,10 +297,8 @@
    ],
    "scope": "capital",
    "expect": {
-    "kind": "programs",
-    "programs": [
-     "hprp"
-    ]
+    "kind": "funds",
+    "min": 2
    }
   },
   {
@@ -310,10 +308,8 @@
    ],
    "scope": "capital",
    "expect": {
-    "kind": "programs",
-    "programs": [
-     "bif"
-    ]
+    "kind": "funds",
+    "min": 5
    }
   },
   {
@@ -323,8 +319,8 @@
    ],
    "scope": "capital",
    "expect": {
-    "kind": "programs",
-    "min": 1
+    "kind": "funds",
+    "min": 3
    }
   },
   {
@@ -660,6 +656,26 @@
    "expect": {
     "kind": "corridor",
     "min": 100
+   }
+  },
+  {
+   "id": "Refine starts from all properties",
+   "steps": [
+    "all properties"
+   ],
+   "expect": {
+    "kind": "props",
+    "min": 25000
+   }
+  },
+  {
+   "id": "Size range typed",
+   "steps": [
+    "properties between 3000 and 8000 sq ft"
+   ],
+   "expect": {
+    "kind": "props",
+    "min": 500
    }
   }
  ]
