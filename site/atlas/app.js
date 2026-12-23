@@ -189,6 +189,7 @@ function openProfile(r){
   +'</div>'
   +marketHTML(r)
   +(Ask.histInfo(r[F.id]).length?'<div class="psec"><h3>Historic designation</h3><ul class="hl">'+histLines(r).join('')+'</ul>'+asof('hpo')+'</div>':'')
+  +disagreeHTML(r)
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +'<div class="psec"><h3>Sources and dates</h3><ul class="srcs">'+srcKeys(r).map(srcItem).join('')+'</ul></div>'
   +mySuggestions(r)+'<div class="teach"><b>See something wrong or missing?</b> Suggest a fact or correction, with a source if you have one. Trenton Forward reviews it before it changes the record.<button id="pSuggest">Suggest a fact</button></div>'
@@ -766,6 +767,11 @@ const listingsReady=(async()=>{
  try{const L=await fetch('listings.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null);if(!L)return 0;LST=L;
   SOURCES.brokers.asOf=L.asOf;SOURCES.brokers.label=fmtD(L.asOf);const n=Ask.setListings(L);if(current&&$('profile').classList.contains('open'))openProfile(current);return n}catch(e){return 0}
 })();
+
+// ---------- sources disagree: open review items from spot-checks ----------
+let REV=[];fetch('review.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).then(d=>{if(d){REV=d.items||[];if(current&&$('profile').classList.contains('open'))openProfile(current)}}).catch(()=>{});
+function disagreeHTML(r){const it=REV.filter(x=>x.id===r[F.id]);if(!it.length)return '';
+ return '<div class="psec disagree"><h3>Sources disagree</h3>'+it.map(x=>'<p><b>'+esc(x.field)+'</b>: Atlas has '+esc(x.atlas)+'; '+x.others.map(o=>esc(o[0])+' says '+esc(o[1])).join('; ')+'.</p><small>'+esc(x.note)+' Under review by Trenton Forward.</small>').join('')+'</div>'}
 
 // ---------- start ----------
 renderLists();

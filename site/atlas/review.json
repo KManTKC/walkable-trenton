@@ -1,0 +1,74 @@
+{
+ "asOf": "2026-12-22",
+ "note": "Spot-check of Atlas against brokers and public-record websites. Items stay here until Trenton Forward resolves them.",
+ "items": [
+  {
+   "id": "NJP-1111370713",
+   "addr": "226 W State St",
+   "field": "Building size",
+   "atlas": "3,784 sq ft (NJ MOD-IV tax list)",
+   "others": [
+    [
+     "Segal LaBate listing",
+     "4,290 sq ft"
+    ],
+    [
+     "PropertyShark",
+     "4,290 sq ft"
+    ]
+   ],
+   "note": "Other sources agree on 4,290 sq ft, 13% more than the tax list. Last recorded sale per PropertyShark: Dec 21, 2016, $150,000."
+  },
+  {
+   "id": "NJP-1111350423",
+   "addr": "128 W State St",
+   "field": "Building size",
+   "atlas": "4,271 sq ft (NJ MOD-IV tax list)",
+   "others": [
+    [
+     "CountyOffice",
+     "4,888 sq ft"
+    ],
+    [
+     "PropertyShark",
+     "4,888 sq ft"
+    ]
+   ],
+   "note": "Year built, stories and the 2025 tax bill match. Last recorded sale per PropertyShark: Sep 23, 2022, $460,000."
+  },
+  {
+   "id": "NJP-111150310",
+   "addr": "127 Academy St",
+   "field": "Building size",
+   "atlas": "Not on record",
+   "others": [
+    [
+     "NJParcels (tax list description)",
+     "24,595 sq ft; 29,948 sq ft interior"
+    ],
+    [
+     "Segal LaBate listing",
+     "24,595 sq ft"
+    ]
+   ],
+   "note": "The size exists in the tax list's building description but did not come through to Atlas. Also listed in Atlas as TFP-012 (portfolio); the two records should be linked."
+  },
+  {
+   "id": "NJP-111137072",
+   "addr": "200 W State St",
+   "field": "Last sale",
+   "atlas": "Not shown",
+   "others": [
+    [
+     "PropertyShark",
+     "Aug 23, 2005, $485,000"
+    ],
+    [
+     "NJPropertyRecords",
+     "Apr 29, 2025, $100,000"
+    ]
+   ],
+   "note": "Size agrees within 1% (4,756 vs 4,708 sq ft). The aggregators disagree on the last sale; confirm with the deed record."
+  }
+ ]
+}
