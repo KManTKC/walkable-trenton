@@ -330,9 +330,9 @@
   {
    "id": "Corridor scorecard",
    "steps": [
-    "Broad Street"
+    "Broad Street corridor"
    ],
-   "scope": "development",
+   "scope": "properties",
    "expect": {
     "kind": "corridor",
     "baseline": 510,
@@ -417,9 +417,9 @@
   {
    "id": "Conversational corridor question",
    "steps": [
-    "Give me feedback on n broad"
+    "Give me feedback on the n broad corridor"
    ],
-   "scope": "development",
+   "scope": "properties",
    "expect": {
     "kind": "corridor",
     "min": 1

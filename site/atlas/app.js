@@ -14,11 +14,13 @@ function show(v){
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&v==='walk'))));
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
+ {const t=$('topTitle');if(t)t.textContent=v==='map'||v==='walk'?'Property Explorer':v==='explore'?'Explore':v==='project'?'Project':'Atlas'}
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
 document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>show(b.dataset.sub));
+{const tn=$('topNew');if(tn)tn.onclick=()=>$('newq').click()}
 $('menu').onclick=()=>document.body.classList.add('side-open');$('scrim').onclick=()=>document.body.classList.remove('side-open');
 $('newq').onclick=()=>{ctx.q=null;$('col').innerHTML='';$('col').append(hello);show('ask');$('q').focus()};
 
@@ -282,6 +284,7 @@ function initMap(){
  });
  map.on('moveend',drawLayers);
  if(plotted)drawPlot();setTimeout(()=>map.invalidateSize(),50);
+ applyBase();
  Promise.all([historicReady,listingsReady]).then(()=>{if(layerOn.size)layersChanged();else layerLegend()});
 }
 function plot(a){plotted=a;if(map)drawPlot();if(view==='ask')placeMap()}
@@ -324,27 +327,47 @@ function drawLayers(){
   L.circleMarker([r[F.lat],r[F.lng]],{radius:5,weight:1,color:'#fff',fillColor:x.color,fillOpacity:.85}).on('click',ev=>{L.DomEvent.stopPropagation(ev);openProfile(r)}).addTo(layerLayer);
   if(++n>=3000)break}
 }
+// Basemap: street map, the State's 2020 aerial photos, or the 3D view; optional parcel lines (State parcel map tiles)
+const NJT='https://maps.nj.gov/arcgis/rest/services/Basemap/';
+let layerBase='map',parcelLines=false,satLayer=null,linesLayer=null;
+try{const sv=JSON.parse(localStorage.getItem('atlasBase')||'null');if(sv){layerBase=sv.base==='sat'?'sat':'map';parcelLines=!!sv.lines}}catch(e){}
+function applyBase(){
+ if(!map||!window.L)return;
+ if(layerBase==='sat'){if(!satLayer)satLayer=L.tileLayer(NJT+'Orthos_Natural_2020_NJ_WM/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Aerial photos: NJ Office of GIS, 2020'});if(baseLayer&&map.hasLayer(baseLayer))map.removeLayer(baseLayer);if(!map.hasLayer(satLayer))satLayer.addTo(map).bringToBack()}
+ else{if(satLayer&&map.hasLayer(satLayer))map.removeLayer(satLayer);if(baseLayer&&!map.hasLayer(baseLayer))baseLayer.addTo(map).bringToBack()}
+ if(parcelLines){if(!linesLayer)linesLayer=L.tileLayer(NJT+'Parcels_NJ_WM/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,minZoom:15,opacity:.8,attribution:'Parcels: NJGIN'});if(!map.hasLayer(linesLayer))linesLayer.addTo(map)}
+ else if(linesLayer&&map.hasLayer(linesLayer))map.removeLayer(linesLayer);
+ try{localStorage.setItem('atlasBase',JSON.stringify({base:layerBase,lines:parcelLines}))}catch(e){}
+}
+const LGROUPS=[['On the market',['sale','lease']],['Land and ownership',['city','vacant']],['Planning',['oz','redev','zone']],['Activity',['permit','sold']],['Environment and heritage',['kcs','hist']]];
 function renderLayerPanel(){
  const p=$('layerPanel');if(!p)return;p.onclick=e=>e.stopPropagation();
  const zones=[...new Set(Ask.rows().map(r=>zcode(Ask.layer(r[F.id]).z)).filter(Boolean))].sort();
- p.innerHTML='<div class="lp-h"><b>Map layers</b><button id="lpClear" type="button">Clear all</button></div>'+
-  LAYERS.map(x=>'<label class="lp-r"><input type="checkbox" data-k="'+x.k+'"'+(layerOn.has(x.k)?' checked':'')+'><i style="background:'+x.color+'"></i><span>'+esc(x.label)+'<small>'+esc(x.note)+'</small></span><em>'+(layerCounts[x.k]||0).toLocaleString('en-US')+'</em></label>'+
-   (x.k==='zone'?'<select id="lpZone" aria-label="Zoning district"><option value="">Any district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')+
-  '<div class="lp-m"><span>With two or more layers, show properties in</span><span class="seg2"><button type="button" data-all="1" aria-pressed="'+layerAll+'">all of them</button><button type="button" data-all="0" aria-pressed="'+!layerAll+'">any of them</button></span></div>'+
-  '<div class="lp-f">'+(layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match. Tap a dot for its profile.':'Switch on a layer to see it on the map.')+' Sources and dates are on each property profile.</div>';
- p.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{c.checked?layerOn.add(c.dataset.k):layerOn.delete(c.dataset.k);layersChanged()});
+ const tile=x=>'<button type="button" class="lp-t" data-k="'+x.k+'" aria-pressed="'+layerOn.has(x.k)+'" style="color:'+x.color+'"><i style="background:'+x.color+'"></i><span style="color:var(--ink)">'+esc(x.label)+'<small>'+(layerCounts[x.k]||0).toLocaleString('en-US')+'</small></span></button>';
+ const by=Object.fromEntries(LAYERS.map(x=>[x.k,x]));
+ p.innerHTML='<h5>View</h5><div class="lp-g three"><button type="button" class="lp-t" data-base="map" aria-pressed="'+(layerBase==='map')+'">Map</button><button type="button" class="lp-t" data-base="sat" aria-pressed="'+(layerBase==='sat')+'">Satellite</button><button type="button" class="lp-t" data-base="3d" aria-pressed="false">3D</button></div>'
+  +'<div class="lp-g" style="margin-top:6px"><button type="button" class="lp-t" id="lpLines" aria-pressed="'+parcelLines+'"><span>Parcel lines<small>Zoom in to see</small></span></button></div>'
+  +LGROUPS.map(([g,ks],gi)=>'<h5>'+esc(g)+(gi===0&&layerOn.size?'<button type="button" id="lpClear">Clear all</button>':'')+'</h5><div class="lp-g">'+ks.map(k=>tile(by[k])).join('')+'</div>'
+   +(ks.includes('zone')&&layerOn.has('zone')?'<select id="lpZone" aria-label="Zoning district"><option value="">Any zoning district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')
+  +(layerOn.size>1?'<div class="lp-m"><span>Show properties in</span><span class="seg2"><button type="button" data-all="1" aria-pressed="'+layerAll+'">all of them</button><button type="button" data-all="0" aria-pressed="'+!layerAll+'">any of them</button></span></div>':'')
+  +'<div class="lp-f">'+(layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match. Tap a dot for its profile.':'Numbers are how many Trenton properties each layer covers.')+'</div>';
+ p.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{const k=c.dataset.k;layerOn.has(k)?layerOn.delete(k):layerOn.add(k);layersChanged()});
+ p.querySelectorAll('[data-base]').forEach(c=>c.onclick=()=>{const v=c.dataset.base;if(v==='3d'){p.hidden=true;show('walk');return}layerBase=v;applyBase();renderLayerPanel()});
+ $('lpLines').onclick=()=>{parcelLines=!parcelLines;applyBase();renderLayerPanel()};
  p.querySelectorAll('[data-all]').forEach(bn=>bn.onclick=()=>{layerAll=bn.dataset.all==='1';layersChanged()});
- const zs=$('lpZone');if(zs)zs.onchange=()=>{layerZone=zs.value;layerOn.add('zone');layersChanged()};
- $('lpClear').onclick=()=>{layerOn.clear();layerZone='';layersChanged()};
+ const zs=$('lpZone');if(zs)zs.onchange=()=>{layerZone=zs.value;layersChanged()};
+ const cl=$('lpClear');if(cl)cl.onclick=()=>{layerOn.clear();layerZone='';layersChanged()};
 }
 function layerLegend(){
- const on=LAYERS.filter(x=>layerOn.has(x.k));$('mLayers').innerHTML='Layers'+(on.length?' <b>'+on.length+'</b>':'');$('mLayers').setAttribute('aria-pressed',String(!!on.length));
+ const on=LAYERS.filter(x=>layerOn.has(x.k));
+ $('mLayers').querySelector('span').innerHTML='Layers'+(on.length?' <b>'+on.length+'</b>':'');$('mLayers').setAttribute('aria-pressed',String(!!on.length));
  $('layerLegend').hidden=!on.length;
- $('layerLegend').innerHTML=on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' '+layerZone:''))+'</span>').join('')+'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+(on.length>1?(layerAll?' in all':' in any'):'')+'</span>';
+ $('legendBody').innerHTML=on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' · '+layerZone:''))+'</span>').join('')+'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+' properties'+(on.length>1?(layerAll?' in all of these':' in any of these'):'')+'</span>';
 }
+$('legendBtn').onclick=()=>{const b=$('legendBtn'),o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));$('legendBody').hidden=o};
 function layersChanged(){computeLayers();saveLayers();renderLayerPanel();layerLegend();drawLayers()}
-$('mLayers').onclick=ev=>{ev.stopPropagation();const p=$('layerPanel');p.hidden=!p.hidden;if(!p.hidden){computeLayers();renderLayerPanel()}};
-document.addEventListener('click',ev=>{const p=$('layerPanel');if(p&&!p.hidden&&!p.contains(ev.target)&&ev.target!==$('mLayers'))p.hidden=true});
+$('mLayers').onclick=ev=>{ev.stopPropagation();const p=$('layerPanel');p.hidden=!p.hidden;$('mLayers').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){computeLayers();renderLayerPanel()}};
+document.addEventListener('click',ev=>{const p=$('layerPanel');if(p&&!p.hidden&&!p.contains(ev.target)&&!$('mLayers').contains(ev.target)){p.hidden=true;$('mLayers').setAttribute('aria-expanded','false')}});
 window.AtlasLayers={set:(keys,all=true,zone='')=>{layerOn=new Set(keys);layerAll=all;layerZone=zone;layersChanged();return {hits:layerHits.length,counts:layerCounts}}};
 async function selectOnMap(r){
  if(!map)return;selLayer.clearLayers();
@@ -369,8 +392,7 @@ addEventListener('message',e=>{
 // ---------- scopes (what Atlas covers) ----------
 const SCOPES=[
  {id:'navigator',name:'Navigator',icon:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 6.5-2 5-5 2 2-5z',desc:'Turns a goal into a guided pathway: properties, capital, people and next steps.',ready:true},
- {id:'properties',name:'Property Explorer',icon:'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6',desc:'Every parcel in Trenton: building, size, value, ownership type, incentives and listings.',ready:true},
- {id:'development',name:'Districts and corridors',icon:'M4 20h16M6 20V10l6-4 6 4v10M10 20v-5h4v5',desc:'Corridor scorecards: properties, vacant lots, City-owned sites and zone coverage along a street.',ready:true},
+ {id:'properties',name:'Property Explorer',icon:'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6',desc:'Every parcel in Trenton on a map or in 3D: building, value, zoning, listings, sales and corridor scorecards for any street.',ready:true},
  {id:'capital',name:'Capital and incentives',icon:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',desc:'Grants, loans, tax credits and zone benefits that may fit a project.',ready:true},
  {id:'network',name:'Network',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',desc:'Organizations, businesses and professionals who can move a project forward.',ready:false,items:['Organizations and professionals by capability, with evidenced experience','Banks, CDFIs and investors active in Trenton','Introductions through Trenton Forward (members)']},
  {id:'workforce',name:'Workforce',icon:'M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',desc:'Training programs, providers and talent pipelines serving Trenton employers.',ready:false,items:['Training programs by occupation and provider','Programs near a site','Employer partnerships and hiring pipelines']}
@@ -383,7 +405,7 @@ function scopedAsk(text){
  if(!sc.ready)return {kind:'soon',lead:'<b>'+esc(sc.name)+'</b> is part of Atlas and connects when this moves into the Atlas app. It will answer questions like:',items:sc.items};
  if(sc.id==='capital'){const a=Ask.ask(/grant|loan|credit|financ|fund|program|incentive/i.test(text)?text:text+' programs');return a&&a.kind==='programs'?a:Ask.ask('programs '+text)}
  if(sc.id!=='capital'&&/\b(i|we)\b|^(open|find|develop|start)\b/i.test(text)){const g=goalPath(text);if(g){scope='navigator';setScope();return g}}
- if(sc.id==='development')return corridor(text);
+ if(/\b(corridor|scorecard)s?\b/i.test(text)&&sc.id!=='capital')return corridor(text);
  if(sc.id==='navigator')return navigate(text);
  return Ask.ask(text)
 }
@@ -442,7 +464,7 @@ function pathFunding(text){
 function pathDevelop(text){
  return {kind:'path',title:'Develop a site',lead:'<b>Developing a site.</b> From land to capital, using Atlas records.',steps:[
   {h:'Find a site',p:cnt('vacant city-owned lots').toLocaleString('en-US')+' vacant or unbuilt City-owned parcels and '+cnt('vacant lots near the train station').toLocaleString('en-US')+' vacant lots near the train station.',opts:[opt('Vacant City-owned lots','vacant city-owned lots'),opt('Vacant lots near the train station','vacant lots near the train station'),opt('Vacant lots in the Enterprise Zone','vacant lots in the enterprise zone'),opt('Vacant lots on Broad Street','vacant lots on Broad Street')]},
-  {h:'Read the corridor',p:'Scorecards show vacancy, City ownership, commercial mix and zone coverage along a street.',opts:[opt('Broad Street','Broad Street','development'),opt('State Street','State Street','development'),opt('Hamilton Avenue','Hamilton Ave','development'),opt('Warren Street','Warren Street','development')]},
+  {h:'Read the corridor',p:'Scorecards show vacancy, City ownership, commercial mix and zone coverage along a street.',opts:[opt('Broad Street','Broad Street corridor'),opt('State Street','State Street corridor'),opt('Hamilton Avenue','Hamilton Ave corridor'),opt('Warren Street','Warren Street corridor')]},
   progStep(['aspire','hprp','bif','bag','ahsi'],'Line up capital','Gap financing, historic, brownfield and housing programs. Eligibility is set by each program.'),
   {h:'Assemble the team',p:'Architects, engineers, lenders and community partners with Trenton experience.',later:true},
   {h:'Keep it together',p:'Save this pathway as a project; add candidate sites and notes.',save:true}]}
@@ -454,10 +476,12 @@ function pathHTML(a){
   +(x.save?'<div class="opts"><button data-saveproj>Save as a project</button></div>':'')+'</div></div>').join('')+'</div><p class="src">Built from Atlas records and program sources. Counts are live from the records; no AI is used.</p>'
 }
 function renderExplore(){
- const counts={navigator:'Start with a goal',properties:Ask.rows().length.toLocaleString('en-US')+' properties',capital:'9 programs',development:'Every street in Trenton'};
- $('cats').innerHTML=SCOPES.map(x=>'<button class="cat" data-scope="'+x.id+'"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st'+(x.ready?'':' soon')+'">'+(x.ready?counts[x.id]||'Ready':'Connects with the Atlas app')+'</span></button>').join('')
-  +'<button class="cat" data-go="walk"><span class="ic">'+svg('M3 21V9l5-4 5 4v12M13 21v-8l4-3 4 3v8M3 21h18')+'</span><b>3D map</b><p>Fly over the real city in 3D, take the tour, and tap any building for its profile.</p><span class="st">Photorealistic 3D</span></button>'
-  +'<button class="cat" data-go="map"><span class="ic">'+svg('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14')+'</span><b>Map</b><p>See answers on the map and tap any parcel. Layers for City-owned and vacant land.</p><span class="st">Citywide</span></button>';
+ const counts={navigator:'Start with a goal',capital:'9 programs'};
+ const card=x=>{
+  if(x.id==='properties')return '<div class="cat catx"><button class="catmain" data-go="map"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p></button><span class="st">'+Ask.rows().length.toLocaleString('en-US')+' properties</span>'
+   +'<div class="catacts"><button data-go="map">Map and layers</button><button data-go="walk">3D and tour</button><button data-scope="properties">Ask</button></div></div>';
+  return '<button class="cat" data-scope="'+x.id+'"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st'+(x.ready?'':' soon')+'">'+(x.ready?counts[x.id]||'Ready':'Connects with the Atlas app')+'</span></button>'};
+ $('cats').innerHTML=SCOPES.map(card).join('');
  $('cats').querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;setScope();show('ask');q.focus();if(!scopeObj().ready)run('What will '+scopeObj().name+' cover?');else if(scope==='navigator'){$('newq').click()}});
  $('cats').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 }
@@ -539,7 +563,7 @@ function openCapture(r){
 // ---------- theme ----------
 let theme=store.get('atlas.theme','auto');
 const isDark=()=>theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
-function applyTheme(){if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=theme;if(baseLayer)baseLayer.setUrl(tileUrl())}
+function applyTheme(){if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=theme;if(baseLayer)baseLayer.setUrl(tileUrl());if(map)applyBase()}
 function tileUrl(){return 'https://{s}.basemaps.cartocdn.com/'+(isDark()?'dark_all':'light_all')+'/{z}/{x}/{y}{r}.png'}
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);applyTheme();
 
