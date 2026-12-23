@@ -307,7 +307,7 @@ function initMap(){
  if(!window.L){$('mapCount').textContent='Map library could not load.';return}
  map=L.map('leaf',{zoomControl:false,preferCanvas:true}).setView([40.2206,-74.7640],14);
  L.control.zoom({position:'bottomright'}).addTo(map);
- baseLayer=L.tileLayer(tileUrl(),{maxZoom:20,maxNativeZoom:20,minZoom:8,zoomOffset:-8,attribution:'Basemap: NJ Office of GIS · Parcels: NJGIN'}).addTo(map);baseTone();
+ baseLayer=new NJBase('',{maxZoom:20,minZoom:8,tileSize:256,attribution:'Basemap: NJ Office of GIS · Parcels: NJGIN'}).addTo(map);baseTone();
  resLayer=L.layerGroup().addTo(map);layerLayer=L.layerGroup().addTo(map);selLayer=L.layerGroup().addTo(map);
  map.on('click',async e=>{
   const {lat,lng}=e.latlng;await Parcels.ensure(lat,lng);const p=Parcels.at(lat,lng),rs=Parcels.rows(p);
@@ -377,7 +377,7 @@ async function drawLines(){
 function applyBase(){
  if(!map||!window.L)return;
  if(layerBase==='sat'){if(!satLayer)satLayer=L.tileLayer(NJT+'Orthos_Natural_2020_NJ_WM/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Aerial photos: NJ Office of GIS, 2020'});if(baseLayer&&map.hasLayer(baseLayer))map.removeLayer(baseLayer);if(!map.hasLayer(satLayer))satLayer.addTo(map).bringToBack()}
- else{if(satLayer&&map.hasLayer(satLayer))map.removeLayer(satLayer);if(baseLayer&&!map.hasLayer(baseLayer))baseLayer.addTo(map).bringToBack()}
+ else{if(satLayer&&map.hasLayer(satLayer))map.removeLayer(satLayer);if(baseLayer&&!map.hasLayer(baseLayer))baseLayer.addTo(map).bringToBack();baseTone()}
  drawLines();
  try{localStorage.setItem('atlasBase',JSON.stringify({base:layerBase,lines:parcelLines}))}catch(e){}
 }
@@ -571,11 +571,9 @@ async function initModel(){
   try{const d=await fetch('buildings.json?'+new Date().toISOString().slice(0,10)).then(r=>{if(!r.ok)throw Error();return r.json()});mlData=d}
   catch(e){note('The building model is being prepared by the weekly data update. Try again shortly.');mlLoading=null;return}
   // The State basemap's tile levels start at web zoom 8, so tile requests are re-numbered.
-  try{maplibregl.addProtocol('njt',async(params)=>{const m=params.url.match(/njt:\/\/(\d+)\/(\d+)\/(\d+)/);const z=+m[1]-8;
-   const r=await fetch('https://maps.nj.gov/arcgis/rest/services/Basemap/LtGray_NJ_WM/MapServer/tile/'+z+'/'+m[2]+'/'+m[3]);return {data:await r.arrayBuffer()}})}catch(e){}
   const dark=isDark();
   ml=new maplibregl.Map({container:'ml',center:[-74.764,40.2205],zoom:14.6,pitch:55,bearing:-20,maxPitch:70,attributionControl:{compact:true},
-   style:{version:8,sources:{base:{type:'raster',tiles:['njt://{z}/{y}/{x}'],tileSize:256,minzoom:8,maxzoom:20,attribution:'Basemap: NJ Office of GIS'}},layers:[{id:'bg',type:'background',paint:{'background-color':dark?'#151b26':'#efece6'}},{id:'base',type:'raster',source:'base',paint:dark?{'raster-brightness-min':.92,'raster-brightness-max':.12,'raster-saturation':-1}:{'raster-opacity':.9}}]}});
+   style:{version:8,sources:{base:{type:'raster',tiles:[NJ_EXPORT+'{bbox-epsg-3857}'],tileSize:256,minzoom:8,maxzoom:20,attribution:'Basemap: NJ Office of GIS'}},layers:[{id:'bg',type:'background',paint:{'background-color':dark?'#151b26':'#efece6'}},{id:'base',type:'raster',source:'base',paint:dark?{'raster-brightness-min':.92,'raster-brightness-max':.12,'raster-saturation':-1}:{'raster-opacity':.9}}]}});
   ml.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
   ml.on('load',()=>{
    ml.addSource('bld',{type:'geojson',data:modelGeo(),attribution:'Buildings © OpenStreetMap contributors (ODbL) · heights: OSM or NJ tax list'});
@@ -822,7 +820,10 @@ let theme=store.get('atlas.theme','auto');
 const isDark=()=>theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
 function applyTheme(){if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=theme;baseTone();if(map)applyBase()}
 // Street basemap: the State's light-gray basemap (its tile levels start at web zoom 8); dark theme inverts it.
-function tileUrl(){return 'https://maps.nj.gov/arcgis/rest/services/Basemap/LtGray_NJ_WM/MapServer/tile/{z}/{y}/{x}'}
+// The State's gray basemap uses its own tile grid (512 px tiles, shifted origin), so map tiles are requested by area (export).
+const NJ_EXPORT='https://maps.nj.gov/arcgis/rest/services/Basemap/LtGray_NJ_WM/MapServer/export?bboxSR=3857&imageSR=3857&size=512,512&format=png&transparent=false&f=image&bbox=';
+function tileUrl(){return ''}
+const NJBase=window.L?L.TileLayer.extend({getTileUrl(c){const W=20037508.342789244,s=2*W/Math.pow(2,c.z),x0=-W+c.x*s,y1=W-c.y*s;return NJ_EXPORT+[x0,y1-s,x0+s,y1].map(v=>v.toFixed(2)).join(',')}}):null;
 function baseTone(){try{const c=baseLayer&&baseLayer.getContainer();if(c)c.style.filter=isDark()?'invert(1) hue-rotate(180deg) brightness(.82) contrast(.92)':''}catch(e){}}
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);applyTheme();
 
