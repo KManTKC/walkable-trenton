@@ -67,7 +67,11 @@ def main():
                 n_tr += 1
                 block = norm_part(cut(line, 'block')); lot = norm_part(cut(line, 'lot'))
                 bs, ls = cut(line, 'bsuf').strip(), cut(line, 'lsuf').strip()
-                pid = key2id.get((block + ('.' + bs.lstrip('0') if bs.strip('0') else ''), lot + ('.' + ls.lstrip('0') if ls.strip('0') else ''))) or key2id.get((block, lot))
+                def variants(base, suf):
+                    if not suf.strip('0 '): return [base]
+                    t = suf.strip(); u = t.lstrip('0')
+                    return [base + '.' + v for v in dict.fromkeys([t, u.zfill(2), u, t.zfill(2)])] + [base]
+                pid = next((key2id[(b, l)] for b in variants(block, bs) for l in variants(lot, ls) if (b, l) in key2id), None)
                 if not pid: continue
                 n_match += 1
                 deed = date6(cut(line, 'deed')) or date6(cut(line, 'recorded'))
