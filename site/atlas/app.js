@@ -18,6 +18,7 @@ function show(v){
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
  if(v==='projects')renderProjects();
+ if(v==='explore'&&ready)renderExplore();
  placeUI();
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
@@ -525,9 +526,13 @@ function renderExplore(){
  const card=x=>{
   if(x.id==='properties')return '<button class="cat" data-go="map"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st">'+Ask.rows().length.toLocaleString('en-US')+' properties · map, 3D and tour</span></button>';
   return '<button class="cat" data-scope="'+x.id+'"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st'+(x.ready?'':' soon')+'">'+(x.ready?counts[x.id]||'Ready':'Connects with the Atlas app')+'</span></button>'};
- $('cats').innerHTML=SCOPES.filter(x=>x.id!=='navigator'&&x.id!=='properties').map(card).join('');
+ const FOLD='M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z',CHAT='M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z';
+ const items=[{name:'Ask',icon:CHAT,desc:'Ask Atlas anything about Trenton. It turns a goal into a pathway: properties, capital, people and next steps.',st:'Start with a question',go:'ask'},
+  {name:'Projects',icon:FOLD,desc:'Your workspaces: properties, captures, notes, comparisons and saved answers together.',st:projects.length+' project'+(projects.length===1?'':'s'),go:'projects'},
+  ...SCOPES.filter(x=>x.id!=='navigator').map(x=>x.id==='properties'?{...x,go:'map'}:x)].sort((x,y)=>x.name.localeCompare(y.name));
+ $('cats').innerHTML=items.map(x=>x.go?'<button class="cat" data-go="'+x.go+'"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st">'+esc(x.st||(x.id==='properties'?Ask.rows().length.toLocaleString('en-US')+' properties · map, 3D and tour':''))+'</span></button>':card(x)).join('');
  $('cats').querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;setScope();show('ask');q.focus();if(!scopeObj().ready)run('What will '+scopeObj().name+' cover?');else if(scope==='navigator'){$('newq').click()}});
- $('cats').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+ $('cats').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='ask'){scope='navigator';setScope();$('newq').click();return}show(b.dataset.go)});
 }
 document.querySelectorAll('[data-view="explore"]').forEach(b=>b.addEventListener('click',renderExplore));
 
@@ -591,7 +596,7 @@ function openProject(id){
  $('pprops').innerHTML=rows.length?rows.map(r=>'<div class="pcard" style="position:relative">'+card(r)+'<button class="rmprop" data-rm="'+esc(r[F.id])+'" aria-label="Remove from project">×</button></div>').join(''):'<p class="quality">No properties yet. Use “Add property”, or “Save to project” on any property.</p>';
  $('pprops').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  $('pprops').querySelectorAll('[data-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const pid=b.dataset.rm;p.props=p.props.filter(x=>x!==pid);saveProjects();openProject(id);undoToast('Removed from '+p.name,()=>{p.props.push(pid);saveProjects();openProject(id)})});
- $('pcaps').innerHTML=p.caps.length?p.caps.map((c,i)=>'<div class="cap"><button class="rm" data-ci="'+i+'">Delete</button>'+esc(c.text)+(c.img?'<img src="'+c.img+'" alt="Capture photo">':'')+'<small>'+esc(c.when)+(c.prop?' · '+esc(c.prop):'')+(c.file&&!c.img?' · 📎 '+esc(c.file):'')+'</small></div>').join(''):'<p class="quality">No captures yet. Tap “+ Capture” to note what you saw, with a photo if you like.</p>';
+ $('pcaps').innerHTML=p.caps.length?p.caps.map((c,i)=>'<div class="cap"><button class="rm" data-ci="'+i+'">Delete</button>'+(c.kind?'<span class="ck">'+esc(c.kind)+'</span><br>':'')+esc(c.text)+(c.who?'<div class="cfu">With: '+esc(c.who)+'</div>':'')+(c.next?'<div class="cfu">Follow-up: <b>'+esc(c.next)+'</b>'+(c.due?' by '+esc(fmtD(c.due)):'')+'</div>':'')+((c.imgs&&c.imgs.length)||c.img?'<div class="cimgs">'+(c.imgs||[c.img]).map(u=>'<img src="'+u+'" alt="Capture photo">').join('')+'</div>':'')+'<small>'+esc(c.date?fmtD(c.date):c.when)+(c.prop?' · '+esc(c.prop):'')+(c.file&&!c.img&&!(c.imgs||[]).length?' · 📎 '+esc(c.file):'')+'</small></div>').join(''):'<p class="quality">No captures yet. Tap “+ Capture” to note what you saw, with a photo if you like.</p>';
  $('pcaps').querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ci,c=p.caps[i];p.caps.splice(i,1);saveProjects();openProject(id);undoToast('Capture deleted',()=>{p.caps.splice(i,0,c);saveProjects();openProject(id)})});
  $('pans').innerHTML=p.answers.length?p.answers.map((x,i)=>'<div class="ans"><button class="rm" data-ai="'+i+'">Remove</button><b>'+esc(x.q)+'</b>'+esc(x.lead)+'<small>Saved '+esc(x.when)+'</small><button class="lnk2" data-again="'+i+'">Ask again</button>'+(x.ids&&x.ids.length?'<button class="lnk2" data-addall="'+i+'">Add its '+x.ids.length+' properties</button>':'')+'</div>').join(''):'<p class="quality">Answers you save from Ask appear here.</p>';
  $('pans').querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{p.answers.splice(+b.dataset.ai,1);saveProjects();openProject(id)});
@@ -600,14 +605,24 @@ function openProject(id){
  $('pwCmp').hidden=rows.length<2;$('pwMap').hidden=!rows.length;$('pwAsk').hidden=!rows.length;
  $('pwCapProp').innerHTML='<option value="">Not about one property</option>'+rows.map(r=>'<option value="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</option>').join('');
 }
-$('pwCap').onclick=()=>{$('pwCapForm').hidden=false;$('pwAddForm').hidden=true;$('pwCapText').value='';$('pwCapFile').value='';$('pwCapFileName').textContent='';capFileData=null;$('pwCapText').focus()};
+let capImgs=[];
+function showCapForm(r){
+ $('pwCapForm').hidden=false;$('pwAddForm').hidden=true;['pwCapText','pwCapWho','pwCapNext','pwCapDue','pwCapFile'].forEach(k=>$(k).value='');$('pwCapKind').selectedIndex=0;
+ $('pwCapDate').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ $('pwCapFileName').textContent='';$('pwCapThumbs').innerHTML='';capImgs=[];
+ if(r){const o=[...$('pwCapProp').options].find(x=>x.value===r[F.id]);if(!o)$('pwCapProp').insertAdjacentHTML('beforeend','<option value="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</option>');$('pwCapProp').value=r[F.id]}
+ $('pwCapForm').scrollIntoView({block:'start',behavior:'smooth'});setTimeout(()=>$('pwCapText').focus(),250)
+}
+$('pwCap').onclick=()=>showCapForm(null);
 $('pwCapCancel').onclick=()=>{$('pwCapForm').hidden=true};
-$('pwCapFile').onchange=()=>{const f=$('pwCapFile').files[0];capFileData=null;$('pwCapFileName').textContent=f?f.name:'';
- if(f&&/^image\//.test(f.type)){const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);capFileData=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(u)};img.src=u}};
-$('pwCapForm').onsubmit=e=>{e.preventDefault();const p=proj(openPid);if(!p)return;const text=$('pwCapText').value.trim();if(!text&&!capFileData){toast('Write a note or add a photo.');return}
+$('pwCapFile').onchange=()=>{const fs=[...$('pwCapFile').files].slice(0,4);$('pwCapFileName').textContent=fs.length?fs.length+' file'+(fs.length>1?'s':''):'';capImgs=[];$('pwCapThumbs').innerHTML='';
+ fs.filter(f=>/^image\//.test(f.type)).forEach(f=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.7);capImgs.push(d);$('pwCapThumbs').insertAdjacentHTML('beforeend','<img src="'+d+'" alt="">');URL.revokeObjectURL(u)};img.src=u})};
+$('pwCapForm').onsubmit=e=>{e.preventDefault();const p=proj(openPid);if(!p)return;const text=$('pwCapText').value.trim();if(!text&&!capImgs.length){toast('Write a note or add a photo.');return}
  const r=Ask.byId($('pwCapProp').value);
- p.caps.unshift({text,when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}),prop:r?r[F.addr]:'',file:$('pwCapFile').files[0]?.name||'',img:capFileData||''});
- try{saveProjects()}catch(err){p.caps[0].img='';saveProjects();toast('Saved without the photo: this device is out of room for images.')}
+ p.caps.unshift({kind:$('pwCapKind').value,date:$('pwCapDate').value,text,who:$('pwCapWho').value.trim(),next:$('pwCapNext').value.trim(),due:$('pwCapDue').value,
+  when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}),prop:r?r[F.addr]:'',file:[...$('pwCapFile').files].map(f=>f.name).join(', '),imgs:capImgs.slice()});
+ if(r&&!p.props.includes(r[F.id]))p.props.push(r[F.id]);
+ try{saveProjects()}catch(err){p.caps[0].imgs=[];saveProjects();toast('Saved without the photos: this device is out of room for images.')}
  $('pwCapForm').hidden=true;openProject(openPid);toast('Capture saved')};
 $('pwAdd').onclick=()=>{$('pwAddForm').hidden=false;$('pwCapForm').hidden=true;$('pwAddQ').value='';$('pwAddMsg').textContent='';$('pwAddQ').focus()};
 $('pwAddForm').onsubmit=e=>{e.preventDefault();const p=proj(openPid),t=$('pwAddQ').value.trim();if(!p||!t)return;
@@ -636,13 +651,9 @@ function saveAnswer(text,eff,a,btn){
  pickProject('Save this answer to a project',p=>{p.answers.unshift({q:eff||text,lead,ids,when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})});toast('Answer saved to '+p.name);if(btn){btn.textContent='Saved to '+p.name;btn.disabled=true}})
 }
 function openCapture(r){
- fillProjects($('capProject'),false);const home=r?projects.find(p=>p.props.includes(r[F.id])):null;if(home)$('capProject').value=home.id;else if(openPid)$('capProject').value=openPid;
- $('capText').value='';$('capFile').value='';$('capAbout').textContent=r?'About: '+r[F.addr]:'';
- $('capDlg').onclose=()=>{if($('capDlg').returnValue!=='ok')return;const text=$('capText').value.trim();if(!text)return;
-  const c={text,when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}),prop:r?r[F.addr]:'',file:$('capFile').files[0]?.name||''};
-  let p=proj($('capProject').value);if(!p){p=projects.find(x=>x.name==='Captures')||newProject('Captures',true)}
-  p.caps.unshift(c);if(r&&!p.props.includes(r[F.id]))p.props.push(r[F.id]);saveProjects();toast('Capture saved to '+p.name)};
- $('capDlg').returnValue='';$('capDlg').showModal()
+ let p=(r&&projects.find(x=>x.props.includes(r[F.id])))||proj(openPid)||proj(lastPid)||projects[0];
+ if(!p)p=newProject('Field notes',true);
+ if(current)closeProfile();openProject(p.id);showCapForm(r);toast('Capturing in '+p.name+' · change the project from the Projects list')
 }
 
 // ---------- theme ----------
@@ -708,23 +719,42 @@ $('trayGo').onclick=()=>{if(cmp.length<2){toast('Add at least two properties to 
 $('trayClear').onclick=()=>{cmp=[];renderTray();if(current)openProfile(current)};
 function openCompare(){
  const rows=cmp.map(Ask.byId).filter(Boolean);if(rows.length<2){toast('Add at least two properties to compare.');return}
- const docSizes=rows.map(r=>r[F.sqft]||0),taxes=rows.map(r=>Ask.tax(r)??Infinity);
- const maxS=Math.max(...docSizes),minT=Math.min(...taxes);
- const line=(label,fn,best)=>'<tr><th>'+label+'</th>'+rows.map((r,i)=>'<td'+(best&&best(r,i)?' class="best"':'')+'>'+fn(r)+'</td>').join('')+'</tr>';
- const sizeTxt=r=>r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft <span class="badge b-ver">DOC</span>':r[F.lo]?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' <span class="badge b-est">EST</span>':'Unknown';
+ const L=r=>Ask.layer(r[F.id]),sale=r=>{const x=Ask.sale(r[F.id]);return x&&x.price>100?x:null};
+ const sizeV=r=>r[F.sqft]||0,ppsf=r=>{const x=sale(r),z=sizeV(r);return x&&z?x.price/z:0};
+ const liveL=r=>(Ask.listingsFor(r[F.id])||[]).filter(l=>l.active);
+ const best=(vals,pick)=>{const ok=vals.filter(v=>v>0&&isFinite(v));if(ok.length<2)return ()=>false;const t=pick==='max'?Math.max(...ok):Math.min(...ok);return (r,i)=>vals[i]===t};
+ const grp=t=>'<tr class="grp"><th colspan="'+(rows.length+1)+'">'+t+'</th></tr>';
+ const line=(label,fn,bf)=>'<tr><th>'+label+'</th>'+rows.map((r,i)=>'<td'+(bf&&bf(r,i)?' class="best"':'')+'>'+fn(r)+'</td>').join('')+'</tr>';
+ const sizeTxt=r=>r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft <span class="badge b-ver">DOC</span>':r[F.lo]?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft <span class="badge b-est">EST</span>':'Unknown';
+ const taxes=rows.map(r=>Ask.tax(r)||0),sizes=rows.map(sizeV),pp=rows.map(ppsf);
+ const zone=r=>{const z=zcode(L(r).z);return z?esc(z)+(ZNAME[z]?'<small>'+esc(ZNAME[z])+'</small>':''):'—'};
  $('cmpBody').innerHTML='<table class="cmpt"><thead><tr><th></th>'+rows.map(r=>'<th>'+esc(r[F.addr])+'<div class="cbtn"><button data-open="'+esc(r[F.id])+'">Profile</button><button data-cbrief="'+esc(r[F.id])+'">Brief</button><button data-rm="'+esc(r[F.id])+'">Remove</button></div></th>').join('')+'</tr></thead><tbody>'
-  +line('Type',r=>esc(Ask.typeOf(r)))+line('Building',r=>esc(r[F.bldg]||'—'))+line('Year built',r=>esc(yearText(r,true)))
-  +line('Building size',sizeTxt,(r,i)=>maxS>0&&docSizes[i]===maxS)
-  +line('Assessed value',r=>money(r[F.av]))+line('Estimated tax',r=>Ask.tax(r)?money(Ask.tax(r))+'/yr':Ask.exempt(r)?'Exempt':'—',(r,i)=>isFinite(minT)&&taxes[i]===minT)
-  +line('Ownership',r=>Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(Ask.typeOf(r))?'Public owner':'Private owner')
-  +line('Incentives',r=>[Ask.has(r,BIT.uez)?'UEZ':'',Ask.has(r,BIT.hist)?'Historic':'',Ask.has(r,BIT.flood)?'Flood zone':''].filter(Boolean).join(', ')||'None found')
-  +line('Listing',r=>r[F.ask]?money(r[F.ask])+' asking':'Not listed')
+  +grp('The building')+line('Type',r=>esc(Ask.typeOf(r)))+line('Building',r=>esc(r[F.bldg]||'—'))+line('Year built',r=>esc(yearText(r,true)))
+  +line('Building size',sizeTxt,best(sizes,'max'))
+  +grp('Money')+line('Assessed value',r=>money(r[F.av])+(r[F.land]!=null?'<small>Land '+money(r[F.land])+'</small>':''))
+  +line('Estimated tax',r=>Ask.tax(r)?money(Ask.tax(r))+'/yr':Ask.exempt(r)?'Exempt':'—',best(taxes,'min'))
+  +line('Last sale',r=>{const t=saleText(r);return t?esc(t.v)+'<small>'+esc(t.n)+'</small>':'None since 2020'})
+  +line('Sale price per sq ft',r=>ppsf(r)?money(Math.round(ppsf(r)))+'<small>last sale ÷ documented size</small>':'—',best(pp,'min'))
+  +line('On the market',r=>{const l=liveL(r);return l.length?l.map(x=>esc(x.status)+(x.price?' · '+(x.priceText&&/month/.test(x.priceText)?esc(x.priceText):money(x.price)):'')+'<small>'+esc(x.src)+'</small>').join(''):r[F.ask]?money(r[F.ask])+' asking':'Not listed'})
+  +grp('Planning and incentives')+line('Zoning',zone)
+  +line('Redevelopment area',r=>L(r).rd?esc(L(r).rd[0])+(L(r).rd[1]?'<small>'+esc(L(r).rd[1])+'</small>':''):'No')
+  +line('Opportunity Zone',r=>L(r).oz?'Yes (current)':L(r).oz2?'Nominated for 2027':'No')
+  +line('Other incentives',r=>[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)?'Historic':''].filter(Boolean).join(', ')||'None found')
+  +grp('Site')+line('Ownership',r=>Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(Ask.typeOf(r))?'Public owner':'Private owner')
+  +line('Flood zone',r=>Ask.has(r,BIT.flood)?'Yes':'No')
+  +line('Contaminated sites',r=>{const l=L(r),on=(l.ks||[]).length,nb=l.kn||0;return on?'<b>On the property</b>':nb?nb+' within about 800 ft':'None known'})
+  +line('Permits since 2020',r=>{const n=L(r).pc||0;return n?n+(L(r).pm&&L(r).pm[0]?'<small>latest '+esc(fmtD(L(r).pm[0][0]))+'</small>':''):'None reported'})
   +line('Block and lot',r=>esc((r[F.block]||'—')+' · '+(r[F.lot]||'—')))+'</tbody></table>';
  $('cmpBody').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{$('compareView').hidden=true;openProfile(Ask.byId(b.dataset.open))});
  $('cmpBody').querySelectorAll('[data-cbrief]').forEach(b=>b.onclick=()=>{$('compareView').hidden=true;siteBrief(Ask.byId(b.dataset.cbrief))});
  $('cmpBody').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{toggleCmp(b.dataset.rm);cmp.length>=2?openCompare():($('compareView').hidden=true)});
  $('compareView').hidden=false
 }
+$('cAdd').onsubmit=e=>{e.preventDefault();const t=$('cAddQ').value.trim();if(!t)return;const a=Ask.ask(/^\d/.test(t)?"What's at "+t:t);
+ const r=a&&(a.row||(a.rows&&a.rows.length<=3?a.rows.find(x=>!/^TFP-/.test(x[F.id]))||a.rows[0]:null));
+ if(!r){toast('No single property matched “'+t+'”.');return}if(cmp.includes(r[F.id])){toast('Already in the comparison.');return}
+ if(cmp.length>=4){toast('Compare holds up to 4 properties. Remove one first.');return}cmp.push(r[F.id]);renderTray();$('cAddQ').value='';openCompare()};
+$('cSave').onclick=()=>pickProject('Save these '+cmp.length+' properties to a project',p=>{let n=0;cmp.forEach(id=>{if(!p.props.includes(id)){p.props.push(id);n++}});toast(n?n+' saved to '+p.name:'Already in '+p.name)});
 $('cClose').onclick=()=>{$('compareView').hidden=true};
 $('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmpBody').innerText);toast('Comparison copied')}catch(e){toast('Copy is not available here.')}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('compareView').hidden)$('compareView').hidden=true});
@@ -857,7 +887,7 @@ async function healthCheck(){
  return {asOf:G.asOf,results:out,pass:out.filter(r=>r.status==='pass').length,changed:out.filter(r=>r.status==='changed').length,fail:out.filter(r=>r.status==='fail').length}
 }
 window.AtlasHealth=healthCheck;
-window.AtlasDebug={ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
+window.AtlasDebug={compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
 async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
  try{const h=await healthCheck();
