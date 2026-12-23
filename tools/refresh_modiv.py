@@ -36,8 +36,10 @@ def fetch():
     return out
 
 def sqft(desc):
-    m = re.search(r'(\d{3,7})\s*S\.?\s*F', desc or '', re.I)
-    return int(m.group(1)) if m else None
+    d = desc or ''
+    if re.search(r'PARKING|PAVING|FENC|LOT\b', d, re.I): return None   # paved or lot area is not building floor area
+    m = re.search(r'(\d{1,3}(?:,\d{3})+|\d{3,7})\s*S\.?\s*F', d, re.I)
+    return int(m.group(1).replace(',', '')) if m else None
 
 def deed(d):
     d = (d or '').strip()
@@ -65,6 +67,9 @@ def main():
            'byId': byId, 'counts': {'records': len(recs), 'matched': len(byId), 'withSqft': sum(1 for v in byId.values() if v.get('sqft')),
                                      'withSale': sum(1 for v in byId.values() if v.get('saleDate'))}}
     json.dump(out, open(OUT, 'w'), separators=(',', ':'))
+    lite = {k: [v.get('sqft') or 0, v.get('saleDate') or '', v.get('sale') or 0] for k, v in byId.items() if v.get('sqft') or v.get('saleDate')}
+    json.dump({'asOf': out['asOf'], 'source': out['source'], 'fields': ['sqftFromDescription', 'lastSaleDate', 'lastSalePrice'], 'byId': lite},
+              open(os.path.join(ROOT, 'site/atlas/taxlist.json'), 'w'), separators=(',', ':'))
     print(json.dumps(out['counts']))
 
 if __name__ == '__main__':

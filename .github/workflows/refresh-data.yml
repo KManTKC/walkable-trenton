@@ -47,7 +47,7 @@ jobs:
           } > data/refresh-log.txt
           git config user.name "atlas-data-bot"
           git config user.email "atlas-data-bot@users.noreply.github.com"
-          for f in data/refresh-log.txt site/atlas/listings.json site/atlas/modiv.json site/atlas/historic.json site/atlas/taxrate.json; do [ -f "$f" ] && git add "$f"; done
+          for f in data/refresh-log.txt site/atlas/listings.json site/atlas/modiv.json site/atlas/taxlist.json site/atlas/historic.json site/atlas/taxrate.json; do [ -f "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -q -m "Data refresh: historic layers and tax rate (automatic)"
           git pull --rebase --autostash -q origin main
           git push -q origin HEAD:main
