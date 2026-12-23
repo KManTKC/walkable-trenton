@@ -4,15 +4,15 @@
 const Ask=(()=>{
  const F={id:0,addr:1,block:2,lot:3,lat:4,lng:5,zip:6,type:7,av:8,year:9,bldg:10,stories:11,sqft:12,src:13,lo:14,hi:15,flags:16,ask:17,land:18,impr:19};
  const BIT={city:1,uez:2,hist:4,flood:8,listed:16};
- let D=null,rows=[],types=[],programs=[],addrIndex=[];const yearNote={},sales={},sizeNote={},hist={};let taxAsOf=null,salesAsOf=null;
+ let D=null,rows=[],types=[],programs=[],addrIndex=[];const yearNote={},sales={},sizeNote={},hist={};let taxAsOf=null,salesAsOf=null,LY=null;
  const EXEMPT=/^(Public property|Public school property|Other school property|Church and charitable property|Other exempt property|Cemeteries and graveyards)$/;
  const ABBR={street:'st',avenue:'ave',av:'ave',boulevard:'blvd',road:'rd',place:'pl',drive:'dr',lane:'ln',court:'ct',terrace:'ter',parkway:'pkwy',north:'n',south:'s',east:'e',west:'w',martin:'mrtn',luther:'luther'};
  const norm=s=>(s||'').toLowerCase().replace(/[.,#']/g,' ').replace(/\s+/g,' ').trim().split(' ').map(w=>ABBR[w]||w).join(' ');
  const LAND={'train station':[40.2178,-74.7546,650],'transit center':[40.2178,-74.7546,650],'state house':[40.2206,-74.7699,450],'downtown':[40.2196,-74.7660,700],'war memorial':[40.2187,-74.7695,400],'mercer county community college':[40.2216,-74.7638,350],'mccc':[40.2216,-74.7638,350],'waterfront':[40.2128,-74.7676,700],'river':[40.2128,-74.7676,700],'trenton makes bridge':[40.2069,-74.7637,500],'cadwalader park':[40.2280,-74.7880,500]};
 
  async function load(){
-  const [p,g,tl,sl]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json?v=2').then(r=>r.json()).catch(()=>[]),fetch('taxlist.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('sales.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null)]);
-  D=p;rows=p.rows;types=p.types;programs=g;
+  const [p,g,tl,sl,ly]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json?v=2').then(r=>r.json()).catch(()=>[]),fetch('taxlist.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('sales.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('layers.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  D=p;rows=p.rows;types=p.types;programs=g;LY=ly||null;
   // Tax-list fields from the State's parcels layer: building size from the description, and the last recorded sale
   if(tl&&tl.byId){taxAsOf=tl.asOf;rows.forEach(r=>{const t=tl.byId[r[F.id]];if(!t)return;const [sq,sd,sp]=t;
    if(sd)sales[r[F.id]]={date:sd,price:sp};
@@ -46,6 +46,11 @@ const Ask=(()=>{
   return HM.size
  }
  const histInfo=id=>HM.get(id)||[];
+ // ---------- public layers: zoning, redevelopment, Opportunity Zones, tracts, contaminated sites, permits ----------
+ const L=id=>(LY&&LY.byId&&LY.byId[id])||{};
+ const ZONES=[['downtown','DT'],['dt','DT'],['transit','TOD'],['tod','TOD'],['main street','C-MS'],['c-ms','C-MS'],['corridor commercial','C-CC'],['c-cc','C-CC'],['mixed-use flex','C-MX'],['c-mx','C-MX'],
+  ['riverfront','R-MX'],['r-mx','R-MX'],['industrial mixed','I-MU'],['i-mu','I-MU'],['light industrial','I-L'],['i-l','I-L'],['general industrial','I-G'],['i-g','I-G'],['industrial','I-'],['institutional','INST'],
+  ['open space','OS-R'],['high density residential','RH'],['medium density residential','RM'],['low density','RL'],['residential','R'],['mixed-use transition','MU-T'],['mixed use','MU'],['mixed-use','MU'],['commercial','C-']];
  // a real sale: the State counted it as usable, or it has a price over $100
  const realSales=id=>(hist[id]||[]).filter(x=>x[0]&&(x[2]||x[1]>100)).map(x=>({date:x[0],price:x[1],usable:!!x[2],code:x[3]}));
  const soldBetween=(r,a,b)=>{const L=realSales(r[F.id]);const ls=sales[r[F.id]];if(!L.length&&ls&&ls.price>100)L.push(ls);return L.some(x=>x.date>=a&&(!b||x.date<=b))};
@@ -109,6 +114,13 @@ const Ask=(()=>{
    if((m=t.match(/\bsold (?:since|after) (\d{4})\b/))){f.soldFrom=m[1]+'-01-01';f.quals.push('sold since '+m[1])}
    else if((m=t.match(/\bsold in (\d{4})\b/))){f.soldFrom=m[1]+'-01-01';f.soldTo=m[1]+'-12-31';f.quals.push('sold in '+m[1])}
    else if(/\b(recently sold|sold recently|sold (in )?(the )?(last|past) (year|12 months))\b/.test(t)){const d=new Date(Date.now()-365*864e5).toISOString().slice(0,10);f.soldFrom=d;f.quals.push('sold in the last 12 months')}}
+  {let m;
+   if(/\bopportunity zones?\b|\b(oz|qoz)\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.oz=true;f.quals.push('in an Opportunity Zone (current or 2026 nominated)')}
+   if((m=t.match(/\bzon(?:ed|ing)\s+(?:for\s+|as\s+)?([a-z\- ]{2,30}?)(?=\s+(?:on|in|near|with|over|under|and|that|for)\b|$)/))){const z=ZONES.find(([k])=>m[1].trim().startsWith(k));if(z){f.zone=z[1];f.quals.push('zoned '+m[1].trim())}}
+   if(/\bredevelopment (area|zone|plan)s?\b|\bin (a )?redevelopment\b/.test(t)){f.redev=true;f.quals.push('in a redevelopment area')}
+   if(/\b(known )?contaminated\b|\bcontamination\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.kcs=true;f.quals.push('with a known contaminated site on the property (NJDEP)')}
+   if((m=t.match(/\bpermits? (?:since|after|in) (\d{4})\b/))){f.permitFrom=m[1]+'-01-01';f.quals.push('with permits since '+m[1])}
+   else if(/\b(recent|active) (construction|permits?|building permits?)\b/.test(t)){f.permitFrom=new Date(Date.now()-2*365*864e5).toISOString().slice(0,10);f.quals.push('with permits in the last 2 years')}}
   if(/\bfor (lease|rent)\b|\bto (lease|rent)\b|\bleasing\b|\bfor-lease\b/.test(t)){f.lease=true;f.quals.push('for lease on a broker’s site')}
   if(/\b(national|state|nj|new jersey)\s+register\b|\bon the register\b|\bregister[- ]listed\b|\blisted historic\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.register=true;f.quals.push('listed on the National or NJ Register')}
   else if(/\blocal(ly)?\s+(designated\s+)?historic|\blocal landmark/.test(t)&&!PROGRAM_WORDS.test(t)){f.localHist=true;f.quals.push('in a locally designated historic district or landmark')}
@@ -128,7 +140,7 @@ const Ask=(()=>{
   m=t.match(/\bbuilt\s+(before|prior to|after|since)\s+(\d{4})\b/);
   if(m){if(/before|prior/.test(m[1])){f.yearMax=+m[2];f.quals.push('built before '+m[2])}else{f.yearMin=+m[2];f.quals.push('built after '+m[2])}}
   m=t.match(/\b(086\d\d)\b/);if(m){f.zip=m[1];f.quals.push('in '+m[1])}
-  for(const [name,[la,ln,r]] of Object.entries(LAND))if(t.includes(name)){f.near={lat:la,lng:ln,r,name};f.quals.push('near the '+name.replace(/^(mccc|downtown|waterfront)$/,w=>({mccc:'MCCC campus',downtown:'downtown core',waterfront:'waterfront'})[w]));break}
+  for(const [name,[la,ln,r]] of Object.entries(LAND))if(t.replace(/\bzon(?:ed|ing)\s+(?:for\s+|as\s+)?\S+/g,' ').includes(name)){f.near={lat:la,lng:ln,r,name};f.quals.push('near the '+name.replace(/^(mccc|downtown|waterfront)$/,w=>({mccc:'MCCC campus',downtown:'downtown core',waterfront:'waterfront'})[w]));break}
   m=t.replace(/\b(?:on|in)\s+the\s+(?:national|state|nj|new jersey)?\s*register\b/g,' ').match(/\b(?:on|along|off)\s+((?:[nsew]\.?\s+)?[a-z][a-z.' ]*?)(?:\s+(?:st|street|ave|avenue|blvd|boulevard|rd|road|pl|place|dr|drive|ln|lane|way))?(?=\s+(?:with|over|under|that|which|in|and|for|built|before|after|assessed|near|owned|listed|available|zoned|or|largest|biggest|cheapest|oldest|newest|sorted|only|city|vacant|commercial|retail|office|industrial)\b|\s*[?.,!]|\s*$)/);
   if(m&&!f.address){const s=norm(m[1]).replace(/\b(the|a)\b/g,'').trim();if(s&&!/^(sale|lease|the market|market)$/.test(s)){f.street=s;f.quals.push('on '+titleStreet(m[0].replace(/^\s*(on|along|off)\s+/,'')))}}
   if(/\b(largest|biggest|most space)\b/.test(t))f.sort='size';
@@ -137,7 +149,7 @@ const Ask=(()=>{
   else if(/\b(oldest)\b/.test(t))f.sort='old';
   else if(/\b(newest)\b/.test(t))f.sort='new';
   f.programs=PROGRAM_WORDS.test(t);
-  f.any=!!(f.soldFrom||f.lease||f.register||f.localHist||f.indiv||f.notListed||f.vacant||f.type||f.city||f.uez||f.hist||f.flood||f.noFlood||f.listed||f.min||f.max||f.avMax||f.yearMax||f.yearMin||f.zip||f.near||f.street);
+  f.any=!!(f.oz||f.zone||f.redev||f.kcs||f.permitFrom||f.soldFrom||f.lease||f.register||f.localHist||f.indiv||f.notListed||f.vacant||f.type||f.city||f.uez||f.hist||f.flood||f.noFlood||f.listed||f.min||f.max||f.avMax||f.yearMax||f.yearMin||f.zip||f.near||f.street);
   return f
  }
  const titleStreet=s=>s.trim().replace(/\b\w/g,c=>c.toUpperCase());
@@ -161,6 +173,12 @@ const Ask=(()=>{
   if(f.uez&&!has(r,BIT.uez))return false;
   if(f.hist&&!has(r,BIT.hist))return false;
   if(f.soldFrom&&!soldBetween(r,f.soldFrom,f.soldTo))return false;
+  if(f.oz||f.zone||f.redev||f.kcs||f.permitFrom){const l=L(r[F.id]);
+   if(f.oz&&!(l.oz||l.oz2))return false;
+   if(f.zone&&!(l.z||'').toUpperCase().startsWith(f.zone))return false;
+   if(f.redev&&!l.rd)return false;
+   if(f.kcs&&!(l.ks&&l.ks.length))return false;
+   if(f.permitFrom&&!(l.pm||[]).some(p=>p[0]>=f.permitFrom))return false}
   if(f.lease&&!isLease(r))return false;
   if(f.register&&!isRegister(r))return false;if(f.localHist&&!isLocal(r))return false;if(f.indiv&&!isIndiv(r))return false;
   if(f.flood&&!has(r,BIT.flood))return false;
@@ -232,5 +250,5 @@ const Ask=(()=>{
  }
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
- return {history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ return {layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();

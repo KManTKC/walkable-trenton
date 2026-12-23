@@ -495,6 +495,65 @@
     ],
     "min": 1
    }
+  },
+  {
+   "id": "Opportunity Zone filter",
+   "steps": [
+    "commercial properties in an opportunity zone"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "oz"
+    ],
+    "min": 1
+   }
+  },
+  {
+   "id": "Zoning filter",
+   "steps": [
+    "properties zoned downtown on State Street"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "zonedDT",
+     "onState"
+    ],
+    "min": 1
+   }
+  },
+  {
+   "id": "Redevelopment area filter",
+   "steps": [
+    "vacant lots in a redevelopment area"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "vacant",
+     "redev"
+    ],
+    "min": 1
+   }
+  },
+  {
+   "id": "Contaminated sites filter",
+   "steps": [
+    "industrial properties with known contamination"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "industrial",
+     "kcs"
+    ],
+    "min": 1
+   }
   }
  ]
 }

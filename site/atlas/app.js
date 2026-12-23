@@ -190,7 +190,7 @@ function openProfile(r){
   +'</div>'
   +marketHTML(r)
   +(Ask.histInfo(r[F.id]).length?'<div class="psec"><h3>Historic designation</h3><ul class="hl">'+histLines(r).join('')+'</ul>'+asof('hpo')+'</div>':'')
-  +salesHTML(r)+compsHTML(r)
+  +planningHTML(r)+neighborhoodHTML(r)+envHTML(r)+salesHTML(r)+compsHTML(r)+permitsHTML(r)
   +disagreeHTML(r)
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +'<div class="psec"><h3>Sources and dates</h3><ul class="srcs">'+srcKeys(r).map(srcItem).join('')+'</ul></div>'
@@ -671,6 +671,7 @@ const checks={
  lease:r=>Ask.isLease(r),register:r=>Ask.isRegister(r),yearUnconfirmed:r=>Ask.yearNote(r[F.id])?.state==='unconfirmed',yearCorrected:r=>Ask.yearNote(r[F.id])?.state==='corrected',local:r=>Ask.isLocal(r),
  sizeIs24595:r=>r[F.sqft]===24595,sold2016:r=>(Ask.sale(r[F.id])||{}).date==='2016-12-21'&&(Ask.sale(r[F.id])||{}).price===150000,
  sold2024:r=>Ask.history(r[F.id]).some(x=>x[0]>='2024-01-01'&&(x[2]||x[1]>100))||((Ask.sale(r[F.id])||{}).date||'')>='2024',
+ oz:r=>{const l=Ask.layer(r[F.id]);return !!(l.oz||l.oz2)},zonedDT:r=>(Ask.layer(r[F.id]).z||'').toUpperCase().startsWith('DT'),redev:r=>!!Ask.layer(r[F.id]).rd,kcs:r=>!!(Ask.layer(r[F.id]).ks||[]).length,
  noOwnerNames:r=>r.length===20&&!r.some(v=>typeof v==='string'&&/\b(LLC|INC|CORP|TRUST|ESTATE)\b/.test(v)&&v!==r[F.addr]&&v!==r[F.bldg])
 };
 async function healthCheck(){
@@ -784,14 +785,50 @@ function saleText(r){const s=Ask.sale(r[F.id]);if(!s)return null;const d=new Dat
  return s.price>100?{v:money(s.price),n:d}:s.price>0?{v:'Nominal transfer',n:d+' · recorded at '+money(s.price)+' (not a market sale)'}:{v:'Price not recorded',n:'Deed recorded '+d}}
 function saleFact(r){const t=saleText(r);return t?fact('Last recorded sale',t.v,esc(t.n)+'<em class="asof f-ok">NJ tax list (deed record)</em>'):''}
 
+const PT={B:'business',G:'government',I:'individual',E:'estate, trust or sheriff'};
 // ---------- sales history and nearby comparable sales (NJ SR1A files since 2020) ----------
 function salesHTML(r){
  const H=Ask.history(r[F.id]);if(!H.length)return '';
- return '<div class="psec"><h3>Sales history</h3><ul class="hl">'+H.slice(0,8).map(x=>'<li><b>'+(x[1]>100?money(x[1]):x[1]>0?'Nominal ('+money(x[1])+')':'Price not recorded')+'</b><small>'+fmtD(x[0])+' · '+(x[2]?'Market sale (used by the State to compare values)':'Not counted as a market sale by the State'+(x[3]?' (reason code '+esc(x[3])+')':''))+'</small></li>').join('')+'</ul><em class="asof f-ok">NJ Division of Taxation sales records, 2020 to '+esc(fmtD(Ask.salesAsOf()))+'. Buyer and seller names are not shown.</em></div>'
+ return '<div class="psec"><h3>Sales history</h3><ul class="hl">'+H.slice(0,8).map(x=>'<li><b>'+(x[1]>100?money(x[1]):x[1]>0?'Nominal ('+money(x[1])+')':'Price not recorded')+'</b><small>'+fmtD(x[0])+(x[6]||x[5]?' · '+[x[5]&&('seller: '+PT[x[5]]),x[6]&&('buyer: '+PT[x[6]])].filter(Boolean).join(', '):'')+' · '+(x[2]?'Market sale (used by the State to compare values)':'Not counted as a market sale by the State'+(x[3]?' (reason code '+esc(x[3])+')':''))+'</small></li>').join('')+'</ul><em class="asof f-ok">NJ Division of Taxation sales records, 2020 to '+esc(fmtD(Ask.salesAsOf()))+'. Buyer and seller names are not shown.</em></div>'
 }
 function compsHTML(r){
  const C=Ask.comps(r);if(!C.length)return '';
  return '<div class="psec"><h3>Recent sales nearby</h3><ul class="hl">'+C.map(c=>{const sq=c.row[F.sqft];return '<li><button class="lnk" data-id="'+esc(c.row[F.id])+'"><b>'+esc(c.row[F.addr])+' · '+money(c.sale.price)+(sq?' · $'+Math.round(c.sale.price/sq).toLocaleString('en-US')+'/sq ft':'')+'</b><small>'+fmtD(c.sale.date)+' · '+Math.round(c.d*3.281).toLocaleString('en-US')+' ft away · '+esc(Ask.typeOf(c.row))+(sq?' · '+sq.toLocaleString('en-US')+' sq ft':'')+'</small></button></li>'}).join('')+'</ul><em class="asof f-ok">Market sales of the same property type within about 2,000 ft in the last 3 years.</em></div>'
+}
+
+// ---------- zoning and planning, neighborhood, environment, permits (public layers, refreshed weekly) ----------
+const ZNAME={'C-CC':'Corridor Commercial','C-MS':'Main Street Corridor Commercial','C-MX':'Mixed-Use Flex','DT':'Downtown Trenton','I-G':'General Industrial','I-L':'Light Industrial','I-MU':'Industrial Mixed-Use','INST':'Institutional','MU-T':'Mixed-Use Transition','OS-R':'Open Space and Recreation','R-MX':'Riverfront Mixed-Use'};
+const zname=z=>{if(!z)return null;const k=Object.keys(ZNAME).find(k=>z.toUpperCase()===k);if(k)return z+' · '+ZNAME[k];if(/^RH/.test(z))return z+' · High Density Residential';if(/^RM/.test(z))return z+' · Medium Density Residential';if(/^RL/.test(z))return z+' · Low Density Single-Family Residential';if(/^TOD/.test(z))return z+' · Transit-Oriented Development';return z};
+function planningHTML(r){
+ const l=Ask.layer(r[F.id]);if(!l.z&&!l.rd&&!l.oz&&!l.oz2)return '';
+ const rows=[];
+ if(l.z)rows.push(['Zoning district',zname(l.z),'2023 Land Development Ordinance map · confirm with the City Zoning Officer']);
+ if(l.rd)rows.push(['Redevelopment area',l.rd[0]+(l.rd[1]?' · land use '+l.rd[1]:''),'A redevelopment plan’s rules take precedence over the underlying zoning']);
+ if(l.oz||l.oz2)rows.push(['Opportunity Zone',l.oz&&l.oz2?'Current zone, and nominated for 2027':l.oz?'Current zone (2018 designation)':'Nominated for the 2027 round (pending federal approval)','Federal capital-gains incentive for investments through a Qualified Opportunity Fund']);
+ return '<div class="psec"><h3>Zoning and planning</h3><ul class="hl">'+rows.map(x=>'<li><b>'+esc(x[0])+': '+esc(x[1])+'</b><small>'+esc(x[2])+'</small></li>').join('')+'</ul></div>'
+}
+function neighborhoodHTML(r){
+ const l=Ask.layer(r[F.id]),LY=Ask.layers();if(!l.t||!LY||!LY.tracts||!LY.tracts[l.t])return '';
+ const t=LY.tracts[l.t],c=LY.city||{},m=v=>v==null?'—':money(v),p=v=>v==null?'—':v+'%',n=v=>v==null?'—':Math.round(v).toLocaleString('en-US');
+ const line=(k,a,b)=>'<tr><th>'+k+'</th><td>'+a+'</td><td>'+b+'</td></tr>';
+ return '<div class="psec"><h3>Neighborhood</h3><p class="small" style="margin:0 0 6px">'+esc(t.name||'Census tract')+'</p><table class="nt"><tr><th></th><td><b>This area</b></td><td><b>Trenton</b></td></tr>'
+  +line('People',n(t.pop),n(c.pop))+line('Median household income',m(t.income),m(c.income))+line('Homes owner-occupied',p(t.ownerPct),p(c.ownerPct))+line('Homes vacant',p(t.vacantPct),p(c.vacantPct))
+  +line('Below poverty line',p(t.povertyPct),p(c.povertyPct))+line('Unemployment',p(t.unempPct),p(c.unempPct))+line('Median rent',m(t.rent),m(c.rent))+line('Median home value',m(t.value),m(c.value))
+  +'</table><em class="asof f-ok">U.S. Census Bureau, '+esc(LY.acsYear||'ACS 5-year')+', by census tract.</em></div>'
+}
+function envHTML(r){
+ const l=Ask.layer(r[F.id]),LY=Ask.layers();if(!LY||!LY.sites)return '';
+ const on=(l.ks||[]).map(i=>LY.sites[i]).filter(Boolean),near=l.kn||0;
+ const yn=v=>v&&!/^(N|NO|NONE)$/i.test(v);
+ const body=on.length?'<ul class="hl">'+on.map(s=>'<li><b>'+esc(s.name||'Known contaminated site')+'</b><small>NJDEP case '+esc(s.pi||s.id||'')+(s.status?' · status '+esc(s.status):'')+(s.level?' · remedial level '+esc(s.level):'')+(yn(s.cea)?' · groundwater restriction (CEA)':'')+(yn(s.deed)?' · deed notice':'')+(yn(s.npl)?' · Superfund (NPL)':'')+(s.date?' · updated '+fmtD(s.date):'')+'</small></li>').join('')+'</ul>'
+  :'<p class="small">No known contaminated site is recorded on this property.</p>';
+ return '<div class="psec"><h3>Environmental</h3>'+body+'<p class="small">'+(near?near+' known contaminated site'+(near===1?'':'s')+' within about 800 ft.':'None recorded within about 800 ft.')+(on.length?' Remediation firms and the NJDEP case file can tell you what cleanup remains.':'')+'</p><em class="asof f-ok">NJDEP Known Contaminated Sites List (updated daily; Atlas checks weekly).</em></div>'
+}
+function permitsHTML(r){
+ const l=Ask.layer(r[F.id]);const P=l.pm||[];
+ const viol='<p class="small"><b>Code violations:</b> the City of Trenton does not publish them. Atlas will show them when the City shares the data; for one property, an OPRA request to the City’s Division of Inspections will get the record.</p>';
+ if(!P.length)return Ask.layers()?'<div class="psec"><h3>Permits and violations</h3><p class="small">No construction permits reported for this block and lot in the State’s records.</p>'+viol+'</div>':'';
+ return '<div class="psec"><h3>Permits and violations</h3><ul class="hl">'+P.map(p=>'<li><b>'+esc(p[1]||'Permit')+(p[3]>0?' · '+money(p[3]):'')+'</b><small>'+fmtD(p[0])+(p[2]?' · '+esc(p[2]):'')+(p[4]?' · '+esc(p[4]):'')+(p[5]?' · completed '+fmtD(p[5]):'')+'</small></li>').join('')+'</ul><p class="small">'+(l.pc>P.length?l.pc+' permits in total. ':'')+'</p>'+viol+'<em class="asof f-ok">NJ Department of Community Affairs construction permit data (by block and lot).</em></div>'
 }
 
 // ---------- start ----------
