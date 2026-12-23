@@ -27,6 +27,10 @@ jobs:
         id: tax
         continue-on-error: true
         run: set -o pipefail; python3 tools/check_tax_rate.py 2>&1 | tee /tmp/tax.log
+      - name: Tax-list fields for every Trenton parcel (NJ Office of GIS)
+        id: modiv
+        continue-on-error: true
+        run: set -o pipefail; python3 tools/refresh_modiv.py 2>&1 | tee /tmp/modiv.log
       - name: Broker listings (Segal LaBate, Fennelly, Pott)
         id: list
         continue-on-error: true
@@ -39,10 +43,11 @@ jobs:
             echo "--- historic: ${{ steps.hist.outcome }}"; cat /tmp/hist.log 2>/dev/null | tail -40
             echo "--- tax rate: ${{ steps.tax.outcome }}"; cat /tmp/tax.log 2>/dev/null | tail -40
             echo "--- listings: ${{ steps.list.outcome }}"; cat /tmp/list.log 2>/dev/null | tail -60
+            echo "--- tax-list fields: ${{ steps.modiv.outcome }}"; cat /tmp/modiv.log 2>/dev/null | tail -20
           } > data/refresh-log.txt
           git config user.name "atlas-data-bot"
           git config user.email "atlas-data-bot@users.noreply.github.com"
-          for f in data/refresh-log.txt site/atlas/listings.json site/atlas/historic.json site/atlas/taxrate.json; do [ -f "$f" ] && git add "$f"; done
+          for f in data/refresh-log.txt site/atlas/listings.json site/atlas/modiv.json site/atlas/historic.json site/atlas/taxrate.json; do [ -f "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -q -m "Data refresh: historic layers and tax rate (automatic)"
           git pull --rebase --autostash -q origin main
           git push -q origin HEAD:main

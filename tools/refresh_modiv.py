@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Pull Trenton's tax-list (MOD-IV) fields from the State's public parcels layer and attach them to Atlas properties.
+
+Source: NJ Office of GIS, Parcels and MOD-IV Composite (Framework/Cadastral MapServer/0). Owner names are redacted
+by the State in this service; we also never request them.
+Fields kept: building description (BLDG_DESC, which carries building square feet such as "3SB 3784SF"), year built,
+last recorded sale price/date and sales code, property class, land/improvement/net value, last year's tax.
+Output: site/atlas/modiv.json {asOf, source, byId: {atlasId: {...}}, counts}
+"""
+import json, os, re, time, datetime, urllib.request, urllib.parse
+
+BASE = 'https://maps.nj.gov/arcgis/rest/services/Framework/Cadastral/MapServer/0/query'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROPS = os.path.join(ROOT, 'site/atlas/props.json')
+OUT = os.path.join(ROOT, 'site/atlas/modiv.json')
+FIELDS = 'PAMS_PIN,PROP_LOC,PROP_CLASS,BLDG_DESC,YR_CONSTR,SALE_PRICE,DEED_DATE,SALES_CODE,LAND_VAL,IMPRVT_VAL,NET_VALUE,LAST_YR_TX'
+UA = {'User-Agent': 'TrentonForwardAtlas/1.0 (data refresh)'}
+
+def fetch():
+    out, off = [], 0
+    while True:
+        q = urllib.parse.urlencode({'where': "MUN_NAME='TRENTON CITY' AND COUNTY='MERCER'", 'outFields': FIELDS, 'returnGeometry': 'false',
+                                    'f': 'json', 'resultOffset': off, 'resultRecordCount': 1000, 'orderByFields': 'OBJECTID'})
+        for attempt in range(4):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(BASE + '?' + q, headers=UA), timeout=120) as r:
+                    d = json.load(r); break
+            except Exception:
+                if attempt == 3: raise
+                time.sleep(5 * (attempt + 1))
+        if 'error' in d: raise RuntimeError(json.dumps(d['error']))
+        fs = [f['attributes'] for f in d.get('features', [])]
+        out += fs
+        if not fs or (len(fs) < 1000 and not d.get('exceededTransferLimit')): break
+        off += len(fs)
+    return out
+
+def sqft(desc):
+    m = re.search(r'(\d{3,7})\s*S\.?\s*F', desc or '', re.I)
+    return int(m.group(1)) if m else None
+
+def deed(d):
+    d = (d or '').strip()
+    if not re.fullmatch(r'\d{6}', d): return None
+    yy, mm, dd = int(d[:2]), int(d[2:4]), int(d[4:])
+    yy += 2000 if yy <= datetime.date.today().year % 100 else 1900
+    try: return datetime.date(yy, mm, dd).isoformat()
+    except ValueError: return None
+
+def main():
+    rows = json.load(open(PROPS))['rows']
+    pin2id = {}
+    for r in rows:
+        if r[0].startswith('NJP-') and r[2] and r[3]: pin2id.setdefault('1111_%s_%s' % (r[2], r[3]), r[0])
+    recs = fetch(); byId = {}
+    for a in recs:
+        pid = pin2id.get((a.get('PAMS_PIN') or '').strip())
+        if not pid: continue
+        e = {'desc': (a.get('BLDG_DESC') or '').strip() or None, 'sqft': sqft(a.get('BLDG_DESC')),
+             'year': a.get('YR_CONSTR') or None, 'cls': (a.get('PROP_CLASS') or '').strip() or None,
+             'sale': a.get('SALE_PRICE') or None, 'saleDate': deed(a.get('DEED_DATE')), 'saleCode': (a.get('SALES_CODE') or '').strip() or None,
+             'land': a.get('LAND_VAL'), 'impr': a.get('IMPRVT_VAL'), 'net': a.get('NET_VALUE'), 'lastTax': a.get('LAST_YR_TX')}
+        byId[pid] = {k: v for k, v in e.items() if v not in (None, '', 0)}
+    out = {'asOf': datetime.date.today().isoformat(), 'source': 'NJ Office of GIS, Parcels and MOD-IV Composite (owner names redacted by the State)',
+           'byId': byId, 'counts': {'records': len(recs), 'matched': len(byId), 'withSqft': sum(1 for v in byId.values() if v.get('sqft')),
+                                     'withSale': sum(1 for v in byId.values() if v.get('saleDate'))}}
+    json.dump(out, open(OUT, 'w'), separators=(',', ':'))
+    print(json.dumps(out['counts']))
+
+if __name__ == '__main__':
+    main()
