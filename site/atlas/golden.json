@@ -388,7 +388,7 @@
    }
   },
   {
-   "id": "Impossible year is not shown as fact",
+   "id": "Approved year correction is applied",
    "steps": [
     "What's at 520 W State St?"
    ],
@@ -396,7 +396,7 @@
     "kind": "property",
     "address": "520 W State",
     "every": [
-     "yearUnconfirmed"
+     "yearCorrected"
     ]
    }
   },

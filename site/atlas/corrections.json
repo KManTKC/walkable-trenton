@@ -7,9 +7,11 @@
    "field": "year",
    "from": 877,
    "to": 1877,
-   "approved": false,
+   "approved": true,
    "proposedBy": "Atlas",
-   "reason": "Missing leading 1"
+   "reason": "Missing leading 1",
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22"
   },
   {
    "id": "NJP-11111540216",
@@ -17,9 +19,11 @@
    "field": "year",
    "from": 930,
    "to": 1930,
-   "approved": false,
+   "approved": true,
    "proposedBy": "Atlas",
-   "reason": "Missing leading 1"
+   "reason": "Missing leading 1",
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22"
   },
   {
    "id": "NJP-1111380119",
@@ -27,9 +31,11 @@
    "field": "year",
    "from": 950,
    "to": 1950,
-   "approved": false,
+   "approved": true,
    "proposedBy": "Atlas",
-   "reason": "Missing leading 1"
+   "reason": "Missing leading 1",
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22"
   },
   {
    "id": "NJP-1111271052",
@@ -37,9 +43,11 @@
    "field": "year",
    "from": 3920,
    "to": 1920,
-   "approved": false,
+   "approved": true,
    "proposedBy": "Atlas",
-   "reason": "3 typed for 1"
+   "reason": "3 typed for 1",
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22"
   },
   {
    "id": "NJP-1111106013",
@@ -47,9 +55,11 @@
    "field": "year",
    "from": 3000,
    "to": null,
-   "approved": false,
+   "approved": true,
    "proposedBy": "Atlas",
-   "reason": "No building on record"
+   "reason": "No building on record",
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22"
   },
   {
    "id": "NJP-1111270213",
@@ -57,9 +67,11 @@
    "field": "year",
    "from": 7000,
    "to": null,
-   "approved": false,
+   "approved": true,
    "proposedBy": "Atlas",
-   "reason": "No building on record"
+   "reason": "No building on record",
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22"
   },
   {
    "id": "NJP-11116029",
@@ -67,9 +79,83 @@
    "field": "year",
    "from": 8000,
    "to": null,
-   "approved": false,
+   "approved": true,
    "proposedBy": "Atlas",
-   "reason": "No building on record"
+   "reason": "No building on record",
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22"
+  },
+  {
+   "id": "NJP-11111220418",
+   "addr": "801-807 Centre St",
+   "field": "year",
+   "from": 1700,
+   "to": null,
+   "approved": true,
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22",
+   "proposedBy": "Atlas",
+   "reason": "Placeholder or implausible early year; treated as unknown"
+  },
+  {
+   "id": "NJP-11111220426",
+   "addr": "823-825 Centre St",
+   "field": "year",
+   "from": 1700,
+   "to": null,
+   "approved": true,
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22",
+   "proposedBy": "Atlas",
+   "reason": "Placeholder or implausible early year; treated as unknown"
+  },
+  {
+   "id": "NJP-11111220427",
+   "addr": "825-1/2 Centre St",
+   "field": "year",
+   "from": 1700,
+   "to": null,
+   "approved": true,
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22",
+   "proposedBy": "Atlas",
+   "reason": "Placeholder or implausible early year; treated as unknown"
+  },
+  {
+   "id": "NJP-111123048",
+   "addr": "312 W State St",
+   "field": "year",
+   "from": 1796,
+   "to": null,
+   "approved": true,
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22",
+   "proposedBy": "Atlas",
+   "reason": "Placeholder or implausible early year; treated as unknown"
+  },
+  {
+   "id": "NJP-11113180120",
+   "addr": "843 Carteret Ave",
+   "field": "year",
+   "from": 1776,
+   "to": null,
+   "approved": true,
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22",
+   "proposedBy": "Atlas",
+   "reason": "Placeholder or implausible early year; treated as unknown"
+  },
+  {
+   "id": "NJP-11113200114",
+   "addr": "946 Edgewood Ave",
+   "field": "year",
+   "from": 1700,
+   "to": null,
+   "approved": true,
+   "approvedBy": "Kwaku Dokyi, Trenton Forward",
+   "approvedOn": "2026-12-22",
+   "proposedBy": "Atlas",
+   "reason": "Placeholder or implausible early year; treated as unknown"
   }
  ]
 }

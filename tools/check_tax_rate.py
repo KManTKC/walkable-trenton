@@ -59,8 +59,9 @@ def main():
     line, rate = cand[0]
     hist = old.get('history', [])
     if old.get('year') and old.get('year') != year: hist = [{k: old[k] for k in ('year', 'rate', 'source') if k in old}] + hist
-    confirmed = (not ocr) and old.get('year') == year and old.get('rate') == rate and old.get('confirmed', False)
-    out = {'year': year, 'rate': rate, 'confirmed': bool(confirmed), 'readBy': 'OCR (scanned PDF): a person must confirm' if ocr else 'PDF text: a person must confirm',
+    confirmed = old.get('year') == year and old.get('rate') == rate and old.get('confirmed', False)
+    keep = {k: old[k] for k in ('confirmedBy', 'confirmedOn') if confirmed and k in old}
+    out = {**keep, 'year': year, 'rate': rate, 'confirmed': bool(confirmed), 'readBy': 'OCR (scanned PDF): a person must confirm' if ocr else 'PDF text: a person must confirm',
            'current': old.get('current') or {'year': 2025, 'rate': 5.890, 'source': 'Mercer County 2025 Breakdown of General Tax Rate'}, 'source': url, 'publisher': 'NJ Division of Taxation, Abstract of Ratables (Mercer County)',
            'checked': datetime.date.today().isoformat(), 'line': line, 'otherTrentonLines': [c[0] for c in cand[1:4]], 'history': hist[:10]}
     json.dump(out, open(OUT, 'w'), indent=1)

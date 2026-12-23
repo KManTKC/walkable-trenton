@@ -1,7 +1,7 @@
 {
  "year": 2026,
  "rate": 6.201,
- "confirmed": false,
+ "confirmed": true,
  "readBy": "OCR (scanned PDF): a person must confirm",
  "current": {
   "year": 2025,
@@ -13,5 +13,7 @@
  "checked": "2026-12-23",
  "line": "11 Trenton City 6.201 53.53% 0) 0 0 2,000,798,607 4,198,815,507",
  "otherTrentonLines": [],
- "history": []
+ "history": [],
+ "confirmedBy": "Kwaku Dokyi, Trenton Forward",
+ "confirmedOn": "2026-12-22"
 }

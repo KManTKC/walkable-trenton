@@ -16,8 +16,8 @@ const Ask=(()=>{
   // Year built: impossible values (before 1700, after this year) and the placeholder 1700 are not shown as fact.
   // Approved corrections in corrections.json replace them, always keeping the original value.
   const YR=new Date().getFullYear(),byIdx=new Map(rows.map(r=>[r[F.id],r]));
-  rows.forEach(r=>{const y=r[F.year];if(!y)return;if(y<1700||y>YR||y===1700){yearNote[r[F.id]]={raw:y,state:'unconfirmed'};r[F.year]=null}else if(y<1800)yearNote[r[F.id]]={raw:y,state:'check'}});
-  try{const c=await fetch('corrections.json?v=1').then(r=>r.json());(c.corrections||[]).forEach(x=>{const r=byIdx.get(x.id);if(!r||x.field!=='year')return;if(x.approved){r[F.year]=x.to;yearNote[x.id]={raw:x.from,state:'corrected',to:x.to,by:x.approvedBy||'Trenton Forward'}}else if(yearNote[x.id])yearNote[x.id].proposed=x.to})}catch(e){}
+  rows.forEach(r=>{const y=r[F.year];if(!y)return;if(y<1800||y>YR){yearNote[r[F.id]]={raw:y,state:'unconfirmed'};r[F.year]=null}});
+  try{const c=await fetch('corrections.json?v=2').then(r=>r.json());(c.corrections||[]).forEach(x=>{const r=byIdx.get(x.id);if(!r||x.field!=='year')return;if(x.approved){r[F.year]=x.to;yearNote[x.id]={raw:x.from,state:'corrected',to:x.to,by:x.approvedBy||'Trenton Forward'}}else if(yearNote[x.id])yearNote[x.id].proposed=x.to})}catch(e){}
   addrIndex=rows.map(r=>{const n=norm(r[F.addr]),m=n.match(/^(\d+)(?:[a-z])?(?:-(\d+))?\s+(.*)$/);return m?{lo:+m[1],hi:+(m[2]||m[1]),street:m[3]}:{lo:NaN,hi:NaN,street:n}});
   return {count:rows.length,asOf:p.asOf}
  }

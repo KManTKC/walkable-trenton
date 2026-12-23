@@ -121,7 +121,7 @@ function followHTML(a,eff){
 function yearText(r,full){
  const n=Ask.yearNote(r[F.id]);
  if(n&&n.state==='unconfirmed')return 'Year not confirmed (tax list says '+n.raw+')';
- if(!r[F.year])return full?'Not on record':'';
+ if(!r[F.year])return n&&n.state==='corrected'?(full?'Not on record (tax list value '+n.raw+' removed as not a real year)':''):(full?'Not on record':'');
  if(n&&n.state==='corrected')return (full?'About ':'built about ')+r[F.year]+' (corrected from '+n.raw+')';
  if(n&&n.state==='check')return (full?'About ':'built about ')+r[F.year]+' (unusually early; confirm)';
  return (full?'About ':'built about ')+r[F.year]
@@ -660,7 +660,7 @@ const checks={
  over10k:r=>(Ask.size(r)?.v||0)>=10000, // the size shown on the card: documented, or the middle of an estimated range
  onState:r=>/\bstate\b/i.test(r[F.addr]),onBroad:r=>/\bbroad\b/i.test(r[F.addr]),onHamilton:r=>/\bhamilton\b/i.test(r[F.addr]),
  zip08608:r=>String(r[F.zip]).startsWith('08608'),before1900:r=>r[F.year]>0&&r[F.year]<1900,
- register:r=>Ask.isRegister(r),yearUnconfirmed:r=>Ask.yearNote(r[F.id])?.state==='unconfirmed',local:r=>Ask.isLocal(r),
+ register:r=>Ask.isRegister(r),yearUnconfirmed:r=>Ask.yearNote(r[F.id])?.state==='unconfirmed',yearCorrected:r=>Ask.yearNote(r[F.id])?.state==='corrected',local:r=>Ask.isLocal(r),
  noOwnerNames:r=>r.length===20&&!r.some(v=>typeof v==='string'&&/\b(LLC|INC|CORP|TRUST|ESTATE)\b/.test(v)&&v!==r[F.addr]&&v!==r[F.bldg])
 };
 async function healthCheck(){
