@@ -53,14 +53,15 @@ header #present{font-size:13px;padding:6px 12px;min-height:36px;background:trans
 #exitPresent{display:none;position:absolute;z-index:6;top:10px;right:10px;font-size:12px;padding:6px 10px;min-height:32px;background:#0b2234cc}.present #exitPresent{display:block}
 .embed header,.embed #present,.embed #exitPresent{display:none!important}
 </style>
+<style>body.nowalk #street,body.nowalk #walkHere{display:none!important}</style>
 </head><body>
 <header><div><strong>Trenton Forward Atlas</strong><h1 id="liveTitle">Walkable Trenton</h1></div><button id="present" type="button">Present</button></header>
 <main id="setup">
 <div id="image" role="img" aria-label="New Jersey State House from West State Street"></div>
 <small>State House photo: Niagara, <a href="https://commons.wikimedia.org/wiki/File:New_Jersey_State_House_north_panorama.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small>
 <h2>Explore Trenton</h2>
-<p>Explore in 3D or compare six stops with real street photography.</p>
-<button id="previewStops">Street View · six stops →</button><small>Try the route in Google Maps without a key.</small>
+<p>Explore in 3D or preview the tour stops with real street photography.</p>
+<button id="previewStops">Street View · tour stops →</button><small>Try the route in Google Maps without a key.</small>
 <form id="start">
 <label for="key"><b>Google Maps Demo Key</b></label>
 <input id="key" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your demo key" required>
@@ -73,7 +74,7 @@ header #present{font-size:13px;padding:6px 12px;min-height:36px;background:trans
 <main id="live" hidden>
 <div id="toolbar">
 <select id="location" aria-label="Starting location">
-<option value="city">Entire city</option><option value="state">State House / West State</option><option value="office">226 West State Street</option><option value="club">Former Trenton Club</option><option value="mccc">MCCC / North Broad</option><option value="warren">Warren &amp; State</option><option value="lafayette">Lafayette / War Memorial area</option>
+<option value="city">Entire city</option><option value="state">State House / West State</option><option value="club">Former Trenton Club</option><option value="mccc">MCCC / North Broad</option><option value="warren">Warren &amp; State</option><option value="lafayette">Lafayette / War Memorial area</option>
 </select>
 <button id="layerCity" aria-pressed="false" type="button">City-owned</button><button id="layerVacant" aria-pressed="false" type="button">Vacant</button><button id="closeLive" hidden>Disconnect</button>
 </div>
@@ -97,5 +98,5 @@ header #present{font-size:13px;padding:6px 12px;min-height:36px;background:trans
 <div class="pbar" id="pReturn"><small id="returnNote">Back to 3D returns you to where the photos left off.</small><button id="returnFly">Fly from here</button></div></div>
 </dialog>
 <dialog id="sheet"><form method="dialog"><button>Close</button></form><div id="content"></div></dialog>
-<script src="motion.js?v=10"></script><script src="config.js?v=22"></script><script src="parcels.js?v=22"></script><script src="footprints.js?v=22"></script><script src="brief.js?v=22"></script><script src="googlepilot.js?v=22"></script>
+<script src="motion.js?v=10"></script><script src="config.js?v=22"></script><script src="parcels.js?v=22"></script><script src="footprints.js?v=22"></script><script src="brief.js?v=22"></script><script src="googlepilot.js?v=23"></script>
 <script src="panorama.js?v=22"></script></body></html>

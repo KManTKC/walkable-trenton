@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id),F=Ask.F,BIT=Ask.BIT,esc=Ask.esc,money=Ask.money;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let projects=store.get('atlas.projects',[]),scope='navigator',saved=store.get('atlas.saved',[]),recent=store.get('atlas.recent',[]),current=null,lastAnswer=null,ready=false,view='ask';
-const SUGGEST=['Vacant City-owned lots on Broad Street','Office buildings over 10,000 sq ft','What’s at 226 W State St?','What’s for sale?'];
+const SUGGEST=['Vacant City-owned lots on Broad Street','Office buildings over 10,000 sq ft','What’s at 155 N Broad St?','What’s for sale?'];
 const GOALS=[['Find a property','Space for a business or project','M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6'],['Open a business','Location, permits and support','M3 9h18l-1.5-5h-15L3 9zm1 0v11h16V9M9 20v-6h6v6'],['Find funding','Grants, loans and tax credits','M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6'],['Develop a site','Land, corridors and capital','M4 20h16M6 20V10l6-4 6 4v10M10 20v-5h4v5']];
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -11,12 +11,14 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 // ---------- views ----------
 function show(v){
  view=v;for(const id of ['ask','map','walk','explore','project'])$(id).hidden=id!==v;closeMenu();
- document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v)));
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&v==='walk'))));
+ document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
+document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>show(b.dataset.sub));
 $('menu').onclick=()=>document.body.classList.add('side-open');$('scrim').onclick=()=>document.body.classList.remove('side-open');
 $('newq').onclick=()=>{ctx.q=null;$('col').innerHTML='';$('col').append(hello);show('ask');$('q').focus()};
 
@@ -323,11 +325,11 @@ addEventListener('message',e=>{
 
 // ---------- scopes (what Atlas covers) ----------
 const SCOPES=[
- {id:'navigator',name:'Atlas Navigator',icon:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 6.5-2 5-5 2 2-5z',desc:'Turns a goal into a guided pathway: properties, capital, people and next steps.',ready:true},
+ {id:'navigator',name:'Navigator',icon:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 6.5-2 5-5 2 2-5z',desc:'Turns a goal into a guided pathway: properties, capital, people and next steps.',ready:true},
  {id:'properties',name:'Property Explorer',icon:'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6',desc:'Every parcel in Trenton: building, size, value, ownership type, incentives and listings.',ready:true},
  {id:'development',name:'Districts and corridors',icon:'M4 20h16M6 20V10l6-4 6 4v10M10 20v-5h4v5',desc:'Corridor scorecards: properties, vacant lots, City-owned sites and zone coverage along a street.',ready:true},
  {id:'capital',name:'Capital and incentives',icon:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',desc:'Grants, loans, tax credits and zone benefits that may fit a project.',ready:true},
- {id:'network',name:'Atlas Network',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',desc:'Organizations, businesses and professionals who can move a project forward.',ready:false,items:['Organizations and professionals by capability, with evidenced experience','Banks, CDFIs and investors active in Trenton','Introductions through Trenton Forward (members)']},
+ {id:'network',name:'Network',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',desc:'Organizations, businesses and professionals who can move a project forward.',ready:false,items:['Organizations and professionals by capability, with evidenced experience','Banks, CDFIs and investors active in Trenton','Introductions through Trenton Forward (members)']},
  {id:'workforce',name:'Workforce',icon:'M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',desc:'Training programs, providers and talent pipelines serving Trenton employers.',ready:false,items:['Training programs by occupation and provider','Programs near a site','Employer partnerships and hiring pipelines']}
 ];
 function svg(d){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'}
@@ -391,7 +393,7 @@ function pathFunding(text){
  return {kind:'path',title:'Find funding',lead:'<b>Finding funding.</b> Tell Atlas what the money is for, and it narrows the programs.',steps:[
   {h:'What is the money for?',p:'Each option matches programs Atlas tracks.',opts:[opt('Buying a commercial property','grants to buy a commercial property','capital'),opt('Renovating a historic building','historic rehab funding','capital'),opt('Brownfield cleanup','brownfield funding','capital'),opt('Affordable housing','affordable housing loans','capital'),opt('Energy upgrades','energy financing','capital'),opt('Gap financing for a development','gap financing for development','capital')]},
   progStep(['aspire','hprp','msasg','bif','cpace'],'Programs worth a first look','A starting list; open each source to confirm eligibility and deadlines.'),
-  {h:'Talk to lenders and CDFIs',p:'Banks, CDFIs and investors active in Trenton, through the Atlas Network.',later:true},
+  {h:'Talk to lenders and CDFIs',p:'Banks, CDFIs and investors active in Trenton, through the Network.',later:true},
   {h:'Keep it together',p:'Save this pathway as a project and attach the properties it applies to.',save:true}]}
 }
 function pathDevelop(text){
@@ -411,7 +413,7 @@ function pathHTML(a){
 function renderExplore(){
  const counts={navigator:'Start with a goal',properties:Ask.rows().length.toLocaleString('en-US')+' properties',capital:'9 programs',development:'Every street in Trenton'};
  $('cats').innerHTML=SCOPES.map(x=>'<button class="cat" data-scope="'+x.id+'"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st'+(x.ready?'':' soon')+'">'+(x.ready?counts[x.id]||'Ready':'Connects with the Atlas app')+'</span></button>').join('')
-  +'<button class="cat" data-go="walk"><span class="ic">'+svg('M3 21V9l5-4 5 4v12M13 21v-8l4-3 4 3v8M3 21h18')+'</span><b>Walk Trenton</b><p>Fly over and walk the real city in 3D. Tap any building for its profile.</p><span class="st">Photorealistic 3D</span></button>'
+  +'<button class="cat" data-go="walk"><span class="ic">'+svg('M3 21V9l5-4 5 4v12M13 21v-8l4-3 4 3v8M3 21h18')+'</span><b>3D map</b><p>Fly over the real city in 3D, take the tour, and tap any building for its profile.</p><span class="st">Photorealistic 3D</span></button>'
   +'<button class="cat" data-go="map"><span class="ic">'+svg('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14')+'</span><b>Map</b><p>See answers on the map and tap any parcel. Layers for City-owned and vacant land.</p><span class="st">Citywide</span></button>';
  $('cats').querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;setScope();show('ask');q.focus();if(!scopeObj().ready)run('What will '+scopeObj().name+' cover?');else if(scope==='navigator'){$('newq').click()}});
  $('cats').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
@@ -669,7 +671,7 @@ const checks={
  onState:r=>/\bstate\b/i.test(r[F.addr]),onBroad:r=>/\bbroad\b/i.test(r[F.addr]),onHamilton:r=>/\bhamilton\b/i.test(r[F.addr]),
  zip08608:r=>String(r[F.zip]).startsWith('08608'),before1900:r=>r[F.year]>0&&r[F.year]<1900,
  lease:r=>Ask.isLease(r),register:r=>Ask.isRegister(r),yearUnconfirmed:r=>Ask.yearNote(r[F.id])?.state==='unconfirmed',yearCorrected:r=>Ask.yearNote(r[F.id])?.state==='corrected',local:r=>Ask.isLocal(r),
- sizeIs24595:r=>r[F.sqft]===24595,sold2016:r=>(Ask.sale(r[F.id])||{}).date==='2016-12-21'&&(Ask.sale(r[F.id])||{}).price===150000,
+ sizeIs24595:r=>r[F.sqft]===24595,sold2022:r=>(Ask.sale(r[F.id])||{}).date==='2022-09-23'&&(Ask.sale(r[F.id])||{}).price===460000,
  sold2024:r=>Ask.history(r[F.id]).some(x=>x[0]>='2024-01-01'&&(x[2]||x[1]>100))||((Ask.sale(r[F.id])||{}).date||'')>='2024',
  oz:r=>{const l=Ask.layer(r[F.id]);return !!(l.oz||l.oz2)},zonedDT:r=>(Ask.layer(r[F.id]).z||'').toUpperCase().startsWith('DT'),redev:r=>!!Ask.layer(r[F.id]).rd,kcs:r=>!!(Ask.layer(r[F.id]).ks||[]).length,
  noOwnerNames:r=>r.length===20&&!r.some(v=>typeof v==='string'&&/\b(LLC|INC|CORP|TRUST|ESTATE)\b/.test(v)&&v!==r[F.addr]&&v!==r[F.bldg])

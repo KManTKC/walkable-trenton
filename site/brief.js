@@ -5,7 +5,7 @@ const panorama=a=>'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint
 const kindOf=a=>typeof Parcels!=='undefined'?Parcels.kind(a):a[8]
 function facts(a){return [kindOf(a),a[9]?'$'+a[9].toLocaleString('en-US')+' assessed':''].filter(Boolean).join(' · ')}
 function nextStep(a){
- return ({'NJP-1111370713':'Confirm usable office area and current condition before planning a visit.','NJP-11115037':'Confirm which training programs meet at this campus.','NJP-11111062':'Check current use and redevelopment plans with the city.','NJP-111130024':'Verify current use and access before arranging a tour.'})[a[1]]
+ return ({'NJP-11115037':'Confirm which training programs meet at this campus.','NJP-11111062':'Check current use and redevelopment plans with the city.','NJP-111130024':'Verify current use and access before arranging a tour.'})[a[1]]
   ||(typeof Parcels!=='undefined'&&Parcels.cityOwned(a[1])?'City-owned: ask the City about disposition, current use and any redevelopment plans.'
   :a[8]==='Vacant land'?'Check current site conditions, zoning and setbacks before sketching a project.':'Verify the current use and permitted uses with the city.')
 }

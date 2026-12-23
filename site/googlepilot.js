@@ -2,7 +2,6 @@
 const $=id=>document.getElementById(id), sites={
  city:{lat:40.224,lng:-74.764,range:2500,heading:330},
  state:{lat:40.221017,lng:-74.769741,range:290,heading:200},
- office:{lat:40.222383,lng:-74.773867,range:250,heading:180,id:'NJP-1111370713'},
  club:{lat:40.226423,lng:-74.780234,range:250,heading:130,id:'NJP-111130024'},
  mccc:{lat:40.221562,lng:-74.76381,range:260,heading:230,id:'NJP-11115037'},
  warren:{lat:40.2203,lng:-74.7659,range:250,heading:170},
@@ -45,7 +44,7 @@ function detail(){
  if(!$('location').value)return;$('walkHere').hidden=true;$('atlas').hidden=false;let s=sites[$('location').value],row=points.find(p=>p[1]===s.id);$('detail').hidden=!row;
  if(row){lastRow=row;$('address').textContent=row[0];$('fact').textContent=Parcels.kind(row)+' · '+(row[9]?'$'+row[9].toLocaleString('en-US')+' assessed · ':'')+'Atlas snapshot';$('atlas').onclick=()=>{pause();openBrief(row)};}
 }
-const starts={state:[40.220985,-74.769757,291],office:[40.222119,-74.773992,290],club:[40.227056,-74.779693,123],mccc:[40.221542,-74.764289,177],warren:[40.220299,-74.765894,187],lafayette:[40.218597,-74.766685,287]};
+const starts={state:[40.220985,-74.769757,291],club:[40.227056,-74.779693,123],mccc:[40.221542,-74.764289,177],warren:[40.220299,-74.765894,187],lafayette:[40.218597,-74.766685,287]};
 let pos,heading,tilt,height,stick,look,keys={},x=0,y=0,velocity=0,frame,last,settle,walkId=0,dist=0,custom=false;
 const pad=$('pad'),glass=$('glass'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function release(){stick=null;x=y=0;velocity=0;pad.setAttribute('data-fast','no');$('knob').style.transform=''}
@@ -200,8 +199,14 @@ function walk(lat,lng,h,free=false){
  autoArrival=!!embedKey&&automatic;mode(true);renderMode();display();if(free){$('location').value='';$('detail').hidden=true}else detail();
  ground()
 }
-const route=['mccc','warren','lafayette','state','office','club'];
-const captions=['MCCC · North Broad','Warren & State','Lafayette Street','State House','226 West State','Former Trenton Club'];
+// Tour stops come from tour.json (editable list); the first stays first, the rest can shuffle each visit.
+let route=['mccc','warren','lafayette','state','club'],captions=['MCCC · North Broad','Warren & State','Lafayette Street','State House','Former Trenton Club'];
+try{const x=new XMLHttpRequest();x.open('GET','tour.json?'+new Date().toISOString().slice(0,10),false);x.send();
+ if(x.status===200){const T=JSON.parse(x.responseText),S=(T.stops||[]).filter(s=>s.key&&s.lat&&s.lng);
+  if(S.length){S.forEach(s=>{sites[s.key]={lat:s.lat,lng:s.lng,range:s.range||300,heading:s.heading||0,id:s.id}});
+   let order=S.slice(1);if(T.shuffle)for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+   order=[S[0],...order];route=order.map(s=>s.key);captions=order.map(s=>s.label||s.key);
+   const sel=document.getElementById('location');if(sel)sel.innerHTML='<option value="city">Entire city</option>'+S.map(s=>'<option value="'+s.key+'">'+String(s.label||s.key).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('')}}}catch(e){}
 const [modeHash,idHash]=(location.hash||'').slice(1).split('/');
 const initial=modeHash==='present'?'tour':modeHash.startsWith('NJP-')?'fly':modeHash,recordId=modeHash.startsWith('NJP-')?modeHash:idHash;
 let viewMode='overview',stop=0,focusPoint=null,interacted=false;
@@ -264,7 +269,7 @@ function frameStop(key){
  renderMode();detail();
  const s=sites[key],cam={center:{lat:s.lat,lng:s.lng,altitude:25},range:s.range,tilt:60,heading:s.heading};
  $('walkHere').hidden=false;$('walkHere').onclick=()=>{$('walkHere').hidden=true;viewMode='street';walk(...starts[key])};
- say(presenting?captions[stop]:'Use ‹ and › to visit stops · Walk here to explore on foot.');
+ say(presenting?captions[stop]:'Use ‹ and › to visit stops · tap a building for its profile.');
  Parcels.ensure(s.lat,s.lng).then(()=>{if(viewMode==='tour'&&route[stop]===key)highlight(Parcels.at(s.lat,s.lng)||null)});
  orbitFor=key;
  const orbit=()=>{map.removeEventListener('gmp-animationend',orbit);if(!presenting||orbitFor!==key||viewMode!=='tour')return;try{map.flyCameraAround({camera:cam,durationMillis:90000,repeatCount:1})}catch(e){}};

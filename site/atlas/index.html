@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Atlas · Trenton Forward</title>
 <link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="description" content="Ask about any property in Trenton, see it on the map or walk it in 3D, and open its full Atlas profile.">
+<meta name="description" content="Ask about any property in Trenton, see it on the map or in 3D, and open its full Atlas profile.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -63,9 +63,8 @@ h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0;l
  <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sideSearch" type="search" placeholder="Search saved, projects, questions" aria-label="Search saved, projects and questions"></label>
  <nav class="navlist" aria-label="Views">
   <button data-view="ask" aria-current="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Ask</button>
-  <button data-view="map"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</button>
-  <button data-view="walk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V9l5-4 5 4v12M13 21v-8l4-3 4 3v8M3 21h18M7 13h2M7 17h2"/></svg>Walk Trenton</button>
-  <button data-view="explore"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Explore Atlas</button>
+  <button data-view="map"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Property Explorer</button>
+  <button data-view="explore"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Explore</button>
  </nav>
  <div class="group"><h4>Projects <button id="newProject" class="mini" aria-label="New project">+</button></h4><ul id="projectList"></ul></div>
  <div class="group"><h4>Saved</h4><ul id="savedList"></ul></div>
@@ -89,7 +88,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 <div id="scrim"></div>
 <main>
  <div class="top"><button id="menu" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <div class="seg" role="tablist"><button data-view="ask" aria-current="true">Ask</button><button data-view="map">Map</button><button data-view="walk">Walk Trenton</button></div><span style="width:44px"></span></div>
+  <div class="seg" role="tablist"><button data-view="ask" aria-current="true">Ask</button><button data-view="map">Property Explorer</button><button data-view="explore">Explore</button></div><span style="width:44px"></span></div>
 
 <style>
 #thread{flex:1;overflow:auto;padding:28px 20px 12px;scroll-behavior:smooth}
@@ -185,7 +184,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 </style>
 <section class="view" id="map" hidden>
  <div id="mapwrap"><div id="leaf"></div>
- <div class="mapbar"><span class="pill" id="mapCount">Ask a question to put results on the map, or tap any spot.</span><span style="flex:1"></span><button class="pill" id="mCity" aria-pressed="false">City-owned</button><button class="pill" id="mVacant" aria-pressed="false">Vacant</button></div></div>
+ <div class="mapbar"><span class="seg2"><button data-sub="map" aria-pressed="true">Map</button><button data-sub="walk" aria-pressed="false">3D</button></span><span class="pill" id="mapCount">Ask a question to put results on the map, or tap any spot.</span><span style="flex:1"></span><button class="pill" id="mCity" aria-pressed="false">City-owned</button><button class="pill" id="mVacant" aria-pressed="false">Vacant</button></div></div>
 </section>
 
 <style>
@@ -211,7 +210,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 .dangerlink{border:0;background:transparent;color:var(--muted);font-size:12.5px;text-decoration:underline}
 </style>
 <section class="view" id="explore" hidden><div class="page"><div class="col" style="max-width:1000px">
- <h1>Explore Atlas</h1><p class="lede">Everything Atlas covers, in one place. Start anywhere; each area answers questions the same way: from Atlas records, with sources.</p>
+ <h1>Explore</h1><p class="lede">Everything Atlas covers, in one place. Start anywhere; each area answers questions the same way: from Atlas records, with sources.</p>
  <div class="grid" id="cats"></div></div></div></section>
 <section class="view" id="project" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><input id="pname" aria-label="Project name"><button class="dangerlink" id="pdelete" type="button">Delete project</button></div>
@@ -219,7 +218,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
  <div class="pcols"><div class="box2"><h3>Properties</h3><div class="results" id="pprops"></div></div>
  <div style="display:grid;gap:18px;align-content:start"><div class="box2"><h3>Notes</h3><textarea id="pnotes" placeholder="Goals, contacts, next steps…"></textarea></div><div class="box2"><h3>Captures</h3><div id="pcaps"></div></div></div></div>
 </div></div></section>
-<section class="view" id="walk" hidden><iframe id="wt" title="Walk Trenton in 3D" allow="fullscreen; screen-wake-lock"></iframe></section>
+<section class="view" id="walk" hidden><span class="seg2 seg3d"><button data-sub="map" aria-pressed="false">Map</button><button data-sub="walk" aria-pressed="true">3D</button></span><iframe id="wt" title="Trenton in 3D" allow="fullscreen; screen-wake-lock"></iframe></section>
 </main>
 
 <style>
@@ -365,6 +364,8 @@ dialog textarea{min-height:110px}
 .disagree{border:1px solid #e9c46a;background:#fbefd640;border-radius:12px;padding:10px 12px}.disagree p{margin:4px 0;font-size:13.5px}.disagree small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
 button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:var(--ink)}button.lnk:hover b{text-decoration:underline}
 .nt{width:100%;border-collapse:collapse;font-size:13px}.nt th{text-align:left;font-weight:500;color:var(--muted);padding:4px 0}.nt td{text-align:right;padding:4px 0 4px 8px}.nt tr+tr{border-top:1px solid var(--line)}
+.seg2{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}.seg2 button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-weight:600;min-height:32px;color:var(--muted)}.seg2 button[aria-pressed=true]{background:var(--pbg);color:var(--pink)}
+#walk{position:relative}.seg3d{position:absolute;z-index:5;top:12px;left:50%;transform:translateX(-50%);box-shadow:0 6px 20px #0c163030}
 .pst{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin:6px 0 2px}.p-ok{background:#e3f1e8;color:#25643f}.p-warn{background:#fbefd6;color:#8a5a08}.p-no{background:#fde4e1;color:#b3261e}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
@@ -384,7 +385,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  <h3 style="font:600 14px Inter,sans-serif;margin:10px 0 0">Your contributions</h3><p id="dcCounts" style="margin:2px 0 0"></p><ul id="dcList"></ul>
  <div class="drow"><button type="button" id="dcCopy">Copy my contributions</button><button type="button" id="dcDelete">Delete my contributions</button><button class="primary" value="ok">Done</button></div></form></dialog>
 <dialog id="capDlg"><form method="dialog" id="capForm"><h2>Capture an observation</h2><p>Note what you saw, heard or found. Captures stay private to you and can be attached to a project.</p>
- <label class="field"><span>What did you notice?</span><textarea id="capText" required placeholder="e.g. Ground-floor storefront at 226 W State looks vacant; 'For lease' sign with phone number"></textarea></label>
+ <label class="field"><span>What did you notice?</span><textarea id="capText" required placeholder="e.g. Ground-floor storefront looks vacant; For Lease sign in the window"></textarea></label>
  <label class="field"><span>Photo or file (optional)</span><input type="file" id="capFile" accept="image/*,.pdf,.doc,.docx"></label>
  <label class="field"><span>Project</span><select id="capProject"></select></label>
  <p id="capAbout" style="margin:0"></p>
@@ -398,6 +399,6 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=31"></script>
 <script src="ask.js?v=47"></script>
-<script src="app.js?v=47"></script>
+<script src="app.js?v=48"></script>
 </body>
 </html>

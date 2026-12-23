@@ -5,6 +5,10 @@ window.WT_CONFIG = {
   mapsKey: 'AIzaSyC2FcwlXUK6XQ21s2AgGWVU51p7ijGzmfI',
   // Set to true once the key has billing: Street View then opens inside the app and Back to 3D follows where you walked.
   streetView: false,
+  // On-foot Walk mode is hidden until it is ready (Overview, Fly and Tour stay).
+  walk: false,
   // Optional Maps Embed API key (older in-app Street View frame). Leave empty when streetView is true.
   embedKey: ''
 };
+
+if(window.WT_CONFIG&&WT_CONFIG.walk===false)document.addEventListener('DOMContentLoaded',()=>document.body.classList.add('nowalk'));

@@ -1,0 +1,19 @@
+{
+ "note": "Tour and presenter stops. Edit freely: add a stop with a key, label, lat, lng, range (camera distance in m) and heading. Kwaku's own list of interesting addresses can replace or extend these. The first stop stays first; with shuffle on, the rest play in a different order each time.",
+ "shuffle": true,
+ "stops": [
+  {"key":"state","label":"State House · West State Street","lat":40.221017,"lng":-74.769741,"range":290,"heading":200},
+  {"key":"warren","label":"Warren & State · downtown core","lat":40.2203,"lng":-74.7659,"range":250,"heading":170},
+  {"key":"transit","label":"Trenton Transit Center","lat":40.2178,"lng":-74.7546,"range":340,"heading":300},
+  {"key":"mccc","label":"MCCC · North Broad","lat":40.221562,"lng":-74.76381,"range":260,"heading":230,"id":"NJP-11115037"},
+  {"key":"battle","label":"Battle Monument · Five Points","lat":40.2262,"lng":-74.7665,"range":320,"heading":200},
+  {"key":"club","label":"Former Trenton Club · West State","lat":40.226423,"lng":-74.780234,"range":250,"heading":130,"id":"NJP-111130024"},
+  {"key":"cadwalader","label":"Cadwalader Park","lat":40.2335,"lng":-74.784,"range":650,"heading":130},
+  {"key":"chambersburg","label":"Chambersburg · Hamilton Avenue","lat":40.2171,"lng":-74.7443,"range":360,"heading":300},
+  {"key":"arena","label":"South Broad · arena district","lat":40.2126,"lng":-74.7571,"range":380,"heading":0},
+  {"key":"roebling","label":"Roebling complex · South Clinton","lat":40.209756,"lng":-74.752709,"range":400,"heading":340,"id":"NJP-1111160013"},
+  {"key":"millhill","label":"Mill Hill","lat":40.2163,"lng":-74.7609,"range":330,"heading":30},
+  {"key":"riverfront","label":"Delaware riverfront","lat":40.2051,"lng":-74.7663,"range":550,"heading":30},
+  {"key":"lafayette","label":"Lafayette · War Memorial area","lat":40.218051,"lng":-74.766904,"range":320,"heading":230,"id":"NJP-11111062"}
+ ]
+}

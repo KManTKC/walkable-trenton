@@ -5,11 +5,11 @@
   {
    "id": "Address lookup",
    "steps": [
-    "What's at 226 W State St?"
+    "What's at 128 W State St?"
    ],
    "expect": {
     "kind": "property",
-    "address": "226 W State"
+    "address": "128 W State"
    }
   },
   {
@@ -471,13 +471,13 @@
   {
    "id": "Last recorded sale shown",
    "steps": [
-    "What's at 226 W State St?"
+    "What's at 128 W State St?"
    ],
    "expect": {
     "kind": "property",
-    "address": "226 W State",
+    "address": "128 W State",
     "every": [
-     "sold2016"
+     "sold2022"
     ]
    }
   },
