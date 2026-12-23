@@ -1,4 +1,4 @@
-Refresh run 2026-12-23T01:33Z  (run 51219109616)
+Refresh run 2026-12-23T01:48Z  (run 51221483657)
 --- historic: success
 {"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
 statuses (districts): [None]
@@ -13,3 +13,5 @@ unmatched: Segal LaBate | 27 Perry | 08618 | For sale
 unmatched: Segal LaBate | 39-43 East State STreet | 08611 | For sale
 unmatched: Segal LaBate | 1545 Lamberton Road |  | For lease
 unmatched: Segal LaBate | 1545 Lamberton Road |  | For sale
+--- tax-list fields: success
+{"records": 27312, "matched": 25943, "withSqft": 1302, "withSale": 24954}
