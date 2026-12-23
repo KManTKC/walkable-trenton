@@ -105,7 +105,7 @@ def pott():
         address = g('address'); title = g('title'); feats = g('features'); price = g('price')
         z = re.findall(r'\b(08\d{3})\b', address)
         out.append(dict(src='Pott Real Estate', srcId='pott-' + (href or '').split('/')[-1], url=('https://pott.managebuilding.com' + href) if href else None,
-                        addr=re.split(r',', address)[0].strip(), unit=title, city='Trenton' if re.search(r'trenton', address, re.I) else '', zip=z[0] if z else '',
+                        addr=re.split(r'\s+-\s+|\s+#|\s+(?:unit|suite|ste|office)\b|,', next((x for x in (address, title) if re.match(r'\s*\d', x)), ''), flags=re.I)[0].strip(), unit=title, city='Trenton' if re.search(r'trenton', address, re.I) else '', zip=z[0] if z else '',
                         type='Office' if re.search(r'office', title + feats, re.I) else '', status='For lease', priceText=(price + '/month') if price else None,
                         price=money(price), size=sqft(feats + ' ' + title), available=g('availability') or None))
     return out
@@ -118,11 +118,11 @@ def norm(a):
     w = [ABBR.get(x, x) for x in re.sub(r"[.,#']", ' ', (a or '').lower()).split()]
     return ' '.join(w)
 def split(a):
-    m = re.match(r'^(\d+)[a-z]?(?:\s*-\s*(\d+)[a-z]?)?(?:-rear|-aft|-bef)?\s+(.*)$', norm(a))
+    m = re.match(r'^(\d+)[a-z]?(?:\s*-\s*(\d+)[a-z]?|\s+(?=\d+[a-z]?\s+[a-z])(\d+)[a-z]?)?(?:-rear|-aft|-bef)?\s+(.*)$', norm(a))
     if not m: return None
-    street = [x for x in m.group(3).split() if x not in ('unit', 'suite', 'ste', 'fl', 'floor')]
+    street = [x for x in m.group(4).split() if x not in ('unit', 'suite', 'ste', 'fl', 'floor')]
     while street and street[-1] in SUFFIX: street = street[:-1]
-    return int(m.group(1)), int(m.group(2) or m.group(1)), ' '.join(street)
+    return int(m.group(1)), int(m.group(2) or m.group(3) or m.group(1)), ' '.join(street)
 
 def build_index():
     rows = json.load(open(PROPS))['rows']; idx = {}
