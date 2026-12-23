@@ -1,20 +1,15 @@
-Refresh run 2026-12-23T02:09Z  (run 51224471066)
+Refresh run 2026-12-23T02:56Z  (run 51229312574)
 --- historic: success
-{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
+{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
 {"year": 2026, "rate": 6.201, "source": "https://www.nj.gov/treasury/taxation/pdf/lpt/ratables/Mercer2026.pdf", "line": "11 Trenton City 6.201 53.53% 0) 0 0 2,000,798,607 4,198,815,507"}
---- listings: success
-[{"source": "Segal LaBate", "read": 55, "trenton": 42, "matched": 36, "error": null}, {"source": "Fennelly", "read": 20, "trenton": 0, "matched": 0, "error": null}, {"source": "Pott Real Estate", "read": 7, "trenton": 7, "matched": 7, "error": null}]
-unmatched: Segal LaBate | 08611 | 08611 | For sale
-unmatched: Segal LaBate | 08609 | 08609 | For lease
-unmatched: Segal LaBate | 27 Perry | 08618 | For sale
-unmatched: Segal LaBate | 39-43 East State STreet | 08611 | For sale
-unmatched: Segal LaBate | 1545 Lamberton Road |  | For lease
-unmatched: Segal LaBate | 1545 Lamberton Road |  | For sale
+--- listings: skipped
 --- tax-list fields: success
 {"records": 27312, "matched": 25943, "withSqft": 1297, "withSale": 24954}
 --- sales: success
-[{"file": "Sales2020.zip", "records": 204689, "trenton": 1343, "matched": 1238}, {"file": "Sales2021.zip", "records": 244019, "trenton": 1557, "matched": 1459}, {"file": "Sales2022.zip", "records": 246261, "trenton": 1771, "matched": 1651}, {"file": "Sales2023.zip", "records": 194389, "trenton": 1606, "matched": 1508}, {"file": "Sales2024.zip", "records": 167598, "trenton": 1265, "matched": 1176}, {"file": "Sales2025.zip", "records": 171949, "trenton": 1267, "matched": 1191}, {"file": "Sales2026.zip", "records": 170664, "trenton": 1083, "matched": 1019}, {"file": "YTDSR1A2026.zip", "records": 169935, "trenton": 1083, "matched": 1019}, {"file": "YTDSR1A2027.zip", "records": 66079, "trenton": 324, "matched": 298}]
-{"properties": 7356, "sales": 9480, "usable": 2682, "withLivingSpace": 7155}
+[{"file": "Sales2020.zip", "records": 204689, "trenton": 1343, "matched": 1265}, {"file": "Sales2021.zip", "records": 244019, "trenton": 1557, "matched": 1481}, {"file": "Sales2022.zip", "records": 246261, "trenton": 1771, "matched": 1689}, {"file": "Sales2023.zip", "records": 194389, "trenton": 1606, "matched": 1524}, {"file": "Sales2024.zip", "records": 167598, "trenton": 1265, "matched": 1199}, {"file": "Sales2025.zip", "records": 171949, "trenton": 1267, "matched": 1207}, {"file": "Sales2026.zip", "records": 170664, "trenton": 1083, "matched": 1039}, {"file": "YTDSR1A2026.zip", "records": 169935, "trenton": 1083, "matched": 1039}, {"file": "YTDSR1A2027.zip", "records": 66079, "trenton": 324, "matched": 305}]
+{"properties": 7508, "sales": 9648, "usable": 2737, "withLivingSpace": 7293}
+party types (seller,buyer): {"None>None": 10748}
+--- layers: cancelled
