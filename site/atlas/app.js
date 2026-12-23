@@ -186,7 +186,7 @@ function openProfile(r){
  $('pbody').innerHTML='<div class="aerial" id="pAerial"></div><div class="eyebrow">'+esc(type)+(Ask.has(r,BIT.listed)?' · FOR SALE':'')+'</div><h2>'+esc(r[F.addr]||'Address not on record')+'</h2>'
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(yearText(r)?' · '+yearText(r):'')+'</p>'
   +trustChips(r)+'<div class="actions"><button class="primary" id="pBrief">Site brief</button><button id="pCmp" aria-pressed="'+cmp.includes(r[F.id])+'">'+(cmp.includes(r[F.id])?'In compare':'Compare')+'</button><button id="pWalk">See in 3D</button><button id="pProj" aria-pressed="'+!!inProj+'">'+(inProj?'Saved · '+esc(inProj.name):'Save to project')+'</button><button id="pCap">Capture</button><button id="pShare">Share</button><a href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a></div>'
-  +'<div class="facts">'
+  +'<div class="psec" data-key="1"><h3>Key facts</h3><div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
   +fact('Building size',sizeVal,sizeNote+asof(r[F.sqft]?(r[F.src]===1?'sr1a':'tax'):r[F.lo]?'est':null),'wide')
   +fact('Assessed value',money(r[F.av]),(r[F.land]!=null?'Land '+money(r[F.land])+' · building '+money(r[F.impr]):'')+asof('tax'))
@@ -195,7 +195,7 @@ function openProfile(r){
   +fact('Ownership',owner,(Ask.has(r,BIT.city)?'Atlas City-ownership records':'Owner names are not shown')+asof(Ask.has(r,BIT.city)?'city':'tax'))
   +fact('Block and lot',esc(r[F.block]||'—')+' · '+esc(r[F.lot]||'—'),esc(r[F.id]))
   +fact('Location incentives',incentives.length?esc(incentives.join(', ')):'None found',(incentives.length?'Confirm eligibility with each program':'Checked: UEZ, historic districts, flood zones')+asof('maps'),'wide')
-  +'</div>'
+  +'</div></div>'
   +marketHTML(r)
   +(Ask.histInfo(r[F.id]).length?'<div class="psec"><h3>Historic designation</h3><ul class="hl">'+histLines(r).join('')+'</ul>'+asof('hpo')+'</div>':'')
   +planningHTML(r)+neighborhoodHTML(r)+envHTML(r)+salesHTML(r)+compsHTML(r)+permitsHTML(r)
@@ -205,11 +205,42 @@ function openProfile(r){
   +mySuggestions(r)+'<div class="teach"><b>See something wrong or missing?</b> Suggest a fact or correction, with a source if you have one. Trenton Forward reviews it before it changes the record.<button id="pSuggest">Suggest a fact</button></div>'
   +'<div class="member"><b>Members see more.</b> Request an introduction, see verified contacts and documents, and share projects with your team. These connect when this moves into Atlas.</div>';
  $('pbody').querySelectorAll('button.lnk[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
+ sectionize($('pbody'));
  $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);
  $('pShare').onclick=()=>share(r);$('pProj').onclick=()=>addToProject(r);$('pCap').onclick=()=>openCapture(r);
  $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');
  selectOnMap(r);
  try{history.replaceState(null,'','#p/'+encodeURIComponent(r[F.id]))}catch(e){}
+}
+// Profile sections: a jump bar and open/close sections, so a thorough card stays easy to move through.
+const SHORT=[[/^Key facts/,'Key facts'],[/^On the market/,'Market'],[/^Historic/,'Historic'],[/^Zoning/,'Zoning'],[/^Neighbo/,'Neighborhood'],[/^Environ/,'Environment'],[/^Sales/,'Sales'],[/^Compar|^Nearby|^Recent sales nearby/,'Nearby sales'],[/^Permits/,'Permits'],[/differ|disagree/i,'Records differ'],[/^What to check/,'Next steps'],[/^Sources/,'Sources'],[/^Your suggestions/,'Your suggestions']];
+const OPEN_DEFAULT=/^(Key facts|Market|Zoning|Records differ)$/;
+let secState=store.get('atlas.sections',{});
+function sectionize(body){
+ const secs=[...body.querySelectorAll(':scope > .psec')];if(!secs.length)return;
+ const bar=document.createElement('nav');bar.className='jump';bar.setAttribute('aria-label','Jump to a section');
+ const items=[];
+ secs.forEach((sec,i)=>{
+  const h=sec.querySelector(':scope > h3');if(!h)return;const title=h.textContent.trim(),short=(SHORT.find(([re])=>re.test(title))||[0,title])[1];
+  const d=document.createElement('details');d.className='psec sx';d.id='sec'+i;
+  let teaser=(sec.querySelector('li b, .fact b, p b, b')||{}).textContent||'';if(/:\s*$/.test(teaser))teaser='';
+  const sm=document.createElement('summary');sm.innerHTML='<span class="sx-t">'+esc(title)+'</span><span class="sx-h">'+esc(short==='Key facts'?'':teaser.slice(0,48))+'</span>';
+  d.append(sm);h.remove();while(sec.firstChild)d.append(sec.firstChild);sec.replaceWith(d);
+  d.open=short in secState?secState[short]:OPEN_DEFAULT.test(short);
+  d.addEventListener('toggle',()=>{secState[short]=d.open;store.set('atlas.sections',secState)});
+  items.push([short,d])
+ });
+ const teach=body.querySelector('.teach');if(teach){teach.id='secFix';items.push(['Suggest a fix',teach])}
+ bar.innerHTML=items.map(([t],i)=>'<button type="button" data-j="'+i+'">'+esc(t)+'</button>').join('')+'<button type="button" class="jall">Open all</button>';
+ const first=body.querySelector('.sx');first.before(bar);
+ const jump=el=>{if(el.tagName==='DETAILS')el.open=true;const top=el.getBoundingClientRect().top-body.getBoundingClientRect().top+body.scrollTop-bar.offsetHeight-6;body.scrollTo({top,behavior:'smooth'})};
+ bar.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>jump(items[+b.dataset.j][1]));
+ const all=bar.querySelector('.jall'),sync=()=>{const ds=items.filter(x=>x[1].tagName==='DETAILS');all.textContent=ds.every(x=>x[1].open)?'Close all':'Open all'};
+ all.onclick=()=>{const ds=items.filter(x=>x[1].tagName==='DETAILS'),open=!ds.every(x=>x[1].open);ds.forEach(x=>x[1].open=open);sync()};
+ items.forEach(x=>x[1].addEventListener&&x[1].addEventListener('toggle',sync));sync();
+ // highlight the section in view
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const i=items.findIndex(x=>x[1]===e.target);bar.querySelectorAll('[data-j]').forEach(b=>{const on=+b.dataset.j===i;b.classList.toggle('on',on);if(on)bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})})}})},{root:body,rootMargin:'-20% 0px -70% 0px'});
+ items.forEach(x=>io.observe(x[1]))
 }
 const Ask_srcName=i=>['Atlas record','NJ SR1A sale record','NJ MOD-IV 2026 tax list'][i]||'Atlas record';
 function nextSteps(r){
