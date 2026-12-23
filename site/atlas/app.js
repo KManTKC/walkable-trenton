@@ -355,13 +355,18 @@ function computeLayers(){
   if(on.length&&n===on.length)layerN.all++;if(n>0){layerN.any++;layerN.by[n]=(layerN.by[n]||0)+1}
   if(on.length&&(layerAll?n===on.length:n>0))layerHits.push([r,on.length>1&&layerAll?BOTH:first,n])}
 }
+// Which layer dots to draw on the flat map: pure logic (no map library), so the health check can test it.
+function layerDots(inView){
+ const multi=!layerAll&&layerOn.size>1,out=[];
+ for(const [r,x,k] of layerHits){if(inView&&!inView(r[F.lat],r[F.lng]))continue;
+  out.push({r,color:x.color,ring:multi&&k>1});if(out.length>=3000)break}
+ return out
+}
 function drawLayers(){
  if(!map)return;layerLayer.clearLayers();if(!layerOn.size)return;
- const b=map.getBounds().pad(.1);let n=0;
- const multi=!layerAll&&layerOn.size>1;
- for(const [r,x,n] of layerHits){if(!b.contains([r[F.lat],r[F.lng]]))continue;const ov=multi&&n>1;
-  L.circleMarker([r[F.lat],r[F.lng]],{radius:ov?7:5,weight:ov?3:1,color:ov?'#d8a652':'#fff',fillColor:x.color,fillOpacity:.85}).on('click',ev=>{L.DomEvent.stopPropagation(ev);openProfile(r)}).addTo(layerLayer);
-  if(++n>=3000)break}
+ const b=map.getBounds().pad(.1);
+ for(const d of layerDots((la,ln)=>b.contains([la,ln]))){const r=d.r;
+  L.circleMarker([r[F.lat],r[F.lng]],{radius:d.ring?7:5,weight:d.ring?3:1,color:d.ring?'#d8a652':'#fff',fillColor:d.color,fillOpacity:.85}).on('click',ev=>{L.DomEvent.stopPropagation(ev);openProfile(r)}).addTo(layerLayer)}
 }
 // Basemap: street map, the State's 2020 aerial photos, or the 3D view; optional parcel lines (State parcel map tiles)
 const NJT='https://maps.nj.gov/arcgis/rest/services/Basemap/';
@@ -413,7 +418,8 @@ function layerLegend(){
  $('legendBody').innerHTML=(on.length>1&&layerAll?'<span><i style="background:'+BOTH.color+'"></i>All of: '+esc(on.map(x=>x.label).join(' + '))+'</span>':on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' · '+layerZone:''))+'</span>').join(''))+(on.length>1&&!layerAll&&Object.keys(layerN.by).length>1?'<span><i style="background:transparent;box-shadow:0 0 0 2px #d8a652"></i>In more than one layer ('+(layerN.any-(layerN.by[1]||0)).toLocaleString('en-US')+')</span>':'')+'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+' properties'+(on.length>1?(layerAll?' that are all of these':' in at least one, each counted once'):'')+'</span>';
 }
 $('legendBtn').onclick=()=>{const b=$('legendBtn'),o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));$('legendBody').hidden=o};
-function layersChanged(){computeLayers();saveLayers();renderLayerPanel();layerLegend();drawLayers();send3dLayers();modelColors();countLine()}
+const safely=(name,fn)=>{try{fn()}catch(e){console.error('Atlas layers: '+name+' failed',e)}};
+function layersChanged(){computeLayers();saveLayers();safely('panel',renderLayerPanel);safely('legend',layerLegend);safely('map',drawLayers);safely('3D photo',send3dLayers);safely('3D model',modelColors);safely('count',countLine)}
 $('mLayers').onclick=ev=>{ev.stopPropagation();const p=$('layerPanel');p.hidden=!p.hidden;$('mLayers').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){computeLayers();renderLayerPanel()}};
 document.addEventListener('click',ev=>{const p=$('layerPanel');if(p&&!p.hidden&&!p.contains(ev.target)&&!$('mLayers').contains(ev.target)){p.hidden=true;$('mLayers').setAttribute('aria-expanded','false')}});
 window.AtlasLayers={set:(keys,all=true,zone='')=>{layerOn=new Set(keys);layerAll=all;layerZone=zone;layersChanged();return {hits:layerHits.length,counts:layerCounts}}};
@@ -439,11 +445,12 @@ function placeUI(){
  if(!$('layerPanel').hidden)renderLayerPanel();countLine();if(inW)send3dLayers()
 }
 function countLine(){if(view==='model'){$('mapCount').innerHTML=layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · colored in the model':'3D model from building footprints · tap a building for its profile';return}if(view!=='walk')return;$('mapCount').innerHTML=touring?'<b>Tour</b> · Trenton Forward’s 25 catalytic sites':layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · nearest ones shown in 3D':'Drag to move, pinch to zoom · tap any building for its profile'}
+function layer3dHits(c){const R=Math.min(1200,Math.max(350,(c.range||800)*.7));
+ return layerHits.map(([r,x])=>[Ask.dist(r[F.lat],r[F.lng],c.lat,c.lng),r,x]).filter(a=>a[0]<=R).sort((a,b)=>a[0]-b[0]).slice(0,220).map(([d,r,x])=>[r[F.lat],r[F.lng],x.color])}
+function modelColorMap(){const m=new Map();if(layerOn.size)for(const [r,x] of layerHits)m.set(r[F.id],x.color);return m}
 function send3dLayers(){
  if(!w3ready)return;const c=w3view;if(!layerOn.size||!c){w3({type:'atlas:layers3d',hits:[]});return}
- const R=Math.min(1200,Math.max(350,(c.range||800)*.7));
- const near=layerHits.map(([r,x])=>[Ask.dist(r[F.lat],r[F.lng],c.lat,c.lng),r,x]).filter(a=>a[0]<=R).sort((a,b)=>a[0]-b[0]).slice(0,220);
- w3({type:'atlas:layers3d',hits:near.map(([d,r,x])=>[r[F.lat],r[F.lng],x.color])})
+ w3({type:'atlas:layers3d',hits:layer3dHits(c)})
 }
 async function loadTour(){if(TOUR)return TOUR;try{TOUR=await fetch('../tour.json?'+Date.now()).then(r=>r.json())}catch(e){TOUR={stops:[]}}return TOUR}
 function startTour(){touring=true;document.body.classList.add('touring');$('mTour').setAttribute('aria-pressed','true');if(view!=='walk')show('walk');loadTour();w3({type:'atlas:cmd',cmd:'tour'});countLine()}
@@ -631,8 +638,7 @@ async function initModel(){
  })();
 }
 function modelGeo(){
- if(!mlData)return {type:'FeatureCollection',features:[]};const [ox,oy]=mlData.origin,k=mlData.scale,col=new Map();
- if(layerOn.size)for(const [r,x] of layerHits)col.set(r[F.id],x.color);
+ if(!mlData)return {type:'FeatureCollection',features:[]};const [ox,oy]=mlData.origin,k=mlData.scale,col=modelColorMap();
  return {type:'FeatureCollection',features:mlData.b.map(([h,s,a,f])=>{const ring=[];for(let i=0;i<f.length;i+=2)ring.push([ox+f[i]/k,oy+f[i+1]/k]);ring.push(ring[0]);
   const p={h,s,a};const c=a&&col.get(a);if(c)p.c=c;return {type:'Feature',properties:p,geometry:{type:'Polygon',coordinates:[ring]}}})}
 }
@@ -1090,6 +1096,18 @@ async function healthCheck(){
   out.push(res)
  }
  scope=keep.scope;setScope();ctx.q=keep.q;
+ // Layers must draw the same way in every view: flat map dots, 3D model colours, 3D photo parcels.
+ {const saved={on:new Set(layerOn),all:layerAll,zone:layerZone};
+  for(const [keys,all] of [[['city','vacant'],false],[['city','vacant','redev'],false],[['city','vacant','redev'],true],[['sale'],true]]){
+   const res={id:'Layers draw: '+keys.join(' + ')+(keys.length>1?(all?' (all)':' (any)'):''),q:'Layer rendering',status:'pass',got:'',why:[]};
+   try{layerOn=new Set(keys);layerAll=all;layerZone='';computeLayers();
+    const dots=layerDots(null).length,model=modelColorMap().size,photo=layer3dHits({lat:40.2206,lng:-74.764,range:3000}).length,want=Math.min(layerHits.length,3000);
+    res.got=layerHits.length+' matches · map '+dots+' · model '+model+' · 3D photo '+photo+' nearby';
+    if(!layerHits.length)res.why.push('No matches');if(dots!==want)res.why.push('Map would draw '+dots+' of '+want);if(model!==layerHits.length)res.why.push('Model would colour '+model+' of '+layerHits.length);
+    if(layerHits.length>20&&!photo)res.why.push('3D photo would show nothing downtown');
+   }catch(e){res.why.push('Error: '+e.message)}
+   if(res.why.length)res.status='fail';out.push(res)}
+  layerOn=saved.on;layerAll=saved.all;layerZone=saved.zone;computeLayers()}
  return {asOf:G.asOf,results:out,pass:out.filter(r=>r.status==='pass').length,changed:out.filter(r=>r.status==='changed').length,fail:out.filter(r=>r.status==='fail').length}
 }
 window.AtlasHealth=healthCheck;
