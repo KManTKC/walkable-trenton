@@ -213,6 +213,27 @@ details.grp{margin:8px 0;font-size:13.5px}details.grp summary{cursor:pointer;col
 #pplScan{border:1px solid var(--gold);background:transparent;color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer}
 .projc .nb-last{font-style:italic}
 @media (max-width:640px){.nb-title{font-size:27px}.nbg{grid-template-columns:1fr}.ppl-grid{grid-template-columns:1fr}.nb-quick button span{font-size:13px}.nb-quick{gap:6px}}
+/* voice typing */
+.micb{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:inline-grid;place-items:center;cursor:pointer}
+.micb:hover{background:var(--line)}
+.micb.on,#mic.on{background:#c0392b;color:#fff;animation:micp 1.4s ease-in-out infinite}
+@keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}50%{box-shadow:0 0 0 7px rgba(192,57,43,0)}}
+.micwrap{display:flex;gap:6px;align-items:flex-start}.micwrap textarea{flex:1}
+.ne-row .micb{width:30px;height:30px}
+/* project conversation */
+.nb-asks{margin-top:34px}.pa-turn{margin:0 0 18px}.pa-turn .q{display:flex;justify-content:flex-end;margin-bottom:8px}
+.pa-turn .q span{background:var(--ink);color:var(--bg);border-radius:16px 16px 4px 16px;padding:9px 14px;max-width:80%;font-size:14.5px}
+.pa-a{font-size:14.5px;line-height:1.55}.pa-lead{margin:0 0 8px}.pa-a h4{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 4px}
+.pa-list{list-style:none;padding:0;margin:0}.pa-list li{display:flex;flex-direction:column;padding:7px 0;border-bottom:1px solid var(--line)}.pa-list li small{color:var(--muted);font-size:12.5px}
+.pa-list li.pa-prog{flex-direction:row;align-items:center;gap:10px}.pa-prog>div{flex:1;display:flex;flex-direction:column}
+.pa-add{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--ink);font-weight:700;cursor:pointer;margin-left:6px;line-height:1;vertical-align:middle}
+.pa-add:hover{background:var(--gold);color:#0b1c32}.pa-in{font-size:12px;color:var(--muted);margin-left:6px}
+.pa-foot{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.pa-foot button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer;color:var(--ink)}.pa-foot button:disabled{opacity:.6}
+.pa-a .refine,.pa-a .pills,.pa-a .actline{display:none}
+.pa-chips{display:flex;gap:8px;flex-wrap:wrap}
+.nb-ask{position:sticky;bottom:12px;z-index:5;display:flex;align-items:flex-end;gap:6px;margin:18px 0 8px;padding:8px 8px 8px 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.nb-ask textarea{flex:1;border:0;background:transparent;resize:none;font:15px/1.45 Inter,sans-serif;color:var(--ink);outline:none;padding:8px 0;max-height:160px}
+.nb-send{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -362,7 +383,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
  <form id="box" autocomplete="off"><div class="inbox"><div id="focusChip" hidden></div><div class="attach" id="attachRow" hidden></div><textarea id="q" rows="1" placeholder="Ask about Trenton…" aria-label="Ask about Trenton"></textarea>
  <div class="tools"><button type="button" id="plus" class="tool" aria-label="Add" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
  <button type="button" id="scope" class="tool scope" aria-haspopup="menu"><span id="scopeName">Properties</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
- <span style="flex:1"></span><button type="button" id="mic" class="tool" aria-label="Dictate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+ <span style="flex:1"></span><button type="button" id="mic" class="tool" aria-label="Voice typing" data-mic="#q" aria-pressed="false" title="Voice typing"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
  <button id="send" type="submit" aria-label="Ask" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
  <p class="hint">Atlas answers from public records and tells you what it doesn’t know.</p></form>
 </section>
@@ -515,7 +536,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 <section class="view" id="capital" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><h1 style="margin:0;flex:1">Capital and incentives</h1><button id="capAdd" type="button" class="capadd">+ Add a program</button></div>
  <p class="lede" id="capMeta">Loading programs…</p>
- <div class="capask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="capAsk" type="search" placeholder="What do you need money for? e.g. fix up a historic storefront" aria-label="Describe what you need funding for" autocomplete="off"><button type="button" id="capAskGo">Search</button></div>
+ <div class="capask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="capAsk" type="search" placeholder="What do you need money for? e.g. fix up a historic storefront" aria-label="Describe what you need funding for" autocomplete="off"><button type="button" class="micb" data-mic="#capAsk" aria-label="Voice typing"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" id="capAskGo">Search</button></div>
  <div class="captopics" id="capTopics"></div>
  <button type="button" class="lnkb capback" id="capBack" hidden>← All topics</button>
  <div id="capHome"><div id="capShelves"></div></div>
@@ -735,7 +756,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  <label class="field"><span>Organization</span><input id="ppl_org" autocomplete="off"></label><label class="field"><span>Email</span><input id="ppl_email" type="email" autocomplete="off"></label>
  <label class="field"><span>Phone</span><input id="ppl_phone" type="tel" autocomplete="off"></label><label class="field"><span>Website</span><input id="ppl_web" autocomplete="off"></label></div>
  <label class="field"><span>LinkedIn profile link</span><input id="ppl_linkedin" placeholder="linkedin.com/in/…" autocomplete="off"><small class="rnote">Atlas keeps the link. It doesn’t read LinkedIn pages.</small></label>
- <label class="field"><span>Notes</span><textarea id="ppl_note" rows="2" placeholder="Where you met, what they can help with"></textarea></label>
+ <label class="field"><span>Notes</span><span class="micwrap"><textarea id="ppl_note" rows="2" placeholder="Where you met, what they can help with"></textarea><button type="button" class="micb" data-mic="#ppl_note" aria-label="Voice typing"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span></label>
  <label class="check" id="pplShareWrap"><input type="checkbox" id="pplShare" checked> <span>Suggest this contact for Trenton Forward’s network. Reviewed before anything is published.</span></label>
  <div class="drow"><button type="button" class="dangerlink" id="pplDel" hidden>Remove</button><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Save</button></div></form></dialog>
 <dialog id="projDlg"><form method="dialog" id="projForm"><h2 id="projTitle">Add to a project</h2><p>Projects keep properties, programs, people and notes together.</p>
@@ -747,7 +768,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=56"></script>
-<script src="app.js?v=96"></script>
+<script src="app.js?v=97"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

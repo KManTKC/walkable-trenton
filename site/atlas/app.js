@@ -152,7 +152,7 @@ q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('box').req
 $('box').onsubmit=e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value='';q.oninput();run(t)};
 
 function run(text){
- show('ask');
+ stopDictation();show('ask');
  if(!ready){toast('Atlas data is still loading…');return}
  hello.remove();
  if(compareTurn(text))return;
@@ -984,8 +984,8 @@ function keyFactsHTML(r){const s=Ask.size(r),tax=Ask.tax(r);
  return '<ul class="hl"><li><b>'+esc(Ask.typeOf(r))+'</b>'+(r[F.bldg]?' · '+esc(r[F.bldg]):'')+'</li><li>Building size: <b>'+(s?(s.kind==='estimate'?'about ':'')+s.v.toLocaleString('en-US')+' sq ft':'not documented')+'</b>'+(s&&s.kind==='estimate'?' (estimate)':'')+'</li>'
   +'<li>Assessed value: <b>'+money(r[F.av])+'</b>'+(tax?' · estimated tax <b>'+money(tax)+'/yr</b>':Ask.exempt(r)?' · tax-exempt':'')+'</li><li>Year built: <b>'+esc(yearText(r,true))+'</b></li>'
   +'<li>Ownership: <b>'+(Ask.has(r,BIT.city)?'City of Trenton':'Private or other owner (names not shown)')+'</b></li><li>Block '+esc(r[F.block]||'—')+' · Lot '+esc(r[F.lot]||'—')+'</li></ul>'}
-function propertyTurn(r,text){
- const col=$('col'),qa=document.createElement('div'),A=esc(r[F.addr]);let body='',title='',kind='';
+function propertyTurn(r,text,host){
+ const col=host||$('col'),qa=document.createElement('div'),A=esc(r[F.addr]);let body='',title='',kind='';
  if(text===null){
   title='Now talking about '+r[F.addr];
   body='<div class="pin"><div><b>'+A+'</b><small>'+esc(Ask.typeOf(r))+' · Block '+esc(r[F.block]||'—')+' · Lot '+esc(r[F.lot]||'—')+'</small></div></div>'+keyFactsHTML(r)
@@ -1005,7 +1005,7 @@ function propertyTurn(r,text){
   }else{kind='other';title=r[F.addr];body='<p>I can answer from Atlas records about this property’s zoning, sales, nearby sales, programs that may fit, permits, environment, listings, neighborhood and key facts. Try one of these:</p>'}
  }
  const chips=PINTENTS.filter(([k])=>!kind.includes(k)).slice(0,4).map(([k,re,t])=>'<button type="button" class="chip" data-pq="'+esc(t)+'">'+esc(t)+'</button>').join('')+'<button type="button" class="chip" data-pq="for sale nearby">For sale nearby</button>';
- qa.innerHTML=(text!==null?'<div class="q"><span>'+esc(text)+'</span></div>':'')+'<div class="a pconv"><div class="pconv-h"><span class="ptag">'+A+'</span><b>'+esc(title)+'</b></div>'+body
+ qa.innerHTML=(text!==null&&!host?'<div class="q"><span>'+esc(text)+'</span></div>':'')+'<div class="a pconv"><div class="pconv-h"><span class="ptag">'+A+'</span><b>'+esc(title)+'</b></div>'+body
   +'<div class="chips pchips">'+chips+'</div><div class="pacts2"><button type="button" data-pprof>Full profile</button><button type="button" data-pmap>On the map</button><button type="button" data-p3d>See in 3D</button><button type="button" data-psave>Save to project</button><button type="button" data-pcap>Capture</button></div></div>';
  col.append(qa);
  qa.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const t=b.dataset.pq;qa.insertAdjacentHTML('beforeend','');run(t==='Key facts'?'key facts':t.toLowerCase())});
@@ -1015,6 +1015,7 @@ function propertyTurn(r,text){
  qa.querySelector('[data-psave]').onclick=()=>addToProject(r);qa.querySelector('[data-pcap]').onclick=e=>captureMenu(e.currentTarget,{type:'property',ref:r[F.id]});
  const nc=qa.querySelector('[data-notecap]');if(nc)nc.onclick=()=>{let p=projects.find(x=>x.props.includes(r[F.id]))||proj(lastPid)||projects[0];if(!p)p=newProject('Field notes',true);nbAdd(p,{type:'property',ref:r[F.id]});nbNote(p,{title:'Note',body:text,tags:[tagOf('property',r[F.id])]});nc.textContent='Saved to '+p.name;nc.disabled=true};
  const nf=qa.querySelector('[data-notefix]');if(nf)nf.onclick=()=>suggest(r,{question:text});
+ if(host)return qa;
  if(text)recent=[text+' · '+r[F.addr],...recent].slice(0,8),store.set('atlas.recent',recent),renderLists();
  requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){qa.scrollIntoView()}});
 }
@@ -1532,17 +1533,6 @@ $('me').onclick=e=>openMenu(e.currentTarget,[
  {title:'Clear this device',sub:'Saved, projects and recent questions',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(!window.confirm||confirm('Clear saved properties, projects and recent questions on this device?')){saved=[];recent=[];projects=[];store.set('atlas.saved',[]);store.set('atlas.recent',[]);store.set('atlas.projects',[]);renderLists();toast('Cleared')}}}]);
 if($('sideSearch'))$('sideSearch').oninput=renderLists;
 
-// ---------- dictation ----------
-let rec=null;
-$('mic').onclick=()=>{
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){toast('Dictation is not available in this browser. Use the keyboard microphone instead.');return}
- if(rec){rec.stop();return}
- rec=new SR();rec.lang='en-US';rec.interimResults=true;const base=q.value?q.value+' ':'';
- rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;q.value=base+t;q.oninput()};
- rec.onend=()=>{rec=null;$('mic').classList.remove('on')};rec.onerror=()=>toast('Dictation stopped.');
- try{rec.start();$('mic').classList.add('on')}catch(e){rec=null}
-};
 
 // ---------- projects and captures (kept on this device in the prototype) ----------
 // ---------- Projects: a notebook with sections ----------
@@ -1596,7 +1586,8 @@ function openProject(id,o){o=o||{};const p=proj(id);if(!p)return;nbMigrate(p);if
  if(o.note)nbOpen=o.note;show('project');renderNB();
  if(o.rename){const t=$('nbTitle');t.focus();t.select()}
  if(o.note)setTimeout(()=>{const e=document.querySelector('[data-nid="'+o.note+'"]');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});(e.querySelector('.ne-title')||e).focus()}},80)}
-function renderNB(){const p=proj(openPid);if(!p)return;const root=$('nb');
+function renderNB(){const p=proj(openPid);if(!p)return;const root=$('nb');stopDictation();
+ const oldA=$('nbAskSec'),oldF=$('nbAskForm'),keepA=oldA&&oldA.dataset.pid===p.id;if(keepA){oldA.remove();oldF.remove()}
  const qa=[['note','Note'],['photo','Photo'],['card','Scan card'],['prop','Property'],['prog','Program'],['person','Person']];
  const sec=(k,title,n,body,add)=>'<section class="nbs" data-sec="'+k+'"><header><h2>'+title+(n?' <span>'+n+'</span>':'')+'</h2>'+(add?'<button type="button" class="nb-add" data-q="'+add+'" aria-label="Add to '+esc(title)+'">+ Add</button>':'')+'</header>'+body+'</section>';
  const ncount=(t,ref)=>p.notes.filter(n=>n.tags.some(g=>g.t===t&&g.ref===ref)).length;
@@ -1625,7 +1616,16 @@ function renderNB(){const p=proj(openPid);if(!p)return;const root=$('nb');
   +'<div class="nb-quick">'+qa.map(([k,l])=>'<button type="button" data-q="'+k+'">'+svg(I_NB[k])+'<span>'+l+'</span></button>').join('')+'</div>'
   +sec('props','Properties',rows.length,props,'prop')+sec('progs','Capital and incentives',progs.length,progH,'prog')+sec('people','People and organizations',p.people.length,ppl,'person')
   +sec('notes','Notes',p.notes.length,notesH,'note')+savedH;
+ if(keepA){root.append(oldA,oldF)}else buildAsk(p);
  wireNB(p)}
+function buildAsk(p){const root=$('nb');
+ root.insertAdjacentHTML('beforeend','<section class="nbs nb-asks" id="nbAskSec" data-pid="'+esc(p.id)+'"><header><h2>Ask Atlas about this project</h2></header><div id="nbThread"></div>'+((p.thread||[]).length?'':'<div class="pa-chips" id="nbAskChips">'+nbProjChips(p).map(c=>'<button type="button" class="chip" data-pchip>'+esc(c)+'</button>').join('')+'</div>')+'</section>'
+  +'<form class="nb-ask" id="nbAskForm"><textarea id="nbAskQ" rows="1" placeholder="Ask about '+esc(p.name)+'…" aria-label="Ask about this project"></textarea>'+micBtn('#nbAskQ')+'<button class="nb-send" aria-label="Ask"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>');
+ const f=$('nbAskForm'),ta=$('nbAskQ'),grow=()=>{ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight)+'px'};
+ ta.addEventListener('input',grow);ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}};
+ f.onsubmit=e=>{e.preventDefault();const t=ta.value;ta.value='';grow();projAsk(proj(openPid),t)};
+ $('nbAskSec').querySelectorAll('[data-pchip]').forEach(b=>b.onclick=()=>projAsk(p,b.textContent));
+ (async()=>{for(const x of (p.thread||[]))await projAsk(p,x.q,true)})()}
 function noteCard(n){const fl=(n.body||'').split('\n')[0].slice(0,80),ttl=n.title||fl||(n.imgs.length?'Photo':'Untitled note'),bd=n.title?n.body:(n.body||'').split('\n').slice(1).join('\n').trim();const tg=n.tags.map(g=>'<span class="nb-tag t-'+g.t+'">'+esc(g.label||'')+'</span>').join('');
  return '<article class="nb-note" data-nid="'+n.id+'" tabindex="0"><div class="nn-h"><b>'+esc(ttl)+'</b><time>'+esc(fmtD(n.date))+'</time></div>'
   +(bd?'<p>'+esc(bd.slice(0,240))+(bd.length>240?'…':'')+'</p>':'')+(n.imgs.length?'<div class="nn-imgs">'+n.imgs.slice(0,4).map(u=>'<img src="'+u+'" alt="">').join('')+'</div>':'')
@@ -1633,7 +1633,7 @@ function noteCard(n){const fl=(n.body||'').split('\n')[0].slice(0,80),ttl=n.titl
 function noteEditor(p,n){const opts=[...p.props.map(id=>['property',id]),...p.progs.map(id=>['program',id])].map(([t,r])=>tagOf(t,r)).concat(p.people.map(x=>({t:'person',ref:x.id,label:x.name})))
   .filter(o=>!n.tags.some(g=>g.t===o.t&&g.ref===o.ref));
  return '<article class="nb-note open" data-nid="'+n.id+'"><input class="ne-title" value="'+esc(n.title)+'" placeholder="Title">'
-  +'<div class="ne-row"><label>Date <input type="date" class="ne-date" value="'+esc(n.date||'')+'"></label><label class="ne-due"><input type="checkbox" class="ne-todo"'+(n.due?' checked':'')+'> To-do</label>'+(n.due?'<label>Due <input type="date" class="ne-duedate" value="'+esc(n.due)+'"></label>':'')+'</div>'
+  +'<div class="ne-row"><label>Date <input type="date" class="ne-date" value="'+esc(n.date||'')+'"></label>'+micBtn('.ne-body')+'<label class="ne-due"><input type="checkbox" class="ne-todo"'+(n.due?' checked':'')+'> To-do</label>'+(n.due?'<label>Due <input type="date" class="ne-duedate" value="'+esc(n.due)+'"></label>':'')+'</div>'
   +'<textarea class="ne-body" placeholder="Write freely…">'+esc(n.body)+'</textarea>'
   +'<div class="nn-imgs ne-imgs">'+n.imgs.map((u,i)=>'<span><img src="'+u+'" alt=""><button type="button" data-rmimg="'+i+'" aria-label="Remove photo">×</button></span>').join('')+'<label class="ne-addimg">'+svg(I_NB.photo)+'<input type="file" accept="image/*" multiple hidden class="ne-file"></label></div>'
   +'<div class="nn-tags">'+n.tags.map((g,i)=>'<span class="nb-tag t-'+g.t+'">'+esc(g.label||'')+'<button type="button" data-rmtag="'+i+'" aria-label="Unlink">×</button></span>').join('')
@@ -1728,6 +1728,97 @@ function personDlg(p,x,o){o=o||{};const d=$('pplDlg'),isNew=!x;x=x||{id:'c'+uid(
   touch(p);if(view==='project'&&openPid===p.id)renderNB();toast((x.name||'Contact')+(isNew?' added to '+p.name:' updated')+(isNew&&$('pplShare').checked?' · sent to Trenton Forward for review':''))};
  d.returnValue='';d.showModal();if(o.scan)setTimeout(scan,60)}
 
+// ---------- Voice typing: one mic for every text box ----------
+// Browsers end a listening session after each pause; Atlas quietly starts the next one,
+// so the mic stays on until you tap it again or stop talking for a few seconds.
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+let DICT=null;
+const MIC_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const micBtn=sel=>'<button type="button" class="micb" data-mic="'+sel+'" aria-label="Voice typing" aria-pressed="false" title="Voice typing">'+MIC_SVG+'</button>';
+function stopDictation(){if(DICT)DICT.stop()}
+function dictate(btn,field){
+ if(DICT){const same=DICT.btn===btn;DICT.stop();if(same)return}
+ if(!SRC){toast('Voice typing isn’t available in this browser. Use the microphone on your keyboard instead.');return}
+ const st={btn,field,active:true,committed:field.value.trim()?field.value.trim()+' ':'',heard:false,last:Date.now(),rec:null};
+ const set=v=>{field.value=v;field.dispatchEvent(new Event('input',{bubbles:true}))};
+ const ph=field.placeholder;field.placeholder='Listening… tap the mic to stop';
+ btn.classList.add('on');btn.setAttribute('aria-pressed','true');
+ const tick=setInterval(()=>{if(Date.now()-st.last>(st.heard?4000:10000))st.stop()},400);
+ st.stop=()=>{if(!st.active)return;st.active=false;clearInterval(tick);try{st.rec&&st.rec.abort()}catch(e){}
+  btn.classList.remove('on');btn.setAttribute('aria-pressed','false');field.placeholder=ph;set(field.value.replace(/\s+$/,''));DICT=null};
+ const go=()=>{if(!st.active)return;const r=new SRC();st.rec=r;r.lang='en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  let fin='',interim='';
+  r.onresult=e=>{fin='';interim='';for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else interim+=t}
+   st.last=Date.now();st.heard=true;set(st.committed+fin+interim)};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Allow microphone access for this site to use voice typing.');st.stop()}
+   else if(e.error==='audio-capture'){toast('No microphone was found on this device.');st.stop()}};
+  r.onend=()=>{const said=(fin||interim).trim();if(said)st.committed+=said+' ';if(st.active)setTimeout(go,80)};
+  try{r.start()}catch(e){setTimeout(go,300)}};
+ DICT=st;go()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mic]');if(!b)return;e.preventDefault();e.stopPropagation();
+ const f=(b.closest('form,article,dialog,.capask,.nb-ask')||document).querySelector(b.dataset.mic)||document.querySelector(b.dataset.mic);if(f)dictate(b,f)},true);
+
+// ---------- Ask Atlas inside a project ----------
+// Answers come from the same records as the main Ask; anything in an answer can go straight into the project.
+const PROP_Q=/\b(own|owner|zon|tax|assess|worth|value|size|sq|square|built|year|sale|sold|price|historic|flood|lot|block|use|vacant|permit|environment|market|nearby|around)\w*/i;
+function nbProjChips(p){const c=['Catch me up'];if(p.notes.some(n=>n.due&&!n.done)||p.progs.length)c.push('What’s due?');
+ if(p.props.length)c.push('What capital fits these properties?');if(p.props.length>1)c.push('Compare the properties');
+ if(p.props.length===1)c.push('Who owns '+((Ask.byId(p.props[0])||{})[F.addr]||'it')+'?');if(p.people.length)c.push('Who should I talk to?');return c.slice(0,5)}
+async function projAnswer(p,text){const t=text.toLowerCase(),rows=p.props.map(Ask.byId).filter(Boolean),out={html:'',tags:[]};
+ const li=(a,b)=>'<li><b>'+a+'</b>'+(b?'<small>'+b+'</small>':'')+'</li>';
+ if(/\b(to.?do|due|deadline|next step|what'?s next|overdue|this week|follow.?up)/.test(t)){await loadCapital();
+  const td=p.notes.filter(n=>n.due&&!n.done).sort((a,b)=>a.due.localeCompare(b.due)),P=capAll(),dl=p.progs.map(id=>P.find(x=>x.id===id)).filter(x=>x&&x.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  out.html='<p class="pa-lead">'+(td.length||dl.length?'Here’s what’s coming up in '+esc(p.name)+'.':'Nothing is due yet. Turn any note into a to-do, or save a program with a deadline.')+'</p>'
+   +(td.length?'<h4>To-dos</h4><ul class="pa-list">'+td.map(n=>li(esc(n.title||n.body.slice(0,80)),(n.due<todayISO()?'Overdue · ':'Due ')+esc(fmtD(n.due)))).join('')+'</ul>':'')
+   +(dl.length?'<h4>Program deadlines</h4><ul class="pa-list">'+dl.map(x=>li(esc(x.name),'Applications due '+esc(fmtD(x.deadline)))).join('')+'</ul>':'');return out}
+ if(/\b(summar|overview|status|where (are|do) we|catch me up|recap|what do (i|we) have)/.test(t)){await loadCapital();const P=capAll(),pr=p.progs.map(id=>P.find(x=>x.id===id)).filter(Boolean),td=p.notes.filter(n=>n.due&&!n.done);
+  out.html='<p class="pa-lead">'+esc(p.name)+' has '+[rows.length+' propert'+(rows.length===1?'y':'ies'),pr.length+' program'+(pr.length===1?'':'s'),p.people.length+' '+(p.people.length===1?'person':'people'),p.notes.length+' note'+(p.notes.length===1?'':'s')].join(', ')+(td.length?', and '+td.length+' open to-do'+(td.length>1?'s':''):'')+'.</p>'
+   +(rows.length?'<h4>Properties</h4><ul class="pa-list">'+rows.map(r=>li('<button type="button" class="lnkb" data-id="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</button>',esc(Ask.typeOf(r)||''))).join('')+'</ul>':'')
+   +(pr.length?'<h4>Capital</h4><ul class="pa-list">'+pr.map(x=>li(esc(x.name),capWhen(x).replace(/<[^>]+>/g,''))).join('')+'</ul>':'')
+   +(p.notes.length?'<h4>Latest notes</h4><ul class="pa-list">'+p.notes.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,3).map(n=>li(esc(n.title||n.body.split('\n')[0].slice(0,80)||'Photo'),esc(fmtD(n.date)))).join('')+'</ul>':'');return out}
+ if(p.people.length&&/\b(who should|talk to|contact|people|person|who do (i|we) know|met)\b/.test(t)&&!PROP_Q.test(t.replace(/who should/,''))){const w=t.split(/\W+/).filter(x=>x.length>3&&!/^(who|should|talk|contact|people|person|know|about|with|this|that|project)$/.test(x));
+  const L=p.people.filter(x=>!w.length||w.some(y=>[x.name,x.title,x.org,x.note].join(' ').toLowerCase().includes(y)));const S=L.length?L:p.people;
+  out.html='<p class="pa-lead">'+(L.length?'People in this project':'No one matched those words. Everyone in this project')+':</p><ul class="pa-list">'+S.map(x=>li(esc(x.name||x.org),esc([x.title,x.org].filter(Boolean).join(' · '))+(x.note?' · '+esc(x.note):''))).join('')+'</ul>';
+  out.tags=S.map(x=>({t:'person',ref:x.id,label:x.name||x.org}));return out}
+ if(/\b(capital|fund|grant|loan|incentive|money|financ|tax credit|abatement|program)/.test(t)&&rows.length&&!/\d+\s+[a-z]/i.test(t)){await loadCapital();const seen=new Set(),L=[];
+  rows.forEach(r=>{const a=fundRun(fundSpecFor(r));(a.programs||[]).slice(0,4).forEach(x=>{if(!seen.has(x.id)){seen.add(x.id);L.push([x,r])}})});
+  out.html='<p class="pa-lead">'+(L.length?'Programs that may fit '+(rows.length===1?esc(rows[0][F.addr]):'these properties')+'. Tap + to add one to the project.':'No programs matched these properties yet.')+'</p><ul class="pa-list">'
+   +L.slice(0,8).map(([x,r])=>'<li class="pa-prog"><div><button type="button" class="lnkb" data-capopen="'+esc(x.id)+'">'+esc(x.name)+'</button><small>'+esc(capGet(x))+(rows.length>1?' · for '+esc(r[F.addr]):'')+'</small></div>'+(p.progs.includes(x.id)?'<span class="pa-in">In project</span>':'<button type="button" class="pa-add" data-addprog="'+esc(x.id)+'" aria-label="Add to project">+</button>')+'</li>').join('')+'</ul>';
+  out.tags=rows.map(r=>tagOf('property',r[F.id]));return out}
+ if(CMPRE.test(text)&&rows.length>1&&!/\d+\s+[a-z]/i.test(t)){const res=await AtlasTools.call('compare_properties',{ids:p.props.slice(0,4)});const a={kind:'compare',tool:res};
+  out.html=compareHTML(a);out.tags=rows.slice(0,4).map(r=>tagOf('property',r[F.id]));return out}
+ // a question about one of the project's properties, or anything else Atlas knows
+ const pron=/\b(it|its|it's|this|that|there|the (property|building|site|lot))\b/i,rows1=p.props.map(Ask.byId).filter(Boolean);
+ const r=pron.test(t)&&!/\d+\s+[a-z]/i.test(t)&&rows1.length===1?rows1[0]:null;
+ const named=rows1.find(x=>{const a=x[F.addr].toLowerCase(),n=a.split(' ')[0],w=a.split(' ').filter(y=>y.length>2&&!/^(st|ave|rd|street|avenue|road|blvd|dr|ln|pl)$/.test(y)).slice(1);return t.includes(n+' ')&&w.some(y=>t.includes(y))});
+ const pr=r||(named&&PROP_Q.test(t)?named:null);if(pr){out.prop=pr;out.tags=[tagOf('property',pr[F.id])];return out}
+ let q2=text;
+ if(r)q2=text.replace(/\b(the (property|building|site|lot)|this (property|building|site|lot)|it|its|it's|this|that|there)\b/i,r[F.addr]).replace(/\?$/,'');
+ if(Ask.needsLayers(q2))await Ask.layersReady();if(/\b(fund|grant|loan|financ|capital|money|program)/i.test(q2))await loadCapital();
+ const a=scopedAsk(q2);if(!a){out.html='<p class="pa-lead">Atlas couldn’t answer that from its records yet.</p>';return out}
+ out.a=a;out.q2=q2;out.html=answerHTML(a,q2);if(r)out.tags=[tagOf('property',r[F.id])];return out}
+async function projAsk(p,text,silent){text=(text||'').trim();if(!text)return;stopDictation();
+ p.thread=p.thread||[];if(!silent){p.thread.push({q:text,at:Date.now()});p.thread=p.thread.slice(-15);touch(p)}
+ const box=$('nbThread');if(!box)return;$('nbAskChips')?.remove();
+ const item=document.createElement('div');item.className='pa-turn';item.innerHTML='<div class="q"><span>'+esc(text)+'</span></div><div class="a pa-a"><p class="pa-lead">…</p></div>';box.append(item);
+ let res;try{res=await projAnswer(p,text)}catch(e){res={html:'<p class="pa-lead">Something went wrong answering that. Try asking another way.</p>',tags:[]}}
+ const el=item.querySelector('.pa-a');
+ if(res.prop){el.innerHTML='';const qa=propertyTurn(res.prop,text,el);qa.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>projAsk(p,b.dataset.pq.replace(/^Key facts$/,'key facts')+' of '+res.prop[F.addr]));el.insertAdjacentHTML('beforeend','<div class="pa-foot"><button type="button" data-tonote>Add to notes</button><button type="button" data-full>Open as a conversation</button></div>')}
+ else el.innerHTML=res.html+'<div class="pa-foot"><button type="button" data-tonote>Add to notes</button><button type="button" data-full>Open as a conversation</button></div>';
+ if(res.a)wireAnswer(el,text,res.q2,res.a);quietSources(el);
+ el.querySelectorAll('[data-id]').forEach(b=>{b.onclick=()=>openProfile(Ask.byId(b.dataset.id));const id=b.dataset.id;if(/^TFP-/.test(id)||p.props.includes(id)||b.nextElementSibling?.classList.contains('pa-add'))return;
+  const add=document.createElement('button');add.type='button';add.className='pa-add';add.textContent='+';add.title='Add to '+p.name;add.setAttribute('aria-label','Add to project');
+  add.onclick=e=>{e.stopPropagation();nbAdd(p,{type:'property',ref:id});touch(p);add.replaceWith(Object.assign(document.createElement('span'),{className:'pa-in',textContent:'Added'}));refreshNBSections()};b.after(add)});
+ el.querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen));
+ el.querySelectorAll('[data-addprog]').forEach(b=>b.onclick=()=>{nbAdd(p,{type:'program',ref:b.dataset.addprog});touch(p);b.replaceWith(Object.assign(document.createElement('span'),{className:'pa-in',textContent:'Added'}));refreshNBSections()});
+ el.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>projAsk(p,b.dataset.follow));
+ el.querySelector('[data-tonote]').onclick=e=>{const c=el.cloneNode(true);c.querySelectorAll('.pa-foot,.pa-add,.pa-in,.actline,.fb,.srcdot,button.chip').forEach(x=>x.remove());
+  const body=c.innerText.replace(/\n{3,}/g,'\n\n').trim().slice(0,2000);nbNote(p,{title:text,body,tags:res.tags||[]});e.target.textContent='Added to notes';e.target.disabled=true;refreshNBSections()};
+ el.querySelector('[data-full]').onclick=()=>{newChat();run(res.q2||text)};
+ if(!silent)requestAnimationFrame(()=>{try{item.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})}
+// redraw the notebook but keep the project conversation where it is
+function refreshNBSections(){renderNB()}
+
 // ---------- Capture: one menu everywhere ----------
 // ctx = {type:'property'|'program'|'corridor', ref}
 function captureProject(ctx,done){
@@ -1756,7 +1847,7 @@ function projSummary(p){const L=[p.name,''];const rows=p.props.map(Ask.byId).fil
 async function shareProject(p){if(!p)return;const text=projSummary(p);
  try{if(navigator.share){await navigator.share({title:p.name+' · Trenton Forward Atlas',text});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text);toast('Project summary copied. Paste it into a message or email. Team sharing arrives with member accounts.')}catch(e){toast('Couldn’t copy on this device.')}}
-function askProject(p){if(!p)return;const rows=p.props.map(Ask.byId).filter(Boolean);show('ask');
+function askProject(p){if(!p)return;if(view==='project'&&openPid===p.id){const t=$('nbAskQ');t.scrollIntoView({block:'end',behavior:'smooth'});t.focus();return}openProject(p.id);setTimeout(()=>$('nbAskQ')?.focus(),100);return;const rows=p.props.map(Ask.byId).filter(Boolean);show('ask');
  if(rows.length>=2&&rows.length<=4){newChat();run('compare '+rows.map(r=>r[F.addr]).join(' and '))}else if(rows.length===1){newChat();setFocus(rows[0])}else{newChat();toast('Add properties to this project to ask about them.')}}
 function quickNote(r){capture('note',r?{type:'property',ref:r[F.id]}:null)}
 
