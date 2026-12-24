@@ -1866,12 +1866,19 @@ function refreshNBSections(){renderNB()}
 // Panels that float over everything live at the page level, so nothing else can cover them
 ['capSheet','capTray'].forEach(id=>{const e=$(id);if(e)document.body.append(e)});
 const dockTitle=()=>{const c=chats.find(x=>x.id===chatId);return c?c.title:''};
-function updatePill(){const p=$('dockPill');if(!p)return;const on=ready&&view!=='ask'&&view!=='project'&&!docked;p.hidden=!on;if(!on)return;
+function updatePill(){const p=$('dockPill');if(!p)return;{const mc=$('mChat');if(mc)mc.hidden=!(ready&&view==='map'&&!docked)}const on=ready&&view!=='ask'&&view!=='project'&&!docked;p.hidden=!on;if(!on)return;
  const t=dockTitle();$('dockPillT').textContent=t?t:'Ask Atlas';p.classList.toggle('has',!!t);p.title=t?'Back to your conversation':'Ask Atlas anything'}
 function dockOpen(){if(view==='ask')return;$('dockBody').append($('thread'),$('box'));$('dock').hidden=false;docked=true;$('dockTitle').textContent=dockTitle()||'Ask Atlas';updatePill();
  setTimeout(()=>{const th=$('thread');th.scrollTop=th.scrollHeight;try{$('q').focus({preventScroll:true})}catch(e){}},60)}
 function dockClose(){if(!docked)return;stopDictation();const a=$('ask');a.insertBefore($('thread'),$('mapSlot'));a.append($('box'));$('dock').hidden=true;docked=false;updatePill()}
-$('dockPill').onclick=dockOpen;$('dockMin').onclick=dockClose;$('dockFull').onclick=()=>show('ask');
+$('dockPill').onclick=dockOpen;
+const phoneQ=matchMedia('(max-width:900px)');
+$('topCap').onclick=e=>captureMenu(e.currentTarget,view==='project'?null:current?{type:'property',ref:current[F.id]}:null);
+$('mChat').onclick=e=>{e.stopPropagation();dockOpen()};
+// phones start with the map legend folded so the map stays clear
+if(phoneQ.matches){const lb=$('legendBtn');if(lb&&lb.getAttribute('aria-expanded')!=='false')lb.click()}
+// a shorter search hint on narrow screens
+if(matchMedia('(max-width:600px)').matches&&$('capAsk'))$('capAsk').placeholder='Search programs';$('dockMin').onclick=dockClose;$('dockFull').onclick=()=>show('ask');
 $('dockNew').onclick=()=>{chatId=null;CUR_TURN=null;clearFocus();ctx.q=null;$('col').innerHTML='';$('col').append(hello);drawHome();renderLists();$('dockTitle').textContent='Ask Atlas';$('q').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&docked&&!document.querySelector('dialog[open]'))dockClose()});
 
