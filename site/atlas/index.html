@@ -829,6 +829,32 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  .dcard .dc-for{font-size:12px;margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .dcard .dc-acts{display:none}
 }
+
+/* phone fixes from the Dec 24 morning test */
+@media(max-width:900px){
+ /* layers sheet sits above the map's zoom buttons and credits, and leaves the map visible */
+ #layerPanel{z-index:1200;max-height:52dvh}
+ #mapUI:has(#layerPanel:not([hidden])) .leaflet-control-zoom,#mapUI:has(#layerPanel:not([hidden])) .leaflet-control-attribution,
+ body:has(#layerPanel:not([hidden])) .leaflet-control-zoom,body:has(#layerPanel:not([hidden])) .leaflet-control-attribution{display:none}
+ .leaflet-control-attribution{font-size:9px!important;opacity:.8}
+ /* the legend stays small */
+ #layerLegend{font-size:11.5px;padding:6px 9px!important;max-width:62%!important}
+ #layerLegend *{font-size:11.5px}
+ /* the project's Ask box has a solid band behind it so section text never shows around it */
+ .nb-ask{box-shadow:0 -18px 16px var(--bg),0 6px 24px rgba(0,0,0,.08)}
+}
+@media(max-width:600px){
+ /* home: centered when there is room, scrollable from the top when there isn't */
+ .hello{justify-content:safe center}
+ /* the greeting and the four goals fit on one screen */
+ .hello h1{font-size:22px;line-height:1.2;margin:2px 0}.hello .mark,.hello>svg,.hello>img{width:34px;height:34px}
+ .goals{gap:8px;margin-top:2px}
+ .goal{display:grid;grid-template-columns:30px 1fr;column-gap:10px;row-gap:1px;align-items:center;padding:10px 11px;min-height:0;border-radius:14px}
+ .goal .gi{width:30px;height:30px;border-radius:9px;grid-row:span 2}
+ .goal b{font-size:13.5px;display:block}.goal small{font-size:11.5px;margin-top:1px;display:block;line-height:1.3}
+ /* the property's ••• menu opens toward the screen, not off its left edge */
+ .pmenu{left:0;right:auto}
+}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -883,7 +909,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="config.js?v=1"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=112"></script>
+<script src="app.js?v=114"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
