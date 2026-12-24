@@ -721,6 +721,26 @@
     "min": 30,
     "max": 80
    }
+  },
+  {
+   "id": "Address with city, state and ZIP",
+   "steps": [
+    "128 West State Street, Trenton, NJ 08608"
+   ],
+   "expect": {
+    "kind": "property",
+    "address": "128 W State"
+   }
+  },
+  {
+   "id": "Address with direction spelled out",
+   "steps": [
+    "What's at 155 North Broad Street?"
+   ],
+   "expect": {
+    "kind": "property",
+    "address": "155 N Broad"
+   }
   }
  ]
 }

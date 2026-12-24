@@ -402,6 +402,8 @@ const Ask=(()=>{
  function ask(text){
   const t=text.trim().replace(/\b(\d+)\s*(?:to|through|thru|–|—)\s*(\d+)\b/gi,'$1-$2');if(!t)return null;
   {const e=everyday(t);if(e)return e}
+  // a typed street address may end with the city, state and ZIP: those describe the address, not a ZIP search
+  if(/^(what'?s at |where is |show me )?\d+[a-z]?(-\d+)?\s+[a-z]/i.test(t)){const t2=t.replace(/[\s,]+(trenton)?[\s,]*(n\.?j\.?|new jersey)?[\s,]*(086\d\d)(-\d{4})?[\s,]*(usa|united states)?\.?\s*$/i,'');if(t2!==t&&t2.trim())return ask(t2)}
   if(/^(show( me)?\s+)?(all|every)( of)?( the)? (properties|parcels|lots|buildings)( in trenton)?$|^(all|every) (trenton )?propert(y|ies)$/i.test(t))return runSpec({});
   const f=understand(t);
   if(f.address&&!f.any){

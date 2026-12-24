@@ -234,6 +234,20 @@ details.grp{margin:8px 0;font-size:13.5px}details.grp summary{cursor:pointer;col
 .nb-ask{position:sticky;bottom:12px;z-index:5;display:flex;align-items:flex-end;gap:6px;margin:18px 0 8px;padding:8px 8px 8px 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.08)}
 .nb-ask textarea{flex:1;border:0;background:transparent;resize:none;font:15px/1.45 Inter,sans-serif;color:var(--ink);outline:none;padding:8px 0;max-height:160px}
 .nb-send{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer}
+
+/* conversation dock */
+#dockPill{position:fixed;z-index:55;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;max-width:min(340px,calc(100vw - 40px));padding:11px 18px;border-radius:999px;border:0;background:#0b1c32;color:#fff;box-shadow:0 8px 28px rgba(11,28,50,.28);font:600 14px Inter,sans-serif;cursor:pointer}
+#dockPill[hidden]{display:none}#dockPill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dockPill.has svg{color:#d8a652}
+#dock{position:fixed;z-index:58;left:280px;top:12px;bottom:12px;width:min(420px,calc(100vw - 300px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 48px rgba(11,28,50,.22);overflow:hidden}
+#dock[hidden]{display:none}
+.dock-h{display:flex;align-items:center;gap:4px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.dock-h b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.dock-h button{border:0;background:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--muted);cursor:pointer}.dock-h button:hover{background:var(--line);color:var(--ink)}
+#dockBody{flex:1;min-height:0;display:flex;flex-direction:column}
+#dock #thread{flex:1;min-height:0;overflow:auto;padding:16px 14px 8px}#dock .col{max-width:none}
+#dock #box{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}#dock .hint{display:none}
+#dock .hello h1{font-size:24px}
+@media(max-width:900px){#dock{left:0;right:0;top:auto;bottom:0;width:auto;height:72dvh;border-radius:18px 18px 0 0;border-bottom:0}}
 </style>
 </head>
 <body>
@@ -749,6 +763,11 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  <label class="check"><input type="checkbox" id="helpTrack" checked> <span>Track this as a next step in a project</span></label>
  <p class="rnote" id="helpNoteProto">Prototype: requests are saved on this device. In Atlas they go to Trenton Forward’s team, who reply within two business days.</p>
  <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" id="helpSend" value="send">Send request</button></div></form></dialog>
+<button type="button" id="dockPill" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span id="dockPillT">Ask Atlas</span></button>
+<aside id="dock" hidden aria-label="Conversation"><div class="dock-h"><b id="dockTitle">Ask Atlas</b><span style="flex:1"></span>
+ <button type="button" id="dockNew" title="New conversation" aria-label="New conversation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+ <button type="button" id="dockFull" title="Open full screen" aria-label="Open full screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ <button type="button" id="dockMin" title="Minimize" aria-label="Minimize"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button></div><div id="dockBody"></div></aside>
 <dialog id="nbPickDlg"><form method="dialog"><h2 id="nbPickTitle">Add</h2><input id="nbPickQ" class="nb-pickq" autocomplete="off"><ul id="nbPickList" class="nb-pick"></ul><div class="drow"><button value="cancel" formnovalidate>Close</button></div></form></dialog>
 <dialog id="pplDlg"><form method="dialog"><h2 id="pplTitle">Add a person</h2><p id="pplAbout" class="rnote"></p>
  <div class="ppl-scan"><img id="pplCardImg" alt="Business card" hidden><button type="button" id="pplScan">Scan a business card</button><span id="pplStatus" class="rnote"></span></div>
@@ -767,8 +786,8 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=32"></script>
-<script src="ask.js?v=56"></script>
-<script src="app.js?v=97"></script>
+<script src="ask.js?v=57"></script>
+<script src="app.js?v=98"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

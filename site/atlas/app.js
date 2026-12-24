@@ -2,7 +2,7 @@
 {
 const $=id=>document.getElementById(id),F=Ask.F,BIT=Ask.BIT,esc=Ask.esc,money=Ask.money;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let projects=store.get('atlas.projects',[]),scope='navigator',saved=store.get('atlas.saved',[]),recent=store.get('atlas.recent',[]),current=null,lastAnswer=null,ready=false,view='ask';
+let docked=false,projects=store.get('atlas.projects',[]),scope='navigator',saved=store.get('atlas.saved',[]),recent=store.get('atlas.recent',[]),current=null,lastAnswer=null,ready=false,view='ask';
 const SUGGEST=['Vacant City-owned lots on Broad Street','Office buildings over 10,000 sq ft','What’s at 155 N Broad St?','What’s for sale?'];
 const GOALS=[['Find a property','Space for a business or project','M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6'],['Open a business','Location, permits and support','M3 9h18l-1.5-5h-15L3 9zm1 0v11h16V9M9 20v-6h6v6'],['Find funding','Grants, loans and tax credits','M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6'],['Develop a site','Land, corridors and capital','M4 20h16M6 20V10l6-4 6 4v10M10 20v-5h4v5']];
 
@@ -10,6 +10,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 // ---------- views ----------
 function show(v){
+ if(v==='ask'||v==='project')dockClose();
  view=v;for(const id of ['ask','map','walk','model','explore','projects','project','org','capital'])$(id).hidden=id!==v;closeMenu();
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&(v==='walk'||v==='model'))||(b.dataset.view==='projects'&&v==='project'))));
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
@@ -20,6 +21,7 @@ function show(v){
  if(v==='model')initModel();
  if(v==='projects')renderProjects();
  if(v==='capital')openCapital();else if($('capTray'))$('capTray').hidden=true;
+ updatePill();
  if(v==='org')renderOrg();$('myOrg').setAttribute('aria-current',String(v==='org'));
  if(v==='explore'&&ready)renderExplore();
  placeUI();
@@ -152,7 +154,7 @@ q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('box').req
 $('box').onsubmit=e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value='';q.oninput();run(t)};
 
 function run(text){
- stopDictation();show('ask');
+ stopDictation();if(!docked)show('ask');
  if(!ready){toast('Atlas data is still loading…');return}
  hello.remove();
  if(compareTurn(text))return;
@@ -1818,6 +1820,18 @@ async function projAsk(p,text,silent){text=(text||'').trim();if(!text)return;sto
  if(!silent)requestAnimationFrame(()=>{try{item.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})}
 // redraw the notebook but keep the project conversation where it is
 function refreshNBSections(){renderNB()}
+
+// ---------- The conversation follows you ----------
+// Leave Ask for the map, Capital or anywhere else and the conversation shrinks to a bar. Tap it to keep talking beside what you're looking at.
+const dockTitle=()=>{const c=chats.find(x=>x.id===chatId);return c?c.title:''};
+function updatePill(){const p=$('dockPill');if(!p)return;const on=ready&&view!=='ask'&&view!=='project'&&!docked;p.hidden=!on;if(!on)return;
+ const t=dockTitle();$('dockPillT').textContent=t?t:'Ask Atlas';p.classList.toggle('has',!!t);p.title=t?'Back to your conversation':'Ask Atlas anything'}
+function dockOpen(){if(view==='ask')return;$('dockBody').append($('thread'),$('box'));$('dock').hidden=false;docked=true;$('dockTitle').textContent=dockTitle()||'Ask Atlas';updatePill();
+ setTimeout(()=>{const th=$('thread');th.scrollTop=th.scrollHeight;try{$('q').focus({preventScroll:true})}catch(e){}},60)}
+function dockClose(){if(!docked)return;stopDictation();const a=$('ask');a.insertBefore($('thread'),$('mapSlot'));a.append($('box'));$('dock').hidden=true;docked=false;updatePill()}
+$('dockPill').onclick=dockOpen;$('dockMin').onclick=dockClose;$('dockFull').onclick=()=>show('ask');
+$('dockNew').onclick=()=>{chatId=null;CUR_TURN=null;clearFocus();ctx.q=null;$('col').innerHTML='';$('col').append(hello);drawHome();renderLists();$('dockTitle').textContent='Ask Atlas';$('q').focus()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&docked&&!document.querySelector('dialog[open]'))dockClose()});
 
 // ---------- Capture: one menu everywhere ----------
 // ctx = {type:'property'|'program'|'corridor', ref}
