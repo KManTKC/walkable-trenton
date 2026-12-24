@@ -789,18 +789,27 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 
 /* phones: the ChatGPT/Claude pattern. Two round buttons on top, a quiet row of icons under the input */
 #pnav{display:none}
-@media(max-width:600px){
+/* phones and iPad: the ChatGPT/Claude pattern. Two round floating buttons on top, greeting centered */
+@media(max-width:900px){
  .top{border-bottom:0;background:transparent;padding:calc(10px + env(safe-area-inset-top)) 14px 6px}
  .top button#menu,.top button#topNew{width:44px;height:44px;min-width:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
  #topCap{display:none!important}
  .ttl{font-size:15px;font-weight:600;color:var(--muted)}
  body.on-ask .ttl{visibility:hidden}
+ .hello{justify-content:center;min-height:calc(100% - 20px)}
+ #box .hint{display:none}
+ .hello #chips{justify-content:center}
+ .navlist button{font-size:16px;min-height:48px}
+}
+@media(min-width:601px) and (max-width:900px){.inbox{max-width:640px}}
+/* phones only: a quiet row of icons under the input (iPad and desktop have none) */
+@media(max-width:600px){
  #pnav{display:flex;justify-content:center;gap:10px;flex:none;padding:6px 0 calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
  #pnav button{all:unset;cursor:pointer;width:64px;height:44px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
  #pnav button[aria-current=true]{background:var(--line);color:var(--ink)}
- #box{padding-bottom:6px}#box .hint{display:none}
+ #box{padding-bottom:6px}
  .capask .micb{background:transparent!important;color:var(--muted)!important;border:0!important}
- .hello{justify-content:center;min-height:calc(100% - 20px)}
+}
 }
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
@@ -856,7 +865,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="config.js?v=1"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=108"></script>
+<script src="app.js?v=110"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
