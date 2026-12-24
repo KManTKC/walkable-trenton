@@ -585,7 +585,6 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 <section class="view" id="project" hidden><div class="page"><div class="col nb" id="nb"></div></div></section>
 <section class="view" id="model" hidden><div id="ml"></div><div id="mlNote" hidden></div></section>
 <section class="view" id="walk" hidden><iframe id="wt" title="Trenton in 3D" allow="fullscreen; screen-wake-lock"></iframe></section>
-<nav id="tabbar" aria-label="Sections"><button type="button" data-view="ask"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask</span></button><button type="button" data-view="map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>Explore</span></button><button type="button" data-view="capital"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg><span>Capital</span></button><button type="button" data-view="projects"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v11H3z"/></svg><span>Projects</span></button><button type="button" data-view="explore"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Browse</span></button></nav>
 </main>
 
 <style>
@@ -754,15 +753,11 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 .hcprob{font:600 14px Inter,sans-serif;margin:18px 0 4px}
 
 /* ---------- phones and small tablets ---------- */
-#tabbar{display:none}
 #topCap{display:none}
 #mChat{display:none}
 @media(max-width:900px){
- #tabbar{display:grid;grid-template-columns:repeat(5,1fr);flex:none;border-top:1px solid var(--line);background:var(--card);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:30}
- #tabbar button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--muted);font:600 11px Inter,sans-serif;border-radius:10px;min-height:44px;justify-content:center}
- #tabbar button[aria-current=true]{color:var(--ink)}#tabbar button[aria-current=true] svg{color:var(--gold-ink)}
  #topCap{display:grid;place-items:center;border:0;background:none;color:var(--ink);width:40px;height:40px;border-radius:10px;cursor:pointer}
- /* the floating conversation bar gives way to the tab bar; the map gets its own Chat button */
+ /* on phones the floating conversation bar would cover buttons; the menu holds conversations and the map gets a Chat button */
  #dockPill{display:none!important}
  #mChat:not([hidden]){display:inline-flex}
  #dock{height:58dvh}
@@ -844,7 +839,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="config.js?v=1"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=104"></script>
+<script src="app.js?v=105"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
