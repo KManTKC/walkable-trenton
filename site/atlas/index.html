@@ -781,7 +781,6 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 @media(max-width:600px){
  /* Capital cards: icon-only actions so they fit one row */
  .dcard .acts button span{display:none}.dcard .acts button{padding:7px 10px}
- .dcard{min-width:82vw}
  .nb-quick button{padding:8px 11px}
 }
 /* a note being written is never covered by the project's Ask box */
@@ -810,6 +809,25 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  #box{padding-bottom:6px}
  .capask .micb{background:transparent!important;color:var(--muted)!important;border:0!important}
 }
+
+/* phones: Capital reads as a list, not a wall of cards */
+@media(max-width:600px){
+ #capital .page{padding:8px 14px 24px}
+ #capital h1{font-size:24px}#capital .lede{font-size:13px;margin-bottom:12px}
+ .shelf{margin:14px 0 4px}
+ .shelf-h{align-items:center;margin-bottom:4px}.shelf-h h3{font-size:16px;font-family:Inter,sans-serif;font-weight:700}
+ .shelf-h span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+ .shelf-h h3{flex:none;max-width:62%}.shelf-h .lnkb{white-space:nowrap}
+ .shelf-row{display:block;overflow:visible;padding:0}
+ .shelf-row .dcard:nth-child(n+4){display:none}
+ .dcard{display:block;min-width:0;width:auto;min-height:0;padding:10px 12px;margin:0 0 6px;border-radius:12px}
+ .dcard .dc-top{display:flex;gap:6px;align-items:center;margin-bottom:3px}
+ .dcard .st2,.dcard .kchip{font-size:10.5px;padding:2px 7px}
+ .dcard h4{font-size:14.5px;line-height:1.3;margin:0 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .dcard .dc-prov{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dcard .dc-get{font-size:13px;margin:3px 0 0;font-weight:600}
+ .dcard .dc-for{font-size:12px;margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dcard .dc-acts{display:none}
 }
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
@@ -865,7 +883,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="config.js?v=1"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=110"></script>
+<script src="app.js?v=112"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
