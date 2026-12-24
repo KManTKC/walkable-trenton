@@ -1039,7 +1039,7 @@ let CAP=null,CAPN=0,capF={kind:new Set(),uses:new Set(),who:new Set(),level:new 
 const CAPK={grant:'Grant',loan:'Loan',loan_guarantee:'Loan guarantee',tax_credit:'Tax credit',tax_benefit:'Tax benefit',equity:'Equity',technical_assistance:'Technical help',unknown:'Other'};
 const CAPU={real_estate:'Buy or lease property',construction:'Build or renovate',housing:'Housing',environmental:'Environmental cleanup',energy:'Energy and EV',workforce:'Hiring and training',operations:'Working capital',equipment:'Equipment',startup:'Startup and R&D',historic:'Historic',food:'Food',arts:'Arts and culture',planning:'Planning and advice',community:'Community',equity:'Investment',hiring:'Hiring'};
 const CAPW={any:'Many applicant types',small_business:'Small business',business:'Any business',nonprofit:'Nonprofit',developer:'Developer',property_owner:'Property owner',local_government:'Local government',startup:'Startup',investor:'Investor'};
-const CAPL={city:'City of Trenton',county:'Mercer County',state:'State of New Jersey',federal:'Federal',lender:'Lenders and banks',foundation:'Foundations',partner:'Partners'};
+const CAPL={city:'City of Trenton',county:'Mercer County',state:'State of New Jersey',federal:'Federal',lender:'Lenders and banks',utility:'Utilities',foundation:'Foundations',partner:'Partners'};
 const CAPS={open:'Open',rolling:'Rolling',upcoming:'Upcoming',closed:'Closed',unknown:'Check status'};
 const CAPC={'minority-owned':'Minority-owned','woman-owned':'Women-owned','veteran-owned':'Veteran-owned','disabled-veteran-owned':'Disabled veteran-owned','small-business-enterprise':'Small business enterprise'};
 let partnerProgs=store.get('atlas.partnerPrograms',[]);

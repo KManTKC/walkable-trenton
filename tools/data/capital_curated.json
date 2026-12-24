@@ -1,6 +1,6 @@
 {
  "note": "Programs added by Trenton Forward from official pages (checked Dec 23, 2026). Summaries are paraphrased; unknown details stay unknown. Confirm current terms with the provider.",
- "reviewed": "2026-12-23",
+ "reviewed": "2026-12-24",
  "programs": [
   {
    "slug": "trenton-uez-business-benefits",
@@ -605,6 +605,415 @@
     ],
     "who": [
      "business"
+    ]
+   }
+  },
+  {
+   "slug": "ccrc-small-business-attraction",
+   "name": "CCRC Small Business Attraction Program",
+   "provider": "Capital City Redevelopment Corporation (State of NJ)",
+   "level": "state",
+   "kind": "grant",
+   "amount": "$50,000 to $500,000",
+   "summary": "Grants for proven small businesses opening or expanding in downtown Trenton. The award fills the funding gap in your sources and uses, from $50,000 up to $500,000, for interior and exterior improvements, renovations, and furniture, fixtures and equipment. $1 million available, first come, first served.",
+   "applicants": "Small businesses whose owners have run a similar business for at least 3 years, at a location wholly inside the Capital City District and Trenton’s UEZ, that have already received a City of Trenton UEZ Commercial Building Forgivable Loan (January 2025 or later). Not for home-based businesses, nonprofits, landlords or real estate holding companies.",
+   "geo": "trenton",
+   "availability": "rolling",
+   "url": "https://nj.gov/ccrc/pdf/NOFASmallBusinessAttractionProgram52226.pdf",
+   "tags": {
+    "uses": [
+     "construction",
+     "equipment",
+     "real_estate"
+    ],
+    "who": [
+     "small_business",
+     "business"
+    ],
+    "match": [
+     "uez",
+     "capital_district"
+    ]
+   }
+  },
+  {
+   "slug": "ccrc-t-rif",
+   "name": "Trenton Revitalization Investment Fund (T-RIF)",
+   "provider": "Capital City Redevelopment Corporation (State of NJ)",
+   "level": "state",
+   "kind": "equity",
+   "amount": "Up to $600,000 per project",
+   "summary": "CCRC invests up to $600,000 per project, from a $1.75 million fund, to bring vacant and underused downtown buildings back: new residents, filled ground-floor storefronts and a bigger tax base. Proposers put in at least $200,000. Terms are in the Notice of Investment Opportunity.",
+   "applicants": "Owners and developers rehabilitating vacant or underused buildings in the Capital District of downtown Trenton, for mixed residential-commercial, mixed commercial-retail or similar uses.",
+   "geo": "trenton",
+   "availability": "open",
+   "url": "https://www.nj.gov/ccrc/noio.shtml",
+   "tags": {
+    "uses": [
+     "real_estate",
+     "construction",
+     "housing"
+    ],
+    "who": [
+     "developer",
+     "property_owner"
+    ],
+    "match": [
+     "capital_district"
+    ]
+   }
+  },
+  {
+   "slug": "ccrc-activate-downtown",
+   "name": "Activate Trenton’s Downtown grants",
+   "provider": "Capital City Redevelopment Corporation (State of NJ)",
+   "level": "state",
+   "kind": "grant",
+   "amount": "$25,000 to $300,000",
+   "summary": "Grants for nonprofits running arts, maker, history and street-level programs that bring people downtown and support local businesses. The first round ($1.25 million) closed February 6, 2026, with awards made in July 2026; watch CCRC for the next round.",
+   "applicants": "Nonprofits with projects located in CCRC’s Capital City District in downtown Trenton.",
+   "geo": "trenton",
+   "availability": "closed",
+   "url": "https://www.nj.gov/ccrc/nofa-downtown.shtml",
+   "tags": {
+    "uses": [
+     "arts",
+     "community"
+    ],
+    "who": [
+     "nonprofit"
+    ],
+    "match": [
+     "capital_district"
+    ]
+   }
+  },
+  {
+   "slug": "trenton-commercial-building-forgivable-loan",
+   "name": "Trenton Commercial Building Forgivable Loan (UEZ)",
+   "provider": "City of Trenton · Trenton Urban Enterprise Zone",
+   "level": "city",
+   "kind": "grant",
+   "amount": "Up to $40,000 (50% of project cost)",
+   "summary": "The City’s UEZ covers up to half the cost of improving commercial space, up to $40,000, with a $5,000 minimum project. Facade, plumbing, electric, HVAC, roof and interior work all count. Receiving it also opens the door to CCRC’s Small Business Attraction grant downtown.",
+   "applicants": "UEZ-certified businesses operating in commercial space in Trenton (only the commercial part of a mixed-use building).",
+   "geo": "trenton",
+   "availability": "rolling",
+   "url": "https://trentonuez.org/new-program-trenton-commercial-building-program/",
+   "tags": {
+    "uses": [
+     "construction",
+     "real_estate"
+    ],
+    "who": [
+     "small_business",
+     "business",
+     "property_owner"
+    ],
+    "match": [
+     "uez"
+    ]
+   }
+  },
+  {
+   "slug": "trenton-uez-anchor-loan-fund",
+   "name": "Trenton UEZ Anchor Loan Fund",
+   "provider": "City of Trenton · Trenton Urban Enterprise Zone",
+   "level": "city",
+   "kind": "loan",
+   "summary": "A $1.7 million loan fund, awarded to the City by the NJ Urban Enterprise Zone Authority, to attract larger businesses, restaurants and other anchor commercial uses into Trenton’s UEZ. Terms are set by the Trenton UEZ office; confirm before applying.",
+   "applicants": "Qualifying businesses, restaurants and major commercial establishments investing in Trenton’s Urban Enterprise Zone.",
+   "geo": "trenton",
+   "availability": "unknown",
+   "url": "https://trentonuez.org/programs-and-forms/",
+   "tags": {
+    "uses": [
+     "real_estate",
+     "construction",
+     "food",
+     "operations"
+    ],
+    "who": [
+     "business"
+    ],
+    "match": [
+     "uez"
+    ]
+   }
+  },
+  {
+   "slug": "tda-facade-grant",
+   "name": "Trenton Downtown Association Façade Improvement Grant",
+   "provider": "Trenton Downtown Association (Special Improvement District)",
+   "level": "city",
+   "kind": "grant",
+   "amount": "Up to $5,000 (75% of cost)",
+   "summary": "Covers 75% of exterior work on downtown buildings, up to $5,000, including emergency repairs after vandalism or accidents and fixing facade code violations.",
+   "applicants": "Businesses and property owners inside the downtown Trenton Special Improvement District.",
+   "geo": "trenton",
+   "availability": "rolling",
+   "url": "https://form.jotform.com/232076130617045",
+   "tags": {
+    "uses": [
+     "construction",
+     "historic"
+    ],
+    "who": [
+     "small_business",
+     "property_owner"
+    ],
+    "match": [
+     "sid"
+    ]
+   }
+  },
+  {
+   "slug": "isles-downtown-business-improvement",
+   "name": "Downtown Business Improvement Grant (Isles)",
+   "provider": "Isles, Inc. · Downtown Trenton Neighborhood Preservation Program",
+   "level": "city",
+   "kind": "grant",
+   "amount": "Up to $10,000",
+   "summary": "Up to $10,000 for downtown storefronts: facade and exterior preservation (paid 100%, directly to the contractor) and interior business upgrades such as kitchen equipment. The 2026 round closed June 15, 2026; watch Isles for the next one.",
+   "applicants": "For-profit small businesses in the Downtown Trenton Neighborhood Preservation Program area.",
+   "geo": "trenton",
+   "availability": "closed",
+   "url": "https://isles.org/news/2026/05/19/new-grant-helps-downtown-trenton-businesses-invest-in-their-storefronts/",
+   "tags": {
+    "uses": [
+     "construction",
+     "equipment",
+     "historic"
+    ],
+    "who": [
+     "small_business"
+    ],
+    "match": [
+     "npp"
+    ]
+   }
+  },
+  {
+   "slug": "trenton-first-time-homebuyer",
+   "name": "City of Trenton First-Time Homebuyer Program",
+   "provider": "City of Trenton · Office of Community Development",
+   "level": "city",
+   "kind": "grant",
+   "summary": "Closing cost assistance and a matching down payment for low- and moderate-income first-time homebuyers buying in Trenton, funded through the City’s HUD grants. Confirm current amounts with the City.",
+   "applicants": "Income-eligible first-time homebuyers (as HUD defines them) purchasing a home in the City of Trenton.",
+   "geo": "trenton",
+   "availability": "rolling",
+   "url": "https://trentonnj.org/227/First-Time-Homebuyer-Program",
+   "tags": {
+    "uses": [
+     "housing"
+    ],
+    "who": [
+     "property_owner"
+    ]
+   }
+  },
+  {
+   "slug": "trenton-urgent-rehab",
+   "name": "Trenton Urgent Rehabilitation Program (TURP)",
+   "provider": "City of Trenton · Office of Community Development",
+   "level": "city",
+   "kind": "grant",
+   "amount": "Up to $5,000",
+   "summary": "A grant of up to $5,000 for an urgent or accessibility-related repair to a Trenton homeowner’s home. No lien is placed on the property.",
+   "applicants": "Qualifying owner-occupants of homes in the City of Trenton with repairs that threaten health or safety.",
+   "geo": "trenton",
+   "availability": "rolling",
+   "url": "https://trentonnj.org/689/Trenton-Urgent-Rehabilitation-Program-TU",
+   "tags": {
+    "uses": [
+     "housing",
+     "construction"
+    ],
+    "who": [
+     "property_owner"
+    ]
+   }
+  },
+  {
+   "slug": "mercer-ucedc-zero-loan",
+   "name": "Mercer County 0% Interest Small Business Loan (with UCEDC)",
+   "provider": "Mercer County Office of Economic Development · UCEDC",
+   "level": "county",
+   "kind": "loan",
+   "amount": "$10,000 to $20,000 at 0%",
+   "summary": "Five-year, 0% loans of $10,000 to $20,000 for working capital, inventory, furniture and equipment, with no collateral and no fees. The County says only a limited number of loans remain.",
+   "applicants": "Mercer County businesses registered in New Jersey and formed on or before May 11, 2023, with 30 or fewer full-time-equivalent employees and under $10 million in revenue; owners of 10% or more guarantee the loan.",
+   "geo": "county",
+   "availability": "open",
+   "url": "https://mercercounty.org/work/economic-development/business-financing/ucedc-0-interest-loan-program",
+   "tags": {
+    "uses": [
+     "operations",
+     "equipment"
+    ],
+    "who": [
+     "small_business"
+    ]
+   }
+  },
+  {
+   "slug": "rbac-sba-lending",
+   "name": "RBAC small business loans (SBA microloans, 7(a) and 504)",
+   "provider": "Regional Business Assistance Corporation (Trenton Business Assistance Corp.)",
+   "level": "lender",
+   "kind": "loan",
+   "amount": "$5,000 to $5.5 million",
+   "summary": "A nonprofit lender founded in Trenton in 1979 and a certified CDFI. SBA microloans of $5,000 to $50,000, SBA 7(a) loans up to $350,000 for working capital, renovations or buying a business, and SBA 504 loans up to $5.5 million to buy or refinance business real estate at fixed, below-market rates.",
+   "applicants": "New and existing small businesses, including those that don’t qualify for conventional bank financing.",
+   "geo": "county",
+   "availability": "rolling",
+   "url": "https://www.rbacloan.com/",
+   "tags": {
+    "uses": [
+     "real_estate",
+     "operations",
+     "equipment",
+     "construction"
+    ],
+    "who": [
+     "small_business",
+     "startup"
+    ]
+   }
+  },
+  {
+   "slug": "kiva-us",
+   "name": "Kiva 0% small business loans",
+   "provider": "Kiva (nonprofit)",
+   "level": "lender",
+   "kind": "loan",
+   "amount": "$1,000 to $15,000 at 0%",
+   "summary": "Crowdfunded 0% loans with no fees, no collateral and no minimum credit score, repaid over 12 to 36 months. Your loan is funded by Kiva’s community of lenders, which can also bring new customers.",
+   "applicants": "U.S. small business owners and entrepreneurs, especially those who can’t get traditional credit.",
+   "geo": "national",
+   "availability": "rolling",
+   "url": "https://www.kiva.org/borrow",
+   "tags": {
+    "uses": [
+     "operations",
+     "equipment",
+     "startup"
+    ],
+    "who": [
+     "small_business",
+     "startup"
+    ]
+   }
+  },
+  {
+   "slug": "pseg-direct-install",
+   "name": "PSE&G Direct Install (business energy upgrades)",
+   "provider": "PSE&G",
+   "level": "utility",
+   "kind": "grant",
+   "summary": "Starts with a free on-site energy assessment, then PSE&G incentives toward upgrades such as lighting, HVAC, commercial refrigeration and motors. Trenton is in PSE&G’s service area. Incentive levels are set by PSE&G; confirm with an Energy Adviser.",
+   "applicants": "PSE&G business customers with average annual peak demand under 300 kW or under 40,000 therms of annual gas use, including nonprofits.",
+   "geo": "statewide",
+   "availability": "rolling",
+   "url": "https://bizenergy.pseg.com/direct-install-program",
+   "tags": {
+    "uses": [
+     "energy",
+     "equipment",
+     "construction"
+    ],
+    "who": [
+     "small_business",
+     "business",
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "pseg-prescriptive",
+   "name": "PSE&G Prescriptive Program (equipment rebates)",
+   "provider": "PSE&G",
+   "level": "utility",
+   "kind": "grant",
+   "summary": "Incentives, including point-of-sale rebates, when a business buys and installs qualifying energy-efficient equipment, through PSE&G’s network of contractors.",
+   "applicants": "PSE&G business customers, including apartment buildings, nonprofits, public entities and large commercial customers.",
+   "geo": "statewide",
+   "availability": "rolling",
+   "url": "https://bizenergy.pseg.com/node/3206",
+   "tags": {
+    "uses": [
+     "energy",
+     "equipment"
+    ],
+    "who": [
+     "business",
+     "nonprofit",
+     "property_owner"
+    ]
+   }
+  },
+  {
+   "slug": "pseg-multifamily",
+   "name": "PSE&G Multifamily Program",
+   "provider": "PSE&G",
+   "level": "utility",
+   "kind": "grant",
+   "summary": "Energy-savings assessments and incentives for apartment buildings, helping owners cut common-area and building-wide energy costs.",
+   "applicants": "Owners and managers of multifamily buildings served by PSE&G.",
+   "geo": "statewide",
+   "availability": "rolling",
+   "url": "https://mybizenergy.pseg.com/Upgrade-Your-Equipment",
+   "tags": {
+    "uses": [
+     "energy",
+     "housing"
+    ],
+    "who": [
+     "property_owner",
+     "developer"
+    ]
+   }
+  },
+  {
+   "slug": "njhmfa-down-payment-assistance",
+   "name": "NJHMFA Down Payment Assistance",
+   "provider": "NJ Housing and Mortgage Finance Agency",
+   "level": "state",
+   "kind": "grant",
+   "amount": "Up to $15,000",
+   "summary": "Up to $15,000, depending on the county, toward down payment and closing costs, as a forgivable second loan with no monthly payment. It must be paired with an NJHMFA first mortgage from a participating lender.",
+   "applicants": "Qualified first-time homebuyers (no home owned in the past three years) buying in New Jersey.",
+   "geo": "statewide",
+   "availability": "rolling",
+   "url": "https://nj.gov/dca/hmfa/consumers/homebuyers/",
+   "tags": {
+    "uses": [
+     "housing"
+    ],
+    "who": [
+     "property_owner"
+    ]
+   }
+  },
+  {
+   "slug": "njhmfa-first-generation-dpa",
+   "name": "NJHMFA First Generation Down Payment Assistance",
+   "provider": "NJ Housing and Mortgage Finance Agency",
+   "level": "state",
+   "kind": "grant",
+   "amount": "$7,000",
+   "summary": "$7,000 toward down payment and closing costs for buyers who are the first in their family to own a home, as an interest-free, five-year forgivable second loan. Paired with an NJHMFA first mortgage.",
+   "applicants": "Qualified first-time homebuyers who are also first-generation homebuyers.",
+   "geo": "statewide",
+   "availability": "rolling",
+   "url": "https://nj.gov/dca/hmfa/consumers/homebuyers/",
+   "tags": {
+    "uses": [
+     "housing"
+    ],
+    "who": [
+     "property_owner"
     ]
    }
   }
