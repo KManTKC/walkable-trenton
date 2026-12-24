@@ -747,6 +747,10 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 .k-grant,.st-open,.st-rolling{color:var(--c-green)}.k-loan,.k-loan_guarantee{color:var(--c-blue)}.k-tax_benefit,.k-tax_credit{color:var(--c-purple)}
 .k-technical_assistance{color:var(--c-teal)}.k-equity{color:var(--c-orange)}.st-closed,.urgent{color:var(--c-red)!important}
 .nb-x{opacity:1!important}
+
+.nb-cal{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 11px;font:500 12.5px Inter,sans-serif;cursor:pointer;text-transform:none;letter-spacing:0;vertical-align:middle}
+.nb-cal:hover{border-color:var(--gold)}.nb-todo h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hcprob{font:600 14px Inter,sans-serif;margin:18px 0 4px}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -798,9 +802,10 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="config.js?v=1"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=102"></script>
+<script src="app.js?v=103"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

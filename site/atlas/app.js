@@ -2,6 +2,14 @@
 {
 const $=id=>document.getElementById(id),F=Ask.F,BIT=Ask.BIT,esc=Ask.esc,money=Ask.money;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// ---------- Problem log: every error is kept on this device; with a Sentry key it also goes to Sentry ----------
+const PLOG=[];
+function logProblem(kind,msg,where){try{const e={when:new Date().toISOString(),kind,msg:String(msg||'').slice(0,300),where:String(where||'').replace(/^https?:\/\/[^/]+/,'').slice(0,160),view:typeof view!=='undefined'?view:''};
+ const L=JSON.parse(localStorage.getItem('atlas.problems')||'[]');if(L[0]&&L[0].msg===e.msg&&Date.now()-Date.parse(L[0].when)<5000)return;L.unshift(e);localStorage.setItem('atlas.problems',JSON.stringify(L.slice(0,50)))}catch(x){}}
+addEventListener('error',e=>logProblem('error',e.message,(e.filename||'')+':'+(e.lineno||'')));
+addEventListener('unhandledrejection',e=>logProblem('promise',e.reason&&(e.reason.message||e.reason),''));
+(()=>{const dsn=(window.ATLAS_CONFIG||{}).sentryDsn;if(!dsn)return;const s=document.createElement('script');s.src='https://browser.sentry-cdn.com/8.47.0/bundle.min.js';s.crossOrigin='anonymous';
+ s.onload=()=>{try{Sentry.init({dsn,sendDefaultPii:false,tracesSampleRate:0,beforeBreadcrumb:b=>b.category==='ui.input'?null:b})}catch(e){}};document.head.append(s)})();
 let docked=false,projects=store.get('atlas.projects',[]),scope='navigator',saved=store.get('atlas.saved',[]),recent=store.get('atlas.recent',[]),current=null,lastAnswer=null,ready=false,view='ask';
 const SUGGEST=['Vacant City-owned lots on Broad Street','Office buildings over 10,000 sq ft','What’s at 155 N Broad St?','What’s for sale?'];
 const GOALS=[['Find a property','Space for a business or project','M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6'],['Open a business','Location, permits and support','M3 9h18l-1.5-5h-15L3 9zm1 0v11h16V9M9 20v-6h6v6'],['Find funding','Grants, loans and tax credits','M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6'],['Develop a site','Land, corridors and capital','M4 20h16M6 20V10l6-4 6 4v10M10 20v-5h4v5']];
@@ -1166,6 +1174,7 @@ function openCapProgram(id,prop){capProp=prop||null;{const bar=document.querySel
   +(p.partner?'':'<p class="src"><button type="button" class="lnkb" id="csFix">Something out of date? Tell Trenton Forward</button></p>');
  if($('csFix'))$('csFix').onclick=()=>suggest(null,{question:'Update for '+p.name+': '});
  $('pnHelp').onclick=()=>askHelp({prog:p,prop:capProp,need:'intro-program'});
+ if(p.deadline&&p.availability!=='closed'&&p.deadline>=todayISO()){$('csBody').querySelector('p .orgdir')?.insertAdjacentHTML('afterend',' <button type="button" class="nb-cal" id="csCal">'+CAL_SVG+' Add to calendar</button>');$('csCal')?.addEventListener('click',()=>icsDownload([{title:'Deadline: '+p.name,date:p.deadline,note:p.provider,url:p.url||''}],p.name))}
  $('pnTrack').onclick=()=>trackStep({prop:capProp,text:'Apply to '+p.name+' ('+p.provider+')',next:p.url?'Start the application: '+p.url:'',due:p.deadline&&p.availability!=='closed'?p.deadline:'',kind:'Next step'});
  $('capSheet').hidden=false}
 $('csClose').onclick=()=>{$('capSheet').hidden=true;capTray()};$('capSheet').onclick=e=>{if(e.target===$('capSheet')){$('capSheet').hidden=true;capTray()}};
@@ -1614,7 +1623,7 @@ function renderNB(){const p=proj(openPid);if(!p)return;const root=$('nb');stopDi
  let N=p.notes.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.updated||0)-(a.updated||0));
  let fl='';if(nbFilter){const [t,ref]=nbFilter.split('|');N=N.filter(n=>n.tags.some(g=>g.t===t&&g.ref===ref));const it=itemOf(t,ref)||(t==='person'?{title:(p.people.find(x=>x.id===ref)||{}).name}:null);fl='<div class="nb-filter">Notes about <b>'+esc(it?it.title:'this')+'</b><button type="button" id="nbUnfilt">Show all</button></div>'}
  const grp=d=>{const t=todayISO(),dd=new Date(d+'T12:00'),diff=Math.round((new Date(t+'T12:00')-dd)/864e5);return diff<=0?'Today':diff===1?'Yesterday':diff<7?'This week':dd.toLocaleDateString('en-US',{month:'long',year:'numeric'})};
- let lastG='';const notesH=(todo.length&&!nbFilter?'<div class="nb-todo"><h3>To do</h3>'+todo.map(n=>'<label class="nb-td'+(n.due<todayISO()?' late':'')+'"><input type="checkbox" data-done="'+n.id+'"><span>'+esc(n.title||n.body.slice(0,80)||'To-do')+'</span><time>'+esc(fmtD(n.due))+'</time></label>').join('')+'</div>':'')+fl
+ let lastG='';const notesH=(todo.length&&!nbFilter?'<div class="nb-todo"><h3>To do<button type="button" class="nb-cal" id="nbCalAll">'+CAL_SVG+' Add to calendar</button></h3>'+todo.map(n=>'<label class="nb-td'+(n.due<todayISO()?' late':'')+'"><input type="checkbox" data-done="'+n.id+'"><span>'+esc(n.title||n.body.slice(0,80)||'To-do')+'</span><time>'+esc(fmtD(n.due))+'</time></label>').join('')+'</div>':'')+fl
   +(N.length?N.map(n=>{const g=grp(n.date||todayISO()),h=g!==lastG?'<h3 class="nb-gh">'+g+'</h3>':'';lastG=g;return h+(nbOpen===n.id?noteEditor(p,n):noteCard(n))}).join(''):'<p class="nb-empty">'+(nbFilter?'No notes linked yet.':'Write anything: what you saw, who you met, what happens next.')+'</p>');
  const savedH=p.saved.length?sec('saved','Saved from Atlas',p.saved.length,'<div class="nb-saved">'+p.saved.map((x,i)=>'<div class="nb-sv"><button type="button" class="lnkb" data-again="'+i+'">'+esc(x.title)+'</button>'+(x.sub?'<small>'+esc(x.sub.slice(0,160))+'</small>':'')+'<button type="button" class="nb-x" data-rm="saved|'+i+'" aria-label="Remove">×</button></div>').join('')+'</div>'):'';
  root.innerHTML='<div class="nb-head"><button type="button" class="nb-back" id="nbBack">‹ Projects</button><div class="nb-hacts">'+actHTML('project',p.id,['save'])+'<button type="button" class="nb-more" id="nbMore" aria-label="More">•••</button></div></div>'
@@ -1640,7 +1649,7 @@ function noteCard(n){const fl=(n.body||'').split('\n')[0].slice(0,80),ttl=n.titl
 function noteEditor(p,n){const opts=[...p.props.map(id=>['property',id]),...p.progs.map(id=>['program',id])].map(([t,r])=>tagOf(t,r)).concat(p.people.map(x=>({t:'person',ref:x.id,label:x.name})))
   .filter(o=>!n.tags.some(g=>g.t===o.t&&g.ref===o.ref));
  return '<article class="nb-note open" data-nid="'+n.id+'"><input class="ne-title" value="'+esc(n.title)+'" placeholder="Title">'
-  +'<div class="ne-row"><label>Date <input type="date" class="ne-date" value="'+esc(n.date||'')+'"></label>'+micBtn('.ne-body')+'<label class="ne-due"><input type="checkbox" class="ne-todo"'+(n.due?' checked':'')+'> To-do</label>'+(n.due?'<label>Due <input type="date" class="ne-duedate" value="'+esc(n.due)+'"></label>':'')+'</div>'
+  +'<div class="ne-row"><label>Date <input type="date" class="ne-date" value="'+esc(n.date||'')+'"></label>'+micBtn('.ne-body')+'<label class="ne-due"><input type="checkbox" class="ne-todo"'+(n.due?' checked':'')+'> To-do</label>'+(n.due?'<label>Due <input type="date" class="ne-duedate" value="'+esc(n.due)+'"></label><button type="button" class="nb-cal ne-cal">'+CAL_SVG+' Calendar</button>':'')+'</div>'
   +'<textarea class="ne-body" placeholder="Write freely…">'+esc(n.body)+'</textarea>'
   +'<div class="nn-imgs ne-imgs">'+n.imgs.map((u,i)=>'<span><img src="'+u+'" alt=""><button type="button" data-rmimg="'+i+'" aria-label="Remove photo">×</button></span>').join('')+'<label class="ne-addimg">'+svg(I_NB.photo)+'<input type="file" accept="image/*" multiple hidden class="ne-file"></label></div>'
   +'<div class="nn-tags">'+n.tags.map((g,i)=>'<span class="nb-tag t-'+g.t+'">'+esc(g.label||'')+'<button type="button" data-rmtag="'+i+'" aria-label="Unlink">×</button></span>').join('')
@@ -1661,6 +1670,7 @@ function wireNB(p){const root=$('nb'),re=()=>renderNB();
  root.querySelectorAll('[data-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const [k,v]=b.dataset.rm.split('|'),arr=p[k],i=k==='saved'?+v:arr.indexOf(v);if(i<0)return;const it=arr[i];arr.splice(i,1);touch(p);re();undoToast('Removed',()=>{arr.splice(i,0,it);touch(p);re()})});
  root.querySelectorAll('[data-filt]').forEach(b=>b.onclick=e=>{e.stopPropagation();nbFilter=b.dataset.filt;re();document.querySelector('[data-sec="notes"]').scrollIntoView({behavior:'smooth',block:'start'})});
  $('nbUnfilt')?.addEventListener('click',()=>{nbFilter=null;re()});
+ $('nbCalAll')?.addEventListener('click',async e=>{e.preventDefault();await loadCapital();icsDownload(projDates(p),p.name)});
  root.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const x=p.saved[+b.dataset.again];if(x.type==='corridor'||x.type==='answer'){show('ask');run(x.type==='corridor'?x.title:x.ref)}});
  root.querySelectorAll('[data-done]').forEach(c=>c.onchange=()=>{const n=p.notes.find(x=>x.id===c.dataset.done);if(n){n.done=true;touch(p);re();undoToast('Marked done',()=>{n.done=false;touch(p);re()})}});
  root.querySelectorAll('.nb-note:not(.open)').forEach(a=>{const go=()=>{nbOpen=a.dataset.nid;re();setTimeout(()=>document.querySelector('.nb-note.open .ne-body')?.focus(),30)};a.onclick=go;a.onkeydown=e=>{if(e.key==='Enter')go()}});
@@ -1672,6 +1682,7 @@ function wireNB(p){const root=$('nb'),re=()=>renderNB();
  ed.querySelector('.ne-date').onchange=e=>{n.date=e.target.value||todayISO();save()};
  ed.querySelector('.ne-todo').onchange=e=>{n.due=e.target.checked?(n.due||todayISO()):'';n.done=false;save();re()};
  ed.querySelector('.ne-duedate')?.addEventListener('change',e=>{n.due=e.target.value||todayISO();save()});
+ ed.querySelector('.ne-cal')?.addEventListener('click',()=>icsDownload([{title:(n.title||n.body.split('\n')[0].slice(0,80)||'To-do')+' · '+p.name,date:n.due,note:n.body}],n.title||'To-do'));
  ed.querySelector('.ne-file').onchange=async e=>{for(const f of [...e.target.files].slice(0,6))n.imgs.push(await shrinkImg(f));save();re()};
  ed.querySelectorAll('[data-rmimg]').forEach(b=>b.onclick=()=>{n.imgs.splice(+b.dataset.rmimg,1);save();re()});
  ed.querySelectorAll('[data-rmtag]').forEach(b=>b.onclick=()=>{n.tags.splice(+b.dataset.rmtag,1);save();re()});
@@ -1706,6 +1717,17 @@ function addrSuggest(t){const q=ADN(t),m=q.match(/^(\d+)([a-z])?(?:\s+(.*))?$/);
  const pre=rest?[]:ADDR_IX.filter(x=>x.num.startsWith(num)&&x.num!==num);
  const sc=x=>{const sw=x.st.split(' ');return words.filter(w=>sw.includes(w)).length};
  return [...exact.sort((a,b)=>sc(b)-sc(a)||(a.lo===n?0:1)-(b.lo===n?0:1)||a.st.localeCompare(b.st)),...pre.sort((a,b)=>a.num.length-b.num.length||a.lo-b.lo)].slice(0,8).map(x=>x.r)}
+// ---------- Calendar: dates in Atlas open in any calendar app ----------
+// ev = {title, date:'YYYY-MM-DD', note, url}; all-day events in a standard .ics file
+function icsDownload(evs,name){evs=evs.filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||''));if(!evs.length){toast('No dates to add yet.');return}
+ const esc2=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1'),d=s=>s.replace(/-/g,''),nx=s=>{const t=new Date(s+'T12:00:00');t.setDate(t.getDate()+1);return t.toISOString().slice(0,10)};
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Trenton Forward//Atlas//EN','CALSCALE:GREGORIAN',...evs.flatMap((e,i)=>['BEGIN:VEVENT','UID:atlas-'+d(e.date)+'-'+i+'-'+Math.random().toString(36).slice(2,8)+'@trentonforward.org','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+d(e.date),'DTEND;VALUE=DATE:'+d(nx(e.date)),'SUMMARY:'+esc2(e.title),...(e.note||e.url?['DESCRIPTION:'+esc2([e.note,e.url].filter(Boolean).join('\n'))]:[]),...(e.url?['URL:'+e.url]:[]),'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+esc2(e.title),'END:VALARM','END:VEVENT']),'END:VCALENDAR'].join('\r\n');
+ const url=URL.createObjectURL(new Blob([body],{type:'text/calendar'})),a=document.createElement('a');a.href=url;a.download=(name||'Atlas dates').replace(/[^\w .-]/g,'').slice(0,60)+'.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+ toast(evs.length===1?'Calendar file ready. Open it to add the date.':evs.length+' dates in one calendar file. Open it to add them.')}
+const CAL_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+function projDates(p){const P=CAP?capAll():[];return [...p.notes.filter(n=>n.due&&!n.done).map(n=>({title:(n.title||n.body.split('\n')[0].slice(0,80)||'To-do')+' · '+p.name,date:n.due,note:n.body})),
+ ...p.progs.map(id=>P.find(x=>x.id===id)).filter(x=>x&&x.deadline&&x.availability!=='closed').map(x=>({title:'Deadline: '+x.name,date:x.deadline,note:x.provider+' · '+p.name,url:x.url||''}))]}
 // ---------- photos ----------
 function shrinkImg(f,max=1400,q=.72){return new Promise(res=>{const u=URL.createObjectURL(f),img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>res('');img.src=u})}
 function pickPhotos(done,camera){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=!camera;if(camera)i.capture='environment';
@@ -1788,6 +1810,7 @@ async function projAnswer(p,text){const t=text.toLowerCase(),rows=p.props.map(As
   const td=p.notes.filter(n=>n.due&&!n.done).sort((a,b)=>a.due.localeCompare(b.due)),P=capAll(),dl=p.progs.map(id=>P.find(x=>x.id===id)).filter(x=>x&&x.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline));
   out.html='<p class="pa-lead">'+(td.length||dl.length?'Here’s what’s coming up in '+esc(p.name)+'.':'Nothing is due yet. Turn any note into a to-do, or save a program with a deadline.')+'</p>'
    +(td.length?'<h4>To-dos</h4><ul class="pa-list">'+td.map(n=>li(esc(n.title||n.body.slice(0,80)),(n.due<todayISO()?'Overdue · ':'Due ')+esc(fmtD(n.due)))).join('')+'</ul>':'')
+   +(td.length||dl.length?'<p><button type="button" class="nb-cal" data-calall>'+CAL_SVG+' Add these to my calendar</button></p>':'')
    +(dl.length?'<h4>Program deadlines</h4><ul class="pa-list">'+dl.map(x=>li(esc(x.name),'Applications due '+esc(fmtD(x.deadline)))).join('')+'</ul>':'');return out}
  if(/\b(summar|overview|status|where (are|do) we|catch me up|recap|what do (i|we) have)/.test(t)){await loadCapital();const P=capAll(),pr=p.progs.map(id=>P.find(x=>x.id===id)).filter(Boolean),td=p.notes.filter(n=>n.due&&!n.done);
   out.html='<p class="pa-lead">'+esc(p.name)+' has '+[rows.length+' propert'+(rows.length===1?'y':'ies'),pr.length+' program'+(pr.length===1?'':'s'),p.people.length+' '+(p.people.length===1?'person':'people'),p.notes.length+' note'+(p.notes.length===1?'':'s')].join(', ')+(td.length?', and '+td.length+' open to-do'+(td.length>1?'s':''):'')+'.</p>'
@@ -1828,6 +1851,7 @@ async function projAsk(p,text,silent){text=(text||'').trim();if(!text)return;sto
   const add=document.createElement('button');add.type='button';add.className='pa-add';add.textContent='+';add.title='Add to '+p.name;add.setAttribute('aria-label','Add to project');
   add.onclick=e=>{e.stopPropagation();nbAdd(p,{type:'property',ref:id});touch(p);add.replaceWith(Object.assign(document.createElement('span'),{className:'pa-in',textContent:'Added'}));refreshNBSections()};b.after(add)});
  el.querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen));
+ el.querySelector('[data-calall]')?.addEventListener('click',()=>icsDownload(projDates(p),p.name));
  el.querySelectorAll('[data-addprog]').forEach(b=>b.onclick=()=>{nbAdd(p,{type:'program',ref:b.dataset.addprog});touch(p);b.replaceWith(Object.assign(document.createElement('span'),{className:'pa-in',textContent:'Added'}));refreshNBSections()});
  el.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>projAsk(p,b.dataset.follow));
  el.querySelector('[data-tonote]').onclick=e=>{const c=el.cloneNode(true);c.querySelectorAll('.pa-foot,.pa-add,.pa-in,.actline,.fb,.srcdot,.chips,.pacts2,.refine,.pills,button.chip').forEach(x=>x.remove());
@@ -2171,10 +2195,14 @@ async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
  try{const h=await healthCheck();
   $('hcBody').innerHTML='<p class="hcsum"><b class="ok">'+h.pass+' passed</b> · <b class="ch">'+h.changed+' changed</b> · <b class="no">'+h.fail+' failed</b><small>'+h.results.length+' golden questions, written against Atlas records of '+esc(h.asOf)+'. “Changed” means the answer still works but its count moved more than 10% from the baseline.</small></p><ul class="hcl">'
-   +h.results.map(r=>'<li class="s-'+r.status+'"><i>'+({pass:'Pass',changed:'Changed',fail:'Fail'})[r.status]+'</i><span><b>'+esc(r.q)+'</b><small>'+esc(r.got)+(r.why.length?' · '+esc(r.why.join('; ')):'')+'</small></span></li>').join('')+'</ul>'
- }catch(e){$('hcBody').innerHTML='<p>The health check could not run: '+esc(e.message)+'</p>'}
+   +h.results.map(r=>'<li class="s-'+r.status+'"><i>'+({pass:'Pass',changed:'Changed',fail:'Fail'})[r.status]+'</i><span><b>'+esc(r.q)+'</b><small>'+esc(r.got)+(r.why.length?' · '+esc(r.why.join('; ')):'')+'</small></span></li>').join('')+'</ul>'+problemsHTML();wireProblems()
+ }catch(e){$('hcBody').innerHTML='<p>The health check could not run: '+esc(e.message)+'</p>'+problemsHTML();wireProblems()}
 }
 $('hcRun').onclick=showHealth;
+function problemsHTML(){let L=[];try{L=JSON.parse(localStorage.getItem('atlas.problems')||'[]')}catch(e){}
+ return '<h3 class="hcprob">Problems this device saw</h3>'+(L.length?'<p class="rnote">'+L.length+' recorded'+((window.ATLAS_CONFIG||{}).sentryDsn?', also sent to error monitoring':' on this device')+'. <button type="button" class="lnkb" id="probCopy">Copy for Trenton Forward</button> · <button type="button" class="lnkb" id="probClear">Clear</button></p><ul class="hcl">'+L.slice(0,10).map(e=>'<li><span><b>'+esc(e.msg)+'</b><small>'+esc(new Date(e.when).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+(e.view?' · '+esc(e.view):'')+(e.where?' · '+esc(e.where):'')+'</small></span></li>').join('')+'</ul>':'<p class="rnote">None. Atlas hasn’t hit an error on this device.</p>')}
+function wireProblems(){$('probCopy')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(localStorage.getItem('atlas.problems')||'[]');toast('Problem log copied.')}catch(e){toast('Couldn’t copy on this device.')}});
+ $('probClear')?.addEventListener('click',()=>{localStorage.removeItem('atlas.problems');showHealth()})}
 
 // ---------- historic designations: NJ HPO layers, matched to Atlas properties ----------
 // Uses historic.json when the monthly refresh job has produced it; otherwise loads the NJDEP layers live
