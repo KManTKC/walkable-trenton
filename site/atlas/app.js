@@ -158,6 +158,8 @@ function run(text){
  if(!ready){toast('Atlas data is still loading…');return}
  hello.remove();
  if(compareTurn(text))return;
+ // "this property" means the one whose profile is open
+ if(!focus&&!progFocus&&current&&!$('profile').hidden&&/\b(this|that|the) (property|building|site|place|lot|parcel|address)\b|\b(for|on|about|of|at) (it|this|here)\b/i.test(text))setFocus(current);
  if(progFocus){if(!startsNewTopic(text)&&!/^\s*\d+\s+[a-z]/i.test(text)){if(!replaying)recordTurn({type:'ask',text});renderTurn(text,text,programAnswer(progFocus,text));return}clearFocus()}
  if(focus){if(!startsNewTopic(text)){if(!replaying)recordTurn({type:'ask',text});propertyTurn(focus,text);return}clearFocus()}
  if(Ask.needsLayers(text)){toast('Loading zoning and planning layers…');Ask.layersReady().then(()=>run(text));return}
@@ -966,7 +968,7 @@ function startsNewTopic(t){
  if(/^\s*\d+\s+[a-z]/i.test(t)&&!(focus&&normA(t).startsWith(normA(focus[F.addr]).split(' ').slice(0,2).join(' '))))return true;
  return /\b(show me|find|list|all|every|properties|lots|buildings|parcels|in trenton|citywide)\b/i.test(t)&&!/\b(near|around|close|within|block)\b/i.test(t)}
 function setFocus(r,quiet){if(r&&!replaying&&!quiet)recordTurn({type:'focus',id:r[F.id],text:'Ask about '+r[F.addr]});if(window.AtlasTools&&r)AtlasTools.noteProperty(r);
- if(!r)return;focus=r;show('ask');try{hello.remove()}catch(e){}
+ if(!r)return;focus=r;if(!docked)show('ask');try{hello.remove()}catch(e){}
  $('focusChip').hidden=false;$('focusChip').innerHTML='<span>About <b>'+esc(r[F.addr])+'</b></span><button type="button" aria-label="Stop asking about this property">×</button>';
  $('focusChip').querySelector('button').onclick=clearFocus;q.placeholder='Ask about '+r[F.addr]+'…';
  if(!quiet)propertyTurn(r,null);try{plot({kind:'props',rows:[r],total:1,title:r[F.addr]})}catch(e){}q.focus()}
@@ -1823,6 +1825,8 @@ function refreshNBSections(){renderNB()}
 
 // ---------- The conversation follows you ----------
 // Leave Ask for the map, Capital or anywhere else and the conversation shrinks to a bar. Tap it to keep talking beside what you're looking at.
+// Panels that float over everything live at the page level, so nothing else can cover them
+['capSheet','capTray'].forEach(id=>{const e=$(id);if(e)document.body.append(e)});
 const dockTitle=()=>{const c=chats.find(x=>x.id===chatId);return c?c.title:''};
 function updatePill(){const p=$('dockPill');if(!p)return;const on=ready&&view!=='ask'&&view!=='project'&&!docked;p.hidden=!on;if(!on)return;
  const t=dockTitle();$('dockPillT').textContent=t?t:'Ask Atlas';p.classList.toggle('has',!!t);p.title=t?'Back to your conversation':'Ask Atlas anything'}

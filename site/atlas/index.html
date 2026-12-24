@@ -236,6 +236,7 @@ details.grp{margin:8px 0;font-size:13.5px}details.grp summary{cursor:pointer;col
 .nb-send{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer}
 
 /* conversation dock */
+#menuBox{z-index:120!important}#toast{z-index:130!important}
 #dockPill{position:fixed;z-index:55;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;max-width:min(340px,calc(100vw - 40px));padding:11px 18px;border-radius:999px;border:0;background:#0b1c32;color:#fff;box-shadow:0 8px 28px rgba(11,28,50,.28);font:600 14px Inter,sans-serif;cursor:pointer}
 #dockPill[hidden]{display:none}#dockPill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dockPill.has svg{color:#d8a652}
 #dock{position:fixed;z-index:58;left:280px;top:12px;bottom:12px;width:min(420px,calc(100vw - 300px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 48px rgba(11,28,50,.22);overflow:hidden}
@@ -787,7 +788,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=57"></script>
-<script src="app.js?v=98"></script>
+<script src="app.js?v=99"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
