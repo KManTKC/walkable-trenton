@@ -142,6 +142,77 @@ details.grp{margin:8px 0;font-size:13.5px}details.grp summary{cursor:pointer;col
 .cont:hover{background:var(--gold-soft)}.cont:focus-visible{outline:2px solid var(--gold)}
 .chip.mine{display:inline-flex;align-items:center;gap:7px}.chip .cdot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
 .gaps{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+/* capital: search, topics, shelves */
+.capask{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 16px;margin:14px 0 10px;box-shadow:0 2px 10px rgba(12,22,48,.05)}
+.capask:focus-within{border-color:var(--gold)}.capask svg{color:var(--muted);flex:none}
+.capask input{flex:1;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);padding:10px 0;outline:none;min-width:0}
+.capask button{border:0;border-radius:12px;padding:10px 16px;background:var(--pbg);color:var(--pink);font:inherit;font-weight:700;cursor:pointer}
+.captopics{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.captopics::-webkit-scrollbar{display:none}
+.captopics button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.captopics button:hover{border-color:var(--gold)}
+.capback{margin:4px 0 8px}
+.shelf{margin:18px 0 6px}.shelf-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.shelf-h h3{margin:0;font-size:17px}.shelf-h span{color:var(--muted);font-size:13px}.shelf-h .lnkb{margin-left:auto;color:var(--gold);font-size:13px}
+.shelf-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(270px,300px);gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.shelf-row .dcard{scroll-snap-align:start}
+.dcard{cursor:pointer;display:flex;flex-direction:column}.dcard:hover{border-color:var(--gold)}.dcard:focus-visible{outline:2px solid var(--gold)}
+.dc-get{font-weight:600;font-size:14px;margin:8px 0 2px;color:var(--ink)}
+.dc-for{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.dcard .dc-acts{margin-top:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dc-cmp{margin-left:auto;font-size:12px;color:var(--muted);display:inline-flex;gap:4px;align-items:center}
+.acts{display:inline-flex;gap:4px;flex-wrap:wrap}
+.acts button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.acts button:hover{border-color:var(--gold)}.acts svg{width:14px;height:14px}
+.actline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.actline .fb{margin:0}
+.cs-bar .acts{margin-left:6px}
+
+/* projects notebook */
+.newrow{display:flex;gap:6px}.newrow #newq{flex:1;min-width:0}
+.sidecap{flex:none;width:42px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#e9e3d6;display:grid;place-items:center;cursor:pointer}.sidecap:hover{background:rgba(255,255,255,.08)}
+.nb{max-width:880px}.nb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.nb-back{border:0;background:none;color:var(--muted);font:500 14px Inter,sans-serif;padding:6px 0;cursor:pointer}
+.nb-hacts{display:flex;gap:6px;align-items:center}.nb-more{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;cursor:pointer;color:var(--ink)}
+.nb-title{width:100%;border:0;background:transparent;font:600 34px/1.15 'Source Serif 4',Georgia,serif;color:var(--ink);padding:4px 0;outline:none}
+.nb-title:focus{box-shadow:inset 0 -2px 0 var(--gold)}.nb-meta{color:var(--muted);font-size:13px;margin:2px 0 14px}
+.nb-quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.nb-quick button{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer}
+.nb-quick button:hover{border-color:var(--gold)}.nb-quick svg{width:16px;height:16px}
+.nbs{margin:0 0 26px}.nbs>header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:10px}
+.nbs h2{font:600 15px Inter,sans-serif;margin:0;letter-spacing:.01em}.nbs h2 span{color:var(--muted);font-weight:500;margin-left:4px}
+.nb-add{border:0;background:none;color:var(--gold);font:600 13px Inter,sans-serif;cursor:pointer}
+.nbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.nbc{position:relative;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 30px 12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:64px}
+.nbc:hover{border-color:var(--gold)}.nbc b{font-size:14px;line-height:1.3}.nbc small{color:var(--muted);font-size:12.5px}.nbc .st2{align-self:flex-start;margin-bottom:2px}
+.nb-x{position:absolute;top:6px;right:6px;border:0;background:none;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:6px;opacity:.55}.nb-x:hover{opacity:1;background:var(--line)}
+.nb-nc{align-self:flex-start;margin-top:4px;border:0;background:rgba(182,154,97,.16);color:var(--ink);border-radius:999px;font:500 12px Inter,sans-serif;padding:2px 9px;cursor:pointer}
+.nb-person{flex-direction:row;gap:11px;align-items:flex-start;padding-right:14px}.nb-av{flex:none;width:38px;height:38px;border-radius:50%;background:#b69a61;color:#0b1c32;display:grid;place-items:center;font-weight:700;font-size:13px;overflow:hidden}.nb-av img{width:100%;height:100%;object-fit:cover}
+.nb-person>div{display:flex;flex-direction:column;gap:2px;min-width:0}.nb-links{display:flex;gap:10px;margin-top:3px}.nb-links a{font-size:12.5px;color:var(--gold);font-weight:600;text-decoration:none}
+.nb-empty{color:var(--muted);font-size:14px;margin:4px 0;list-style:none}
+.nb-todo{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;background:var(--card)}.nb-todo h3{font:600 13px Inter,sans-serif;margin:0 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.nb-td{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px;cursor:pointer}.nb-td span{flex:1}.nb-td time{color:var(--muted);font-size:12.5px}.nb-td.late time{color:#b4533c;font-weight:600}
+.nb-gh{font:600 12px Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 6px}
+.nb-filter{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:8px}.nb-filter button{border:0;background:none;color:var(--gold);font-weight:600;cursor:pointer}
+.nb-note{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}.nb-note:hover{border-color:var(--gold)}
+.nn-h{display:flex;justify-content:space-between;gap:10px}.nn-h b{font-size:15px}.nn-h time{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.nb-note p{margin:5px 0 0;font-size:14px;line-height:1.5;white-space:pre-line;color:var(--ink)}
+.nn-imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.nn-imgs img{width:92px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.nn-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.nb-tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;border-radius:999px;padding:2px 9px;background:var(--line);color:var(--ink)}.nb-tag button{border:0;background:none;cursor:pointer;color:inherit;padding:0 0 0 2px}
+.nb-tag.t-property{background:rgba(60,110,170,.14)}.nb-tag.t-program{background:rgba(70,140,90,.15)}.nb-tag.t-person{background:rgba(182,154,97,.2)}.nb-tag.t-due{background:rgba(180,83,60,.13)}.nb-tag.t-due.done{background:var(--line);text-decoration:line-through}
+.nb-note.open{cursor:default;border-color:var(--gold);box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.ne-title{width:100%;border:0;background:transparent;font:600 18px Inter,sans-serif;color:var(--ink);outline:none;padding:2px 0}
+.ne-row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:6px 0;font-size:13px;color:var(--muted)}.ne-row input[type=date]{border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--ink);font:inherit}
+.ne-due{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.ne-body{width:100%;border:0;background:transparent;resize:none;font:15px/1.6 Inter,sans-serif;color:var(--ink);outline:none;min-height:120px;padding:4px 0}
+.ne-imgs span{position:relative}.ne-imgs span button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.ne-addimg{width:92px;height:72px;border:1px dashed var(--line);border-radius:8px;display:grid;place-items:center;cursor:pointer;color:var(--muted)}.ne-addimg svg{width:20px;height:20px}
+.ne-link{border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--muted);font:12.5px Inter,sans-serif;padding:3px 8px}
+.ne-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.ne-foot .primary{border-radius:999px;padding:7px 18px}
+.nb-saved .nb-sv{position:relative;border-bottom:1px solid var(--line);padding:8px 30px 8px 0}.nb-sv small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.nb-pickq{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:15px Inter,sans-serif;background:var(--bg);color:var(--ink)}
+.nb-pick{list-style:none;margin:10px 0;padding:0;max-height:340px;overflow:auto}.nb-pick button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 4px;cursor:pointer;color:var(--ink)}.nb-pick button:hover{background:var(--line)}.nb-pick small{display:block;color:var(--muted);font-size:12.5px}
+#pplDlg{max-width:560px}.ppl-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.ppl-scan{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}.ppl-scan img{width:140px;border-radius:8px;border:1px solid var(--line)}
+#pplScan{border:1px solid var(--gold);background:transparent;color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer}
+.projc .nb-last{font-style:italic}
+@media (max-width:640px){.nb-title{font-size:27px}.nbg{grid-template-columns:1fr}.ppl-grid{grid-template-columns:1fr}.nb-quick button span{font-size:13px}.nb-quick{gap:6px}}
 </style>
 </head>
 <body>
@@ -179,7 +250,7 @@ details.grp{margin:8px 0;font-size:13.5px}details.grp summary{cursor:pointer;col
 </style>
 <aside id="side" aria-label="Atlas navigation">
  <div class="brand"><img src="logo.png" alt="" width="34" height="34"><div><b>Atlas</b><small>Trenton Forward</small></div></div>
- <button id="newq" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Ask Atlas</button>
+ <div class="newrow"><button id="newq" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Ask Atlas</button><button id="sideCap" type="button" class="sidecap" aria-label="Capture" title="Capture a note, photo or business card"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></button></div>
  <button id="myOrg" type="button" class="orgbtn" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg><span id="myOrgLabel">My organization</span></button>
  <nav class="navlist" aria-label="Views">
   <button data-view="map"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Property Explorer</button>
@@ -444,12 +515,16 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 <section class="view" id="capital" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><h1 style="margin:0;flex:1">Capital and incentives</h1><button id="capAdd" type="button" class="capadd">+ Add a program</button></div>
  <p class="lede" id="capMeta">Loading programs…</p>
- <h3 class="caph">What do you need money for?</h3><div id="capIntents"></div>
+ <div class="capask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="capAsk" type="search" placeholder="What do you need money for? e.g. fix up a historic storefront" aria-label="Describe what you need funding for" autocomplete="off"><button type="button" id="capAskGo">Search</button></div>
+ <div class="captopics" id="capTopics"></div>
+ <button type="button" class="lnkb capback" id="capBack" hidden>← All topics</button>
+ <div id="capHome"><div id="capShelves"></div></div>
+ <div id="capRes" hidden><div id="capIntents" hidden></div>
  <div class="capstat" id="capStatus" role="tablist" aria-label="Status"></div>
  <div class="capbar"><label class="capsearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="capQ" type="search" placeholder="Search programs, e.g. facade, brownfield, hiring, historic" autocomplete="off"></label>
   <button id="capFilt" type="button" class="capfbtn" aria-expanded="false">Filters</button><select id="capSort" aria-label="Sort"><option value="fit">Best for Trenton first</option><option value="deadline">Deadline soonest</option><option value="amount">Largest amount</option><option value="az">A to Z</option></select></div>
  <div id="capFilters" hidden></div><div id="capChips"></div>
- <div id="capList"></div><div id="capMore"></div>
+ <div id="capList"></div><div id="capMore"></div></div>
  <div id="capTray" hidden><span id="capTrayTxt"></span><button type="button" id="capTrayGo">Compare</button><button type="button" id="capTrayX" aria-label="Clear comparison">×</button></div>
 </div></div></section>
 <div id="capSheet" hidden role="dialog" aria-label="Program details"><div class="cs-in"><div class="cs-bar"><button id="csClose" type="button">Close</button><span style="flex:1"></span><button id="csSave" type="button">Save to project</button></div><div id="csBody"></div></div></div>
@@ -467,25 +542,9 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 <section class="view" id="org" hidden><div class="page"><div class="col" style="max-width:820px" id="orgBody"></div></div></section>
 <section class="view" id="projects" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><h1 style="margin:0;flex:1">Projects</h1><button id="projNewBtn" type="button">+ New project</button></div>
- <p class="lede">Your workspaces: properties, captures, notes and saved answers together. Kept on this device in the prototype; private to you.</p>
+ <p class="lede">A notebook for each deal, corridor or client: properties, capital, people and notes in one place. Private to you on this device in the prototype.</p>
  <div class="grid" id="projGrid"></div></div></div></section>
-<section class="view" id="project" hidden><div class="page"><div class="col" style="max-width:1000px">
- <div class="ptitle"><input id="pname" aria-label="Project name"><button class="dangerlink" id="pdelete" type="button">Delete project</button></div>
- <p class="lede" id="pmeta"></p>
- <div class="pacts"><button type="button" id="pwCap" class="pri">+ Capture</button><button type="button" id="pwAdd">+ Add property</button><button type="button" id="pwMap">Show on map</button><button type="button" id="pwCmp">Compare</button><button type="button" id="pwAsk">Ask about this project</button></div>
- <form id="pwAddForm" hidden><input id="pwAddQ" placeholder="Address, e.g. 155 N Broad St" autocomplete="off"><button>Add</button><span id="pwAddMsg"></span></form>
- <form id="pwCapForm" class="box2" hidden><h3>New capture</h3>
-  <div class="cfg"><label><span>Kind</span><select id="pwCapKind"><option>Site visit</option><option>Conversation or call</option><option>Meeting</option><option>Sign or listing seen</option><option>Building condition</option><option>Document or record</option><option>Idea or next step</option><option>Other</option></select></label>
-  <label><span>Date</span><input id="pwCapDate" type="date"></label>
-  <label class="w"><span>About</span><select id="pwCapProp" aria-label="About which property"></select></label></div>
-  <label class="cfl"><span>What did you see, hear or find?</span><textarea id="pwCapText" placeholder="e.g. Ground floor vacant, For Lease sign (Segal LaBate). Roof patched recently. Owner's rep says they'd consider a ground lease."></textarea></label>
-  <div class="cfg"><label class="w"><span>Who was involved (optional)</span><input id="pwCapWho" placeholder="Name, organization, role. Business contacts only."></label>
-  <label class="w"><span>Follow-up (optional)</span><input id="pwCapNext" placeholder="e.g. Call the broker for the rent roll"></label><label><span>By</span><input id="pwCapDue" type="date"></label></div>
-  <div class="pwrow"><label class="filebtn">📷 Add photos<input id="pwCapFile" type="file" accept="image/*,.pdf" multiple hidden></label><span id="pwCapFileName"></span><span style="flex:1"></span><button type="button" id="pwCapCancel">Cancel</button><button class="pri">Save capture</button></div>
-  <div id="pwCapThumbs"></div><small class="cnote">Private to you. Don't record home addresses or personal details of private individuals.</small></form>
- <div class="pcols"><div style="display:grid;gap:18px;align-content:start"><div class="box2"><h3>Properties</h3><div class="results" id="pprops"></div></div><div class="box2"><h3>Saved answers</h3><div id="pans"></div></div></div>
- <div style="display:grid;gap:18px;align-content:start"><div class="box2"><h3>Captures</h3><div id="pcaps"></div></div><div class="box2"><h3>Notes</h3><textarea id="pnotes" placeholder="Goals, contacts, next steps…"></textarea></div></div></div>
-</div></div></section>
+<section class="view" id="project" hidden><div class="page"><div class="col nb" id="nb"></div></div></section>
 <section class="view" id="model" hidden><div id="ml"></div><div id="mlNote" hidden></div></section>
 <section class="view" id="walk" hidden><iframe id="wt" title="Trenton in 3D" allow="fullscreen; screen-wake-lock"></iframe></section>
 </main>
@@ -657,12 +716,6 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  <div class="tog" style="display:block"><b>Always your choice, always private</b><small>A fact is only sent when you press “Send for review”. Projects, notes, captures and saved properties are never shared, whatever these settings say.</small></div>
  <h3 style="font:600 14px Inter,sans-serif;margin:10px 0 0">Your contributions</h3><p id="dcCounts" style="margin:2px 0 0"></p><ul id="dcList"></ul>
  <div class="drow"><button type="button" id="dcCopy">Copy my contributions</button><button type="button" id="dcDelete">Delete my contributions</button><button class="primary" value="ok">Done</button></div></form></dialog>
-<dialog id="capDlg"><form method="dialog" id="capForm"><h2>Capture an observation</h2><p>Note what you saw, heard or found. Captures stay private to you and can be attached to a project.</p>
- <label class="field"><span>What did you notice?</span><textarea id="capText" required placeholder="e.g. Ground-floor storefront looks vacant; For Lease sign in the window"></textarea></label>
- <label class="field"><span>Photo or file (optional)</span><input type="file" id="capFile" accept="image/*,.pdf,.doc,.docx"></label>
- <label class="field"><span>Project</span><select id="capProject"></select></label>
- <p id="capAbout" style="margin:0"></p>
- <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Save capture</button></div></form></dialog>
 <dialog id="helpDlg"><form method="dialog" id="helpForm"><h2>Ask Trenton Forward for help</h2><p id="helpAbout"></p>
  <fieldset class="hneed"><legend>What would help most?</legend>
   <label class="ropt"><input type="radio" name="need" value="intro-program" checked><span>An introduction to the program’s staff</span></label>
@@ -675,17 +728,26 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  <label class="check"><input type="checkbox" id="helpTrack" checked> <span>Track this as a next step in a project</span></label>
  <p class="rnote" id="helpNoteProto">Prototype: requests are saved on this device. In Atlas they go to Trenton Forward’s team, who reply within two business days.</p>
  <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" id="helpSend" value="send">Send request</button></div></form></dialog>
-<dialog id="projDlg"><form method="dialog" id="projForm"><h2 id="projTitle">Add to a project</h2><p>Projects keep properties, notes and captures together.</p>
+<dialog id="nbPickDlg"><form method="dialog"><h2 id="nbPickTitle">Add</h2><input id="nbPickQ" class="nb-pickq" autocomplete="off"><ul id="nbPickList" class="nb-pick"></ul><div class="drow"><button value="cancel" formnovalidate>Close</button></div></form></dialog>
+<dialog id="pplDlg"><form method="dialog"><h2 id="pplTitle">Add a person</h2><p id="pplAbout" class="rnote"></p>
+ <div class="ppl-scan"><img id="pplCardImg" alt="Business card" hidden><button type="button" id="pplScan">Scan a business card</button><span id="pplStatus" class="rnote"></span></div>
+ <div class="ppl-grid"><label class="field"><span>Name</span><input id="ppl_name" autocomplete="off"></label><label class="field"><span>Title</span><input id="ppl_title" autocomplete="off"></label>
+ <label class="field"><span>Organization</span><input id="ppl_org" autocomplete="off"></label><label class="field"><span>Email</span><input id="ppl_email" type="email" autocomplete="off"></label>
+ <label class="field"><span>Phone</span><input id="ppl_phone" type="tel" autocomplete="off"></label><label class="field"><span>Website</span><input id="ppl_web" autocomplete="off"></label></div>
+ <label class="field"><span>LinkedIn profile link</span><input id="ppl_linkedin" placeholder="linkedin.com/in/…" autocomplete="off"><small class="rnote">Atlas keeps the link. It doesn’t read LinkedIn pages.</small></label>
+ <label class="field"><span>Notes</span><textarea id="ppl_note" rows="2" placeholder="Where you met, what they can help with"></textarea></label>
+ <label class="check" id="pplShareWrap"><input type="checkbox" id="pplShare" checked> <span>Suggest this contact for Trenton Forward’s network. Reviewed before anything is published.</span></label>
+ <div class="drow"><button type="button" class="dangerlink" id="pplDel" hidden>Remove</button><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Save</button></div></form></dialog>
+<dialog id="projDlg"><form method="dialog" id="projForm"><h2 id="projTitle">Add to a project</h2><p>Projects keep properties, programs, people and notes together.</p>
  <label class="field"><span>Project</span><select id="projSel"></select></label>
  <label class="field" id="projNewWrap"><span>New project name</span><input type="text" id="projNew" placeholder="e.g. North Broad redevelopment"></label>
- <label class="check" id="projNoteWrap" hidden><input type="checkbox" id="projNote"> <span>Add a note, photos or a follow-up now</span></label>
  <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Save</button></div></form></dialog>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=56"></script>
-<script src="app.js?v=91"></script>
+<script src="app.js?v=96"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

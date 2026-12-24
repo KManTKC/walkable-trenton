@@ -28,7 +28,7 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset
 document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>show(b.dataset.sub));
 {const tn=$('topNew');if(tn)tn.onclick=()=>$('newq').click()}
 $('menu').onclick=()=>document.body.classList.add('side-open');$('scrim').onclick=()=>document.body.classList.remove('side-open');
-$('newq').onclick=()=>newChat();
+$('newq').onclick=()=>newChat();$('sideCap').onclick=e=>captureMenu(e.currentTarget,view==='project'?null:current?{type:'property',ref:current[F.id]}:null);
 
 
 
@@ -48,6 +48,7 @@ async function openChat(id){const c=chats.find(x=>x.id===id);if(!c)return;
  try{for(const t of c.turns){CUR_TURN=t;
   if(t.type==='ask')await runReplay(t.text);
   else if(t.type==='focus'){const r=Ask.byId(t.id);if(r)setFocus(r)}
+  else if(t.type==='program'){await loadCapital();startProgram(t.id)}
   else if(t.type==='spec'){if(t.spec.fund)await loadCapital();specTurn(t.spec,t.corr)}
   else if(t.type==='guide'){if(GUIDES[t.id].kind==='funds')await loadCapital();renderTurn(t.label,t.label,startGuide(t.id,t.pre))}
   applyTurnState(t)}}
@@ -59,6 +60,49 @@ async function runReplay(text){if(Ask.needsLayers(text))await Ask.layersReady();
 function applyTurnState(t){if(!t.refine)return;const reg=[...$('col').querySelectorAll('.areg')].filter(r=>t.refine.inGuide?r.classList.contains('gres'):r.dataset.turn).pop();if(!reg)return;
  const a=specAnswer(t.refine.spec,t.refine.corr);fillRegion(reg,reg._text,reg._text,a)}
 
+
+// ---------- Share, save, ask: anything in Atlas can be sent, kept in a project, or talked about ----------
+const AICON={share:'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v13M7 8l5-5 5 5',save:'M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z',ask:'M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z',capture:'M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'};
+const ALBL={share:'Share',save:'Save',ask:'Ask',capture:'Capture'};
+const AITEMS=[];
+function itemOf(type,ref){
+ if(type==='property'){const r=Ask.byId(ref);return r?{type,ref,title:r[F.addr],sub:Ask.typeOf(r),hash:'p/'+ref}:null}
+ if(type==='program'){const p=CAP&&capAll().find(x=>x.id===ref);return p?{type,ref,title:p.name,sub:p.provider,hash:'prog/'+ref}:null}
+ if(type==='corridor'){const si=Ask.streetInfo(ref);return {type,ref,title:(si?si.name:ref)+' corridor',sub:'Corridor scorecard',hash:'c/'+ref}}
+ if(type==='answer')return {type,ref,title:ref,sub:'Atlas answer',hash:'q/'+ref};
+ if(type==='project'){const p=proj(ref);return p?{type,ref,title:p.name,sub:'Project'}:null}
+ return null}
+function actHTML(type,ref,no){const k=AITEMS.push({type,ref})-1;
+ return '<span class="acts" data-ix="'+k+'">'+['share','save',...(type==='program'||type==='property'?['capture']:[]),'ask'].filter(x=>!(no||[]).includes(x)).map(x=>'<button type="button" data-a="'+x+'" title="'+ALBL[x]+'">'+svg(AICON[x])+'<span>'+ALBL[x]+'</span></button>').join('')+'</span>'}
+document.addEventListener('click',e=>{const b=e.target.closest('.acts [data-a]');if(!b)return;e.stopPropagation();e.preventDefault();const it=AITEMS[+b.closest('.acts').dataset.ix];if(it)doAct(b.dataset.a,it.type,it.ref,b)},true);
+const linkFor=hash=>location.origin+location.pathname+location.search+'#'+hash;
+async function shareItem(it){if(!it)return;const url=linkFor(it.hash),title=it.title+' · Trenton Forward Atlas',text=it.title+(it.sub?' — '+it.sub:'');
+ try{if(navigator.share){await navigator.share({title,text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);toast('Link copied. Paste it into a message or email.')}catch(e){toast(url)}}
+function saveItem(it){if(!it)return;pickProject('Save “'+it.title+'” to a project',p=>{nbAdd(p,{type:it.type,ref:it.ref,title:it.title,sub:it.sub});if(it.type==='property'&&!p.props.includes(it.ref))p.props.push(it.ref);saveProjects();toast('Saved to '+p.name)})}
+async function doAct(a,type,ref,anchor){if(type==='program')await loadCapital();const it=itemOf(type,ref);if(!it)return;
+ if(a==='capture')return captureMenu(anchor,{type,ref});if(type==='project'){const p=proj(ref);if(a==='share')return shareProject(p);return askProject(p)}
+ if(a==='share')return shareItem(it);if(a==='save')return saveItem(it);
+ if(type==='property'){closeProfile();setFocus(Ask.byId(ref));return}
+ if(type==='program'){$('capSheet').hidden=true;startProgram(ref);return}
+ if(type==='corridor'){show('ask');run(it.title);return}
+ if(type==='answer'){show('ask');run(ref)}}
+// ---------- talking about one program, the way Atlas talks about one property ----------
+let progFocus=null;
+const PQ=['Who qualifies?','How much can I get?','When is the deadline?','How do I apply?','Similar programs'];
+function startProgram(id,quiet){const p=capAll().find(x=>x.id===id);if(!p)return;if(!replaying&&!quiet)recordTurn({type:'program',id,text:'Ask about '+p.name});
+ clearFocus();progFocus=p;show('ask');try{hello.remove()}catch(e){}
+ $('focusChip').hidden=false;$('focusChip').innerHTML='<span>About <b>'+esc(p.name)+'</b></span><button type="button" aria-label="Stop asking about this program">×</button>';$('focusChip').querySelector('button').onclick=clearFocus;q.placeholder='Ask about this program…';
+ renderTurn('Ask about '+p.name,'Ask about '+p.name,{kind:'program',p,lead:'Here is <b>'+esc(p.name)+'</b> from '+esc(p.provider)+'. Ask anything about it.'})}
+function programAnswer(p,text){const t=text.toLowerCase(),st=p.availability||'unknown',days=p.deadline?Math.ceil((new Date(p.deadline)-new Date())/864e5):null,out=[];
+ if(/qualif|eligib|who can|who is it for|apply for it|can i get it|for me/.test(t))out.push('<b>Who qualifies.</b> '+esc(p.applicants||'The program sets eligibility; check the official page.')+((p.who||[]).length?' Open to: '+(p.who||[]).map(w=>esc((CAPW[w]||w).toLowerCase())).join(', ')+'.':'')+((p.certs||[]).filter(Boolean).length?' Requires: '+(p.certs||[]).map(c=>esc(CAPC[c]||c)).join(', ')+'.':''));
+ if(/how much|amount|award|money|size|up to|max/.test(t))out.push('<b>Amount.</b> '+(p.amount&&!/^Unknown|unknown from/i.test(p.amount)?esc(p.amount):'The program does not publish a set amount. Check the official page or ask the program staff.'));
+ if(/deadline|when|due|open|close|timing|still/.test(t))out.push('<b>Timing.</b> '+(st==='closed'?'This round is closed.':st==='upcoming'?'It opens soon'+(p.opened?' ('+esc(fmtD(p.opened))+')':'')+'.':days!=null&&days>=0?'Applications are due '+esc(fmtD(p.deadline))+', '+days+' days from now.':st==='rolling'?'Applications are taken on a rolling basis.':st==='open'?'It is open now.':'Its current status is not confirmed. Check the official page before applying.')+(p.deadlineNote?' '+esc(p.deadlineNote):''));
+ if(/apply|application|start|how do i|process|steps|next/.test(t))out.push('<b>How to apply.</b> '+(p.url?'Start on the <a href="'+esc(p.url)+'" target="_blank" rel="noopener">official page ↗</a>. ':'')+'Check you qualify, gather the documents it lists, and track the deadline in a project. Trenton Forward can introduce you to the program staff.');
+ if(/similar|like this|other|alternative|instead|else/.test(t)){const L=capAll().filter(x=>x.id!==p.id&&(x.uses||[]).some(u=>(p.uses||[]).includes(u))).sort((a,b)=>capRank(a)-capRank(b)).slice(0,4);out.push('<b>Similar programs.</b>'+(L.length?'<div class="fundlist">'+L.map(fundCard).join('')+'</div>':' None found with the same purposes.'))}
+ if(/condition|requirement|catch|terms|rules/.test(t)&&p.conditions)out.push('<b>Conditions.</b> '+esc(p.conditions));
+ if(!out.length)out.push(esc(p.summary||p.name)+' Ask who qualifies, how much, the deadline, how to apply, or for similar programs.');
+ return {kind:'program',p,lead:out.join('</p><p>'),short:true}}
 // ---------- A living home screen: live counts on the goals, suggestions from the data and from what you've been doing ----------
 let TOUR_STOPS=null;fetch('../tour.json').then(r=>r.ok?r.json():null).then(t=>{TOUR_STOPS=t&&t.stops||null}).catch(()=>{});
 const pick=(L,n)=>{const a=[...L];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
@@ -112,6 +156,7 @@ function run(text){
  if(!ready){toast('Atlas data is still loading…');return}
  hello.remove();
  if(compareTurn(text))return;
+ if(progFocus){if(!startsNewTopic(text)&&!/^\s*\d+\s+[a-z]/i.test(text)){if(!replaying)recordTurn({type:'ask',text});renderTurn(text,text,programAnswer(progFocus,text));return}clearFocus()}
  if(focus){if(!startsNewTopic(text)){if(!replaying)recordTurn({type:'ask',text});propertyTurn(focus,text);return}clearFocus()}
  if(Ask.needsLayers(text)){toast('Loading zoning and planning layers…');Ask.layersReady().then(()=>run(text));return}
  lastQ=text;CUR_TURN=recordTurn(CUR_TURN&&replaying?CUR_TURN:{type:'ask',text});const {eff,a}=answerFor(text);if(!a)return;lastAnswer=a;
@@ -130,7 +175,7 @@ function renderTurn(text,eff,a){
 function quietSources(root){root.querySelectorAll('em.asof').forEach(e=>{const t=e.textContent.trim();if(!t){e.remove();return}const b=document.createElement('button');b.type='button';b.className='srcdot '+([...e.classList].find(c=>/^f-/.test(c))||'f-ok');b.dataset.tip=t;b.setAttribute('aria-label','Source: '+t);e.replaceWith(b)})}
 function fillRegion(el,text,eff,a){
  el._a=a;el._text=text;if(a.kind==='building'&&window.AtlasTools)AtlasTools.noteProperty(a.row);
- el.innerHTML=answerHTML(a,eff)+(el.dataset.turn&&!['none','reply','streets','guide','compare'].includes(a.kind)?fbHTML()+'<div class="ansave"><button type="button">Save to project</button></div>':'');
+ el.innerHTML=answerHTML(a,eff)+(el.dataset.turn&&!['none','reply','streets','guide','compare','program'].includes(a.kind)?'<div class="actline">'+(a.kind==='corridor'&&a.spec&&a.spec.streetKey?actHTML('corridor',a.spec.streetKey,['ask']):actHTML('answer',text,['ask']))+fbHTML()+'</div>':'');
  wireAnswer(el,text,eff,a);quietSources(el);if(a.kind==='props'&&a.rows.length)plot(a)
 }
 function wireAnswer(qa,text,eff,a){
@@ -145,7 +190,7 @@ function wireAnswer(qa,text,eff,a){
  qa.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{plot(a);show('map')});
  qa.querySelectorAll('[data-walk]').forEach(b=>b.onclick=()=>{plot(a);goWalk(a.rows[0])});
  qa.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{if(b.dataset.scope){scope=b.dataset.scope;setScope()}run(b.dataset.ask)});
- qa.querySelectorAll('[data-saveproj]').forEach(b=>b.onclick=()=>{const p=newProject(a.title,true);p.notes=(a.steps||[]).map((x,i)=>(i+1)+'. '+x.h+(x.p?' — '+x.p:'')).join('\n');saveProjects();toast('Saved as project: '+a.title)});
+ qa.querySelectorAll('[data-saveproj]').forEach(b=>b.onclick=()=>{const p=newProject(a.title,true);nbNote(p,{title:'Plan',body:(a.steps||[]).map((x,i)=>(i+1)+'. '+x.h+(x.p?' — '+x.p:'')).join('\n')});toast('Saved as project: '+a.title)});
  qa.querySelectorAll('[data-street]').forEach(b=>b.onclick=()=>{scope='properties';setScope();run('properties on '+b.dataset.street)});
  qa.querySelector('[data-tour]')?.addEventListener('click',()=>startTour());
  qa.querySelectorAll('.stpick').forEach(wireStreetPicker);
@@ -173,6 +218,7 @@ function answerHTML(a,eff){
  if(a.kind==='reply')return '<p class="lead">'+a.lead+'</p>'+(a.row?'<div class="results">'+card(a.row)+'</div>':'')+((a.chips&&a.chips.length)||a.tour?'<div class="more">'+(a.tour?'<button class="primary" data-tour>Take the tour</button>':'')+(a.chips||[]).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>':'')+(a.sources?srcLine(a.sources):'');
  if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div>'+'<div class="more"><button class="primary" data-focus="'+esc(a.row[F.id])+'">Ask about this property</button></div>'+dealHTML(a.row);
  if(a.kind==='path')return pathHTML(a);
+ if(a.kind==='program'){const p=a.p;return '<p class="lead">'+a.lead+'</p>'+(a.short?'':'<div class="fundlist">'+fundCard(p)+'</div>')+'<div class="more">'+PQ.map(x=>'<button data-ask="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'+(a.short?'':progNextHTML(p,null)+'<div class="actline">'+actHTML('program',p.id,['ask'])+'</div>')}
  if(a.kind==='building'){const g=a.group,sz=r=>r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft':(r[F.lo]?'~'+Math.round((r[F.lo]+r[F.hi])/2).toLocaleString('en-US')+' est.':'—');
   return '<p class="lead">'+a.lead+'</p><table class="cmpq bld"><thead><tr><th>Lot</th><th>Building</th><th>Built</th><th>Size</th><th>Assessed</th><th>Last sale</th></tr></thead><tbody>'
    +g.records.map(r=>{const t=saleText(r);return '<tr data-id="'+esc(r[F.id])+'" tabindex="0"><td><b>'+esc(r[F.lot])+'</b></td><td>'+esc(r[F.bldg]||'—')+'</td><td>'+(r[F.year]||'—')+'</td><td>'+sz(r)+'</td><td>'+(r[F.av]?money(r[F.av]):'$0')+'</td><td>'+(t?esc(t.v)+'<small> '+esc(t.n)+'</small>':'—')+'</td></tr>'}).join('')
@@ -223,7 +269,7 @@ function refine(text){
 }
 
 // ---------- funding in the chat: the full capital catalog, narrowed by categories ----------
-const FUSEW=[[/\bhistoric|rehab(ilitat)?|preservation\b/,'historic'],[/\bbrownfield|clean ?up|contaminat|environment|remediat/,'environmental'],[/\bhousing|affordable|apartments?|homes?\b/,'housing'],[/\benergy|solar|electric vehicle|\bev\b|efficien|charging/,'energy'],[/\bbuy|purchas|acqui|real estate|lease\b/,'real_estate'],[/\brenovat|build|construct|fit-?out|gap financ|develop/,'construction'],[/\bhir(e|ing)|train|workforce|apprentic/,'workforce'],[/\bworking capital|operat|payroll|inventory/,'operations'],[/\bequipment|machinery/,'equipment'],[/\bstart-?up|r ?& ?d|research|innovat/,'startup'],[/\bfood|grocer|restaurant/,'food'],[/\barts?\b|cultur/,'arts'],[/\bplanning|technical|advice|assistance/,'planning']];
+const FUSEW=[[/\bhistoric|rehab(ilitat)?|preservation\b/,'historic'],[/\bbrownfield|clean ?up|contaminat|environment|remediat/,'environmental'],[/\bhousing|affordable|apartments?|homes?\b/,'housing'],[/\benergy|solar|electric vehicle|\bev\b|efficien|charging/,'energy'],[/\bbuy|purchas|acqui|real estate|lease\b/,'real_estate'],[/\brenovat|build|construct|fit-?out|gap financ|develop|fix|repair|rehab|improv|facade|façade|storefront|upgrade/,'construction'],[/\bhir(e|ing)|train|workforce|apprentic/,'workforce'],[/\bworking capital|operat|payroll|inventory/,'operations'],[/\bequipment|machinery/,'equipment'],[/\bstart-?up|r ?& ?d|research|innovat/,'startup'],[/\bfood|grocer|restaurant/,'food'],[/\barts?\b|cultur/,'arts'],[/\bplanning|technical|advice|assistance/,'planning']];
 function fundFromText(text){const t=' '+text.toLowerCase()+' ',s={fund:true};
  const u=[...new Set(FUSEW.filter(([re])=>re.test(t)).map(x=>x[1]))];if(u.length)s.uses=u;
  const k=[];if(/\bgrants?\b/.test(t))k.push('grant');if(/\bloans?\b/.test(t))k.push('loan');if(/\btax credits?\b/.test(t))k.push('tax_credit');if(/\bequity|invest/.test(t))k.push('equity');if(k.length)s.kind=k;
@@ -257,7 +303,7 @@ function fundRun(s){const fp=s.forProp?Ask.byId(s.forProp):null;const L=capAll()
  return {kind:'funds',spec:s,programs:L,total:n,title:'Funding'+(P.length?': '+P.join(', '):''),
   lead:(fp?'For <b>'+esc(fp[F.addr])+'</b>: ':'')+(n?'<b>'+n.toLocaleString('en-US')+' funding program'+(n===1?'':'s')+'</b>'+(P.length?' · '+esc(P.join(' · ')):' in Atlas')+'. Open and local programs come first. Eligibility is set by each program, so confirm with the source.':'No programs match'+(P.length?' '+esc(P.join(', ')):'')+'. Try removing a filter below.'),
   sources:['Trenton Forward Atlas capital catalog, updated '+fmtD((CAP&&CAP.asOf)||'')]}}
-const fundCard=p=>capCard(p).replace(/<label><input type="checkbox" data-ccmp[\s\S]*?<\/label>/,'');
+const fundCard=p=>capCard(p).replace(/<label class="dc-cmp"[\s\S]*?<\/label>/,'');
 
 // ---------- Get the deal done: every property and program ends with what to do next ----------
 let helpCtx={};
@@ -273,7 +319,7 @@ $('helpForm').onsubmit=e=>{const v=e.submitter&&e.submitter.value;if(v!=='send')
  else toast('Request saved. Trenton Forward will reply by email.')};
 // add a dated next step to a project (picked or new), tied to the property if there is one
 function trackStep(o){pickProject('Track this next step in a project',p=>{if(o.prop&&!p.props.includes(o.prop[F.id]))p.props.push(o.prop[F.id]);
- p.caps.unshift({kind:o.kind||'Next step',date:new Date().toISOString().slice(0,10),text:o.text,who:o.who||'',next:o.next||'',due:o.due||'',when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}),prop:o.prop?o.prop[F.addr]:'',file:'',imgs:[]});
+ nbNote(p,{title:o.text,body:o.next?'Next: '+o.next:'',due:o.due||todayISO(),tags:o.prop?[tagOf('property',o.prop[F.id])]:[]});
  saveProjects();toast('Added to '+p.name+(o.due?' · due '+fmtD(o.due):''))})}
 // capital search tuned to one property
 function fundSpecFor(r){const want=new Set();const l=Ask.layer(r[F.id]);
@@ -596,7 +642,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  $('pcrumb').textContent=type;
  $('pbody').innerHTML='<div class="aerial" id="pAerial"></div><div class="eyebrow">'+esc(type)+(Ask.has(r,BIT.listed)?' · FOR SALE':'')+'</div><h2>'+esc(r[F.addr]||'Address not on record')+'</h2>'
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(yearText(r)?' · '+yearText(r):'')+'</p>'
-  +trustChips(r)+'<div class="actions"><button class="primary" id="pAskThis">Ask about this property</button><button id="pProj" aria-pressed="'+!!inProj+'">'+(inProj?'Saved · '+esc(inProj.name):'Save')+'</button><button id="pShare">Share</button>'
+  +trustChips(r)+'<div class="actions"><button class="primary" id="pAskThis">Ask about this property</button><button id="pProj" aria-pressed="'+!!inProj+'">'+(inProj?'Saved · '+esc(inProj.name):'Save')+'</button><button id="pShare">Share</button><button id="pCapt">Capture</button>'
   +'<span class="pmore"><button id="pMore" class="moreb" aria-haspopup="menu" aria-expanded="false" aria-label="More actions">•••</button><div class="pmenu" id="pMenu" role="menu" hidden>'
   +'<button role="menuitem" id="pWalk">See in 3D</button><button role="menuitem" id="pBrief">Print site brief</button><button role="menuitem" id="pCmp">'+(cmp.includes(r[F.id])?'Remove from compare':'Add to compare')+'</button>'
   +'<a role="menuitem" href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a><button role="menuitem" id="pFix">Suggest a correction</button></div></span></div>'+dealHTML(r)
@@ -622,7 +668,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  $('pbody').querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen,r));wireDeal($('pbody'));quietSources($('pbody'));if($('capAllBtn'))$('capAllBtn').onclick=()=>{closeProfile();show('capital')};
  sectionize($('pbody'));
  $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);$('pAskThis').onclick=()=>{closeProfile();setFocus(r)};
- $('pShare').onclick=()=>share(r);$('pProj').onclick=()=>addToProject(r);$('pFix').onclick=()=>suggest(r);
+ $('pShare').onclick=()=>share(r);$('pCapt').onclick=e=>captureMenu(e.currentTarget,{type:'property',ref:r[F.id]});$('pProj').onclick=()=>addToProject(r);$('pFix').onclick=()=>suggest(r);
  {const mb=$('pMore'),mm=$('pMenu');mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden))};mm.onclick=()=>{mm.hidden=true;mb.setAttribute('aria-expanded','false')};}
  $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');
  selectOnMap(r);
@@ -697,7 +743,7 @@ function openRecent(t){const qs=[...$('col').querySelectorAll('.q span')].filter
 function renderLists(){
  const term=(($('sideSearch')||{}).value||'').toLowerCase(),okT=t=>!term||String(t).toLowerCase().includes(term);
  const pl=projects.filter(p=>okT(p.name));
- $('projectList').innerHTML=pl.length?pl.map(p=>row('data-pid',p.id,esc(p.name),' <span class="cnt">· '+p.props.length+'</span>')).join(''):'<li class="empty">'+(term?'No matching projects.':'Save properties, captures and answers to a project.')+'</li>';
+ $('projectList').innerHTML=pl.length?pl.map(p=>row('data-pid',p.id,esc(p.name),' <span class="cnt">· '+p.props.length+'</span>')).join(''):'<li class="empty">'+(term?'No matching projects.':'Properties, programs, people and notes, together.')+'</li>';
  const rl=chats.filter(c=>okT(c.title)||c.turns.some(t=>okT(t.text||t.label||'')));
  // grouped by when they were last used, like a chat app
  const day=864e5,t0=new Date();t0.setHours(0,0,0,0);const grp=c=>c.at>=+t0?'Today':c.at>=+t0-day?'Yesterday':c.at>=+t0-7*day?'Previous 7 days':c.at>=+t0-30*day?'Previous 30 days':'Older';
@@ -718,7 +764,7 @@ function itemMenu(anchor,kind,val){
  const del=(title,fn)=>({title,icon:TRASH,run:fn});
  if(kind==='data-rq')openMenu(anchor,[{title:'Ask again',icon:'M21 12a8 8 0 1 1-2.3-5.6M21 4v5h-5',run:()=>run(val)},del('Delete',()=>{recent=recent.filter(x=>x!==val);store.set('atlas.recent',recent);renderLists();toast('Question deleted')})]);
  if(kind==='data-sid')openMenu(anchor,[{title:'Open profile',icon:PIN,run:()=>openProfile(Ask.byId(val))},{title:'Add to project',icon:'M3 7h6l2 2h10v11H3z',run:()=>addToProject(Ask.byId(val))},del('Remove from saved',()=>{saved=saved.filter(x=>x!==val);store.set('atlas.saved',saved);renderLists();if(current&&current[F.id]===val)openProfile(current);toast('Removed from saved')})]);
- if(kind==='data-pid')openMenu(anchor,[{title:'Rename',icon:PEN,run:()=>{openProject(val);setTimeout(()=>{$('pname').focus();$('pname').select()},60)}},del('Delete project',()=>{const p=proj(val);if(!p)return;const backup=JSON.parse(JSON.stringify(p)),at=projects.indexOf(p);projects=projects.filter(x=>x.id!==val);saveProjects();if(openPid===val)show('ask');undoToast('Project deleted',()=>{projects.splice(at,0,backup);saveProjects()})})]);
+ if(kind==='data-pid')openMenu(anchor,[{title:'Rename',icon:PEN,run:()=>openProject(val,{rename:true})},del('Delete project',()=>delProject(val))]);
 }
 function undoToast(text,undo){
  const e=$('toast');e.innerHTML=esc(text)+' <button id="undoBtn" style="margin-left:10px;border:0;background:transparent;color:#d8a652;font-weight:700;text-decoration:underline">Undo</button>';e.classList.add('on');e.style.pointerEvents='auto';
@@ -922,7 +968,7 @@ function setFocus(r,quiet){if(r&&!replaying&&!quiet)recordTurn({type:'focus',id:
  $('focusChip').hidden=false;$('focusChip').innerHTML='<span>About <b>'+esc(r[F.addr])+'</b></span><button type="button" aria-label="Stop asking about this property">×</button>';
  $('focusChip').querySelector('button').onclick=clearFocus;q.placeholder='Ask about '+r[F.addr]+'…';
  if(!quiet)propertyTurn(r,null);try{plot({kind:'props',rows:[r],total:1,title:r[F.addr]})}catch(e){}q.focus()}
-function clearFocus(){focus=null;$('focusChip').hidden=true;q.placeholder='Ask about Trenton…'}
+function clearFocus(){focus=null;progFocus=null;$('focusChip').hidden=true;q.placeholder='Ask about Trenton…'}
 const PINTENTS=[
  ['zoning',/zon|allowed|permitted use|can i build|redevelop|land use|planning/i,'Zoning and planning',r=>planningHTML(r)],
  ['sales',/sold|sale|price|paid|bought|purchase history|transaction/i,'Sales history',r=>salesHTML(r)||'<p>No recorded sales since 2020.</p>'],
@@ -960,15 +1006,14 @@ function propertyTurn(r,text){
  }
  const chips=PINTENTS.filter(([k])=>!kind.includes(k)).slice(0,4).map(([k,re,t])=>'<button type="button" class="chip" data-pq="'+esc(t)+'">'+esc(t)+'</button>').join('')+'<button type="button" class="chip" data-pq="for sale nearby">For sale nearby</button>';
  qa.innerHTML=(text!==null?'<div class="q"><span>'+esc(text)+'</span></div>':'')+'<div class="a pconv"><div class="pconv-h"><span class="ptag">'+A+'</span><b>'+esc(title)+'</b></div>'+body
-  +'<div class="chips pchips">'+chips+'</div><div class="pacts2"><button type="button" data-pprof>Full profile</button><button type="button" data-pmap>On the map</button><button type="button" data-p3d>See in 3D</button><button type="button" data-psave>Save to project</button><button type="button" data-pcap>Add a capture</button></div></div>';
+  +'<div class="chips pchips">'+chips+'</div><div class="pacts2"><button type="button" data-pprof>Full profile</button><button type="button" data-pmap>On the map</button><button type="button" data-p3d>See in 3D</button><button type="button" data-psave>Save to project</button><button type="button" data-pcap>Capture</button></div></div>';
  col.append(qa);
  qa.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const t=b.dataset.pq;qa.insertAdjacentHTML('beforeend','');run(t==='Key facts'?'key facts':t.toLowerCase())});
  qa.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));addAskButtons(qa);
  qa.querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen,r));
  qa.querySelector('[data-pprof]').onclick=()=>openProfile(r);qa.querySelector('[data-pmap]').onclick=()=>{show('map');goProperty(r)};qa.querySelector('[data-p3d]').onclick=()=>goWalk(r);
- qa.querySelector('[data-psave]').onclick=()=>addToProject(r);qa.querySelector('[data-pcap]').onclick=()=>openCapture(r);
- const nc=qa.querySelector('[data-notecap]');if(nc)nc.onclick=()=>{let p=projects.find(x=>x.props.includes(r[F.id]))||proj(lastPid)||projects[0];if(!p)p=newProject('Field notes',true);
-  p.caps.unshift({kind:'Idea or next step',date:new Date().toISOString().slice(0,10),text,when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}),prop:r[F.addr],imgs:[]});if(!p.props.includes(r[F.id]))p.props.push(r[F.id]);saveProjects();nc.textContent='Saved to '+p.name;nc.disabled=true};
+ qa.querySelector('[data-psave]').onclick=()=>addToProject(r);qa.querySelector('[data-pcap]').onclick=e=>captureMenu(e.currentTarget,{type:'property',ref:r[F.id]});
+ const nc=qa.querySelector('[data-notecap]');if(nc)nc.onclick=()=>{let p=projects.find(x=>x.props.includes(r[F.id]))||proj(lastPid)||projects[0];if(!p)p=newProject('Field notes',true);nbAdd(p,{type:'property',ref:r[F.id]});nbNote(p,{title:'Note',body:text,tags:[tagOf('property',r[F.id])]});nc.textContent='Saved to '+p.name;nc.disabled=true};
  const nf=qa.querySelector('[data-notefix]');if(nf)nf.onclick=()=>suggest(r,{question:text});
  if(text)recent=[text+' · '+r[F.addr],...recent].slice(0,8),store.set('atlas.recent',recent),renderLists();
  requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){qa.scrollIntoView()}});
@@ -989,15 +1034,43 @@ loadCapital();
 const capAll=()=>[...partnerProgs.map(p=>({...p,partner:true})),...(CAP?CAP.programs:[])];
 const capRank=p=>(p.geo==='trenton'?0:p.geo==='county'?1:2)*10+({open:0,rolling:1,upcoming:2,unknown:3,closed:5}[p.availability]??4)+(p.source==='grants.gov'?.5:0);
 function capMatch(p,q){
- const f=capF;if(f.kind.size&&!f.kind.has(p.kind))return false;if(f.level.size&&!f.level.has(p.partner?'partner':p.level))return false;
+ const f=capF;if(f.closing){const d=p.deadline&&p.availability!=='closed'?Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5):null;if(d==null||d<0||d>60)return false}if(f.kind.size&&!f.kind.has(p.kind))return false;if(f.level.size&&!f.level.has(p.partner?'partner':p.level))return false;
  if(f.uses.size&&!(p.uses||[]).some(u=>f.uses.has(u)))return false;if(f.who.size&&!(p.who||[]).some(u=>f.who.has(u)||(u==='any')))return false;
  if(f.certs.size&&!(p.certs||[]).some(u=>f.certs.has(u)))return false;if(f.open&&!['open','rolling'].includes(p.availability))return false;if(!capStatusOk(p,f.status))return false;if(f.trenton&&!['trenton','county'].includes(p.geo))return false;
  if(q){const t=(p.name+' '+p.provider+' '+(p.summary||'')+' '+(p.applicants||'')+' '+(p.activities||'')+' '+(p.uses||[]).map(u=>CAPU[u]||u).join(' ')).toLowerCase();if(!q.split(/\s+/).every(w=>t.includes(w)))return false}
  return true}
+
+// ---------- Capital home: ask in plain words, or browse by topic ----------
+const CAPT=[['open','Open now',f=>{f.status='open'}],['closing','Closing soon',f=>{f.closing=true}],['smallbiz','Small businesses',f=>{['small_business','business','startup'].forEach(x=>f.who.add(x))}],['nonprofit','Nonprofits',f=>{f.who.add('nonprofit')}],
+ ['developer','Developers and owners',f=>{f.who.add('developer');f.who.add('property_owner')}],['property','Buying or fixing up property',f=>{f.uses.add('real_estate');f.uses.add('construction')}],['historic','Historic buildings',f=>{f.uses.add('historic')}],
+ ['cleanup','Site cleanup',f=>{f.uses.add('environmental')}],['housing','Housing',f=>{f.uses.add('housing')}],['energy','Energy and EV',f=>{f.uses.add('energy')}],['hiring','Hiring and training',f=>{f.uses.add('workforce')}],['help','Free help',f=>{f.kind.add('technical_assistance')}],['local','Trenton and Mercer',f=>{f.trenton=true}]];
+function capReset(){['kind','uses','who','level','certs'].forEach(k=>capF[k].clear());capF.trenton=false;capF.open=false;capF.closing=false;capF.status='all';$('capQ').value='';if($('capAsk'))$('capAsk').value='';capShown=40}
+const capActive=()=>!!(($('capQ').value||'').trim()||['kind','uses','who','level','certs'].some(k=>capF[k].size)||capF.trenton||capF.closing||capF.status!=='all');
+function capTopic(id){capReset();CAPT.find(x=>x[0]===id)[2](capF);capF._topic=id;renderCapFilters();renderCap();$('capRes').scrollIntoView({behavior:'smooth',block:'start'})}
+function capAskRun(){const q=($('capAsk').value||'').trim();capReset();if(!q){renderCap();return}$('capAsk').value=q;
+ const sp=fundFromText(q);(sp.uses||[]).forEach(x=>capF.uses.add(x));(sp.kind||[]).forEach(x=>capF.kind.add(x));(sp.who||[]).forEach(x=>capF.who.add(x));if(sp.status)capF.status=sp.status;if(sp.trenton)capF.trenton=true;
+ if(!sp.uses&&!sp.kind&&!sp.who)$('capQ').value=q;renderCapFilters();renderCap()}
+function shelf(title,L,topic,note){if(!L.length)return '';return '<section class="shelf"><div class="shelf-h"><h3>'+esc(title)+'</h3><span>'+L.length.toLocaleString('en-US')+(note?' · '+esc(note):'')+'</span>'+(topic?'<button type="button" class="lnkb" data-topic="'+topic+'">See all</button>':'')+'</div><div class="shelf-row">'+L.slice(0,10).map(capCard).join('')+'</div></section>'}
+function renderCapHome(){const P=capAll().filter(p=>(p.uses||[]).length),rank=L=>L.sort((a,b)=>capRank(a)-capRank(b)),openish=p=>['open','rolling'].includes(p.availability);
+ const days=p=>p.deadline&&p.availability!=='closed'?Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5):null;
+ $('capTopics').innerHTML=CAPT.map(([id,l])=>'<button type="button" data-topic="'+id+'">'+esc(l)+'</button>').join('');
+ let h='';
+ const mine=projects.flatMap(p=>p.props).map(Ask.byId).filter(Boolean)[0];
+ if(mine){const a=fundRun(fundSpecFor(mine));h+=shelf('For '+mine[F.addr]+', in your projects',a.programs,null,'matched to the property')}
+ h+=shelf('Closing soon',P.filter(p=>{const d=days(p);return d!=null&&d>=0&&d<=60}).sort((a,b)=>a.deadline.localeCompare(b.deadline)),'closing','next 60 days');
+ h+=shelf('Open now in Trenton and Mercer County',rank(P.filter(p=>['trenton','county'].includes(p.geo)&&openish(p))),'local');
+ h+=shelf('Free help to get started',rank(P.filter(p=>p.kind==='technical_assistance')),'help','advising and assistance');
+ h+=shelf('For small businesses',rank(P.filter(p=>(p.who||[]).some(w=>['small_business','startup'].includes(w))&&openish(p))),'smallbiz','open now');
+ h+=shelf('Buying, building or fixing up property',rank(P.filter(p=>(p.uses||[]).some(u=>['real_estate','construction'].includes(u))&&openish(p))),'property','open now');
+ h+=shelf('Historic buildings',rank(P.filter(p=>(p.uses||[]).includes('historic'))),'historic');
+ h+=shelf('New federal opportunities',rank(P.filter(p=>p.source==='grants.gov'&&openish(p))),null,'from Grants.gov, updated weekly');
+ $('capShelves').innerHTML=h;
+ document.querySelectorAll('#capital [data-topic]').forEach(b=>b.onclick=()=>capTopic(b.dataset.topic));
+ document.querySelectorAll('#capShelves [data-ccmp]').forEach(b=>b.onchange=()=>{const id=b.dataset.ccmp;capCmp=b.checked?[...capCmp,id].slice(-3):capCmp.filter(x=>x!==id);capTray()})}
 async function openCapital(){
  await loadCapital();const c=CAP.counts||{};
  $('capMeta').innerHTML='<b>'+capAll().length.toLocaleString('en-US')+'</b> programs: Atlas’s reviewed catalog, Trenton Forward additions, the State’s funding library'+(c.federal_live?', <b>'+c.federal_live.toLocaleString('en-US')+'</b> live federal opportunities':'')+(partnerProgs.length?' and your partner submissions':'')+'. Updated '+esc(fmtD(CAP.asOf||''))+'; federal listings refresh weekly.';
- renderCapFilters();renderCapIntents();renderCap()}
+ renderCapFilters();renderCapIntents();renderCapHome();renderCap()}
 function renderCapFilters(){
  const P=capAll(),cnt=(k,v)=>P.filter(p=>k==='uses'||k==='who'||k==='certs'?(p[k]||[]).includes(v):k==='level'?(p.partner?'partner':p.level)===v:p[k]===v).length;
  const grp=(title,key,map)=>'<h5>'+title+'</h5><div class="chips">'+Object.entries(map).filter(([v])=>cnt(key,v)).map(([v,l])=>'<button type="button" data-cf="'+key+'" data-v="'+v+'" aria-pressed="'+capF[key].has(v)+'">'+esc(l)+' <span class="orgdir">'+cnt(key,v)+'</span></button>').join('')+'</div>';
@@ -1023,11 +1096,19 @@ function capAmount(p){if(p.amountMax)return '<div class="dc-amt">'+(p.amountMin?
 function capWhen(p){const st=p.availability||'unknown';
  if(p.deadline&&st!=='closed'){const d=Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5);return d<=45&&d>=0?'<span class="urgent">Closes in '+d+' day'+(d===1?'':'s')+'</span>':'Due '+esc(fmtD(p.deadline))}
  return {open:'Open',rolling:'Rolling: apply anytime',upcoming:'Opening soon',closed:'Closed',unknown:'Status not confirmed'}[st]||st}
-function capCard(p){const st=p.availability||'unknown',who=(p.who||[]).filter(w=>w!=='any').map(w=>CAPW[w]||w).slice(0,3).join(', ')||'See eligibility',where={trenton:'Trenton',county:'Mercer County',statewide:'New Jersey',national:'Nationwide',regional:'NY–NJ region'}[p.geo]||'—';
- return '<article class="dcard"><div class="dc-top"><span class="kchip k-'+esc(p.kind||'unknown')+'">'+esc(CAPK[p.kind]||'Other')+'</span><span class="st2 st-'+esc(st)+'">'+esc(CAPS[st]||st)+'</span></div>'
-  +'<h4>'+esc(p.name)+'</h4><div class="dc-prov">'+esc(p.provider)+(p.partner?' · <b>Partner, pending review</b>':p.source==='grants.gov'?' · Live federal listing':'')+'</div>'+capAmount(p)
-  +'<dl class="dc-facts"><dt>When</dt><dd>'+capWhen(p)+'</dd><dt>For</dt><dd>'+esc(who)+'</dd><dt>Where</dt><dd>'+esc(where)+'</dd>'+((p.uses||[]).length?'<dt>Use</dt><dd>'+esc((p.uses||[]).slice(0,3).map(u=>CAPU[u]||u).join(', '))+'</dd>':'')+'</dl>'
-  +'<div class="dc-acts"><button type="button" class="pri" data-cap="'+esc(p.id)+'">Details</button>'+(p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Official site ↗</a>':'')+'<label><input type="checkbox" data-ccmp="'+esc(p.id)+'"'+(capCmp.includes(p.id)?' checked':'')+'> Compare</label></div></article>'}
+function capGet(p){if(p.amountMax)return (p.amountMin?fmtAmt(p.amountMin)+'–'+fmtAmt(p.amountMax):'Up to '+fmtAmt(p.amountMax))+' '+({grant:'in grants',loan:'in loans',tax_credit:'in tax credits',loan_guarantee:'in loan guarantees',equity:'in investment'}[p.kind]||'');
+ if(p.kind==='technical_assistance')return 'Free or low-cost help';if(p.kind==='tax_benefit')return 'Tax savings';
+ if(/^Federal funding opportunity/i.test(p.summary||'')||p.source==='grants.gov')return 'Federal '+((CAPK[p.kind]||'funding').toLowerCase())+(p.applicants?'':'')+' · amounts and rules in the listing';
+ const t=(p.summary||'').split(/(?<=\.)\s/)[0]||'';return t.length>130?t.slice(0,127).replace(/\s+\S*$/,'')+'…':t}
+function capCard(p){const st=p.availability||'unknown',who=(p.who||[]).filter(w=>w!=='any').map(w=>CAPW[w]||w).slice(0,3).join(', ')||'Many applicant types',where={trenton:'Trenton',county:'Mercer County',statewide:'New Jersey',national:'Nationwide',regional:'NY–NJ region'}[p.geo]||'';
+ return '<article class="dcard" data-capcard="'+esc(p.id)+'" tabindex="0"><div class="dc-top"><span class="st2 st-'+esc(st)+'">'+capWhen(p)+'</span><span class="kchip k-'+esc(p.kind||'unknown')+'">'+esc(CAPK[p.kind]||'Other')+'</span></div>'
+  +'<h4>'+esc(p.name)+'</h4><div class="dc-prov">'+esc(p.provider)+(p.partner?' · <b>Partner, pending review</b>':'')+'</div>'
+  +'<p class="dc-get">'+esc(capGet(p))+'</p><p class="dc-for">For '+esc(who.toLowerCase())+(where?' · '+esc(where):'')+'</p>'
+  +'<div class="dc-acts">'+actHTML('program',p.id,['capture'])+'<label class="dc-cmp" title="Compare"><input type="checkbox" data-ccmp="'+esc(p.id)+'"'+(capCmp.includes(p.id)?' checked':'')+'> Compare</label></div></article>'}
+// a card opens its program (except when a button, link or checkbox inside it is used)
+document.addEventListener('click',e=>{const c=e.target.closest('[data-capcard]');if(!c||e.target.closest('button,a,label,input'))return;const reg=c.closest('.areg'),a=reg&&reg._a;openCapProgram(c.dataset.capcard,a&&a.spec&&a.spec.forProp?Ask.byId(a.spec.forProp):(focus||null))});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-capcard]'))openCapProgram(e.target.dataset.capcard)});
+
 function capSort(L,sort){return L.sort(sort==='az'?(a,b)=>a.name.localeCompare(b.name):sort==='deadline'?(a,b)=>((a.deadline&&a.availability!=='closed')?a.deadline:'9999').localeCompare((b.deadline&&b.availability!=='closed')?b.deadline:'9999')||capRank(a)-capRank(b):sort==='amount'?(a,b)=>(b.amountMax||0)-(a.amountMax||0)||capRank(a)-capRank(b):(a,b)=>capRank(a)-capRank(b)||((b.amountMax?1:0)-(a.amountMax?1:0))||a.name.localeCompare(b.name))}
 function renderCap(){
  const q=($('capQ').value||'').trim().toLowerCase(),sort=$('capSort').value,st=capF.status||'all';
@@ -1050,6 +1131,7 @@ function renderCap(){
    const n=Math.max(0,Math.min(L.length,left));html+='<div class="capsec">'+t+' <em>'+L.length+(note||'')+'</em></div><div class="capgrid">'+L.slice(0,n).map(capCard).join('')+'</div>';left-=n;if(left<=0)break}
  }else{const L=capSort(base,sort);html='<p class="orgdir" style="margin:4px 0 8px">'+L.length.toLocaleString('en-US')+' program'+(L.length===1?'':'s')+'</p><div class="capgrid">'+L.slice(0,capShown).map(capCard).join('')+'</div>'}
  $('capList').innerHTML=html;
+ {const act=capActive();$('capHome').hidden=act;$('capRes').hidden=!act;$('capBack').hidden=!act}
  $('capMore').innerHTML=base.length>capShown?'<button type="button" id="capMoreBtn">Show more</button>':'';
  if($('capMoreBtn'))$('capMoreBtn').onclick=()=>{capShown+=40;renderCap()};
  if($('capShowClosed'))$('capShowClosed').onclick=()=>{capClosedOpen=true;renderCap()};
@@ -1068,7 +1150,7 @@ $('capTrayGo').onclick=()=>{const L=capCmp.map(id=>capAll().find(p=>p.id===id)).
   +row('Used for',p=>esc((p.uses||[]).map(u=>CAPU[u]||u).join(', ')))+row('From',p=>esc(p.provider))+row('Link',p=>p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Official page ↗</a>':'')+'</tbody></table></div><p class="src">Amounts are taken from the published terms; always confirm with the provider.</p>';
  capCur=null;$('capSheet').hidden=false;$('capTray').hidden=true};
 let capProp=null;
-function openCapProgram(id,prop){capProp=prop||null;
+function openCapProgram(id,prop){capProp=prop||null;{const bar=document.querySelector('#capSheet .cs-bar');bar.querySelector('.acts')?.remove();const box=document.createElement('span');box.innerHTML=actHTML('program',id);bar.append(box.firstChild)}
  const p=capAll().find(x=>x.id===id);if(!p)return;capCur=p;const st=p.availability||'unknown',row=(k,v)=>v?'<dt>'+k+'</dt><dd>'+v+'</dd>':'';
  $('csBody').innerHTML='<div class="eyebrow">'+esc(CAPK[p.kind]||p.kind)+' · '+esc(CAPL[p.partner?'partner':p.level]||p.level)+'</div><h2>'+esc(p.name)+'</h2><p class="orgdir" style="margin:0">'+esc(p.provider)+'</p>'
   +'<p><span class="st2 st-'+esc(st)+'">'+esc(CAPS[st]||st)+'</span>'+(p.deadline?' <span class="orgdir">Deadline '+esc(fmtD(p.deadline))+'</span>':'')+'</p><p>'+esc(p.summary||'')+'</p>'
@@ -1082,8 +1164,11 @@ function openCapProgram(id,prop){capProp=prop||null;
  $('pnTrack').onclick=()=>trackStep({prop:capProp,text:'Apply to '+p.name+' ('+p.provider+')',next:p.url?'Start the application: '+p.url:'',due:p.deadline&&p.availability!=='closed'?p.deadline:'',kind:'Next step'});
  $('capSheet').hidden=false}
 $('csClose').onclick=()=>{$('capSheet').hidden=true;capTray()};$('capSheet').onclick=e=>{if(e.target===$('capSheet')){$('capSheet').hidden=true;capTray()}};
-$('csSave').onclick=()=>{const p=capCur;if(!p)return;pickProject('Save “'+p.name+'” to a project',pr=>{pr.answers.unshift({q:p.name,lead:(CAPK[p.kind]||'')+' · '+p.provider+(p.deadline?' · deadline '+fmtD(p.deadline):'')+'. '+(p.summary||'').slice(0,200),ids:[],when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})});toast('Saved to '+pr.name)})};
+$('csSave').hidden=true;
 $('capQ').oninput=()=>{capShown=40;renderCap()};$('capSort').onchange=renderCap;
+{let tmr=null;$('capAsk').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tmr);capAskRun()}});
+ $('capAsk').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>{if(!$('capAsk').value.trim()){capReset();renderCapFilters();renderCap()}else capAskRun()},600)});
+ $('capAskGo').onclick=()=>{clearTimeout(tmr);capAskRun()};$('capBack').onclick=()=>{capReset();renderCapFilters();renderCapHome();renderCap();window.scrollTo&&$('capital').scrollIntoView({block:'start'})}}
 $('capFilt').onclick=()=>{const f=$('capFilters');f.hidden=!f.hidden;$('capFilt').setAttribute('aria-expanded',String(!f.hidden))};
 // Programs that may fit a property (shown on its profile)
 function capFor(r){
@@ -1434,9 +1519,8 @@ function outside(e){if(!$('menuBox').contains(e.target))closeMenu();else addEven
 function closeMenu(){$('menuBox').hidden=true}
 $('scope').onclick=e=>openMenu(e.currentTarget,SCOPES.map(x=>({title:x.name,sub:x.ready?x.desc:'Connects with the Atlas app',icon:x.icon,sel:x.id===scope,run:()=>{scope=x.id;setScope();q.focus()}})));
 $('plus').onclick=e=>openMenu(e.currentTarget,[
- {title:'Capture an observation',sub:'A note, with an optional photo, kept private',icon:'M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',run:()=>openCapture(current)},
- {title:'Attach a photo or file',sub:'Adds it to a capture',icon:'M21 12.5 12.5 21a5 5 0 0 1-7-7L14 5.5a3.5 3.5 0 0 1 5 5L10.5 19a2 2 0 0 1-3-3L15 8.5',run:()=>{openCapture(current);setTimeout(()=>$('capFile').click(),50)}},
- {title:'Start a project',sub:'Group properties, notes and captures',icon:'M3 7h6l2 2h10v11H3z',run:()=>newProject()}]);
+ ...CAPMENU(current?{type:'property',ref:current[F.id]}:null),
+ {title:'Start a project',sub:'A notebook for a deal, corridor or client',icon:'M3 7h6l2 2h10v11H3z',run:()=>newProject()}]);
 $('me').onclick=e=>openMenu(e.currentTarget,[
  {title:'My organization',sub:'Claim or add your business or organization',icon:'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18',run:()=>show('org')},
  {title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
@@ -1461,72 +1545,224 @@ $('mic').onclick=()=>{
 };
 
 // ---------- projects and captures (kept on this device in the prototype) ----------
-const saveProjects=()=>{store.set('atlas.projects',projects);renderLists()};
+// ---------- Projects: a notebook with sections ----------
+// p = {id,name,created,updated, props:[ids], progs:[ids], people:[person], notes:[note], saved:[{type,ref,title,sub,when}]}
+// note = {id,title,body,date,updated,imgs:[dataURL],tags:[{t,ref,label}],due,done}
+// person = {id,name,title,org,email,phone,web,linkedin,note,card,added}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const todayISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function nbMigrate(p){
+ p.props=p.props||[];p.progs=p.progs||[];p.people=p.people||[];p.saved=p.saved||[];
+ if(!Array.isArray(p.notes)){const N=[];
+  if(typeof p.notes==='string'&&p.notes.trim())N.push({id:uid(),title:'Notes',body:p.notes,date:todayISO(),imgs:[],tags:[]});
+  (p.caps||[]).forEach(c=>{const body=[c.text,c.who?'With: '+c.who:'',c.next?'Follow-up: '+c.next:''].filter(Boolean).join('\n');
+   N.push({id:uid(),title:c.kind||'Note',body,date:c.date||todayISO(),imgs:(c.imgs&&c.imgs.length?c.imgs:c.img?[c.img]:[]),tags:c.prop?[{t:'property',ref:null,label:c.prop}]:[],due:c.due||'',done:false})});
+  p.notes=N}
+ (p.answers||[]).forEach(a=>p.saved.push({type:'answer',ref:a.q,title:a.q,sub:a.lead||'',when:a.when||''}));
+ delete p.caps;delete p.answers;p.updated=p.updated||Date.now();return p}
+projects.forEach(nbMigrate);try{store.set('atlas.projects',projects)}catch(e){}
+const saveProjects=()=>{try{store.set('atlas.projects',projects)}catch(e){toast('This device is out of room. Remove some photos to keep saving.')}renderLists()};
 const proj=id=>projects.find(p=>p.id===id);
-function newProject(name,stay){const p={id:'p'+Date.now().toString(36),name:name||'Untitled project',props:[],notes:'',caps:[],answers:[],created:new Date().toLocaleDateString('en-US')};projects=[p,...projects];saveProjects();if(!stay)openProject(p.id);return p}
-// Saved properties now live in a project
-if(saved.length){let p=projects.find(x=>x.name==='Saved properties');if(!p){p={id:'p'+Date.now().toString(36),name:'Saved properties',props:[],notes:'',caps:[],answers:[],created:new Date().toLocaleDateString('en-US')};projects.push(p)}
+const touch=p=>{p.updated=Date.now();saveProjects()};
+function newProject(name,stay){const p=nbMigrate({id:'p'+Date.now().toString(36),name:name||'Untitled project',notes:[],created:new Date().toLocaleDateString('en-US')});projects=[p,...projects];saveProjects();if(!stay)openProject(p.id,{rename:!name});return p}
+// Old "saved properties" move into a project
+if(saved.length){let p=projects.find(x=>x.name==='Saved properties');if(!p){p=nbMigrate({id:'p'+Date.now().toString(36),name:'Saved properties',notes:[],created:new Date().toLocaleDateString('en-US')});projects.push(p)}
  saved.forEach(id=>{if(!p.props.includes(id))p.props.push(id)});saved=[];store.set('atlas.saved',[]);store.set('atlas.projects',projects)}
-projects.forEach(p=>{p.caps=p.caps||[];p.answers=p.answers||[];p.props=p.props||[]});
+// put anything saveable into its section
+function nbAdd(p,it){nbMigrate(p);
+ if(it.type==='property'){if(!p.props.includes(it.ref))p.props.push(it.ref)}
+ else if(it.type==='program'){if(!p.progs.includes(it.ref))p.progs.push(it.ref)}
+ else if(it.type==='person'){p.people.unshift(it.person)}
+ else if(!p.saved.some(x=>x.type===it.type&&x.ref===it.ref))p.saved.unshift({type:it.type,ref:it.ref,title:it.title,sub:it.sub||'',when:new Date().toLocaleDateString('en-US')});
+ p.updated=Date.now()}
+function nbNote(p,o){const n={id:uid(),title:o.title||'',body:o.body||'',date:o.date||todayISO(),imgs:o.imgs||[],tags:o.tags||[],due:o.due||'',done:false,updated:Date.now()};p.notes.unshift(n);touch(p);return n}
+const tagOf=(type,ref)=>{const it=itemOf(type,ref);return {t:type,ref,label:it?it.title:ref}};
 $('newProject').onclick=()=>newProject();$('projNewBtn').onclick=()=>newProject();
+
 function renderProjects(){
- $('projGrid').innerHTML='<button class="projc" id="projNewCard"><b>+ New project</b><small>Start a workspace for a deal, a corridor or a client.</small></button>'+projects.map(p=>'<button class="projc" data-pid="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><small>'+p.props.length+' properties · '+p.caps.length+' captures · '+(p.answers||[]).length+' saved answers</small><small>Created '+esc(p.created)+'</small></button>').join('');
+ const cnt=(n,w)=>n?n+' '+w+(n===1?'':'s'):'';
+ $('projGrid').innerHTML='<button class="projc nb-newc" id="projNewCard"><b>+ New project</b><small>A notebook for a deal, a corridor or a client.</small></button>'
+  +projects.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>{const last=p.notes[0];
+   return '<button class="projc" data-pid="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><small>'+esc([cnt(p.props.length,'property').replace('propertys','properties'),cnt(p.progs.length,'program'),cnt(p.people.length,'person').replace('persons','people'),cnt(p.notes.length,'note')].filter(Boolean).join(' · ')||'Empty')+'</small>'
+   +(last?'<small class="nb-last">'+esc(last.title||(last.body||'').slice(0,60)||'Photo')+'</small>':'')+'<small>Updated '+esc(new Date(p.updated||Date.now()).toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'</small></button>'}).join('');
  $('projNewCard').onclick=()=>newProject();
  $('projGrid').querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>openProject(b.dataset.pid));
 }
-let openPid=null,capFileData=null;
-function openProject(id){
- const p=proj(id);if(!p)return;if(openPid!==id){$('pwAddForm').hidden=true;$('pwCapForm').hidden=true}openPid=id;show('project');
- $('pname').value=p.name;$('pnotes').value=p.notes||'';
- $('pmeta').textContent='Created '+p.created+' · '+p.props.length+' properties · '+p.caps.length+' captures · '+p.answers.length+' saved answers · kept on this device in the prototype';
+
+let openPid=null,nbOpen=null,nbFilter=null;
+const I_NB={note:'M4 20h4L20 8l-4-4L4 16v4z',photo:'M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',card:'M3 5h18v14H3zM7 10a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 16c.5-1.5 1.8-2.5 3-2.5s2.5 1 3 2.5M14 9h4M14 13h4',
+ prop:'M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z',prog:'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',person:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6'};
+function openProject(id,o){o=o||{};const p=proj(id);if(!p)return;nbMigrate(p);if(openPid!==id){nbFilter=null;nbOpen=null}openPid=id;lastPid=id;store.set('atlas.lastProject',id);
+ if(o.note)nbOpen=o.note;show('project');renderNB();
+ if(o.rename){const t=$('nbTitle');t.focus();t.select()}
+ if(o.note)setTimeout(()=>{const e=document.querySelector('[data-nid="'+o.note+'"]');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});(e.querySelector('.ne-title')||e).focus()}},80)}
+function renderNB(){const p=proj(openPid);if(!p)return;const root=$('nb');
+ const qa=[['note','Note'],['photo','Photo'],['card','Scan card'],['prop','Property'],['prog','Program'],['person','Person']];
+ const sec=(k,title,n,body,add)=>'<section class="nbs" data-sec="'+k+'"><header><h2>'+title+(n?' <span>'+n+'</span>':'')+'</h2>'+(add?'<button type="button" class="nb-add" data-q="'+add+'" aria-label="Add to '+esc(title)+'">+ Add</button>':'')+'</header>'+body+'</section>';
+ const ncount=(t,ref)=>p.notes.filter(n=>n.tags.some(g=>g.t===t&&g.ref===ref)).length;
+ const nbadge=(t,ref)=>{const c=ncount(t,ref);return c?'<button type="button" class="nb-nc" data-filt="'+t+'|'+esc(ref)+'">'+c+' note'+(c>1?'s':'')+'</button>':''};
+ // resolve migrated property tags by address
+ p.notes.forEach(n=>n.tags.forEach(g=>{if(g.t==='property'&&!g.ref&&g.label){const r=p.props.map(Ask.byId).find(r=>r&&r[F.addr]===g.label);if(r)g.ref=r[F.id]}}));
  const rows=p.props.map(Ask.byId).filter(Boolean);
- $('pprops').innerHTML=rows.length?rows.map(r=>'<div class="pcard" style="position:relative">'+card(r)+'<button class="rmprop" data-rm="'+esc(r[F.id])+'" aria-label="Remove from project">×</button></div>').join(''):'<p class="quality">No properties yet. Use “Add property”, or “Save to project” on any property.</p>';
- $('pprops').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
- $('pprops').querySelectorAll('[data-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const pid=b.dataset.rm;p.props=p.props.filter(x=>x!==pid);saveProjects();openProject(id);undoToast('Removed from '+p.name,()=>{p.props.push(pid);saveProjects();openProject(id)})});
- $('pcaps').innerHTML=p.caps.length?p.caps.map((c,i)=>'<div class="cap"><button class="rm" data-ci="'+i+'">Delete</button>'+(c.kind?'<span class="ck">'+esc(c.kind)+'</span><br>':'')+esc(c.text)+(c.who?'<div class="cfu">With: '+esc(c.who)+'</div>':'')+(c.next?'<div class="cfu">Follow-up: <b>'+esc(c.next)+'</b>'+(c.due?' by '+esc(fmtD(c.due)):'')+'</div>':'')+((c.imgs&&c.imgs.length)||c.img?'<div class="cimgs">'+(c.imgs||[c.img]).map(u=>'<img src="'+u+'" alt="Capture photo">').join('')+'</div>':'')+'<small>'+esc(c.date?fmtD(c.date):c.when)+(c.prop?' · '+esc(c.prop):'')+(c.file&&!c.img&&!(c.imgs||[]).length?' · 📎 '+esc(c.file):'')+'</small></div>').join(''):'<p class="quality">No captures yet. Tap “+ Capture” to note what you saw, with a photo if you like.</p>';
- $('pcaps').querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ci,c=p.caps[i];p.caps.splice(i,1);saveProjects();openProject(id);undoToast('Capture deleted',()=>{p.caps.splice(i,0,c);saveProjects();openProject(id)})});
- $('pans').innerHTML=p.answers.length?p.answers.map((x,i)=>'<div class="ans"><button class="rm" data-ai="'+i+'">Remove</button><b>'+esc(x.q)+'</b>'+esc(x.lead)+'<small>Saved '+esc(x.when)+'</small><button class="lnk2" data-again="'+i+'">Ask again</button>'+(x.ids&&x.ids.length?'<button class="lnk2" data-addall="'+i+'">Add its '+x.ids.length+' properties</button>':'')+'</div>').join(''):'<p class="quality">Answers you save from Ask appear here.</p>';
- $('pans').querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{p.answers.splice(+b.dataset.ai,1);saveProjects();openProject(id)});
- $('pans').querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{show('ask');run(p.answers[+b.dataset.again].q)});
- $('pans').querySelectorAll('[data-addall]').forEach(b=>b.onclick=()=>{const x=p.answers[+b.dataset.addall];let n=0;x.ids.forEach(i=>{if(!p.props.includes(i)){p.props.push(i);n++}});saveProjects();openProject(id);toast(n+' properties added')});
- $('pwCmp').hidden=rows.length<2;$('pwMap').hidden=!rows.length;$('pwAsk').hidden=!rows.length;
- $('pwCapProp').innerHTML='<option value="">Not about one property</option>'+rows.map(r=>'<option value="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</option>').join('');
+ const props=rows.length?'<div class="nbg">'+rows.map(r=>'<div class="nbc" data-oprop="'+esc(r[F.id])+'" tabindex="0"><b>'+esc(r[F.addr])+'</b><small>'+esc(Ask.typeOf(r)||'Property')+'</small>'+nbadge('property',r[F.id])+'<button type="button" class="nb-x" data-rm="props|'+esc(r[F.id])+'" aria-label="Remove">×</button></div>').join('')+'</div>':'<p class="nb-empty">Add an address, or press Save on any property.</p>';
+ const P=CAP?capAll():[],progs=p.progs.map(id=>P.find(x=>x.id===id)).filter(Boolean);
+ const progH=progs.length?'<div class="nbg">'+progs.map(x=>'<div class="nbc" data-oprog="'+esc(x.id)+'" tabindex="0"><span class="st2 st-'+esc(x.availability||'unknown')+'">'+capWhen(x)+'</span><b>'+esc(x.name)+'</b><small>'+esc(x.provider||'')+'</small>'+nbadge('program',x.id)+'<button type="button" class="nb-x" data-rm="progs|'+esc(x.id)+'" aria-label="Remove">×</button></div>').join('')+'</div>'
+  :(p.progs.length&&!CAP?'<p class="nb-empty">Loading programs…</p>':'<p class="nb-empty">Save grants, loans and incentives from Capital, or add one here.</p>');
+ const ini=s=>(s||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+ const ppl=p.people.length?'<div class="nbg">'+p.people.map(x=>'<div class="nbc nb-person" data-operson="'+esc(x.id)+'" tabindex="0"><span class="nb-av">'+(x.card?'<img src="'+x.card+'" alt="">':esc(ini(x.name)))+'</span><div><b>'+esc(x.name||'Unnamed contact')+'</b><small>'+esc([x.title,x.org].filter(Boolean).join(' · '))+'</small><div class="nb-links">'+(x.email?'<a href="mailto:'+esc(x.email)+'">Email</a>':'')+(x.phone?'<a href="tel:'+esc(x.phone.replace(/[^\d+]/g,''))+'">Call</a>':'')+(x.linkedin?'<a href="'+esc(/^https?:/.test(x.linkedin)?x.linkedin:'https://'+x.linkedin)+'" target="_blank" rel="noopener">LinkedIn</a>':'')+'</div></div>'+nbadge('person',x.id)+'</div>').join('')+'</div>'
+  :'<p class="nb-empty">Scan a business card or add someone you met.</p>';
+ // notes
+ const todo=p.notes.filter(n=>n.due&&!n.done).sort((a,b)=>a.due.localeCompare(b.due));
+ let N=p.notes.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.updated||0)-(a.updated||0));
+ let fl='';if(nbFilter){const [t,ref]=nbFilter.split('|');N=N.filter(n=>n.tags.some(g=>g.t===t&&g.ref===ref));const it=itemOf(t,ref)||(t==='person'?{title:(p.people.find(x=>x.id===ref)||{}).name}:null);fl='<div class="nb-filter">Notes about <b>'+esc(it?it.title:'this')+'</b><button type="button" id="nbUnfilt">Show all</button></div>'}
+ const grp=d=>{const t=todayISO(),dd=new Date(d+'T12:00'),diff=Math.round((new Date(t+'T12:00')-dd)/864e5);return diff<=0?'Today':diff===1?'Yesterday':diff<7?'This week':dd.toLocaleDateString('en-US',{month:'long',year:'numeric'})};
+ let lastG='';const notesH=(todo.length&&!nbFilter?'<div class="nb-todo"><h3>To do</h3>'+todo.map(n=>'<label class="nb-td'+(n.due<todayISO()?' late':'')+'"><input type="checkbox" data-done="'+n.id+'"><span>'+esc(n.title||n.body.slice(0,80)||'To-do')+'</span><time>'+esc(fmtD(n.due))+'</time></label>').join('')+'</div>':'')+fl
+  +(N.length?N.map(n=>{const g=grp(n.date||todayISO()),h=g!==lastG?'<h3 class="nb-gh">'+g+'</h3>':'';lastG=g;return h+(nbOpen===n.id?noteEditor(p,n):noteCard(n))}).join(''):'<p class="nb-empty">'+(nbFilter?'No notes linked yet.':'Write anything: what you saw, who you met, what happens next.')+'</p>');
+ const savedH=p.saved.length?sec('saved','Saved from Atlas',p.saved.length,'<div class="nb-saved">'+p.saved.map((x,i)=>'<div class="nb-sv"><button type="button" class="lnkb" data-again="'+i+'">'+esc(x.title)+'</button>'+(x.sub?'<small>'+esc(x.sub.slice(0,160))+'</small>':'')+'<button type="button" class="nb-x" data-rm="saved|'+i+'" aria-label="Remove">×</button></div>').join('')+'</div>'):'';
+ root.innerHTML='<div class="nb-head"><button type="button" class="nb-back" id="nbBack">‹ Projects</button><div class="nb-hacts">'+actHTML('project',p.id,['save'])+'<button type="button" class="nb-more" id="nbMore" aria-label="More">•••</button></div></div>'
+  +'<input id="nbTitle" class="nb-title" value="'+esc(p.name)+'" aria-label="Project name" placeholder="Untitled project">'
+  +'<p class="nb-meta">Updated '+esc(new Date(p.updated||Date.now()).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' · private to you on this device</p>'
+  +'<div class="nb-quick">'+qa.map(([k,l])=>'<button type="button" data-q="'+k+'">'+svg(I_NB[k])+'<span>'+l+'</span></button>').join('')+'</div>'
+  +sec('props','Properties',rows.length,props,'prop')+sec('progs','Capital and incentives',progs.length,progH,'prog')+sec('people','People and organizations',p.people.length,ppl,'person')
+  +sec('notes','Notes',p.notes.length,notesH,'note')+savedH;
+ wireNB(p)}
+function noteCard(n){const fl=(n.body||'').split('\n')[0].slice(0,80),ttl=n.title||fl||(n.imgs.length?'Photo':'Untitled note'),bd=n.title?n.body:(n.body||'').split('\n').slice(1).join('\n').trim();const tg=n.tags.map(g=>'<span class="nb-tag t-'+g.t+'">'+esc(g.label||'')+'</span>').join('');
+ return '<article class="nb-note" data-nid="'+n.id+'" tabindex="0"><div class="nn-h"><b>'+esc(ttl)+'</b><time>'+esc(fmtD(n.date))+'</time></div>'
+  +(bd?'<p>'+esc(bd.slice(0,240))+(bd.length>240?'…':'')+'</p>':'')+(n.imgs.length?'<div class="nn-imgs">'+n.imgs.slice(0,4).map(u=>'<img src="'+u+'" alt="">').join('')+'</div>':'')
+  +((tg||n.due)?'<div class="nn-tags">'+(n.due?'<span class="nb-tag t-due'+(n.done?' done':'')+'">'+(n.done?'Done':'Due '+esc(fmtD(n.due)))+'</span>':'')+tg+'</div>':'')+'</article>'}
+function noteEditor(p,n){const opts=[...p.props.map(id=>['property',id]),...p.progs.map(id=>['program',id])].map(([t,r])=>tagOf(t,r)).concat(p.people.map(x=>({t:'person',ref:x.id,label:x.name})))
+  .filter(o=>!n.tags.some(g=>g.t===o.t&&g.ref===o.ref));
+ return '<article class="nb-note open" data-nid="'+n.id+'"><input class="ne-title" value="'+esc(n.title)+'" placeholder="Title">'
+  +'<div class="ne-row"><label>Date <input type="date" class="ne-date" value="'+esc(n.date||'')+'"></label><label class="ne-due"><input type="checkbox" class="ne-todo"'+(n.due?' checked':'')+'> To-do</label>'+(n.due?'<label>Due <input type="date" class="ne-duedate" value="'+esc(n.due)+'"></label>':'')+'</div>'
+  +'<textarea class="ne-body" placeholder="Write freely…">'+esc(n.body)+'</textarea>'
+  +'<div class="nn-imgs ne-imgs">'+n.imgs.map((u,i)=>'<span><img src="'+u+'" alt=""><button type="button" data-rmimg="'+i+'" aria-label="Remove photo">×</button></span>').join('')+'<label class="ne-addimg">'+svg(I_NB.photo)+'<input type="file" accept="image/*" multiple hidden class="ne-file"></label></div>'
+  +'<div class="nn-tags">'+n.tags.map((g,i)=>'<span class="nb-tag t-'+g.t+'">'+esc(g.label||'')+'<button type="button" data-rmtag="'+i+'" aria-label="Unlink">×</button></span>').join('')
+  +(opts.length?'<select class="ne-link" aria-label="Link to"><option value="">+ Link to…</option>'+opts.map(o=>'<option value="'+o.t+'|'+esc(o.ref)+'">'+esc(o.label||'')+'</option>').join('')+'</select>':'')+'</div>'
+  +'<div class="ne-foot"><button type="button" class="dangerlink ne-del">Delete note</button><button type="button" class="primary ne-done">Done</button></div></article>'}
+function wireNB(p){const root=$('nb'),re=()=>renderNB();
+ $('nbBack').onclick=()=>show('projects');
+ $('nbTitle').onchange=()=>{p.name=$('nbTitle').value.trim()||'Untitled project';touch(p)};
+ $('nbTitle').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+ $('nbMore').onclick=e=>{const rows=p.props.map(Ask.byId).filter(Boolean);openMenu(e.currentTarget,[
+  ...(rows.length?[{title:'Show properties on the map',icon:I_NB.prop,run:()=>{plot({rows,total:rows.length,title:'properties in '+p.name});show('map')}}]:[]),
+  ...(rows.length>1?[{title:'Compare properties',icon:'M4 6h16M4 12h10M4 18h6',run:()=>{cmp=p.props.slice(0,4);renderTray();openCompare()}}]:[]),
+  {title:'Delete project',icon:TRASH,run:()=>delProject(p.id)}])};
+ root.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>nbQuick(p,b.dataset.q));
+ root.querySelectorAll('[data-oprop]').forEach(b=>b.onclick=e=>{if(e.target.closest('button'))return;openProfile(Ask.byId(b.dataset.oprop))});
+ root.querySelectorAll('[data-oprog]').forEach(b=>b.onclick=e=>{if(e.target.closest('button'))return;openCapProgram(b.dataset.oprog)});
+ root.querySelectorAll('[data-operson]').forEach(b=>b.onclick=e=>{if(e.target.closest('a,button'))return;personDlg(p,p.people.find(x=>x.id===b.dataset.operson))});
+ root.querySelectorAll('[data-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const [k,v]=b.dataset.rm.split('|'),arr=p[k],i=k==='saved'?+v:arr.indexOf(v);if(i<0)return;const it=arr[i];arr.splice(i,1);touch(p);re();undoToast('Removed',()=>{arr.splice(i,0,it);touch(p);re()})});
+ root.querySelectorAll('[data-filt]').forEach(b=>b.onclick=e=>{e.stopPropagation();nbFilter=b.dataset.filt;re();document.querySelector('[data-sec="notes"]').scrollIntoView({behavior:'smooth',block:'start'})});
+ $('nbUnfilt')?.addEventListener('click',()=>{nbFilter=null;re()});
+ root.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const x=p.saved[+b.dataset.again];if(x.type==='corridor'||x.type==='answer'){show('ask');run(x.type==='corridor'?x.title:x.ref)}});
+ root.querySelectorAll('[data-done]').forEach(c=>c.onchange=()=>{const n=p.notes.find(x=>x.id===c.dataset.done);if(n){n.done=true;touch(p);re();undoToast('Marked done',()=>{n.done=false;touch(p);re()})}});
+ root.querySelectorAll('.nb-note:not(.open)').forEach(a=>{const go=()=>{nbOpen=a.dataset.nid;re();setTimeout(()=>document.querySelector('.nb-note.open .ne-body')?.focus(),30)};a.onclick=go;a.onkeydown=e=>{if(e.key==='Enter')go()}});
+ const ed=root.querySelector('.nb-note.open');if(!ed)return;const n=p.notes.find(x=>x.id===ed.dataset.nid);if(!n)return;
+ const save=()=>{n.updated=Date.now();touch(p)};let tmr;const soon=()=>{clearTimeout(tmr);tmr=setTimeout(save,400)};
+ const body=ed.querySelector('.ne-body'),grow=()=>{body.style.height='auto';body.style.height=Math.max(120,body.scrollHeight)+'px'};grow();
+ body.oninput=()=>{n.body=body.value;grow();soon()};
+ ed.querySelector('.ne-title').oninput=e=>{n.title=e.target.value;soon()};
+ ed.querySelector('.ne-date').onchange=e=>{n.date=e.target.value||todayISO();save()};
+ ed.querySelector('.ne-todo').onchange=e=>{n.due=e.target.checked?(n.due||todayISO()):'';n.done=false;save();re()};
+ ed.querySelector('.ne-duedate')?.addEventListener('change',e=>{n.due=e.target.value||todayISO();save()});
+ ed.querySelector('.ne-file').onchange=async e=>{for(const f of [...e.target.files].slice(0,6))n.imgs.push(await shrinkImg(f));save();re()};
+ ed.querySelectorAll('[data-rmimg]').forEach(b=>b.onclick=()=>{n.imgs.splice(+b.dataset.rmimg,1);save();re()});
+ ed.querySelectorAll('[data-rmtag]').forEach(b=>b.onclick=()=>{n.tags.splice(+b.dataset.rmtag,1);save();re()});
+ ed.querySelector('.ne-link')?.addEventListener('change',e=>{const [t,ref]=e.target.value.split('|');if(!t)return;n.tags.push(t==='person'?{t,ref,label:(p.people.find(x=>x.id===ref)||{}).name}:tagOf(t,ref));save();re()});
+ ed.querySelector('.ne-done').onclick=()=>{if(!n.title.trim()&&!n.body.trim()&&!n.imgs.length)p.notes=p.notes.filter(x=>x!==n);nbOpen=null;save();re()};
+ ed.querySelector('.ne-del').onclick=()=>{const i=p.notes.indexOf(n);p.notes.splice(i,1);nbOpen=null;touch(p);re();undoToast('Note deleted',()=>{p.notes.splice(i,0,n);touch(p);re()})};
 }
-let capImgs=[];
-function showCapForm(r){
- $('pwCapForm').hidden=false;$('pwAddForm').hidden=true;['pwCapText','pwCapWho','pwCapNext','pwCapDue','pwCapFile'].forEach(k=>$(k).value='');$('pwCapKind').selectedIndex=0;
- $('pwCapDate').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
- $('pwCapFileName').textContent='';$('pwCapThumbs').innerHTML='';capImgs=[];
- if(r){const o=[...$('pwCapProp').options].find(x=>x.value===r[F.id]);if(!o)$('pwCapProp').insertAdjacentHTML('beforeend','<option value="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</option>');$('pwCapProp').value=r[F.id]}
- $('pwCapForm').scrollIntoView({block:'start',behavior:'smooth'});setTimeout(()=>$('pwCapText').focus(),250)
-}
-$('pwCap').onclick=()=>showCapForm(null);
-$('pwCapCancel').onclick=()=>{$('pwCapForm').hidden=true};
-$('pwCapFile').onchange=()=>{const fs=[...$('pwCapFile').files].slice(0,4);$('pwCapFileName').textContent=fs.length?fs.length+' file'+(fs.length>1?'s':''):'';capImgs=[];$('pwCapThumbs').innerHTML='';
- fs.filter(f=>/^image\//.test(f.type)).forEach(f=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.7);capImgs.push(d);$('pwCapThumbs').insertAdjacentHTML('beforeend','<img src="'+d+'" alt="">');URL.revokeObjectURL(u)};img.src=u})};
-$('pwCapForm').onsubmit=e=>{e.preventDefault();const p=proj(openPid);if(!p)return;const text=$('pwCapText').value.trim();if(!text&&!capImgs.length){toast('Write a note or add a photo.');return}
- const r=Ask.byId($('pwCapProp').value);
- p.caps.unshift({kind:$('pwCapKind').value,date:$('pwCapDate').value,text,who:$('pwCapWho').value.trim(),next:$('pwCapNext').value.trim(),due:$('pwCapDue').value,
-  when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}),prop:r?r[F.addr]:'',file:[...$('pwCapFile').files].map(f=>f.name).join(', '),imgs:capImgs.slice()});
- if(r&&!p.props.includes(r[F.id]))p.props.push(r[F.id]);
- try{saveProjects()}catch(err){p.caps[0].imgs=[];saveProjects();toast('Saved without the photos: this device is out of room for images.')}
- $('pwCapForm').hidden=true;openProject(openPid);toast('Capture saved')};
-$('pwAdd').onclick=()=>{$('pwAddForm').hidden=false;$('pwCapForm').hidden=true;$('pwAddQ').value='';$('pwAddMsg').textContent='';$('pwAddQ').focus()};
-$('pwAddForm').onsubmit=e=>{e.preventDefault();const p=proj(openPid),t=$('pwAddQ').value.trim();if(!p||!t)return;
- const a=Ask.ask(/^\d/.test(t)?"What's at "+t:t);const r=a&&(a.row||(a.rows&&a.rows.length<=3?a.rows.find(x=>!/^TFP-/.test(x[F.id]))||a.rows[0]:null));
- if(!r){$('pwAddMsg').textContent='No single property matched “'+t+'”. Try the street number and name, e.g. 155 N Broad St.';return}
- if(!p.props.includes(r[F.id]))p.props.push(r[F.id]);saveProjects();$('pwAddForm').hidden=true;openProject(openPid);toast(r[F.addr]+' added')};
-$('pwMap').onclick=()=>{const p=proj(openPid);if(!p)return;const rows=p.props.map(Ask.byId).filter(Boolean);plot({rows,total:rows.length,title:'properties in '+p.name});show('map')};
-$('pwCmp').onclick=()=>{const p=proj(openPid);if(!p)return;cmp=p.props.slice(0,4);renderTray();openCompare()};
-$('pwAsk').onclick=()=>{const p=proj(openPid);if(!p)return;show('ask');q.value='';q.placeholder='Ask about '+p.name+'…';q.focus()};
-$('pname').onchange=()=>{const p=proj(openPid);if(p){p.name=$('pname').value.trim()||'Untitled project';saveProjects()}};
-$('pnotes').oninput=()=>{const p=proj(openPid);if(p){p.notes=$('pnotes').value;store.set('atlas.projects',projects)}};
-$('pdelete').onclick=()=>{const p=proj(openPid);if(!p)return;const backup=JSON.parse(JSON.stringify(p)),at=projects.indexOf(p);projects=projects.filter(x=>x.id!==openPid);saveProjects();show('projects');undoToast('Project deleted',()=>{projects.splice(at,0,backup);saveProjects()})};
+function delProject(id){const p=proj(id);if(!p)return;const backup=JSON.parse(JSON.stringify(p)),at=projects.indexOf(p);projects=projects.filter(x=>x.id!==id);saveProjects();if(view==='project'&&openPid===id)show('projects');undoToast('Project deleted',()=>{projects.splice(at,0,backup);saveProjects()})}
+function nbQuick(p,k){
+ if(k==='note'){const n=nbNote(p,{});nbOpen=n.id;renderNB();setTimeout(()=>document.querySelector('.nb-note.open .ne-title')?.focus(),30)}
+ else if(k==='photo')pickPhotos(imgs=>{const n=nbNote(p,{title:'Photos',imgs});nbOpen=n.id;renderNB()});
+ else if(k==='card')personDlg(p,null,{scan:true});
+ else if(k==='person')personDlg(p,null);
+ else if(k==='prop'||k==='prog')nbPicker(p,k)}
+// ---------- add a property or program ----------
+async function nbPicker(p,k){if(k==='prog')await loadCapital();
+ const d=$('nbPickDlg');$('nbPickTitle').textContent=k==='prop'?'Add a property':'Add a program';$('nbPickQ').value='';$('nbPickQ').placeholder=k==='prop'?'Address, e.g. 155 N Broad St':'Search grants, loans, tax credits…';
+ const list=t=>{t=t.trim();if(k==='prop'){if(!t)return [];const a=Ask.ask(/^\d/.test(t)?"What's at "+t:t);return (a&&(a.row?[a.row]:(a.rows||[]))||[]).filter(r=>!/^TFP-/.test(r[F.id])).slice(0,8).map(r=>({ref:r[F.id],title:r[F.addr],sub:Ask.typeOf(r)}))}
+  const w=t.toLowerCase().split(/\s+/).filter(Boolean),P=capAll().filter(x=>(x.uses||[]).length||x.kind==='technical_assistance');
+  return (w.length?P.filter(x=>{const s=(x.name+' '+x.provider+' '+(x.summary||'')).toLowerCase();return w.every(y=>s.includes(y))}):P.filter(x=>['trenton','county'].includes(x.geo))).slice(0,8).map(x=>({ref:x.id,title:x.name,sub:x.provider+' · '+capWhen(x).replace(/<[^>]+>/g,'')}))};
+ const draw=()=>{const L=list($('nbPickQ').value);$('nbPickList').innerHTML=L.length?L.map(x=>'<li><button type="button" data-ref="'+esc(x.ref)+'"><b>'+esc(x.title)+'</b><small>'+esc(x.sub||'')+'</small></button></li>').join(''):'<li class="nb-empty">'+($('nbPickQ').value.trim()?'Nothing matched. Try fewer words.':(k==='prop'?'Type a street number and name.':''))+'</li>';
+  $('nbPickList').querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>{nbAdd(p,{type:k==='prop'?'property':'program',ref:b.dataset.ref});touch(p);d.close();renderNB();toast(b.querySelector('b').textContent+' added')})};
+ let t;$('nbPickQ').oninput=()=>{clearTimeout(t);t=setTimeout(draw,180)};draw();d.showModal();setTimeout(()=>$('nbPickQ').focus(),30)}
+// ---------- photos ----------
+function shrinkImg(f,max=1400,q=.72){return new Promise(res=>{const u=URL.createObjectURL(f),img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>res('');img.src=u})}
+function pickPhotos(done,camera){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=!camera;if(camera)i.capture='environment';
+ i.onchange=async()=>{const out=[];for(const f of [...i.files].slice(0,6)){const u=await shrinkImg(f);if(u)out.push(u)}if(out.length)done(out)};i.click()}
+// ---------- people and business cards ----------
+let ocrLib=null;
+function loadOCR(){return ocrLib||(ocrLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=()=>res(window.Tesseract);s.onerror=()=>{ocrLib=null;rej(new Error('ocr'))};document.head.append(s)}))}
+function parseCard(text){const L=text.split(/\n+/).map(s=>s.replace(/[|•·]+/g,' ').replace(/\s+/g,' ').trim()).filter(s=>s.length>1);
+ const all=L.join('\n'),o={};
+ o.email=(all.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)||[''])[0];
+ o.phone=(all.match(/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/)||[''])[0].trim();
+ o.linkedin=(all.match(/(https?:\/\/)?(www\.)?linkedin\.com\/in\/[\w-]+/i)||[''])[0];
+ const web=L.map(s=>s.match(/(https?:\/\/)?(www\.)?[a-z0-9-]+\.(com|org|net|gov|edu|us|io|co|nj\.us)(\/\S*)?/i)).find(m=>m&&!/@|linkedin/i.test(m.input));o.web=web?web[0]:'';
+ const TITLE=/\b(director|manager|president|ceo|cfo|coo|cto|founder|owner|principal|partner|vice|vp|officer|coordinator|associate|analyst|specialist|consultant|chair|executive|administrator|planner|engineer|architect|broker|agent|realtor|attorney|counsel|lender|advisor|adviser|head|lead|secretary|treasurer|commissioner|mayor)\b/i;
+ const ORG=/\b(inc|llc|l\.l\.c|corp|corporation|company|co\.|group|bank|university|college|city of|county|authority|foundation|partners|associates|realty|development|capital|agency|department|council|trust|fund|alliance|chamber|institute|holdings|properties|ventures|studio|law|cdfi|ministries|church|school)\b/i;
+ const junk=s=>/@|\d{3}.*\d{4}|www\.|https?:|\.com|\.org|linkedin/i.test(s);
+ o.title=L.find(s=>TITLE.test(s)&&!junk(s)&&s.length<70)||'';
+ o.org=L.find(s=>ORG.test(s)&&!junk(s)&&s!==o.title)||'';
+ if(!o.org&&o.email){const dom=o.email.split('@')[1].split('.')[0];if(!/^(gmail|yahoo|outlook|hotmail|icloud|aol|me|comcast|verizon)$/i.test(dom))o.org=dom.charAt(0).toUpperCase()+dom.slice(1)}
+ const nm=L.find(s=>!junk(s)&&s!==o.title&&s!==o.org&&/^[A-Za-z][A-Za-z.'’-]*(\s+[A-Za-z][A-Za-z.'’-]*){1,3}$/.test(s)&&s.split(' ').every(w=>/^[A-Z]/.test(w)));
+ o.name=nm?(nm===nm.toUpperCase()?nm.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):nm):'';
+ return o}
+const PF=['name','title','org','email','phone','web','linkedin','note'];
+function personDlg(p,x,o){o=o||{};const d=$('pplDlg'),isNew=!x;x=x||{id:'c'+uid(),added:todayISO()};
+ PF.forEach(k=>$('ppl_'+k).value=x[k]||'');$('pplCardImg').hidden=!x.card;if(x.card)$('pplCardImg').src=x.card;$('pplStatus').textContent='';
+ $('pplTitle').textContent=isNew?(o.scan?'Scan a business card':'Add a person'):'Edit contact';$('pplDel').hidden=isNew;$('pplShareWrap').hidden=!isNew;$('pplShare').checked=true;
+ $('pplAbout').textContent=p?'Goes into '+p.name+(o.about?' · linked to '+o.about.label:''):'';
+ let card=x.card||'';
+ const scan=()=>pickPhotos(async([u])=>{card=u;$('pplCardImg').src=u;$('pplCardImg').hidden=false;$('pplStatus').textContent='Reading the card… (the first scan takes a little longer)';
+  try{const T=await loadOCR(),r=await T.recognize(u,'eng'),f=parseCard(r.data.text||'');let n=0;PF.forEach(k=>{if(f[k]&&!$('ppl_'+k).value){$('ppl_'+k).value=f[k];n++}});
+   $('pplStatus').textContent=n?'Filled in from the card. Check it before saving.':'Couldn’t read much from that photo. Type the details, or try again in better light.'}
+  catch(e){$('pplStatus').textContent='Card reading isn’t available right now. The photo is kept; type the details.'}},true);
+ $('pplScan').onclick=scan;
+ $('pplDel').onclick=()=>{if(!p)return;const i=p.people.indexOf(x);if(i>=0){p.people.splice(i,1);p.notes.forEach(n=>n.tags=n.tags.filter(g=>!(g.t==='person'&&g.ref===x.id)));touch(p);d.close('del');renderNB();toast('Contact removed')}};
+ d.onclose=()=>{if(d.returnValue!=='ok')return;PF.forEach(k=>x[k]=$('ppl_'+k).value.trim());x.card=card;if(!x.name&&!x.email&&!x.org){toast('Add at least a name, email or organization.');return}
+  if(isNew){p.people.unshift(x);if(o.about){const n=nbNote(p,{title:'Met '+(x.name||x.org),tags:[o.about,{t:'person',ref:x.id,label:x.name||x.org}]});}
+   if($('pplShare').checked){const Q=store.get('atlas.contactQueue',[]);Q.unshift({name:x.name,title:x.title,org:x.org,email:x.email,phone:x.phone,web:x.web,linkedin:x.linkedin,when:new Date().toISOString(),status:'waiting for review'});store.set('atlas.contactQueue',Q.slice(0,200))}}
+  touch(p);if(view==='project'&&openPid===p.id)renderNB();toast((x.name||'Contact')+(isNew?' added to '+p.name:' updated')+(isNew&&$('pplShare').checked?' · sent to Trenton Forward for review':''))};
+ d.returnValue='';d.showModal();if(o.scan)setTimeout(scan,60)}
+
+// ---------- Capture: one menu everywhere ----------
+// ctx = {type:'property'|'program'|'corridor', ref}
+function captureProject(ctx,done){
+ const here=view==='project'?proj(openPid):null;
+ const has=ctx&&projects.find(p=>ctx.type==='property'?p.props.includes(ctx.ref):ctx.type==='program'?p.progs.includes(ctx.ref):false);
+ const p=here||has||proj(lastPid)||projects[0];
+ done(p||newProject('Field notes',true))}
+function capture(kind,ctx){
+ const tag=ctx&&ctx.ref?tagOf(ctx.type,ctx.ref):null;
+ captureProject(ctx,p=>{if(ctx&&ctx.ref&&(ctx.type==='property'||ctx.type==='program'))nbAdd(p,{type:ctx.type,ref:ctx.ref});
+  if(kind==='note'){const n=nbNote(p,{tags:tag?[tag]:[]});closeProfile&&current&&closeProfile();$('capSheet')&&($('capSheet').hidden=true);openProject(p.id,{note:n.id})}
+  else if(kind==='photo')pickPhotos(imgs=>{const n=nbNote(p,{title:tag?'Photos · '+tag.label:'Photos',imgs,tags:tag?[tag]:[]});touch(p);toastOpen('Photo saved to '+p.name,()=>openProject(p.id,{note:n.id}))},true);
+  else if(kind==='card')personDlg(p,null,{scan:true,about:tag})})}
+function toastOpen(text,fn){const e=$('toast');e.innerHTML=esc(text)+' <button id="toastGo" style="margin-left:10px;border:0;background:transparent;color:#d8a652;font-weight:700;text-decoration:underline">Open</button>';e.classList.add('on');e.style.pointerEvents='auto';$('toastGo').onclick=()=>{e.classList.remove('on');fn()};clearTimeout(toastOpen.t);toastOpen.t=setTimeout(()=>{e.classList.remove('on');e.style.pointerEvents=''},5000)}
+const CAPMENU=ctx=>[{title:'Write a note',sub:ctx&&ctx.ref?'Linked to what you’re looking at':'Free writing, saved to a project',icon:I_NB.note,run:()=>capture('note',ctx)},
+ {title:'Take a photo',sub:'Saved as a dated note',icon:I_NB.photo,run:()=>capture('photo',ctx)},
+ {title:'Scan a business card',sub:'Adds the contact to a project',icon:I_NB.card,run:()=>capture('card',ctx)}];
+function captureMenu(anchor,ctx){openMenu(anchor,CAPMENU(ctx))}
+function projSummary(p){const L=[p.name,''];const rows=p.props.map(Ask.byId).filter(Boolean),P=CAP?capAll():[],pr=p.progs.map(id=>P.find(x=>x.id===id)).filter(Boolean);
+ if(rows.length)L.push('Properties:',...rows.map(r=>'• '+r[F.addr]+' ('+(Ask.typeOf(r)||'property')+')'),'');
+ if(pr.length)L.push('Capital and incentives:',...pr.map(x=>'• '+x.name+' — '+x.provider),'');
+ if(p.people.length)L.push('People:',...p.people.map(x=>'• '+[x.name,x.title,x.org].filter(Boolean).join(', ')),'');
+ const td=p.notes.filter(n=>n.due&&!n.done);if(td.length)L.push('To do:',...td.map(n=>'• '+(n.title||n.body.slice(0,60))+' (due '+fmtD(n.due)+')'),'');
+ if(p.notes.length)L.push('Notes:',...p.notes.slice(0,12).map(n=>'• '+fmtD(n.date)+' — '+(n.title||n.body.slice(0,80)||'Photo')),'');
+ L.push('From Trenton Forward Atlas');return L.join('\n')}
+async function shareProject(p){if(!p)return;const text=projSummary(p);
+ try{if(navigator.share){await navigator.share({title:p.name+' · Trenton Forward Atlas',text});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);toast('Project summary copied. Paste it into a message or email. Team sharing arrives with member accounts.')}catch(e){toast('Couldn’t copy on this device.')}}
+function askProject(p){if(!p)return;const rows=p.props.map(Ask.byId).filter(Boolean);show('ask');
+ if(rows.length>=2&&rows.length<=4){newChat();run('compare '+rows.map(r=>r[F.addr]).join(' and '))}else if(rows.length===1){newChat();setFocus(rows[0])}else{newChat();toast('Add properties to this project to ask about them.')}}
+function quickNote(r){capture('note',r?{type:'property',ref:r[F.id]}:null)}
+
 function fillProjects(sel,withNew){sel.innerHTML=(withNew?'<option value="">+ New project</option>':'<option value="">No project</option>')+projects.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')}
-// One picker for everything that can be saved: properties, answers, captures
 let lastPid=store.get('atlas.lastProject','');
 function pickProject(title,done){
- if(!/^Save .+ to a project$/.test(title))$('projNoteWrap').hidden=true;
  fillProjects($('projSel'),true);$('projSel').value=proj(lastPid)?lastPid:(projects[0]?.id||'');
  $('projTitle').textContent=title;$('projNew').value='';$('projNewWrap').hidden=!!$('projSel').value;
  $('projSel').onchange=()=>$('projNewWrap').hidden=!!$('projSel').value;
@@ -1534,18 +1770,11 @@ function pickProject(title,done){
  $('projDlg').returnValue='';$('projDlg').showModal()
 }
 document.addEventListener('click',e=>{const mm=$('pMenu');if(mm&&!mm.hidden&&!e.target.closest('.pmore')){mm.hidden=true;$('pMore')?.setAttribute('aria-expanded','false')}});
-function addToProject(r){$('projNote').checked=false;$('projNoteWrap').hidden=false;
- pickProject('Save '+r[F.addr]+' to a project',p=>{if(!p.props.includes(r[F.id]))p.props.push(r[F.id]);const note=$('projNote').checked;
-  if(note){saveProjects();if(current)closeProfile();openProject(p.id);showCapForm(r)}else{toast('Saved to '+p.name);if(current===r)openProfile(r)}})}
+function addToProject(r){saveItem(itemOf('property',r[F.id]))}
 function saveAnswer(text,eff,a,btn){
- const lead=(a.lead||a.title||'').replace(/<[^>]+>/g,'').slice(0,280),ids=(a.rows||(a.row?[a.row]:[])).slice(0,50).map(r=>r[F.id]);
- pickProject('Save this answer to a project',p=>{p.answers.unshift({q:eff||text,lead,ids,when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})});toast('Answer saved to '+p.name);if(btn){btn.textContent='Saved to '+p.name;btn.disabled=true}})
+ pickProject('Save this answer to a project',p=>{nbAdd(p,{type:'answer',ref:eff||text,title:eff||text,sub:(a.lead||a.title||'').replace(/<[^>]+>/g,'').slice(0,200)});touch(p);toast('Saved to '+p.name);if(btn){btn.textContent='Saved to '+p.name;btn.disabled=true}})
 }
-function openCapture(r){
- let p=(r&&projects.find(x=>x.props.includes(r[F.id])))||proj(openPid)||proj(lastPid)||projects[0];
- if(!p)p=newProject('Field notes',true);
- if(current)closeProfile();openProject(p.id);showCapForm(r);toast('Capturing in '+p.name+' · change the project from the Projects list')
-}
+
 
 // ---------- theme ----------
 let theme=store.get('atlas.theme','auto');
@@ -1952,6 +2181,9 @@ Ask.load().then(info=>{
  $('dataNote').textContent=info.count.toLocaleString('en-US')+' properties · updated Dec 22, 2026';
  const h=decodeURIComponent(location.hash.slice(1));
  if(h.startsWith('p/'))openProfile(Ask.byId(h.slice(2)));
+ else if(h.startsWith('prog/'))loadCapital().then(()=>openCapProgram(h.slice(5)));
+ else if(h.startsWith('q/')){show('ask');run(h.slice(2))}
+ else if(h.startsWith('c/')){const si=Ask.streetInfo(h.slice(2));if(si){show('ask');run(si.name.replace(/ \(all:.*\)$/,'')+(si.combined?'':'')+' corridor')}}
  else if(h==='walk')show('walk');else if(h==='map')show('map');
 }).catch(()=>{$('dataNote').textContent='Atlas data could not load. Reload to try again.'});
 }
