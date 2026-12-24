@@ -1,6 +1,6 @@
-Refresh run 2026-12-24T18:35Z  (run 51643647050)
+Refresh run 2026-12-24T19:21Z  (run 51650956112)
 --- historic: success
-{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
+{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
@@ -33,5 +33,5 @@ osm buildings 45523
 parcels 27312
 {"buildings": 22545, "linkedToAtlas": 22116, "byHeightSource": [1, 12, 20908, 1624]}
 --- capital: success
-{"total": 189, "atlas": 102, "curated": 43, "state": 3, "federal_live": 41, "open_or_rolling": 65}
+{"total": 219, "atlas": 102, "curated": 73, "state": 3, "federal_live": 41, "open_or_rolling": 73}
 [{"source": "grants.gov", "ok": true, "count": 41}]
