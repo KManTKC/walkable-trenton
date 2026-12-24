@@ -1,4 +1,4 @@
-Refresh run 2026-12-24T03:53Z  (run 51502689998)
+Refresh run 2026-12-24T05:09Z  (run 51513599004)
 --- historic: success
 {"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
 statuses (districts): [None]
@@ -14,7 +14,7 @@ unmatched: Segal LaBate | 39-43 East State STreet | 08611 | For sale
 unmatched: Segal LaBate | 1545 Lamberton Road |  | For lease
 unmatched: Segal LaBate | 1545 Lamberton Road |  | For sale
 --- tax-list fields: success
-{"records": 27312, "matched": 25943, "withSqft": 1189, "withSale": 24954}
+{"records": 27312, "matched": 25943, "withSqft": 1294, "withSale": 24954}
 --- sales: success
 [{"file": "Sales2020.zip", "records": 204689, "trenton": 1343, "matched": 1265}, {"file": "Sales2021.zip", "records": 244019, "trenton": 1557, "matched": 1481}, {"file": "Sales2022.zip", "records": 246261, "trenton": 1771, "matched": 1689}, {"file": "Sales2023.zip", "records": 194389, "trenton": 1606, "matched": 1524}, {"file": "Sales2024.zip", "records": 167598, "trenton": 1265, "matched": 1199}, {"file": "Sales2025.zip", "records": 171949, "trenton": 1267, "matched": 1207}, {"file": "Sales2026.zip", "records": 170664, "trenton": 1083, "matched": 1039}, {"file": "YTDSR1A2026.zip", "records": 169935, "trenton": 1083, "matched": 1039}, {"file": "YTDSR1A2027.zip", "records": 66079, "trenton": 324, "matched": 305}]
 {"properties": 7508, "sales": 9648, "usable": 2737, "withLivingSpace": 7293}
