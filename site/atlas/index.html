@@ -855,6 +855,22 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  /* the property's ••• menu opens toward the screen, not off its left edge */
  .pmenu{left:0;right:auto}
 }
+/* answers inside a project */
+.pa-facts{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:6px}
+.pa-facts li{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.pa-facts li span{color:var(--muted)}.pa-facts li b{text-align:right}
+.pa-tw{overflow-x:auto;margin:6px 0;border:1px solid var(--line);border-radius:10px}
+.pa-tbl{border-collapse:collapse;width:100%;font-size:13.5px}
+.pa-tbl th,.pa-tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.pa-tbl th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+.pa-tbl tr:last-child td{border-bottom:0}
+.pa-note{color:var(--muted);font-size:12.5px;margin:6px 0}
+.pa-priv{color:var(--muted);font-size:12px;margin:4px 0 2px}.pa-priv b{color:var(--ink)}
+/* iPad and other mid-size screens: the property opens full width, so nothing behind it is cut off */
+@media(max-width:900px){
+ #profile{width:100%;border-left:0}
+ .pmenu{left:0;right:auto}
+}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -909,7 +925,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="config.js?v=1"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=117"></script>
+<script src="app.js?v=119"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

@@ -162,7 +162,13 @@ q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,140)
 q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('box').requestSubmit()}};
 $('box').onsubmit=e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value='';q.oninput();run(t)};
 
+// which project a main-conversation question is about: it has to say "project", then the name picks one
+function projectMentioned(t){const lo=t.toLowerCase();if(!projects.length||!/\b(project|notebook)s?\b/.test(lo))return null;
+ const named=projects.filter(p=>p.name&&p.name.length>=3&&lo.includes(p.name.toLowerCase().replace(/\s*project$/,'')));if(named.length)return named.sort((a,b)=>b.name.length-a.name.length)[0];
+ return /\b(my|our|this|the) (project|notebook)\b/.test(lo)?(proj(lastPid)||projects[0]):null}
 function run(text){
+ // asked from inside a project (its thread, a follow-up chip, a refine): the answer stays in the project
+ if(view==='project'&&!docked&&openPid&&proj(openPid)){projAsk(proj(openPid),text);return}
  stopDictation();if(!docked)show('ask');
  if(!ready){toast('Atlas data is still loading…');return}
  hello.remove();
@@ -171,6 +177,7 @@ function run(text){
  if(!focus&&!progFocus&&current&&!$('profile').hidden&&/\b(this|that|the) (property|building|site|place|lot|parcel|address)\b|\b(for|on|about|of|at) (it|this|here)\b/i.test(text))setFocus(current);
  if(progFocus){if(!startsNewTopic(text)&&!/^\s*\d+\s+[a-z]/i.test(text)){if(!replaying)recordTurn({type:'ask',text});renderTurn(text,text,programAnswer(progFocus,text));return}clearFocus()}
  if(focus){if(!startsNewTopic(text)){if(!replaying)recordTurn({type:'ask',text});propertyTurn(focus,text);return}clearFocus()}
+ {const pj=!focus&&!progFocus&&projectMentioned(text);if(pj){if(!replaying)recordTurn({type:'ask',text});projAsk(pj,text,false,$('col'));return}}
  if(Ask.needsLayers(text)){toast('Loading zoning and planning layers…');Ask.layersReady().then(()=>run(text));return}
  lastQ=text;CUR_TURN=recordTurn(CUR_TURN&&replaying?CUR_TURN:{type:'ask',text});const {eff,a}=answerFor(text);if(!a)return;lastAnswer=a;
  renderTurn(text,eff,a);
@@ -680,7 +687,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  $('pbody').querySelectorAll('button.lnk[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  $('pbody').querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen,r));wireDeal($('pbody'));quietSources($('pbody'));if($('capAllBtn'))$('capAllBtn').onclick=()=>{closeProfile();show('capital')};
  sectionize($('pbody'));
- $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);$('pAskThis').onclick=()=>{closeProfile();setFocus(r)};
+ $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);$('pAskThis').onclick=()=>{closeProfile();if(view==='project'&&proj(openPid)){const p=proj(openPid),t=$('nbAskQ');p._focus=r[F.id];if(t){t.placeholder='Ask about '+r[F.addr]+'…';t.scrollIntoView({block:'end',behavior:'smooth'});t.focus()}return}setFocus(r)};
  $('pShare').onclick=()=>share(r);$('pCapt').onclick=e=>captureMenu(e.currentTarget,{type:'property',ref:r[F.id]});$('pProj').onclick=()=>addToProject(r);$('pFix').onclick=()=>suggest(r);
  {const mb=$('pMore'),mm=$('pMenu');mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden))};mm.onclick=()=>{mm.hidden=true;mb.setAttribute('aria-expanded','false')};}
  $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');
@@ -1599,7 +1606,7 @@ function renderProjects(){
 let openPid=null,nbOpen=null,nbFilter=null;
 const I_NB={note:'M4 20h4L20 8l-4-4L4 16v4z',photo:'M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',card:'M3 5h18v14H3zM7 10a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 16c.5-1.5 1.8-2.5 3-2.5s2.5 1 3 2.5M14 9h4M14 13h4',
  prop:'M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z',prog:'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',person:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6'};
-function openProject(id,o){o=o||{};const p=proj(id);if(!p)return;nbMigrate(p);if(openPid!==id){nbFilter=null;nbOpen=null}openPid=id;lastPid=id;store.set('atlas.lastProject',id);
+function openProject(id,o){o=o||{};const p=proj(id);if(!p)return;nbMigrate(p);if(openPid!==id){nbFilter=null;nbOpen=null;delete p._focus}openPid=id;lastPid=id;store.set('atlas.lastProject',id);
  if(o.note)nbOpen=o.note;show('project');renderNB();
  if(o.rename){const t=$('nbTitle');t.focus();t.select()}
  if(o.note)setTimeout(()=>{const e=document.querySelector('[data-nid="'+o.note+'"]');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});(e.querySelector('.ne-title')||e).focus()}},80)}
@@ -1805,7 +1812,38 @@ const PROP_Q=/\b(own|owner|zon|tax|assess|worth|value|size|sq|square|built|year|
 function nbProjChips(p){const c=['Catch me up'];if(p.notes.some(n=>n.due&&!n.done)||p.progs.length)c.push('What’s due?');
  if(p.props.length)c.push('What capital fits these properties?');if(p.props.length>1)c.push('Compare the properties');
  if(p.props.length===1)c.push('Who owns '+((Ask.byId(p.props[0])||{})[F.addr]||'it')+'?');if(p.people.length)c.push('Who should I talk to?');return c.slice(0,5)}
-async function projAnswer(p,text){const t=text.toLowerCase(),rows=p.props.map(Ask.byId).filter(Boolean),out={html:'',tags:[]};
+// ---------- Asking inside a project: answers come from what's in the project first ----------
+// Everything here reads the project on this device. Nothing about a project leaves the device.
+const PFIELDS=[
+ ['size',/\b(square|sq\.? ?f(ee)?t|sq ?ft|footage|sf|how big|building size|size|area)\b/i,'Building size',r=>{const z=Ask.size(r);return z?(z.kind==='estimate'?'about ':'')+z.v.toLocaleString('en-US')+' sq ft'+(z.kind==='estimate'?' (estimate)':''):'not documented'}],
+ ['year',/\b(year built|how old|age of|built in|when was .{0,30}built)\b/i,'Year built',r=>yearText(r,true)],
+ ['value',/\b(assess\w*|value|worth)\b/i,'Assessed value',r=>money(r[F.av])+(r[F.land]||r[F.impr]?' (land '+money(r[F.land])+', building '+money(r[F.impr])+')':'')],
+ ['tax',/\btax(es)?\b/i,'Estimated tax',r=>{const x=Ask.tax(r);return x?money(x)+' a year':Ask.exempt(r)?'Tax-exempt':'not available'}],
+ ['sale',/\b(sold|last sale|sale price|price|paid|bought|purchase)\b/i,'Last recorded sale',r=>{const x=saleText(r);return x?x.v+' ('+x.n+')':'none on record'}],
+ ['stories',/\b(stor(y|ies)|floors?|how tall)\b/i,'Stories',r=>r[F.stories]?String(r[F.stories]):'not documented'],
+ ['use',/\b(property type|what type|what kind|type of (property|building)|classification|class)\b/i,'Property type',r=>Ask.typeOf(r)+(r[F.bldg]?' · '+r[F.bldg]:'')],
+ ['owner',/\b(owner|owns|owned|ownership)\b/i,'Ownership',r=>Ask.has(r,BIT.city)?'City of Trenton':'Private or other owner (names not shown)'],
+ ['block',/\b(block|lot number|parcel number|block and lot)\b/i,'Block and lot',r=>'Block '+(r[F.block]||'—')+' · Lot '+(r[F.lot]||'—')]];
+const PSTOP=new Set('what whats which where when about does have this that there their with from your the and for are how much many our project tell show give find any know can could would should into than then them they its it is was were will been being also just like some more most very really please atlas'.split(' '));
+// the project's properties a question is about: the ones it names, else the one in focus, else all of them
+function projTargets(p,t){const rows=p.props.map(Ask.byId).filter(Boolean);
+ const named=rows.filter(x=>{const parts=x[F.addr].toLowerCase().split(/\s+/),num=parts[0],words=parts.slice(1).filter(y=>y.length>2&&!/^(st|ave|rd|street|avenue|road|blvd|dr|ln|pl|way|ct|east|west|north|south)$/.test(y));
+  return (/^\d/.test(num)&&new RegExp('(^|[^\\d,])'+num.replace(/[^\w-]/g,'')+'($|[^\\d,])').test(t))||words.some(y=>new RegExp('\\b'+y.replace(/\W/g,'')+'\\b').test(t))});
+ if(named.length)return named;const f=p._focus&&Ask.byId(p._focus);if(f)return [f];return rows}
+function projWords(t){const w=(t.toLowerCase().match(/[a-z0-9$][a-z0-9$,.]*/g)||[]).map(x=>x.replace(/[.,]+$/,'')).filter(x=>x.length>2&&!PSTOP.has(x));
+ if(/square|sq|footage|\bsf\b|size|how big/.test(t))w.push('sq ft','sq. ft','square f','sf ','sqft');return [...new Set(w)]}
+function projSnip(txt,w){const lo=txt.toLowerCase();let i=-1;for(const x of w){i=lo.indexOf(x);if(i>=0)break}
+ if(i<0)return txt.slice(0,170)+(txt.length>170?'…':'');let a=Math.max(0,i-70);if(a){const sp=txt.indexOf(' ',a);if(sp>=0&&sp<i)a=sp+1}return (a?'…':'')+txt.slice(a,a+190).trim()+(a+190<txt.length?'…':'')}
+// notes, people and saved programs in the project that mention the question's words
+function projSearch(p,t){const w=projWords(t);if(!w.length)return {notes:[],people:[],w};
+ const sc=txt=>{txt=txt.toLowerCase();return w.filter(x=>txt.includes(x)).length};
+ const notes=p.notes.map(n=>[sc((n.title||'')+'\n'+(n.body||'')+'\n'+(n.tags||[]).map(g=>g.label||'').join(' ')),n]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||(b[1].date||'').localeCompare(a[1].date||'')).slice(0,4).map(x=>x[1]);
+ const people=p.people.map(x=>[sc([x.name,x.title,x.org,x.note,x.email,x.phone].filter(Boolean).join(' ')),x]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,4).map(x=>x[1]);
+ return {notes,people,w,who:/\bwho\b/.test(t)}}
+function projFoundHTML(p,f,head){if(!f.notes.length&&!f.people.length)return '';const li=(a,b)=>'<li><b>'+a+'</b>'+(b?'<small>'+b+'</small>':'')+'</li>';
+ const N=(f.notes.length?'<h4>'+(head||'From your notes')+'</h4><ul class="pa-list">'+f.notes.map(n=>li(esc(n.title||(n.body||'').split('\n')[0].slice(0,70)||'Note'),esc(projSnip(n.body||n.title||'',f.w))+(n.date?' · '+esc(fmtD(n.date)):''))).join('')+'</ul>':'')
+  ,P=(f.people.length?'<h4>People in this project</h4><ul class="pa-list">'+f.people.map(x=>li(esc(x.name||x.org),esc([x.title,x.org].filter(Boolean).join(' · '))+(x.note?' · '+esc(projSnip(x.note,f.w)):''))).join('')+'</ul>':'');return f.who?P+N:N+P}
+async function projAnswer(p,text){const pn=(p.name||'').toLowerCase().trim(),t=(pn.length>=3?text.toLowerCase().split(pn).join(' '):text.toLowerCase()).replace(/\s+/g,' '),rows=p.props.map(Ask.byId).filter(Boolean),out={html:'',tags:[]};
  const li=(a,b)=>'<li><b>'+a+'</b>'+(b?'<small>'+b+'</small>':'')+'</li>';
  if(/\b(to.?do|due|deadline|next step|what'?s next|overdue|this week|follow.?up)/.test(t)){await loadCapital();
   const td=p.notes.filter(n=>n.due&&!n.done).sort((a,b)=>a.due.localeCompare(b.due)),P=capAll(),dl=p.progs.map(id=>P.find(x=>x.id===id)).filter(x=>x&&x.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline));
@@ -1822,6 +1860,24 @@ async function projAnswer(p,text){const t=text.toLowerCase(),rows=p.props.map(As
   const L=p.people.filter(x=>!w.length||w.some(y=>[x.name,x.title,x.org,x.note].join(' ').toLowerCase().includes(y)));const S=L.length?L:p.people;
   out.html='<p class="pa-lead">'+(L.length?'People in this project':'No one matched those words. Everyone in this project')+':</p><ul class="pa-list">'+S.map(x=>li(esc(x.name||x.org),esc([x.title,x.org].filter(Boolean).join(' · '))+(x.note?' · '+esc(x.note):''))).join('')+'</ul>';
   out.tags=S.map(x=>({t:'person',ref:x.id,label:x.name||x.org}));return out}
+ const found=projSearch(p,t),T=projTargets(p,t),fh=PFIELDS.filter(([k,re])=>re.test(t)),planQ=/\b(zon\w*|allowed|permitted|can i build|redevelop|land use)\b/.test(t);
+ // a saved program: how much, when it's due, who can apply
+ if(p.progs.length&&/\b(how much|amount|award|max\w*|deadline|due|close|open|eligib\w*|who can|qualif\w*|apply|requirement)/.test(t)){await loadCapital();const P=capAll(),pr=p.progs.map(id=>P.find(x=>x.id===id)).filter(Boolean);
+  const m=pr.filter(x=>x.name.toLowerCase().split(/[^a-z0-9]+/).filter(y=>y.length>3&&!PSTOP.has(y)).some(y=>t.includes(y)));
+  if(m.length||(/\b(program|grant|loan|incentive|credit|fund\w*)\b/.test(t)&&!fh.length)){const S=m.length?m:pr;
+   out.html='<p class="pa-lead">'+(S.length===1?esc(S[0].name):'The '+S.length+' programs saved in '+esc(p.name))+':</p><ul class="pa-list">'+S.map(x=>'<li class="pa-prog"><div><button type="button" class="lnkb" data-capopen="'+esc(x.id)+'">'+esc(x.name)+'</button><small>'+esc([capGet(x),capWhen(x).replace(/<[^>]+>/g,''),x.applicants?'Who can apply: '+x.applicants:''].filter(Boolean).join(' · '))+'</small></div></li>').join('')+'</ul>'+projFoundHTML(p,found);
+   out.tags=S.map(x=>({t:'program',ref:x.id,label:x.name}));return out}}
+ // something you wrote down: "what did the owner say about…", "what did I note about…"
+ if(found.notes.length&&/\b(say|said|says|mention\w*|told|tell me what|wrote|write|note[ds]?|remember|discuss\w*)\b/.test(t)){out.html='<p class="pa-lead">Here’s what you wrote down in this project.</p>'+projFoundHTML(p,found);return out}
+ // a fact about the project's properties: size, value, year built, taxes, last sale…
+ if(fh.length&&T.length&&!planQ){const one=T.length===1;
+  if(one){const r=T[0];out.html='<p class="pa-lead"><button type="button" class="lnkb" data-id="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</button></p><ul class="pa-facts">'+fh.map(([k,re,lab,fn])=>'<li><span>'+esc(lab)+'</span><b>'+esc(fn(r))+'</b></li>').join('')+'</ul>'}
+  else{out.html='<p class="pa-lead">'+esc(fh.map(h=>h[2]).join(' and '))+' for the '+T.length+' properties in '+esc(p.name)+':</p><div class="pa-tw"><table class="pa-tbl"><thead><tr><th>Property</th>'+fh.map(h=>'<th>'+esc(h[2])+'</th>').join('')+'</tr></thead><tbody>'
+   +T.map(r=>'<tr><td><button type="button" class="lnkb" data-id="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</button></td>'+fh.map(([k,re,lab,fn])=>'<td>'+esc(fn(r))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+   if(fh.some(h=>h[0]==='size')){const zs=T.map(r=>Ask.size(r)).filter(Boolean),est=zs.some(z=>z.kind==='estimate');if(zs.length>1)out.html+='<p class="pa-note">Together: '+(est?'about ':'')+zs.reduce((a,z)=>a+z.v,0).toLocaleString('en-US')+' sq ft across '+zs.length+' buildings'+(est?', including estimates':'')+(zs.length<T.length?'. '+(T.length-zs.length)+' ha'+(T.length-zs.length===1?'s':'ve')+' no documented size':'')+'.</p>'}}
+  out.html+='<p class="pa-note">From Atlas public records.</p>'+projFoundHTML(p,found,'Your notes also mention');out.tags=T.slice(0,6).map(r=>tagOf('property',r[F.id]));return out}
+ // a question that matches what you wrote down in this project
+ if(found.notes.length&&!fh.length&&!T.length){out.html='<p class="pa-lead">Here’s what this project has on that.</p>'+projFoundHTML(p,found);return out}
  if(/\b(capital|fund|grant|loan|incentive|money|financ|tax credit|abatement|program)/.test(t)&&rows.length&&!/\d+\s+[a-z]/i.test(t)){await loadCapital();const seen=new Set(),L=[];
   rows.forEach(r=>{const a=fundRun(fundSpecFor(r));(a.programs||[]).slice(0,4).forEach(x=>{if(!seen.has(x.id)){seen.add(x.id);L.push([x,r])}})});
   out.html='<p class="pa-lead">'+(L.length?'Programs that may fit '+(rows.length===1?esc(rows[0][F.addr]):'these properties')+'. Tap + to add one to the project.':'No programs matched these properties yet.')+'</p><ul class="pa-list">'
@@ -1831,21 +1887,21 @@ async function projAnswer(p,text){const t=text.toLowerCase(),rows=p.props.map(As
   out.html=compareHTML(a);out.tags=rows.slice(0,4).map(r=>tagOf('property',r[F.id]));return out}
  // a question about one of the project's properties, or anything else Atlas knows
  const pron=/\b(it|its|it's|this|that|there|the (property|building|site|lot))\b/i,rows1=p.props.map(Ask.byId).filter(Boolean);
- const r=pron.test(t)&&!/\d+\s+[a-z]/i.test(t)&&rows1.length===1?rows1[0]:null;
+ const r=(pron.test(t)||(PROP_Q.test(t)&&T.length===1&&(rows1.length===1||p._focus)))&&!/\d+\s+[a-z]/i.test(t)&&T.length===1?T[0]:null;
  const named=rows1.find(x=>{const a=x[F.addr].toLowerCase(),n=a.split(' ')[0],w=a.split(' ').filter(y=>y.length>2&&!/^(st|ave|rd|street|avenue|road|blvd|dr|ln|pl)$/.test(y)).slice(1);return t.includes(n+' ')&&w.some(y=>t.includes(y))});
  const pr=r||(named&&PROP_Q.test(t)?named:null);if(pr){out.prop=pr;out.tags=[tagOf('property',pr[F.id])];return out}
  let q2=text;
  if(r)q2=text.replace(/\b(the (property|building|site|lot)|this (property|building|site|lot)|it|its|it's|this|that|there)\b/i,r[F.addr]).replace(/\?$/,'');
  if(Ask.needsLayers(q2))await Ask.layersReady();if(/\b(fund|grant|loan|financ|capital|money|program)/i.test(q2))await loadCapital();
- const a=scopedAsk(q2);if(!a){out.html='<p class="pa-lead">Atlas couldn’t answer that from its records yet.</p>';return out}
- out.a=a;out.q2=q2;out.html=answerHTML(a,q2);if(r)out.tags=[tagOf('property',r[F.id])];return out}
-async function projAsk(p,text,silent){text=(text||'').trim();if(!text)return;stopDictation();
- p.thread=p.thread||[];if(!silent){p.thread.push({q:text,at:Date.now()});p.thread=p.thread.slice(-15);touch(p)}
- const box=$('nbThread');if(!box)return;$('nbAskChips')?.remove();
- const item=document.createElement('div');item.className='pa-turn';item.innerHTML='<div class="q"><span>'+esc(text)+'</span></div><div class="a pa-a"><p class="pa-lead">…</p></div>';box.append(item);
+ let a=scopedAsk(q2);const fhtml=projFoundHTML(p,found,'In this project');if(a&&a.kind==='none'&&fhtml)a=null;if(!a){out.html=fhtml?'<p class="pa-lead">Here’s what this project has on that.</p>'+fhtml:'<p class="pa-lead">Atlas couldn’t answer that from its records or this project yet.</p>';return out}
+ out.a=a;out.q2=q2;out.html=(fhtml?fhtml+'<h4>From Atlas records</h4>':'')+answerHTML(a,q2);if(r)out.tags=[tagOf('property',r[F.id])];return out}
+async function projAsk(p,text,silent,host){text=(text||'').trim();if(!text)return;stopDictation();
+ p.thread=p.thread||[];if(!silent&&!host){p.thread.push({q:text,at:Date.now()});p.thread=p.thread.slice(-15);touch(p)}
+ const box=host||$('nbThread');if(!box)return;if(!host)$('nbAskChips')?.remove();
+ const item=document.createElement('div');item.className='pa-turn';item.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(host?'<p class="pa-priv">From your project <b>'+esc(p.name)+'</b> · private, on this device only</p>':'')+'<div class="a pa-a"><p class="pa-lead">…</p></div>';box.append(item);
  let res;try{res=await projAnswer(p,text)}catch(e){res={html:'<p class="pa-lead">Something went wrong answering that. Try asking another way.</p>',tags:[]}}
  const el=item.querySelector('.pa-a');
- if(res.prop){el.innerHTML='';const qa=propertyTurn(res.prop,text,el);qa.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>projAsk(p,b.dataset.pq.replace(/^Key facts$/,'key facts')+' of '+res.prop[F.addr]));el.insertAdjacentHTML('beforeend','<div class="pa-foot"><button type="button" data-tonote>Add to notes</button><button type="button" data-full>Open as a conversation</button></div>')}
+ if(res.prop){el.innerHTML='';const qa=propertyTurn(res.prop,text,el);qa.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>projAsk(p,b.dataset.pq.replace(/^Key facts$/,'key facts')+' of '+res.prop[F.addr],false,host));el.insertAdjacentHTML('beforeend','<div class="pa-foot"><button type="button" data-tonote>Add to notes</button><button type="button" data-full>Open as a conversation</button></div>')}
  else el.innerHTML=res.html+'<div class="pa-foot"><button type="button" data-tonote>Add to notes</button>'+(res.a?'<button type="button" data-full>Open as a conversation</button>':'')+'</div>';
  if(res.a)wireAnswer(el,text,res.q2,res.a);quietSources(el);
  el.querySelectorAll('[data-id]').forEach(b=>{b.onclick=()=>openProfile(Ask.byId(b.dataset.id));const id=b.dataset.id;if(/^TFP-/.test(id)||p.props.includes(id)||b.nextElementSibling?.classList.contains('pa-add'))return;
@@ -1854,7 +1910,7 @@ async function projAsk(p,text,silent){text=(text||'').trim();if(!text)return;sto
  el.querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen));
  el.querySelector('[data-calall]')?.addEventListener('click',()=>icsDownload(projDates(p),p.name));
  el.querySelectorAll('[data-addprog]').forEach(b=>b.onclick=()=>{nbAdd(p,{type:'program',ref:b.dataset.addprog});touch(p);b.replaceWith(Object.assign(document.createElement('span'),{className:'pa-in',textContent:'Added'}));refreshNBSections()});
- el.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>projAsk(p,b.dataset.follow));
+ el.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>projAsk(p,b.dataset.follow,false,host));
  el.querySelector('[data-tonote]').onclick=e=>{const c=el.cloneNode(true);c.querySelectorAll('.pa-foot,.pa-add,.pa-in,.actline,.fb,.srcdot,.chips,.pacts2,.refine,.pills,button.chip').forEach(x=>x.remove());
   c.style.cssText='position:fixed;left:-9999px;top:0;width:600px';document.body.append(c);const body=c.innerText.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,2000);c.remove();nbNote(p,{title:text,body,tags:res.tags||[]});e.target.textContent='Added to notes';e.target.disabled=true;refreshNBSections()};
  el.querySelector('[data-full]')?.addEventListener('click',()=>{newChat();run(res.q2||text)});
@@ -2201,6 +2257,7 @@ window.AtlasHealth=healthCheck;
 // what the Navigator tools (tools.js) read from the app
 window.AtlasApp={corridorCard,fundRun,fundSpecFor,capAll:()=>capAll(),loadCapital,zoneName:z=>ZNAME[z]||null,capAsOf:()=>CAP&&CAP.asOf};
 window.AtlasDebug={compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
+Object.assign(window.AtlasDebug,{project:{newProject,nbAdd,nbNote,openProject,touch},run:t=>run(t),newChat:()=>newChat(),view:()=>view});
 async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
  try{const h=await healthCheck();
