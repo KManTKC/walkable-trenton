@@ -1,5 +1,5 @@
 {
-"asOf": "2026-12-23",
+"asOf": "2026-12-24",
 "note": "Facts collected from brokers’ public listing pages; each links to the original. Not verified by Trenton Forward.",
 "sources": [
 {
@@ -11,7 +11,7 @@
 },
 {
 "source": "Fennelly",
-"read": 0,
+"read": 20,
 "trenton": 0,
 "matched": 0,
 "error": null
@@ -40,7 +40,7 @@
 "id": "NJP-1111370713",
 "atlasAddr": "226 W State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -58,7 +58,7 @@
 "id": "NJP-11116075",
 "atlasAddr": "242 E State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -76,7 +76,7 @@
 "id": "NJP-111110710",
 "atlasAddr": "111 S Warren St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -94,7 +94,7 @@
 "id": "NJP-1111102203",
 "atlasAddr": "32-34 E Front St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -112,7 +112,7 @@
 "id": "NJP-1111370713",
 "atlasAddr": "226 W State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -130,7 +130,7 @@
 "id": "NJP-111136601016",
 "atlasAddr": "1560 Edgewood Ave",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -148,7 +148,7 @@
 "id": "NJP-111146029",
 "atlasAddr": "331 Bellevue Ave",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -166,7 +166,7 @@
 "id": "NJP-111195018",
 "atlasAddr": "194 S Broad St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -184,7 +184,7 @@
 "id": "NJP-11115032",
 "atlasAddr": "140 E Hanover St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -202,7 +202,7 @@
 "id": "NJP-111150310",
 "atlasAddr": "127 Academy St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -220,7 +220,7 @@
 "id": "NJP-11116087",
 "atlasAddr": "318 E State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -238,7 +238,7 @@
 "id": null,
 "atlasAddr": null,
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -256,7 +256,7 @@
 "id": null,
 "atlasAddr": null,
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -274,7 +274,7 @@
 "id": null,
 "atlasAddr": null,
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -292,7 +292,7 @@
 "id": "TFP-020",
 "atlasAddr": "225 Chambers St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -310,7 +310,7 @@
 "id": null,
 "atlasAddr": null,
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -328,7 +328,7 @@
 "id": "NJP-1111282037",
 "atlasAddr": "1201 Greenwood Ave",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -346,7 +346,7 @@
 "id": "NJP-11111860111",
 "atlasAddr": "52 Liberty St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -364,7 +364,7 @@
 "id": "NJP-111119022",
 "atlasAddr": "39-41 W State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -382,7 +382,7 @@
 "id": "NJP-111110221",
 "atlasAddr": "33 E State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -400,7 +400,7 @@
 "id": "NJP-111110412",
 "atlasAddr": "128 S Warren St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -418,7 +418,7 @@
 "id": "NJP-1111350423",
 "atlasAddr": "128 W State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -436,7 +436,7 @@
 "id": "NJP-111137072",
 "atlasAddr": "200 W State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -454,7 +454,7 @@
 "id": "TFP-004",
 "atlasAddr": "499-501 Greenwood Ave",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -472,7 +472,7 @@
 "id": "NJP-11112012",
 "atlasAddr": "25 S Montgomery St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -490,7 +490,7 @@
 "id": "NJP-11112012",
 "atlasAddr": "25 S Montgomery St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -508,7 +508,7 @@
 "id": null,
 "atlasAddr": null,
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -526,7 +526,7 @@
 "id": "NJP-11111610111",
 "atlasAddr": "700-702 S Clinton Ave",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -544,7 +544,7 @@
 "id": "NJP-111137073",
 "atlasAddr": "202 W State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -562,7 +562,7 @@
 "id": "NJP-11113002201",
 "atlasAddr": "495 W State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -580,7 +580,7 @@
 "id": null,
 "atlasAddr": null,
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -598,7 +598,7 @@
 "id": "NJP-111178017",
 "atlasAddr": "21 Muirhead Ave",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -616,7 +616,7 @@
 "id": "NJP-11114021",
 "atlasAddr": "50 E State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -634,7 +634,7 @@
 "id": "NJP-11111047",
 "atlasAddr": "118 S Warren St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -652,7 +652,7 @@
 "id": "NJP-111195014",
 "atlasAddr": "214 S Broad St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -670,7 +670,7 @@
 "id": "NJP-11111610111",
 "atlasAddr": "700-702 S Clinton Ave",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -688,7 +688,7 @@
 "id": "NJP-11115045",
 "atlasAddr": "142-144 E State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -706,7 +706,7 @@
 "id": "NJP-11114021",
 "atlasAddr": "50 E State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -724,7 +724,7 @@
 "id": "NJP-111170112",
 "atlasAddr": "441 E State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -742,7 +742,7 @@
 "id": "NJP-111137073",
 "atlasAddr": "202 W State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -760,7 +760,7 @@
 "id": "NJP-111137072",
 "atlasAddr": "200 W State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -778,7 +778,7 @@
 "id": "NJP-1111370712",
 "atlasAddr": "224 W State St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -798,7 +798,7 @@
 "id": "NJP-111160516",
 "atlasAddr": "219 E Hanover St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -818,7 +818,7 @@
 "id": "NJP-111160516",
 "atlasAddr": "219 E Hanover St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -838,7 +838,7 @@
 "id": "NJP-111160516",
 "atlasAddr": "219 E Hanover St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -858,7 +858,7 @@
 "id": "NJP-111160516",
 "atlasAddr": "219 E Hanover St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -878,7 +878,7 @@
 "id": "NJP-111160516",
 "atlasAddr": "219 E Hanover St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -898,7 +898,7 @@
 "id": "NJP-11111020120",
 "atlasAddr": "439-447 S Broad St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 },
 {
@@ -918,7 +918,7 @@
 "id": "NJP-11111020120",
 "atlasAddr": "439-447 S Broad St",
 "firstSeen": "2026-12-23",
-"lastSeen": "2026-12-23",
+"lastSeen": "2026-12-24",
 "active": true
 }
 ]
