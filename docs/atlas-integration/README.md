@@ -74,3 +74,36 @@ In the real Atlas the same scripts run on a schedule and write to Supabase table
   (pending until a Trenton Forward reviewer approves). The prototype keeps partner submissions on the device and offers a
   CSV template (name, type, summary, who_qualifies, used_for, amount_terms, deadline, rolling, where, link, contact_email).
 - Most records still say "check status": availability needs a periodic review against each official page.
+
+## Navigator tools (how Atlas answers, with or without AI)
+
+Every answer gets its facts from a fixed set of named tools. A tool always reads the same records the same way and returns structured results with sources, so any answer can be checked. The tools are built and tested in the prototype (`site/atlas/tools.js`, run by the health check). Their definitions, ready to hand to a model as function or tool definitions, are in `navigator-tools.json`.
+
+**How the AI step works.** The model only decides which tool to call with which inputs, then writes the reply using what the tools returned. It never states a fact that no tool returned. Questions the record-only engine already understands (addresses, streets, corridors, guided pathways) skip the model entirely, so they cost nothing.
+
+**Naming.** Tool names are `verb_noun` in snake_case: `get_` for one record, `search_` and `find_` for lists, `count_` for totals, `compare_` for side by side, and plain verbs for actions. Inputs use plain field names with units in the name (`min_sqft`, `radius_ft`). Dates are ISO (`2026-12-23`). Unknown values come back as `null`, never 0.
+
+| Tool | What it answers |
+| --- | --- |
+| `resolve_address` | Turns a typed address into property ids (no St/Ave, typos, "159 to 161", several records at one address). Call it before anything that needs an id. |
+| `get_property` | One property in full, with sources. Never returns owner names. |
+| `compare_properties` | 2 to 4 properties side by side, with differences and summary points stated from records. |
+| `search_properties` / `count_properties` | Properties matching filters: use, size, value, year built, owner type, street, landmark, ZIP, zoning, districts, sale or lease, flood, contamination, recent sales or permits. |
+| `nearby_properties` | Properties within a distance of one property. |
+| `property_sales` | Recorded sales plus comparable nearby sales for context. Atlas does not estimate a price. |
+| `corridor_scorecard` / `find_streets` | Any street's scorecard; street name lookup. |
+| `find_capital` / `capital_for_property` / `get_program` | Funding programs by purpose, applicant, type, status; programs that may fit a property; one program with its next steps. |
+| `get_fact` | City-wide facts: tax rate, data dates, coverage. |
+| `start_guide` | Opens a guided pathway when a request needs clarifying questions first. |
+| `request_help` / `save_to_project` | Actions. They return `needs_confirmation` and only happen after the person confirms. `request_help` goes to Trenton Forward staff and never contacts anyone directly. |
+
+**Rules the model is held to** (Blueprint 4.0, section 09):
+1. Call `resolve_address` for any address, and say so when it returns several matches.
+2. Answer only from tool results. If a tool returns `null` or nothing, say the information isn't on record.
+3. Keep assessed value, sale price, asking price and estimates apart, and label estimated sizes.
+4. Cite the sources and dates the tool returned.
+5. Never promise eligibility, financing, zoning approval or project success.
+6. Ask at most one or two clarifying questions, or use `start_guide`, when a requirement that changes the answer is missing.
+7. Navigator stays restricted to the product owner until approved otherwise. Log each call (tools used, inputs, cost) for metering and audit.
+
+**In Lovable:** each tool becomes a database function or edge function with the same name, inputs and outputs, reading the canonical tables instead of the prototype's JSON files. The 73 health checks (59 questions plus 14 tool checks) become the acceptance tests: the Lovable version should return the same answers.

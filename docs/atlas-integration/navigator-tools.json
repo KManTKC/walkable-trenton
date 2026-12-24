@@ -1,0 +1,741 @@
+{
+ "version": 1,
+ "generated": "2026-12-23",
+ "tools": [
+  {
+   "name": "resolve_address",
+   "description": "Turn an address as typed (with or without St/Ave, with typos, ranges like \"159 to 161 Mercer\") into Atlas property ids. Always call this before any tool that needs a property id.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "properties": {
+     "text": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "get_property",
+   "description": "Everything Atlas has on one property: facts, size (documented, estimated or unknown), assessment, ownership type, market activity, planning and incentive districts, with sources. Owner names are never returned.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "compare_properties",
+   "description": "Compare 2 to 4 properties side by side: size, assessed value, value per square foot, year built, use, ownership, market and planning. Returns the differences and plain summary points stated only from records.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "ids"
+    ],
+    "properties": {
+     "ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 2,
+      "maxItems": 4
+     }
+    }
+   }
+  },
+  {
+   "name": "search_properties",
+   "description": "Find properties that match filters. Returns the total and the first results. Counts are exact; nothing is sampled.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "filters": {
+      "type": "object",
+      "description": "Property filters. Leave out anything the person did not ask for.",
+      "properties": {
+       "uses": {
+        "type": "array",
+        "items": {
+         "enum": [
+          "commercial",
+          "industrial",
+          "vacant",
+          "residential",
+          "public",
+          "institutional"
+         ]
+        }
+       },
+       "min_sqft": {
+        "type": "number",
+        "description": "Building floor area, documented or estimated. Properties with no size on record are left out when set."
+       },
+       "max_sqft": {
+        "type": "number"
+       },
+       "min_assessed": {
+        "type": "number"
+       },
+       "max_assessed": {
+        "type": "number"
+       },
+       "built_from": {
+        "type": "integer"
+       },
+       "built_to": {
+        "type": "integer"
+       },
+       "owner": {
+        "enum": [
+         "city",
+         "public",
+         "exempt",
+         "private"
+        ]
+       },
+       "street": {
+        "type": "string",
+        "description": "Any Trenton street, e.g. \"Broad St\". Typos are matched to real streets."
+       },
+       "near": {
+        "type": "string",
+        "description": "A landmark name, e.g. \"train station\", \"downtown\", \"state house\"."
+       },
+       "zip": {
+        "type": "string"
+       },
+       "zoning": {
+        "type": "string",
+        "description": "Zoning code, e.g. \"DT\", \"C-MS\"."
+       },
+       "urban_enterprise_zone": {
+        "type": "boolean"
+       },
+       "opportunity_zone": {
+        "type": "boolean"
+       },
+       "redevelopment_area": {
+        "type": "boolean"
+       },
+       "historic": {
+        "type": "boolean"
+       },
+       "for_sale": {
+        "type": "boolean"
+       },
+       "for_lease": {
+        "type": "boolean"
+       },
+       "contaminated_site": {
+        "type": "boolean"
+       },
+       "flood": {
+        "enum": [
+         "in",
+         "out"
+        ]
+       },
+       "sold_since": {
+        "type": "string",
+        "format": "date"
+       },
+       "permits_since": {
+        "type": "string",
+        "format": "date"
+       },
+       "sort": {
+        "enum": [
+         "size",
+         "small",
+         "low",
+         "high",
+         "old",
+         "new"
+        ]
+       }
+      }
+     },
+     "limit": {
+      "type": "integer",
+      "default": 10,
+      "maximum": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "count_properties",
+   "description": "How many properties match filters, without listing them.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "filters": {
+      "type": "object",
+      "description": "Property filters. Leave out anything the person did not ask for.",
+      "properties": {
+       "uses": {
+        "type": "array",
+        "items": {
+         "enum": [
+          "commercial",
+          "industrial",
+          "vacant",
+          "residential",
+          "public",
+          "institutional"
+         ]
+        }
+       },
+       "min_sqft": {
+        "type": "number",
+        "description": "Building floor area, documented or estimated. Properties with no size on record are left out when set."
+       },
+       "max_sqft": {
+        "type": "number"
+       },
+       "min_assessed": {
+        "type": "number"
+       },
+       "max_assessed": {
+        "type": "number"
+       },
+       "built_from": {
+        "type": "integer"
+       },
+       "built_to": {
+        "type": "integer"
+       },
+       "owner": {
+        "enum": [
+         "city",
+         "public",
+         "exempt",
+         "private"
+        ]
+       },
+       "street": {
+        "type": "string",
+        "description": "Any Trenton street, e.g. \"Broad St\". Typos are matched to real streets."
+       },
+       "near": {
+        "type": "string",
+        "description": "A landmark name, e.g. \"train station\", \"downtown\", \"state house\"."
+       },
+       "zip": {
+        "type": "string"
+       },
+       "zoning": {
+        "type": "string",
+        "description": "Zoning code, e.g. \"DT\", \"C-MS\"."
+       },
+       "urban_enterprise_zone": {
+        "type": "boolean"
+       },
+       "opportunity_zone": {
+        "type": "boolean"
+       },
+       "redevelopment_area": {
+        "type": "boolean"
+       },
+       "historic": {
+        "type": "boolean"
+       },
+       "for_sale": {
+        "type": "boolean"
+       },
+       "for_lease": {
+        "type": "boolean"
+       },
+       "contaminated_site": {
+        "type": "boolean"
+       },
+       "flood": {
+        "enum": [
+         "in",
+         "out"
+        ]
+       },
+       "sold_since": {
+        "type": "string",
+        "format": "date"
+       },
+       "permits_since": {
+        "type": "string",
+        "format": "date"
+       },
+       "sort": {
+        "enum": [
+         "size",
+         "small",
+         "low",
+         "high",
+         "old",
+         "new"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "nearby_properties",
+   "description": "Properties within a distance of one property, optionally filtered.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "radius_ft": {
+      "type": "number",
+      "default": 1300
+     },
+     "filters": {
+      "type": "object",
+      "description": "Property filters. Leave out anything the person did not ask for.",
+      "properties": {
+       "uses": {
+        "type": "array",
+        "items": {
+         "enum": [
+          "commercial",
+          "industrial",
+          "vacant",
+          "residential",
+          "public",
+          "institutional"
+         ]
+        }
+       },
+       "min_sqft": {
+        "type": "number",
+        "description": "Building floor area, documented or estimated. Properties with no size on record are left out when set."
+       },
+       "max_sqft": {
+        "type": "number"
+       },
+       "min_assessed": {
+        "type": "number"
+       },
+       "max_assessed": {
+        "type": "number"
+       },
+       "built_from": {
+        "type": "integer"
+       },
+       "built_to": {
+        "type": "integer"
+       },
+       "owner": {
+        "enum": [
+         "city",
+         "public",
+         "exempt",
+         "private"
+        ]
+       },
+       "street": {
+        "type": "string",
+        "description": "Any Trenton street, e.g. \"Broad St\". Typos are matched to real streets."
+       },
+       "near": {
+        "type": "string",
+        "description": "A landmark name, e.g. \"train station\", \"downtown\", \"state house\"."
+       },
+       "zip": {
+        "type": "string"
+       },
+       "zoning": {
+        "type": "string",
+        "description": "Zoning code, e.g. \"DT\", \"C-MS\"."
+       },
+       "urban_enterprise_zone": {
+        "type": "boolean"
+       },
+       "opportunity_zone": {
+        "type": "boolean"
+       },
+       "redevelopment_area": {
+        "type": "boolean"
+       },
+       "historic": {
+        "type": "boolean"
+       },
+       "for_sale": {
+        "type": "boolean"
+       },
+       "for_lease": {
+        "type": "boolean"
+       },
+       "contaminated_site": {
+        "type": "boolean"
+       },
+       "flood": {
+        "enum": [
+         "in",
+         "out"
+        ]
+       },
+       "sold_since": {
+        "type": "string",
+        "format": "date"
+       },
+       "permits_since": {
+        "type": "string",
+        "format": "date"
+       },
+       "sort": {
+        "enum": [
+         "size",
+         "small",
+         "low",
+         "high",
+         "old",
+         "new"
+        ]
+       }
+      }
+     },
+     "limit": {
+      "type": "integer",
+      "default": 10
+     }
+    }
+   }
+  },
+  {
+   "name": "property_sales",
+   "description": "Recorded sales of one property since 2020, and recent sales of similar nearby properties for context. Atlas does not estimate a price.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "corridor_scorecard",
+   "description": "A scorecard for any Trenton street: properties, vacancy, City ownership, commercial mix, Enterprise Zone share, median assessed value, listings. Can be narrowed by filters.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "street"
+    ],
+    "properties": {
+     "street": {
+      "type": "string"
+     },
+     "filters": {
+      "type": "object",
+      "description": "Property filters. Leave out anything the person did not ask for.",
+      "properties": {
+       "uses": {
+        "type": "array",
+        "items": {
+         "enum": [
+          "commercial",
+          "industrial",
+          "vacant",
+          "residential",
+          "public",
+          "institutional"
+         ]
+        }
+       },
+       "min_sqft": {
+        "type": "number",
+        "description": "Building floor area, documented or estimated. Properties with no size on record are left out when set."
+       },
+       "max_sqft": {
+        "type": "number"
+       },
+       "min_assessed": {
+        "type": "number"
+       },
+       "max_assessed": {
+        "type": "number"
+       },
+       "built_from": {
+        "type": "integer"
+       },
+       "built_to": {
+        "type": "integer"
+       },
+       "owner": {
+        "enum": [
+         "city",
+         "public",
+         "exempt",
+         "private"
+        ]
+       },
+       "street": {
+        "type": "string",
+        "description": "Any Trenton street, e.g. \"Broad St\". Typos are matched to real streets."
+       },
+       "near": {
+        "type": "string",
+        "description": "A landmark name, e.g. \"train station\", \"downtown\", \"state house\"."
+       },
+       "zip": {
+        "type": "string"
+       },
+       "zoning": {
+        "type": "string",
+        "description": "Zoning code, e.g. \"DT\", \"C-MS\"."
+       },
+       "urban_enterprise_zone": {
+        "type": "boolean"
+       },
+       "opportunity_zone": {
+        "type": "boolean"
+       },
+       "redevelopment_area": {
+        "type": "boolean"
+       },
+       "historic": {
+        "type": "boolean"
+       },
+       "for_sale": {
+        "type": "boolean"
+       },
+       "for_lease": {
+        "type": "boolean"
+       },
+       "contaminated_site": {
+        "type": "boolean"
+       },
+       "flood": {
+        "enum": [
+         "in",
+         "out"
+        ]
+       },
+       "sold_since": {
+        "type": "string",
+        "format": "date"
+       },
+       "permits_since": {
+        "type": "string",
+        "format": "date"
+       },
+       "sort": {
+        "enum": [
+         "size",
+         "small",
+         "low",
+         "high",
+         "old",
+         "new"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "find_streets",
+   "description": "Look up Trenton streets by name, with how many properties each has. Use when a street name is unclear.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "query"
+    ],
+    "properties": {
+     "query": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "find_capital",
+   "description": "Funding programs from the capital catalog that match purpose, applicant, type, status and geography. Open and local programs first.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "uses": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Purposes, e.g. real_estate, construction, historic, environmental, housing, workforce, operations, equipment, energy, startup, planning."
+     },
+     "who": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "small_business, nonprofit, developer, property_owner, startup."
+     },
+     "type": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "grant, loan, loan_guarantee, tax_credit, tax_benefit, equity."
+     },
+     "status": {
+      "enum": [
+       "open",
+       "upcoming",
+       "check",
+       "closed",
+       "all"
+      ]
+     },
+     "trenton_only": {
+      "type": "boolean"
+     },
+     "limit": {
+      "type": "integer",
+      "default": 8
+     }
+    }
+   }
+  },
+  {
+   "name": "capital_for_property",
+   "description": "Funding programs that may fit one property, based on its use, districts and condition, with the reasons for each match.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "get_program",
+   "description": "One funding program in full, with its next steps: who qualifies, how to apply, deadline and status.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "get_fact",
+   "description": "City-wide facts Atlas keeps: the property tax rate, data dates and coverage.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "topic"
+    ],
+    "properties": {
+     "topic": {
+      "enum": [
+       "tax_rate",
+       "data_dates",
+       "coverage"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "start_guide",
+   "description": "Start a guided pathway that asks a few questions before recommending: property, business, develop or funding.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "goal"
+    ],
+    "properties": {
+     "goal": {
+      "enum": [
+       "property",
+       "business",
+       "develop",
+       "funding"
+      ]
+     }
+    }
+   },
+   "ui_action": true
+  },
+  {
+   "name": "request_help",
+   "description": "Ask Trenton Forward for an introduction or help. Needs the person to confirm; Trenton Forward staff review every request. Never contacts anyone directly.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "need"
+    ],
+    "properties": {
+     "need": {
+      "enum": [
+       "intro-program",
+       "application",
+       "lender",
+       "property",
+       "other"
+      ]
+     },
+     "property_id": {
+      "type": "string"
+     },
+     "program_id": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     }
+    }
+   },
+   "requires_confirmation": true
+  },
+  {
+   "name": "save_to_project",
+   "description": "Save properties or a next step to one of the person’s projects. Needs the person to confirm.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "property_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "next_step": {
+      "type": "string"
+     },
+     "due": {
+      "type": "string",
+      "format": "date"
+     }
+    }
+   },
+   "requires_confirmation": true
+  }
+ ]
+}

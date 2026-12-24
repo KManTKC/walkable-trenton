@@ -369,14 +369,22 @@ const Ask=(()=>{
   return {kind:'props',rows:list,total:n,lead,quality,sources,spec:s,title:(noun.charAt(0).toUpperCase()+noun.slice(1))+(pills.length?' '+pills.join(', '):'')}}
  const zoneList=()=>{const seen=new Map();ZONES.forEach(([a,c])=>{if(!seen.has(c)&&!/^[a-z]{1,3}$|^[a-z]-/.test(a))seen.set(c,a)});ZONES.forEach(([a,c])=>{if(!seen.has(c))seen.set(c,a)});return [...seen].map(([code,a])=>({code,name:a.replace(/\b\w/g,x=>x.toUpperCase())}))};
 
+ // several tax records at one address (condominium units, a main lot plus units): one building, led by its main record
+ function sameAddress(hits){if(hits.length<2)return null;const a=hits[0][F.addr].toLowerCase();if(!hits.every(r=>r[F.addr].toLowerCase()===a))return null;
+  const all=rows.filter(r=>r[F.addr].toLowerCase()===a&&!/^TFP-/.test(r[F.id]));
+  const main=[...all].sort((x,y)=>(y[F.sqft]||0)-(x[F.sqft]||0)||(y[F.av]||0)-(x[F.av]||0))[0];
+  return {main,records:all,count:all.length,totalAssessed:all.reduce((t,r)=>t+(r[F.av]||0),0)}}
+ const groupLead=g=>' <b>'+g.count+' tax records</b> share this address, most likely condominium units or a main lot with units. Shown here is the main record'+(g.main[F.sqft]?', which carries the building’s '+g.main[F.sqft].toLocaleString('en-US')+' sq ft':'')+'. Together they are assessed at '+money(g.totalAssessed)+'.';
+
  function ask(text){
-  const t=text.trim();if(!t)return null;
+  const t=text.trim().replace(/\b(\d+)\s*(?:to|through|thru|–|—)\s*(\d+)\b/gi,'$1-$2');if(!t)return null;
   {const e=everyday(t);if(e)return e}
   if(/^(show( me)?\s+)?(all|every)( of)?( the)? (properties|parcels|lots|buildings)( in trenton)?$|^(all|every) (trenton )?propert(y|ies)$/i.test(t))return runSpec({});
   const f=understand(t);
   if(f.address&&!f.any){
    let hits=findAddress(f.address),fixed='';
    if(!hits.length){const n=norm(f.address),m=n.match(/^(\S+)\s+(.*)$/),fx=m&&fixStreet(m[2]);if(fx){hits=findAddress(m[1]+' '+fx);if(hits.length)fixed=f.address}}
+   {const g=sameAddress(hits);if(g)return {kind:'property',row:g.main,group:g.records,lead:'Here is <b>'+esc(g.main[F.addr])+'</b>.'+groupLead(g),sources:[SRC.atlas,SRC.tax]}}
    if(hits.length===1)return {kind:'property',row:hits[0],lead:'Here is <b>'+esc(hits[0][F.addr])+'</b>.'+(fixed?' (You typed “'+esc(fixed)+'”.)':''),sources:[SRC.atlas]};
    if(hits.length===1)return {kind:'property',row:hits[0],lead:'Here is <b>'+esc(hits[0][F.addr])+'</b>.',sources:[SRC.atlas]};
    if(hits.length>1)return {kind:'props',rows:hits,total:hits.length,lead:'I found <b>'+hits.length+' records</b> at or around '+esc(titleStreet(f.address))+'. Pick one:',quality:'',sources:[SRC.atlas]};
@@ -388,7 +396,7 @@ const Ask=(()=>{
   }
   if(!f.any){
    // an address written without St / Ave ("155 north broad")
-   {const la=looseAddress(t);if(la){const h=la.hits;if(h.length===1)return {kind:'property',row:h[0],lead:'Here is <b>'+esc(h[0][F.addr])+'</b>.'+(la.fixed?' (You typed “'+esc(la.typed)+'”.)':''),sources:[SRC.atlas]};
+   {const la=looseAddress(t);if(la){const h=la.hits;const g=sameAddress(h);if(g)return {kind:'property',row:g.main,group:g.records,lead:'Here is <b>'+esc(g.main[F.addr])+'</b>.'+groupLead(g),sources:[SRC.atlas,SRC.tax]};if(h.length===1)return {kind:'property',row:h[0],lead:'Here is <b>'+esc(h[0][F.addr])+'</b>.'+(la.fixed?' (You typed “'+esc(la.typed)+'”.)':''),sources:[SRC.atlas]};
     return {kind:'props',rows:h,total:h.length,lead:'I found <b>'+h.length+' records</b> at or around '+esc(titleStreet(la.fixed||la.typed))+'. Pick one:',quality:'',sources:[SRC.atlas]}}}
    // last try: a bare street name
    const s=norm(t).replace(/\b(the|properties|property|buildings?|on|in|trenton|nj|what|is|are|show|me|find)\b/g,'').trim();
@@ -421,5 +429,5 @@ const Ask=(()=>{
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
  const needsLayers=t=>{if(LY||layersTried)return false;const f=understand(t);return !!(f.oz||f.zone||f.redev||f.kcs||f.permitFrom)};
- return {specOf,runSpec,countSpec,pillsOf,dropPill,USE,OWN,SORTS,zoneList,landmarks:()=>Object.entries(LAND).map(([n,v])=>({name:n,lat:v[0],lng:v[1],r:v[2]})),zips:()=>[...new Set(rows.map(r=>r[F.zip]).filter(z=>/^086/.test(z)))].sort(),streets:()=>STREETS,streetKey:id=>SK.get(id)||'',findStreets,layersReady:()=>layersReady,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ return {sameAddress,findAddress,looseAddress,fixStreet,specOf,runSpec,countSpec,pillsOf,dropPill,USE,OWN,SORTS,zoneList,landmarks:()=>Object.entries(LAND).map(([n,v])=>({name:n,lat:v[0],lng:v[1],r:v[2]})),zips:()=>[...new Set(rows.map(r=>r[F.zip]).filter(z=>/^086/.test(z)))].sort(),streets:()=>STREETS,streetKey:id=>SK.get(id)||'',findStreets,layersReady:()=>layersReady,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();

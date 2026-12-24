@@ -46,6 +46,7 @@ function run(text){
  show('ask');
  if(!ready){toast('Atlas data is still loading…');return}
  hello.remove();
+ if(compareTurn(text))return;
  if(focus){if(!startsNewTopic(text)){propertyTurn(focus,text);return}clearFocus()}
  if(Ask.needsLayers(text)){toast('Loading zoning and planning layers…');Ask.layersReady().then(()=>run(text));return}
  lastQ=text;const {eff,a}=answerFor(text);if(!a)return;lastAnswer=a;
@@ -63,7 +64,7 @@ function renderTurn(text,eff,a){
 // An answer region holds one answer; Refine replaces it in place, so the conversation does not jump
 function fillRegion(el,text,eff,a){
  el._a=a;el._text=text;
- el.innerHTML=answerHTML(a,eff)+(el.dataset.turn&&!['none','reply','streets','guide'].includes(a.kind)?fbHTML()+'<div class="ansave"><button type="button">Save to project</button></div>':'');
+ el.innerHTML=answerHTML(a,eff)+(el.dataset.turn&&!['none','reply','streets','guide','compare'].includes(a.kind)?fbHTML()+'<div class="ansave"><button type="button">Save to project</button></div>':'');
  wireAnswer(el,text,eff,a);if(a.kind==='props'&&a.rows.length)plot(a)
 }
 function wireAnswer(qa,text,eff,a){
@@ -89,6 +90,7 @@ function wireAnswer(qa,text,eff,a){
  qa.querySelectorAll('[data-helpgen]').forEach(b=>b.onclick=()=>askHelp({need:'lender'}));
  qa.querySelectorAll('[data-capall]').forEach(b=>b.onclick=()=>{const sp=a.spec||{};for(const k of ['kind','uses','who','level','certs'])capF[k].clear();(sp.uses||[]).forEach(v=>capF.uses.add(v));(sp.kind||[]).forEach(v=>capF.kind.add(v));(sp.who||[]).forEach(v=>capF.who.add(v));capF.trenton=!!sp.trenton;capF.status=sp.status||'all';show('capital')});
  qa.querySelectorAll('.guide').forEach(wireGuide);
+ qa.querySelectorAll('[data-cmpall]').forEach(b=>b.onclick=()=>{cmp=b.dataset.cmpall.split('|');renderTray();openCompare()});
 }
 function card(r){
  const s=Ask.size(r),tags=[Ask.has(r,BIT.listed)?'<span class="tag t-list">For sale</span>':'',Ask.isLease(r)?'<span class="tag t-list">For lease</span>':'',Ask.has(r,BIT.city)?'<span class="tag t-city">City-owned</span>':'',Ask.has(r,BIT.uez)?'<abbr class="tag t-uez" title="Urban Enterprise Zone">UEZ</abbr>':'',Ask.has(r,BIT.hist)?'<span class="tag t-hist">Historic</span>':'',Ask.has(r,BIT.flood)?'<span class="tag t-flood">Flood zone</span>':''].filter(Boolean).join(' ')+' ';
@@ -103,9 +105,10 @@ function answerFor(text){
 function answerHTML(a,eff){
  if(a.kind==='none'){logUnanswered(lastQ);return '<p class="lead">'+a.lead+'</p><div class="teach"><b>Know the answer?</b> Teach Atlas. What you share goes to Trenton Forward for review before anyone else sees it.<button data-teach="'+esc(lastQ)+'">Teach Atlas</button></div><div class="more">'+SUGGEST.slice(0,3).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>'}
  if(a.kind==='reply')return '<p class="lead">'+a.lead+'</p>'+(a.row?'<div class="results">'+card(a.row)+'</div>':'')+((a.chips&&a.chips.length)||a.tour?'<div class="more">'+(a.tour?'<button class="primary" data-tour>Take the tour</button>':'')+(a.chips||[]).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>':'')+(a.sources?srcLine(a.sources):'');
- if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div><div class="more"><button class="primary" data-focus="'+esc(a.row[F.id])+'">Ask about this property</button></div>'+dealHTML(a.row);
+ if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div>'+(a.group&&a.group.length>1?'<details class="grp"><summary>The other '+(a.group.length-1)+' records at this address</summary><div class="results">'+a.group.filter(r=>r!==a.row).map(card).join('')+'</div></details>':'')+'<div class="more"><button class="primary" data-focus="'+esc(a.row[F.id])+'">Ask about this property</button></div>'+dealHTML(a.row);
  if(a.kind==='path')return pathHTML(a);
  if(a.kind==='guide')return guideHTML(a.gi);
+ if(a.kind==='compare')return compareHTML(a);
  if(a.kind==='soon')return '<p class="lead">'+a.lead+'</p><ul class="quality" style="padding-left:18px">'+a.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="more"><button data-ask="'+esc(SUGGEST[0])+'">Try a property question</button></div>';
  if(a.kind==='streets')return '<p class="lead">'+a.lead+'</p><div class="stpick"><input type="search" class="stq" placeholder="Search '+Ask.streets().length.toLocaleString('en-US')+' streets…" aria-label="Search streets" value="'+esc(a.filter||'')+'"><div class="stlist"></div></div>';
  if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p>'+refineHTML(a)+'<div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more"><button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div>'+((a.others&&a.others.length)?'<p class="quality">Did you mean another street? '+a.others.map(o=>'<button class="lnkb" data-ask="'+esc(o)+' corridor">'+esc(o)+'</button>').join(' · ')+'</p>':'')+srcLine(a.sources);
@@ -291,6 +294,32 @@ function wireGuideNext(res,st,a){const g=GUIDES[st.id];
  res.querySelector('[data-gnhelp]')?.addEventListener('click',()=>askHelp({need:g.kind==='funds'?'intro-program':'property'}));
  res.querySelector('[data-gnsave]')?.addEventListener('click',()=>{const P=(g.kind==='funds'?fundPills(st.spec):Ask.pillsOf(st.spec)).map(x=>x[1]);const pr=newProject(g.title+(P.length?': '+P.join(', '):''),true);
   if(a.rows)a.rows.slice(0,10).forEach(r=>{if(!pr.props.includes(r[F.id]))pr.props.push(r[F.id])});pr.notes='Search: '+(P.join(' · ')||'everything')+'\n'+a.total+' results on '+new Date().toLocaleDateString('en-US');saveProjects();toast('Saved as project: '+pr.name)})}
+
+// "How would you compare the sizes of these two?" — answered with the compare_properties tool, from the properties in the conversation
+const CMPRE=/\b(compare|comparison|compared|versus|vs\.?|difference|differ|bigger|larger|smaller|which (one )?is (bigger|larger|smaller|newer|older|worth more|cheaper)|side by side|stack up)\b/i;
+function compareTurn(text){
+ if(!window.AtlasTools||!CMPRE.test(text))return false;
+ const R=AtlasTools.resolveProperties(text);let ids=[...R.written];
+ if(ids.length<2)ids=[...ids,...R.referenced];
+ if(ids.length<2&&focus&&!ids.includes(focus[F.id]))ids=[focus[F.id],...ids];
+ if(ids.length<2&&ids.length===1)ids=[...ids,...R.recent.filter(x=>!ids.includes(x)).slice(0,1)];
+ ids=[...new Set(ids)].slice(0,4);if(ids.length<2)return false;
+ AtlasTools.call('compare_properties',{ids}).then(res=>{const a={kind:'compare',tool:res,title:'Compare '+res.result.properties.map(p=>p.address).join(' and ')};lastQ=text;lastAnswer=a;
+  recent=[text,...recent.filter(x=>x!==text)].slice(0,8);store.set('atlas.recent',recent);renderLists();renderTurn(text,text,a)});
+ return true}
+function compareHTML(a){const P=a.tool.result.properties,D=a.tool.result.differences,pts=a.tool.result.summary_points;
+ const hi=(key,i)=>D[key]&&D[key].values[i]!=null&&P[i].address===D[key].highest?' class="hi"':'';
+ const sz=p=>p.building_size_sqft.value?Math.round(p.building_size_sqft.value).toLocaleString('en-US')+' sq ft'+(p.building_size_sqft.kind==='estimated'?' <span class="badge b-est">EST</span>':' <span class="badge b-ver">DOC</span>'):'Not on record';
+ const row=(label,fn,key)=>'<tr><th>'+label+'</th>'+P.map((p,i)=>'<td'+(key?hi(key,i):'')+'>'+fn(p)+'</td>').join('')+'</tr>';
+ return '<p class="lead">Comparing <b>'+P.map(p=>esc(p.address)).join('</b> and <b>')+'</b>.</p>'+(pts.length?'<ul class="cmppts">'+pts.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')
+  +'<table class="cmpq"><thead><tr><th></th>'+P.map(p=>'<th><button class="lnkb" data-id="'+esc(p.id)+'">'+esc(p.address)+'</button></th>').join('')+'</tr></thead><tbody>'
+  +row('Building size',sz,'building_size')+row('Assessed value',p=>p.same_address_records?money(p.same_address_records.total_assessed)+'<small> across '+p.same_address_records.records+' records</small>':money(p.assessed.total),'assessed_value')
+  +row('Assessed per sq ft',p=>{const v=p.same_address_records?p.same_address_records.total_assessed:p.assessed.total;return v&&p.building_size_sqft.value?money(Math.round(v/p.building_size_sqft.value)):'—'})
+  +row('Year built',p=>p.year_built||'Not on record')+row('Use',p=>esc(p.use))+row('Stories',p=>p.stories||'—')+row('Ownership',p=>esc(p.ownership))
+  +row('Last sale',p=>p.market.last_sale?(p.market.last_sale.market_sale?money(p.market.last_sale.price):'Nominal transfer')+'<small> '+esc(fmtD(p.market.last_sale.date))+'</small>':'None since 2020')
+  +row('Zoning',p=>p.planning.zoning?esc(p.planning.zoning.code):'—')+row('Districts',p=>[p.planning.urban_enterprise_zone?'UEZ':'',p.planning.opportunity_zone?'Opportunity Zone':'',p.planning.redevelopment_area?'Redevelopment area':'',p.planning.historic?'Historic':''].filter(Boolean).join(', ')||'None')
+  +'</tbody></table><div class="more"><button class="primary" data-cmpall="'+esc(P.map(p=>p.id).join('|'))+'">Open the full comparison</button></div>'
+  +srcLine(a.tool.result.sources.concat(['Answered with the compare_properties tool']))}
 // ---------- Refine: categories instead of fixed suggestions ----------
 const SPECS=[];
 const RCATS=[['use','Use'],['size','Size'],['value','Value'],['year','Year built'],['own','Ownership'],['status','Status'],['area','Area'],['sort','Sort']];
@@ -441,7 +470,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('briefView').hidden)$('br
 
 // ---------- profile ----------
 function fact(label,value,note,cls=''){return '<div class="fact '+cls+'"><span>'+label+'</span><b>'+value+'</b>'+(note?'<small>'+note+'</small>':'')+'</div>'}
-function openProfile(r){
+function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  if(!r)return;current=r;
  const s=Ask.size(r),tax=Ask.tax(r),type=Ask.typeOf(r),inProj=projects.find(p=>p.props.includes(r[F.id]));
  const owner=Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(type)?'Public owner':'Private owner';
@@ -765,7 +794,7 @@ function startsNewTopic(t){
  if(/\b(this|it|its|here|nearby|near it|around it|next door|the property|the building|same block)\b/i.test(t))return false;
  if(/^\s*\d+\s+[a-z]/i.test(t)&&!(focus&&normA(t).startsWith(normA(focus[F.addr]).split(' ').slice(0,2).join(' '))))return true;
  return /\b(show me|find|list|all|every|properties|lots|buildings|parcels|in trenton|citywide)\b/i.test(t)&&!/\b(near|around|close|within|block)\b/i.test(t)}
-function setFocus(r,quiet){
+function setFocus(r,quiet){if(window.AtlasTools&&r)AtlasTools.noteProperty(r);
  if(!r)return;focus=r;show('ask');try{hello.remove()}catch(e){}
  $('focusChip').hidden=false;$('focusChip').innerHTML='<span>About <b>'+esc(r[F.addr])+'</b></span><button type="button" aria-label="Stop asking about this property">×</button>';
  $('focusChip').querySelector('button').onclick=clearFocus;q.placeholder='Ask about '+r[F.addr]+'…';
@@ -1630,9 +1659,13 @@ async function healthCheck(){
    }catch(e){res.why.push('Error: '+e.message)}
    if(res.why.length)res.status='fail';out.push(res)}
   layerOn=saved.on;layerAll=saved.all;layerZone=saved.zone;computeLayers()}
+ // every Navigator tool answers with fixed inputs, so the tools stay accurate as data refreshes
+ if(window.AtlasTools)for(const t of await AtlasTools.selfTest())out.push(t);
  return {asOf:G.asOf,results:out,pass:out.filter(r=>r.status==='pass').length,changed:out.filter(r=>r.status==='changed').length,fail:out.filter(r=>r.status==='fail').length}
 }
 window.AtlasHealth=healthCheck;
+// what the Navigator tools (tools.js) read from the app
+window.AtlasApp={corridorCard,fundRun,fundSpecFor,capAll:()=>capAll(),loadCapital,zoneName:z=>ZNAME[z]||null,capAsOf:()=>CAP&&CAP.asOf};
 window.AtlasDebug={compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
 async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
