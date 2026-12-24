@@ -1002,7 +1002,7 @@
    "provider": "NJ Housing and Mortgage Finance Agency",
    "level": "state",
    "kind": "grant",
-   "amount": "$7,000",
+   "amount": "Up to $7,000",
    "summary": "$7,000 toward down payment and closing costs for buyers who are the first in their family to own a home, as an interest-free, five-year forgivable second loan. Paired with an NJHMFA first mortgage.",
    "applicants": "Qualified first-time homebuyers who are also first-generation homebuyers.",
    "geo": "statewide",
@@ -1014,6 +1014,670 @@
     ],
     "who": [
      "property_owner"
+    ]
+   }
+  },
+  {
+   "slug": "mercer-local-arts-program",
+   "name": "Mercer County Local Arts Program grants",
+   "provider": "Mercer County Cultural & Heritage Commission (with NJ State Council on the Arts)",
+   "level": "county",
+   "kind": "grant",
+   "summary": "Yearly regrants of $1,000 to $10,000 for community arts programs in Mercer County. Applications usually open in June and close in August for the next calendar year.",
+   "applicants": "Mercer County arts and cultural nonprofits and community groups running public arts programs.",
+   "geo": "county",
+   "availability": "upcoming",
+   "url": "https://www.mercercounty.org/departments/culture-and-heritage/grants-information",
+   "tags": {
+    "uses": [
+     "arts",
+     "community"
+    ],
+    "who": [
+     "nonprofit"
+    ]
+   },
+   "amount": "$1,000 to $10,000"
+  },
+  {
+   "slug": "mercer-history-regrant",
+   "name": "Mercer County History Regrant",
+   "provider": "Mercer County Cultural & Heritage Commission (with NJ Historical Commission)",
+   "level": "county",
+   "kind": "grant",
+   "summary": "Operating and special-project grants for history organizations, sites and programs in Mercer County. Eligible costs include preservation of collections, oral history, digital history projects and related equipment. Applications usually close in August.",
+   "applicants": "Mercer County-based nonprofit history organizations, societies and historic sites.",
+   "geo": "county",
+   "availability": "upcoming",
+   "url": "https://www.mercercounty.org/departments/culture-and-heritage/grants-information/mercer-county-history-regrants",
+   "tags": {
+    "uses": [
+     "historic",
+     "arts"
+    ],
+    "who": [
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "njsca-general-program-support",
+   "name": "NJ State Council on the Arts General Program Support",
+   "provider": "New Jersey State Council on the Arts",
+   "level": "state",
+   "kind": "grant",
+   "summary": "Operating support for full-time, ongoing public arts programs. The FY2028 deadline was November 19, 2026, with awards announced in July 2027; watch for the next cycle.",
+   "applicants": "New Jersey nonprofits and other organizations running ongoing public arts programs.",
+   "geo": "statewide",
+   "availability": "closed",
+   "url": "https://www.nj.gov/state/njsca/grant-programs.shtml",
+   "tags": {
+    "uses": [
+     "arts"
+    ],
+    "who": [
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "nj-cultural-trust-ifs",
+   "name": "NJ Cultural Trust Institutional and Financial Stabilization grants",
+   "provider": "New Jersey Cultural Trust (State Arts Council, Historical Commission, Historic Trust)",
+   "level": "state",
+   "kind": "grant",
+   "summary": "One-time grants that strengthen the finances and capacity of arts, history and humanities organizations. The FY2027 deadline was July 30, 2026; watch for the next round.",
+   "applicants": "New Jersey tax-exempt nonprofits with a primary arts, history or humanities mission that the Cultural Trust has designated as qualified (no colleges or government units).",
+   "geo": "statewide",
+   "availability": "closed",
+   "url": "https://nj.gov/state/culturaltrust/ct-grant-opportunities.shtml",
+   "tags": {
+    "uses": [
+     "arts",
+     "historic",
+     "planning"
+    ],
+    "who": [
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "njhc-project-grants",
+   "name": "NJ Historical Commission Project Grants",
+   "provider": "New Jersey Historical Commission",
+   "level": "state",
+   "kind": "grant",
+   "summary": "Up to $20,000 for a New Jersey history project: research, exhibits, public programs, publications. One application per round.",
+   "applicants": "Organizations and individuals doing New Jersey history projects.",
+   "geo": "statewide",
+   "availability": "upcoming",
+   "url": "https://www.nj.gov/state/historical/his-grants.shtml",
+   "tags": {
+    "uses": [
+     "historic",
+     "arts"
+    ],
+    "who": [
+     "nonprofit"
+    ]
+   },
+   "amount": "Up to $20,000"
+  },
+  {
+   "slug": "njch-incubation-action",
+   "name": "NJ Council for the Humanities Incubation and Action Grants",
+   "provider": "New Jersey Council for the Humanities",
+   "level": "foundation",
+   "kind": "grant",
+   "summary": "Grants of $3,000 to $15,000 to plan (Incubation) or carry out (Action) public humanities projects for New Jersey audiences, like oral histories, walking tours and exhibits. Some NJCH programs were paused after 2025 federal funding cuts, so confirm the current round.",
+   "applicants": "New Jersey nonprofits and community organizations running public humanities projects.",
+   "geo": "statewide",
+   "availability": "unknown",
+   "url": "https://njhumanities.org/grants/grants-overview/",
+   "tags": {
+    "uses": [
+     "arts",
+     "historic",
+     "community"
+    ],
+    "who": [
+     "nonprofit"
+    ]
+   },
+   "amount": "$3,000 to $15,000"
+  },
+  {
+   "slug": "nea-grants-for-arts-projects",
+   "name": "NEA Grants for Arts Projects",
+   "provider": "National Endowment for the Arts",
+   "level": "federal",
+   "kind": "grant",
+   "summary": "Matching grants of $10,000 to $100,000 for arts projects, with two deadlines a year (February and July). The match must at least equal the grant.",
+   "applicants": "Nonprofit organizations, local governments and tribes with at least five years of arts programming.",
+   "geo": "national",
+   "availability": "upcoming",
+   "url": "https://www.arts.gov/grants-organizations/gap",
+   "tags": {
+    "uses": [
+     "arts"
+    ],
+    "who": [
+     "nonprofit",
+     "local_government"
+    ]
+   },
+   "amount": "$10,000 to $100,000"
+  },
+  {
+   "slug": "nea-our-town",
+   "name": "NEA Our Town (creative placemaking)",
+   "provider": "National Endowment for the Arts",
+   "level": "federal",
+   "kind": "grant",
+   "summary": "Grants of $25,000 to $150,000 for projects that weave arts, culture and design into neighborhood revitalization. Requires a partnership that includes a local government and a cultural organization.",
+   "applicants": "Partnerships of a nonprofit arts or design organization and a local government.",
+   "geo": "national",
+   "availability": "unknown",
+   "url": "https://www.arts.gov/Grants",
+   "tags": {
+    "uses": [
+     "arts",
+     "community",
+     "planning"
+    ],
+    "who": [
+     "nonprofit",
+     "local_government"
+    ]
+   },
+   "amount": "$25,000 to $150,000"
+  },
+  {
+   "slug": "nps-african-american-civil-rights",
+   "name": "NPS African American Civil Rights Grants",
+   "provider": "National Park Service (Historic Preservation Fund)",
+   "level": "federal",
+   "kind": "grant",
+   "summary": "Preserves and tells the story of places tied to the African American struggle for equal rights. History projects run $15,000 to $75,000; preservation projects fund physical work at National Register-eligible sites. No match required. The 2026 deadline was July 14.",
+   "applicants": "Nonprofits, local governments, universities and tribes, for sites and stories tied to African American civil rights.",
+   "geo": "national",
+   "availability": "upcoming",
+   "url": "https://www.nps.gov/subjects/historicpreservationfund/african-american-civil-rights.htm",
+   "tags": {
+    "uses": [
+     "historic",
+     "community"
+    ],
+    "who": [
+     "nonprofit",
+     "local_government"
+    ]
+   },
+   "amount": "$15,000 to $75,000 (history projects)"
+  },
+  {
+   "slug": "national-trust-preservation-funds",
+   "name": "National Trust Preservation Funds",
+   "provider": "National Trust for Historic Preservation",
+   "level": "foundation",
+   "kind": "grant",
+   "summary": "Seed money for local preservation, mostly for planning and education: building assessments, preservation plans, National Register nominations. Deadline is usually June 1.",
+   "applicants": "Nonprofit organizations and public agencies.",
+   "geo": "national",
+   "availability": "upcoming",
+   "url": "https://savingplaces.org/grants",
+   "tags": {
+    "uses": [
+     "historic",
+     "planning"
+    ],
+    "who": [
+     "nonprofit",
+     "local_government"
+    ]
+   }
+  },
+  {
+   "slug": "action-fund-preserving-black-churches",
+   "name": "Preserving Black Churches grants",
+   "provider": "African American Cultural Heritage Action Fund (National Trust)",
+   "level": "foundation",
+   "kind": "grant",
+   "summary": "Grants of $50,000 to $500,000 to repair, preserve and plan for historically Black churches and other religious sites tied to African American heritage. Matching funds must come from outside the National Trust.",
+   "applicants": "Congregations and nonprofits that own or steward historic Black churches.",
+   "geo": "national",
+   "availability": "upcoming",
+   "url": "https://savingplaces.org/preserving-black-churches-guidelines",
+   "tags": {
+    "uses": [
+     "historic",
+     "construction"
+    ],
+    "who": [
+     "nonprofit",
+     "property_owner"
+    ]
+   },
+   "amount": "$50,000 to $500,000"
+  },
+  {
+   "slug": "iamtrenton-citywide",
+   "name": "I Am Trenton Citywide Grants",
+   "provider": "I Am Trenton Community Foundation",
+   "level": "foundation",
+   "kind": "grant",
+   "summary": "Up to $5,000 (most $1,000 to $3,000) for resident-led projects anywhere in Trenton. The 2026 round closed October 18, 2026.",
+   "applicants": "Trenton residents and grassroots groups; larger organizations are a lower priority.",
+   "geo": "trenton",
+   "availability": "closed",
+   "url": "https://www.iamtrenton.org/grants/citywide",
+   "tags": {
+    "uses": [
+     "community",
+     "arts"
+    ],
+    "who": [
+     "nonprofit"
+    ]
+   },
+   "amount": "Up to $5,000"
+  },
+  {
+   "slug": "iamtrenton-downtown-neighborhood",
+   "name": "Downtown Trenton Neighborhood Grants",
+   "provider": "I Am Trenton Community Foundation · Isles (Neighborhood Revitalization Tax Credit)",
+   "level": "foundation",
+   "kind": "grant",
+   "summary": "Up to $8,000 (most $1,000 to $5,000) for community projects, arts, beautification and small business development in downtown Trenton, between the Assunpink Creek and the D&R Canal. The 2026 round closed March 1, 2026.",
+   "applicants": "Residents, groups and small businesses working in the downtown Trenton neighborhood.",
+   "geo": "trenton",
+   "availability": "upcoming",
+   "url": "https://iamtrenton.org/grants/downtown-trenton",
+   "tags": {
+    "uses": [
+     "community",
+     "arts"
+    ],
+    "who": [
+     "nonprofit",
+     "small_business"
+    ]
+   },
+   "amount": "Up to $8,000"
+  },
+  {
+   "slug": "nj-lrap-lead",
+   "name": "NJ Lead Remediation and Abatement Program (LRAP)",
+   "provider": "NJ Department of Community Affairs",
+   "level": "state",
+   "kind": "grant",
+   "summary": "Free lead inspection and lead paint remediation or abatement for homes built before 1978, through a $180 million federally funded program. Landlords can apply on behalf of income-eligible tenants, and vacant units qualify.",
+   "applicants": "Homeowners, tenants and landlords of pre-1978 homes with lead hazards, where the occupants meet the income limits.",
+   "geo": "statewide",
+   "availability": "rolling",
+   "url": "https://www.nj.gov/dca/dhcr/offices/lrap.shtml",
+   "tags": {
+    "uses": [
+     "housing",
+     "construction"
+    ],
+    "who": [
+     "property_owner"
+    ]
+   }
+  },
+  {
+   "slug": "nj-weatherization-isles",
+   "name": "Weatherization Assistance Program (Isles in Mercer County)",
+   "provider": "NJ Department of Community Affairs · Isles, Inc.",
+   "level": "state",
+   "kind": "grant",
+   "summary": "Free home energy audit and free upgrades such as insulation, air sealing and heating improvements, at no cost to income-eligible households. Isles runs it in Mercer County, for renters (with landlord approval) and owners. Call (609) 341-4744.",
+   "applicants": "Low-income, elderly and disabled households in Mercer County, renters and owners.",
+   "geo": "county",
+   "availability": "rolling",
+   "url": "https://nj.gov/dca/dhcr/offices/wap.shtml",
+   "tags": {
+    "uses": [
+     "housing",
+     "energy"
+    ],
+    "who": [
+     "property_owner"
+    ]
+   }
+  },
+  {
+   "slug": "nj-comfort-partners",
+   "name": "NJ Comfort Partners",
+   "provider": "NJ Board of Public Utilities (Clean Energy Program) · PSE&G",
+   "level": "utility",
+   "kind": "grant",
+   "summary": "Free installation of energy-saving measures (insulation, air sealing, efficient lighting, refrigerator replacement, heating and cooling tune-ups) plus energy counseling. Highest energy users are served first. Call 866-378-4345.",
+   "applicants": "Households at or below 250% of the federal poverty level, or receiving aid such as HEAP, SSI, Lifeline or TANF; landlords must sign off for renters.",
+   "geo": "statewide",
+   "availability": "rolling",
+   "url": "https://njcleanenergy.com/CP",
+   "tags": {
+    "uses": [
+     "housing",
+     "energy"
+    ],
+    "who": [
+     "property_owner"
+    ]
+   }
+  },
+  {
+   "slug": "njhmfa-choice",
+   "name": "NJHMFA CHOICES in Homeownership",
+   "provider": "NJ Housing and Mortgage Finance Agency",
+   "level": "state",
+   "kind": "loan",
+   "summary": "Below-market construction loans and per-home subsidy for developers building for-sale homes where sale prices don’t cover the cost to build, plus favorable mortgages for buyers. Trenton has used it before. NJHMFA has said developers can get up to $50,000 per home; confirm today’s limits with NJHMFA.",
+   "applicants": "For-profit and nonprofit developers building new or substantially rehabilitated for-sale homes.",
+   "geo": "statewide",
+   "availability": "rolling",
+   "url": "https://www.nj.gov/dca/hmfa/about/pressreleases/2017/20170705.shtml",
+   "tags": {
+    "uses": [
+     "housing",
+     "construction",
+     "real_estate"
+    ],
+    "who": [
+     "developer"
+    ]
+   }
+  },
+  {
+   "slug": "trenton-business-improvement-incentive",
+   "name": "Trenton Business Improvement Incentive",
+   "provider": "City of Trenton",
+   "level": "city",
+   "kind": "grant",
+   "summary": "Covers up to 50% of building improvements, up to $20,000, for businesses in retail space, with a $5,000 minimum project. Recent awards paid for a roof, flooring, bathrooms and equipment. Confirm it is still taking applications with the City’s business office (609) 989-3529.",
+   "applicants": "Trenton businesses operating in retail space that plan building improvements.",
+   "geo": "trenton",
+   "availability": "unknown",
+   "url": "https://trentonnj.org/CivicAlerts.asp?AID=873",
+   "tags": {
+    "uses": [
+     "construction",
+     "equipment"
+    ],
+    "who": [
+     "small_business",
+     "business"
+    ]
+   },
+   "amount": "Up to $20,000 (50% of cost)"
+  },
+  {
+   "slug": "nj-main-street-microloans",
+   "name": "Main Street microloans from community lenders",
+   "provider": "Ascendus, TruFund, Grow America, Renaissance and other NJEDA-funded lenders",
+   "level": "lender",
+   "kind": "loan",
+   "summary": "Microloans of $10,000 to $100,000 at no more than 5% interest, fully amortizing, with help preparing the application. NJEDA funds the lenders; you apply to a lender directly. Ascendus, for example, lends up to six years at 5%.",
+   "applicants": "New Jersey micro businesses, and some nonprofits, with a current NJ Business Tax Clearance Certificate.",
+   "geo": "statewide",
+   "availability": "rolling",
+   "url": "https://www.njeda.gov/main-street-lenders-grant/",
+   "tags": {
+    "uses": [
+     "operations",
+     "equipment",
+     "startup"
+    ],
+    "who": [
+     "small_business",
+     "startup",
+     "nonprofit"
+    ]
+   },
+   "amount": "$10,000 to $100,000"
+  },
+  {
+   "slug": "eda-public-works",
+   "name": "EDA Public Works and Economic Adjustment Assistance",
+   "provider": "U.S. Economic Development Administration",
+   "level": "federal",
+   "kind": "grant",
+   "summary": "Federal grants for infrastructure and economic development in distressed areas: industrial sites, workforce training centers, water and sewer for job sites, brownfield redevelopment, revolving loan funds. No deadline; reviewed as received.",
+   "applicants": "Local governments, nonprofits working with them, economic development districts and public-private infrastructure partnerships (not individuals or for-profits).",
+   "geo": "national",
+   "availability": "rolling",
+   "url": "https://simpler.grants.gov/opportunity/346815",
+   "tags": {
+    "uses": [
+     "real_estate",
+     "construction",
+     "environmental",
+     "workforce"
+    ],
+    "who": [
+     "local_government",
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "dca-local-recreation-improvement",
+   "name": "Local Recreation Improvement Grant (LRIG)",
+   "provider": "NJ Department of Community Affairs",
+   "level": "state",
+   "kind": "grant",
+   "summary": "Reimbursement grants to repair and improve public parks, playgrounds, recreation centers, pools, fields and trails. FY2026 awarded nearly $10 million to 154 local governments.",
+   "applicants": "New Jersey counties, municipalities and school districts.",
+   "geo": "statewide",
+   "availability": "upcoming",
+   "url": "https://www.nj.gov/dca/dlgs/programs/lriggrants.shtml",
+   "tags": {
+    "uses": [
+     "community",
+     "construction"
+    ],
+    "who": [
+     "local_government"
+    ]
+   }
+  },
+  {
+   "slug": "njdot-local-aid",
+   "name": "NJDOT Local Aid: Municipal Aid, Bikeway, Safe Streets to Transit, Transit Village",
+   "provider": "NJ Department of Transportation",
+   "level": "state",
+   "kind": "grant",
+   "summary": "State grants for local roads, sidewalks, bike lanes and safe walking routes to transit. The yearly application window runs about April 20 to July 1, with awards in November. Transit Village grants are for designated Transit Villages only.",
+   "applicants": "New Jersey municipalities and counties.",
+   "geo": "statewide",
+   "availability": "upcoming",
+   "url": "https://njdotlocalhub.nj.gov/",
+   "tags": {
+    "uses": [
+     "community",
+     "construction",
+     "planning"
+    ],
+    "who": [
+     "local_government"
+    ]
+   }
+  },
+  {
+   "slug": "njdot-safe-routes-to-school",
+   "name": "NJ Safe Routes to School grants",
+   "provider": "NJ Department of Transportation (with DVRPC)",
+   "level": "state",
+   "kind": "grant",
+   "summary": "Federal funds for sidewalks, crossings and other improvements so K-12 students can walk and bike to school. The 2027 round closed November 13, 2026, and required a pre-application meeting.",
+   "applicants": "Counties, municipalities and school districts.",
+   "geo": "statewide",
+   "availability": "closed",
+   "url": "https://njdotlocalhub.nj.gov/?p=35922",
+   "tags": {
+    "uses": [
+     "community",
+     "construction"
+    ],
+    "who": [
+     "local_government"
+    ]
+   }
+  },
+  {
+   "slug": "nj-urban-community-forestry",
+   "name": "NJ Urban and Community Forestry grants",
+   "provider": "NJ Forest Service (NJ DEP)",
+   "level": "state",
+   "kind": "grant",
+   "summary": "Grants for street trees and urban forest management: Green Communities grants (rolling), Stewardship grants and Leafing Out training grants.",
+   "applicants": "New Jersey counties and municipalities with a community forestry plan.",
+   "geo": "statewide",
+   "availability": "rolling",
+   "url": "https://nj.gov/dep/parksandforests/forest/urbanandcommunity/grants.html",
+   "tags": {
+    "uses": [
+     "community",
+     "environmental",
+     "planning"
+    ],
+    "who": [
+     "local_government"
+    ]
+   }
+  },
+  {
+   "slug": "green-acres-local-nonprofit",
+   "name": "Green Acres local and nonprofit grants",
+   "provider": "NJ DEP Green Acres Program",
+   "level": "state",
+   "kind": "grant",
+   "summary": "Grants and low-interest loans to buy open space and build or rehabilitate parks. Overburdened communities in Urban Aid municipalities like Trenton can get grants with no match. The 2026 round closed February 27, 2026, and the 2026 rules also opened nonprofit park projects statewide.",
+   "applicants": "Local governments and nonprofit organizations.",
+   "geo": "statewide",
+   "availability": "upcoming",
+   "url": "https://dep.nj.gov/grantandloanprograms/",
+   "tags": {
+    "uses": [
+     "community",
+     "real_estate",
+     "environmental"
+    ],
+    "who": [
+     "local_government",
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "mercer-open-space-assistance",
+   "name": "Mercer County Open Space Preservation Assistance",
+   "provider": "Mercer County Planning Department",
+   "level": "county",
+   "kind": "grant",
+   "summary": "County grants from the voter-approved Open Space Trust Fund to help preserve land for parks and conservation. The County treats projects in the City of Trenton as “urban projects.”",
+   "applicants": "Mercer County municipalities and qualified nonprofit land trusts.",
+   "geo": "county",
+   "availability": "rolling",
+   "url": "https://mercercounty.org/departments/planning/open-space-assistance-program",
+   "tags": {
+    "uses": [
+     "community",
+     "real_estate",
+     "environmental"
+    ],
+    "who": [
+     "local_government",
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "mercer-trail-grant",
+   "name": "Mercer County Trail Grant Program",
+   "provider": "Mercer County",
+   "level": "county",
+   "kind": "grant",
+   "summary": "Funds planning, design and construction of trails that improve recreation, mobility and connections across the county.",
+   "applicants": "Mercer County municipalities and 501(c)(3) nonprofits building trails on public land or on private land with public access.",
+   "geo": "county",
+   "availability": "unknown",
+   "url": "https://www.mercercounty.org/home/showpublisheddocument/35551/639011324834670000",
+   "tags": {
+    "uses": [
+     "community",
+     "construction",
+     "planning"
+    ],
+    "who": [
+     "local_government",
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "sustainable-jersey-grants",
+   "name": "Sustainable Jersey grants (PSEG Foundation)",
+   "provider": "Sustainable Jersey · PSEG Foundation",
+   "level": "foundation",
+   "kind": "grant",
+   "summary": "Grants for local sustainability projects such as green infrastructure, energy and resilience, which also earn points toward Sustainable Jersey certification. Separate cycles serve municipalities and public schools.",
+   "applicants": "New Jersey municipalities in Sustainable Jersey with a green team, and public schools and districts registered in Sustainable Jersey for Schools.",
+   "geo": "statewide",
+   "availability": "upcoming",
+   "url": "https://www.sustainablejerseyschools.com/grants",
+   "tags": {
+    "uses": [
+     "community",
+     "energy",
+     "environmental"
+    ],
+    "who": [
+     "local_government"
+    ]
+   }
+  },
+  {
+   "slug": "pacf-fund-for-women-and-girls",
+   "name": "Fund for Women and Girls",
+   "provider": "Princeton Area Community Foundation",
+   "level": "foundation",
+   "kind": "grant",
+   "summary": "Grants to nonprofits improving the lives of economically vulnerable women and children in greater Mercer County. Fund members review applications and make site visits; the 2026 deadline was in May.",
+   "applicants": "Nonprofits serving women and children in greater Mercer County.",
+   "geo": "county",
+   "availability": "upcoming",
+   "url": "https://pacf.org/opportunities/grants/",
+   "tags": {
+    "uses": [
+     "community"
+    ],
+    "who": [
+     "nonprofit"
+    ]
+   }
+  },
+  {
+   "slug": "pacf-chamber-community-development-fund",
+   "name": "Princeton Mercer Regional Chamber Community Development Fund",
+   "provider": "Princeton Area Community Foundation · Princeton Mercer Regional Chamber",
+   "level": "foundation",
+   "kind": "grant",
+   "summary": "One-year grants to nonprofits in the Chamber’s four-county area working on education, leadership, economic opportunity and self-sufficiency.",
+   "applicants": "Nonprofits located in the Chamber’s footprint, including Trenton.",
+   "geo": "county",
+   "availability": "upcoming",
+   "url": "https://pacf.org/princeton-area-community-development-fund/",
+   "tags": {
+    "uses": [
+     "community",
+     "workforce"
+    ],
+    "who": [
+     "nonprofit"
     ]
    }
   }
