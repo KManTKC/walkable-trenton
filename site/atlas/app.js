@@ -63,7 +63,7 @@ function renderTurn(text,eff,a){
 }
 // An answer region holds one answer; Refine replaces it in place, so the conversation does not jump
 function fillRegion(el,text,eff,a){
- el._a=a;el._text=text;
+ el._a=a;el._text=text;if(a.kind==='building'&&window.AtlasTools)AtlasTools.noteProperty(a.row);
  el.innerHTML=answerHTML(a,eff)+(el.dataset.turn&&!['none','reply','streets','guide','compare'].includes(a.kind)?fbHTML()+'<div class="ansave"><button type="button">Save to project</button></div>':'');
  wireAnswer(el,text,eff,a);if(a.kind==='props'&&a.rows.length)plot(a)
 }
@@ -105,13 +105,21 @@ function answerFor(text){
 function answerHTML(a,eff){
  if(a.kind==='none'){logUnanswered(lastQ);return '<p class="lead">'+a.lead+'</p><div class="teach"><b>Know the answer?</b> Teach Atlas. What you share goes to Trenton Forward for review before anyone else sees it.<button data-teach="'+esc(lastQ)+'">Teach Atlas</button></div><div class="more">'+SUGGEST.slice(0,3).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>'}
  if(a.kind==='reply')return '<p class="lead">'+a.lead+'</p>'+(a.row?'<div class="results">'+card(a.row)+'</div>':'')+((a.chips&&a.chips.length)||a.tour?'<div class="more">'+(a.tour?'<button class="primary" data-tour>Take the tour</button>':'')+(a.chips||[]).map(s=>'<button data-ask="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>':'')+(a.sources?srcLine(a.sources):'');
- if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div>'+(a.group&&a.group.length>1?'<details class="grp"><summary>The other '+(a.group.length-1)+' records at this address</summary><div class="results">'+a.group.filter(r=>r!==a.row).map(card).join('')+'</div></details>':'')+'<div class="more"><button class="primary" data-focus="'+esc(a.row[F.id])+'">Ask about this property</button></div>'+dealHTML(a.row);
+ if(a.kind==='property')return '<p class="lead">'+a.lead+' Its full profile is open.</p><div class="results">'+card(a.row)+'</div>'+'<div class="more"><button class="primary" data-focus="'+esc(a.row[F.id])+'">Ask about this property</button></div>'+dealHTML(a.row);
  if(a.kind==='path')return pathHTML(a);
+ if(a.kind==='building'){const g=a.group,sz=r=>r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft':(r[F.lo]?'~'+Math.round((r[F.lo]+r[F.hi])/2).toLocaleString('en-US')+' est.':'—');
+  return '<p class="lead">'+a.lead+'</p><table class="cmpq bld"><thead><tr><th>Lot</th><th>Building</th><th>Built</th><th>Size</th><th>Assessed</th><th>Last sale</th></tr></thead><tbody>'
+   +g.records.map(r=>{const t=saleText(r);return '<tr data-id="'+esc(r[F.id])+'" tabindex="0"><td><b>'+esc(r[F.lot])+'</b></td><td>'+esc(r[F.bldg]||'—')+'</td><td>'+(r[F.year]||'—')+'</td><td>'+sz(r)+'</td><td>'+(r[F.av]?money(r[F.av]):'$0')+'</td><td>'+(t?esc(t.v)+'<small> '+esc(t.n)+'</small>':'—')+'</td></tr>'}).join('')
+   +'</tbody></table><p class="rnote">Tap a lot to open its full record. Ask about the building as a whole, or about one lot.</p><div class="more"><button class="primary" data-focus="'+esc(a.row[F.id])+'">Ask about this building</button></div>'+srcLine(a.sources)}
  if(a.kind==='guide')return guideHTML(a.gi);
  if(a.kind==='compare')return compareHTML(a);
  if(a.kind==='soon')return '<p class="lead">'+a.lead+'</p><ul class="quality" style="padding-left:18px">'+a.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="more"><button data-ask="'+esc(SUGGEST[0])+'">Try a property question</button></div>';
  if(a.kind==='streets')return '<p class="lead">'+a.lead+'</p><div class="stpick"><input type="search" class="stq" placeholder="Search '+Ask.streets().length.toLocaleString('en-US')+' streets…" aria-label="Search streets" value="'+esc(a.filter||'')+'"><div class="stlist"></div></div>';
  if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p>'+refineHTML(a)+'<div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more"><button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div>'+((a.others&&a.others.length)?'<p class="quality">Did you mean another street? '+a.others.map(o=>'<button class="lnkb" data-ask="'+esc(o)+' corridor">'+esc(o)+'</button>').join(' · ')+'</p>':'')+srcLine(a.sources);
+ if(a.kind==='funds'&&a.spec&&a.spec.biz){const money=a.programs.filter(p=>p.kind!=='technical_assistance'),help=a.programs.filter(p=>p.kind==='technical_assistance').sort((x,y)=>((['trenton','county'].includes(x.geo)?0:1)-(['trenton','county'].includes(y.geo)?0:1))||capRank(x)-capRank(y));
+  return '<p class="lead">'+a.lead+'</p>'+refineHTML(a)+(help.length?'<h4 class="fhd">Free help to get started ('+help.length+')</h4><div class="fundlist">'+help.slice(0,3).map(fundCard).join('')+'</div>':'')
+   +'<h4 class="fhd">Money: grants, loans and tax benefits ('+money.length+')</h4><div class="fundlist">'+(money.length?money.slice(0,5).map(fundCard).join(''):'<p class="rnote">No money programs match all of this. Try “Include ones coming up” or remove a filter.</p>')+'</div>'
+   +'<div class="more">'+(a.total>8?'<button data-capall>See all '+a.total.toLocaleString('en-US')+' on the Capital page</button>':'')+'</div>'+srcLine(a.sources)}
  if(a.kind==='funds')return '<p class="lead">'+a.lead+'</p>'+refineHTML(a)+'<div class="fundlist">'+a.programs.slice(0,6).map(fundCard).join('')+'</div>'+'<div class="more">'+(a.total>6?'<button data-capall>See all '+a.total.toLocaleString('en-US')+' on the Capital page</button>':'')+(a.total?'<button data-fundhelp>Not sure which fits? Ask Trenton Forward</button>':'')+'</div>'+(a.total?'<p class="rnote">Open any program for its next steps: check you qualify, start the application, talk to someone and track the deadline.</p>':'')+srcLine(a.sources);
  if(a.kind==='programs')return '<p class="lead">'+a.lead+'</p><div class="results">'+a.programs.map(p=>'<div class="prog"><b>'+esc(p.n)+'</b><small>'+esc(p.by)+' · '+esc(p.ty)+'</small><div>'+esc(p.t)+'</div>'+(p.u?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">Program source ↗</a>':'')+progFresh(p)+'</div>').join('')+'</div>'+srcLine(a.sources);
  const top=a.rows.slice(0,8).map(card).join('');
@@ -158,15 +166,25 @@ function fundMatch(p,s){
  if(s.uses&&s.uses.length&&!(p.uses||[]).some(u=>s.uses.includes(u)))return false;
  if(s.who&&s.who.length&&!(p.who||[]).some(u=>s.who.includes(u)||u==='any'))return false;
  if(s.status&&s.status!=='all'&&!capStatusOk(p,s.status))return false;
- if(s.trenton&&!['trenton','county'].includes(p.geo))return false;return true}
+ if(s.trenton&&!['trenton','county'].includes(p.geo))return false;
+ // programs only for certified owners show when the person chose that certification
+ const pc=(p.certs||[]).filter(Boolean);if(pc.length&&(s.certs||s.biz)&&!pc.some(c=>(s.certs||[]).includes(c)))return false;
+ // sector programs (food, arts) show for that sector only
+ if(s.sector){const sec=(p.uses||[]).filter(u=>['food','arts'].includes(u));if(sec.length&&(p.uses||[]).every(u=>['food','arts','community'].includes(u))&&!sec.includes(s.sector))return false}
+ return true}
 const fundCount=s=>capAll().filter(p=>fundMatch(p,s)).length;
 function fundPills(s){const P=[];
  if(s.uses&&s.uses.length)P.push(['uses',s.uses.map(u=>CAPU[u]||u).join(' or ')]);
  if(s.kind&&s.kind.length)P.push(['kind',s.kind.map(k=>CAPK[k]||k).join(' or ')]);
- if(s.who&&s.who.length)P.push(['who','for '+s.who.map(k=>(CAPW[k]||k).toLowerCase()).join(' or ')]);
+ if(s.who&&s.who.length&&!s.stage)P.push(['who','for '+s.who.map(k=>(CAPW[k]||k).toLowerCase()).join(' or ')]);
  if(s.status&&s.status!=='all')P.push(['status',CAPST[s.status][0].toLowerCase()]);
- if(s.trenton)P.push(['trenton','Trenton and Mercer only']);return P}
-function fundRun(s){const fp=s.forProp?Ask.byId(s.forProp):null;const L=capAll().filter(p=>fundMatch(p,s)).sort((a,b)=>capRank(a)-capRank(b)),n=L.length,P=fundPills(s).map(x=>x[1]);
+ if(s.trenton)P.push(['trenton','Trenton and Mercer only']);
+ if(s.stage)P.push(['stage',{idea:'just an idea',new:'new business',established:'established business',growing:'growing or moving to Trenton'}[s.stage]||s.stage]);
+ if(s.sector)P.push(['sector',{retail:'retail',food:'food',services:'services',manufacturing:'making things',technology:'technology',arts:'arts and culture'}[s.sector]||s.sector]);
+ if(s.certs&&s.certs.length)P.push(['certs',s.certs.map(c=>(CAPC[c]||c).toLowerCase()).join(' or ')]);
+ return P}
+const fundBoost=(p,s)=>((s.certs&&(p.certs||[]).some(c=>s.certs.includes(c)))?-2:0)+((s.sector&&(p.uses||[]).includes(s.sector))?-1:0);
+function fundRun(s){const fp=s.forProp?Ask.byId(s.forProp):null;const L=capAll().filter(p=>fundMatch(p,s)).sort((a,b)=>fundBoost(a,s)-fundBoost(b,s)||capRank(a)-capRank(b)),n=L.length,P=fundPills(s).map(x=>x[1]);
  return {kind:'funds',spec:s,programs:L,total:n,title:'Funding'+(P.length?': '+P.join(', '):''),
   lead:(fp?'For <b>'+esc(fp[F.addr])+'</b>: ':'')+(n?'<b>'+n.toLocaleString('en-US')+' funding program'+(n===1?'':'s')+'</b>'+(P.length?' · '+esc(P.join(' · ')):' in Atlas')+'. Open and local programs come first. Eligibility is set by each program, so confirm with the source.':'No programs match'+(P.length?' '+esc(P.join(', ')):'')+'. Try removing a filter below.'),
   sources:['Trenton Forward Atlas capital catalog, updated '+fmtD((CAP&&CAP.asOf)||'')]}}
@@ -224,23 +242,34 @@ const GUIDES={
   capital:s=>({fund:true,uses:(s.uses||[]).includes('vacant')?['construction','real_estate']:(s.uses||[]).includes('residential')?['housing']:['real_estate','construction'],status:'open'})},
  business:{title:'Open a business',intro:'Tell Atlas about the business, and it finds places that fit.',kind:'props',qs:[
   {key:'use',q:'What kind of business?',opts:[['Retail, restaurant or personal service',{uses:['commercial']}],['Office or professional services',{uses:['commercial']}],['Light industrial, maker or warehouse',{uses:['industrial']}]]},G_SIZE,G_WHERE,G_DEAL],
-  capital:s=>({fund:true,uses:['real_estate','operations','equipment'],who:['small_business'],status:'open'}),
+  capital:s=>({fund:true,biz:true,uses:['real_estate','construction','operations','equipment','startup'],who:['startup','small_business','business']}),
   note:'Before you sign, confirm with the City that your use is allowed at the address and which permits and inspections apply.'},
  develop:{title:'Develop a site',intro:'Narrow down sites, then line up capital.',kind:'props',qs:[
   {key:'use',q:'What kind of site?',opts:[['Vacant land',{uses:['vacant']}],['A building to redevelop',{uses:['commercial','industrial']}],['Either',{uses:['vacant','commercial','industrial']}]]},
   {key:'own',q:'Who should own it today?',hint:'City-owned property is sold or leased through a public process.',opts:[['The City of Trenton',{own:'city'}],['A private owner',{own:'private'}],['Either',{}]]},
   G_WHERE,G_SIZE],
   capital:s=>({fund:true,uses:['construction','environmental','historic','housing'],status:'open'})},
+ startup:{title:'Start or grow a business',intro:'Five quick questions about the business, then the money and free help that fit.',kind:'funds',biz:true,qs:[
+  {key:'stage',q:'Where is the business today?',opts:[['Just an idea',{stage:'idea',who:['startup','small_business']}],['New, under two years',{stage:'new',who:['startup','small_business','business']}],['Established',{stage:'established',who:['small_business','business']}],['Growing, or moving to Trenton',{stage:'growing',who:['small_business','business']}]]},
+  {key:'sector',q:'What kind of business?',opts:[['Retail or a shop',{sector:'retail'}],['Restaurant or food',{sector:'food'}],['Professional or personal services',{sector:'services'}],['Making things or manufacturing',{sector:'manufacturing'}],['Technology',{sector:'technology'}],['Arts and culture',{sector:'arts'}]]},
+  {key:'need',q:'What is the money for?',opts:[['Start-up costs',{uses:['startup','operations']}],['Equipment',{uses:['equipment']}],['Working capital',{uses:['operations']}],['Hiring and training',{uses:['workforce']}],['Space: buying, leasing or fitting out',{uses:['real_estate','construction']}],['Free advice and planning',{uses:['planning','operations'],kind:['technical_assistance']}],['Not sure yet',{}]]},
+  {key:'certs',q:'Is the business owned by any of these?',hint:'Optional. Some programs are only for certified owners; the rest stay in your results either way.',opts:[['Minority-owned',{certs:['minority-owned']}],['Women-owned',{certs:['woman-owned']}],['Veteran-owned',{certs:['veteran-owned','disabled-veteran']}],['None of these',{}]]},
+  {key:'status',q:'Only programs open now?',opts:[['Open now',{status:'open'}],['Include ones coming up',{}]]}]},
  funding:{title:'Find funding',intro:'Four questions, then the programs that fit.',kind:'funds',qs:[
-  {key:'purpose',q:'What is the money for?',opts:[['Buying a property',{uses:['real_estate']}],['Building or renovating',{uses:['construction']}],['Historic rehab',{uses:['historic']}],['Site cleanup',{uses:['environmental']}],['Housing',{uses:['housing']}],['Hiring and training',{uses:['workforce']}],['Working capital or equipment',{uses:['operations','equipment']}],['Not sure yet',{}]]},
+  {key:'purpose',q:'What is the money for?',handoff:{label:'Starting or growing a business',guide:'startup'},opts:[['Buying a property',{uses:['real_estate']}],['Building or renovating',{uses:['construction']}],['Historic rehab',{uses:['historic']}],['Site cleanup',{uses:['environmental']}],['Housing',{uses:['housing']}],['Hiring and training',{uses:['workforce']}],['Working capital or equipment',{uses:['operations','equipment']}],['Not sure yet',{}]]},
   {key:'who',q:'Who is applying?',opts:[['A small business',{who:['small_business']}],['A nonprofit',{who:['nonprofit']}],['A developer',{who:['developer']}],['A property owner',{who:['property_owner']}],['Someone else',{}]]},
   {key:'kind',q:'What kind of money?',opts:[['Grants',{kind:['grant']}],['Loans',{kind:['loan','loan_guarantee']}],['Tax credits or benefits',{kind:['tax_credit','tax_benefit']}],['Any kind',{}]]},
   {key:'status',q:'Only programs open now?',opts:[['Open now',{status:'open'}],['Include ones coming up',{}]]}]}};
 // details in a typed goal ("I need office space near the train station") answer the matching questions
 function guidePre(text){const t=text.replace(/^(find a property|open a business|develop a site)$/i,'');if(!t.trim())return null;const f=Ask.understand(t.replace(/\b(i('m| am)?|we('re| are)?|looking for|need|want|find|to|open|start|a|an|some)\b/gi,' '));const sp=Ask.specOf(f);delete sp.sort;return Object.keys(sp).length?sp:null}
+// details in a typed business-funding question answer the matching questions
+function bizPre(text){const t=text.toLowerCase(),f=fundFromText(text),pre={};if(f.uses)pre.uses=f.uses;if(f.kind)pre.kind=f.kind;
+ if(/\b(bakery|restaurant|cafe|food|catering|grocer)/.test(t))pre.sector='food';else if(/\b(shop|store|boutique|retail)/.test(t))pre.sector='retail';else if(/\b(tech|software|app)\b/.test(t))pre.sector='technology';
+ if(/\b(start|starting|startup|start-up|launch|idea)\b/.test(t)){pre.stage='new';pre.who=['startup','small_business','business']}else if(/\b(grow|growing|expand)/.test(t)){pre.stage='growing';pre.who=['small_business','business']}
+ return Object.keys(pre).length?pre:null}
 const GSTATE=[];
-const GKEYS={use:['uses'],size:['min','max'],where:['near','uez','oz','redev','streetKey','streetName'],deal:['listed','lease'],own:['own'],purpose:['uses'],who:['who'],kind:['kind'],status:['status']};
-function startGuide(id,pre){const g=GUIDES[id],st={id,spec:Object.assign(g.kind==='funds'?{fund:true}:{},pre||{}),ans:{}};
+const GKEYS={stage:['stage','who'],sector:['sector'],need:['uses','kind'],certs:['certs'],use:['uses'],size:['min','max'],where:['near','uez','oz','redev','streetKey','streetName'],deal:['listed','lease'],own:['own'],purpose:['uses'],who:['who'],kind:['kind'],status:['status']};
+function startGuide(id,pre){const g=GUIDES[id],st={id,spec:Object.assign(g.kind==='funds'?{fund:true}:{},g.biz?{biz:true}:{},pre||{}),ans:{}};
  // details already given in the question answer their questions up front
  if(pre)g.qs.forEach(q=>{const ks=(GKEYS[q.key]||[]).filter(k=>pre[k]!==undefined);if(ks.length){const set={};ks.forEach(k=>set[k]=pre[k]);
   const P=(g.kind==='funds'?fundPills(set):Ask.pillsOf(set)).map(x=>x[1]).join(', ');st.ans[q.key]={label:P?P.charAt(0).toUpperCase()+P.slice(1):'From your question',set,pre:true}}});
@@ -257,6 +286,7 @@ function guideHTML(gi){const st=GSTATE[gi],g=GUIDES[st.id],Q=gQs(st),cur=gCur(st
   else if(q===cur){h+='<li class="gcur"><div class="gnum">Question '+(i+1)+' of '+Q.length+'</div><h4>'+esc(q.q)+'</h4>'+(q.hint?'<p class="rnote">'+esc(q.hint)+'</p>':'');
    if(q.layers&&!Ask.layers())h+='<p class="rnote">Loading zoning and planning layers…</p>';
    h+='<div class="gopts">'+q.opts.map(([l,set],k)=>{const n=gCount(st,set);return '<button type="button" data-gopt="'+k+'"'+(n?'':' disabled')+'><span>'+esc(l)+'</span><small>'+nn(n)+'</small></button>'}).join('')+'</div>';
+   if(q.handoff)h+='<div class="gcustom"><span>Or:</span><button type="button" data-ghand>'+esc(q.handoff.label)+' →</button></div>';
    if(q.custom==='size')h+='<div class="gcustom"><span>Or your own range:</span><input inputmode="numeric" data-glo placeholder="Min sq ft"><input inputmode="numeric" data-ghi placeholder="Max sq ft"><button type="button" data-gcust>Use</button></div>';
    if(q.custom==='street')h+='<div class="gcustom"><span>Or a street:</span><input data-gst list="gstreets" placeholder="e.g. Broad St"><datalist id="gstreets">'+Ask.streets().map(x=>'<option value="'+esc(x.name)+'">').join('')+'</datalist><button type="button" data-gcust>Use</button></div>';
    h+='<div class="gnav">'+(Q.slice(0,i).some(x=>st.ans[x.key])?'<button type="button" class="lnkb" data-gback>Back</button>':'<span></span>')+'<button type="button" class="lnkb" data-gskip>Skip this question</button></div></li>'}});
@@ -271,6 +301,7 @@ function wireGuide(el){if(el._wired)return;el._wired=true;const gi=+el.dataset.g
   GUIDES[st.id].qs.forEach(x=>{if(x.skipIf&&x.skipIf(st.spec)&&st.ans[x.key])clear(x.key)});redraw()};
  el.querySelectorAll('[data-gopt]').forEach(b=>b.onclick=()=>{const [l,set]=q.opts[+b.dataset.gopt];answer(l,set)});
  el.querySelector('[data-gskip]')?.addEventListener('click',()=>answer('Skipped',{}));
+ el.querySelector('[data-ghand]')?.addEventListener('click',()=>{const holder=document.createElement('div');holder.innerHTML=guideHTML(startGuide(q.handoff.guide).gi);const nel=holder.firstChild;el.replaceWith(nel);wireGuide(nel)});
  el.querySelector('[data-gback]')?.addEventListener('click',()=>{const Q=gQs(st),prev=Q.slice(0,Q.indexOf(q)).filter(x=>st.ans[x.key]).pop();if(prev){clear(prev.key);redraw()}});
  el.querySelectorAll('[data-gedit]').forEach(b=>b.onclick=()=>{clear(b.dataset.gedit);
   // later answers wait until this one is answered again, so it is asked next
@@ -284,13 +315,24 @@ function wireGuide(el){if(el._wired)return;el._wired=true;const gi=+el.dataset.g
  const res=el.querySelector('.gres');
  if(res){const g=GUIDES[st.id],a=g.kind==='funds'?fundRun({...st.spec}):Ask.runSpec({...st.spec});lastAnswer=a;
   fillRegion(res,g.title,g.title,a);res.insertAdjacentHTML('beforeend',guideNext(st));wireGuideNext(res,st,a)}}
-function guideNext(st){const g=GUIDES[st.id];if(g.kind==='funds')return '<div class="deal"><h4>Next steps</h4><ol><li><div><b>Open a program</b><p>Each one shows how to check you qualify, start the application and track the deadline.</p></div></li><li><div><b>Talk to someone</b><p>Trenton Forward can introduce you to program staff, lenders and CDFIs active in Trenton.</p><div class="dacts"><button type="button" class="pri" data-gnhelp>Ask Trenton Forward</button></div></div></li><li><div><b>Keep it together</b><p>Save this search as a project.</p><div class="dacts"><button type="button" data-gnsave>Save as a project</button></div></div></li></ol></div>';
+function guideNext(st){const g=GUIDES[st.id];
+ if(g.biz){const sb=capAll().find(p=>p.id==='tf:njsbdc-tcnj');
+  return '<div class="deal"><h4>Get it going</h4><ol>'
+  +(sb?'<li><div><b>Get free advice</b><p>'+esc(sb.name)+' offers free one-on-one help with business plans, financing and applications.</p><div class="dacts"><button type="button" class="pri" data-capopen="'+esc(sb.id)+'">See how to start</button></div></div></li>':'')
+  +'<li><div><b>Register the business</b><p>New Jersey’s official business portal walks you through forming and registering a business, and the licenses you may need.</p><div class="dacts"><a href="https://business.nj.gov" target="_blank" rel="noopener">Open Business.NJ.gov ↗</a></div></div></li>'
+  +'<li><div><b>Line up money</b><p>Open any program above for its next steps: check you qualify, apply and track the deadline.</p></div></li>'
+  +'<li><div><b>Find a location</b><p>Narrow down spaces in Trenton that fit the business.</p><div class="dacts"><button type="button" data-gnloc>Find a location</button></div></div></li>'
+  +'<li><div><b>Talk to someone</b><p>Trenton Forward can connect you with lenders, programs and other business owners.</p><div class="dacts"><button type="button" data-gnhelp>Ask Trenton Forward</button></div></div></li>'
+  +'<li><div><b>Keep it together</b><p>Save this as a project.</p><div class="dacts"><button type="button" data-gnsave>Save as a project</button></div></div></li></ol></div>'}
+ if(g.kind==='funds')return '<div class="deal"><h4>Next steps</h4><ol><li><div><b>Open a program</b><p>Each one shows how to check you qualify, start the application and track the deadline.</p></div></li><li><div><b>Talk to someone</b><p>Trenton Forward can introduce you to program staff, lenders and CDFIs active in Trenton.</p><div class="dacts"><button type="button" class="pri" data-gnhelp>Ask Trenton Forward</button></div></div></li><li><div><b>Keep it together</b><p>Save this search as a project.</p><div class="dacts"><button type="button" data-gnsave>Save as a project</button></div></div></li></ol></div>';
  return '<div class="deal"><h4>Get the deal done</h4><ol>'+(g.note?'<li><div><b>Check the rules</b><p>'+esc(g.note)+'</p></div></li>':'')
   +'<li><div><b>Line up capital</b><p>Open programs that often fit this kind of project.</p><div class="dacts"><button type="button" class="pri" data-gncap>See capital that fits</button></div></div></li>'
   +'<li><div><b>Talk to someone</b><p>Trenton Forward can connect you with brokers, owners, lenders and City offices.</p><div class="dacts"><button type="button" data-gnhelp>Ask Trenton Forward</button></div></div></li>'
   +'<li><div><b>Keep it together</b><p>Save this search and its top properties as a project.</p><div class="dacts"><button type="button" data-gnsave>Save as a project</button></div></div></li></ol></div>'}
 function wireGuideNext(res,st,a){const g=GUIDES[st.id];
  res.querySelector('[data-gncap]')?.addEventListener('click',async()=>{await loadCapital();const sp=g.capital(st.spec);renderTurn('Capital for this search','Capital for this search',fundRun(sp))});
+ res.querySelector('[data-gnloc]')?.addEventListener('click',()=>{const pre={uses:[st.spec.sector==='manufacturing'?'industrial':'commercial']};renderTurn('Find a location','Find a location',startGuide('business',pre))});
+ res.querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen));
  res.querySelector('[data-gnhelp]')?.addEventListener('click',()=>askHelp({need:g.kind==='funds'?'intro-program':'property'}));
  res.querySelector('[data-gnsave]')?.addEventListener('click',()=>{const P=(g.kind==='funds'?fundPills(st.spec):Ask.pillsOf(st.spec)).map(x=>x[1]);const pr=newProject(g.title+(P.length?': '+P.join(', '):''),true);
   if(a.rows)a.rows.slice(0,10).forEach(r=>{if(!pr.props.includes(r[F.id]))pr.props.push(r[F.id])});pr.notes='Search: '+(P.join(' · ')||'everything')+'\n'+a.total+' results on '+new Date().toLocaleDateString('en-US');saveProjects();toast('Saved as project: '+pr.name)})}
@@ -309,13 +351,13 @@ function compareTurn(text){
  return true}
 function compareHTML(a){const P=a.tool.result.properties,D=a.tool.result.differences,pts=a.tool.result.summary_points;
  const hi=(key,i)=>D[key]&&D[key].values[i]!=null&&P[i].address===D[key].highest?' class="hi"':'';
- const sz=p=>p.building_size_sqft.value?Math.round(p.building_size_sqft.value).toLocaleString('en-US')+' sq ft'+(p.building_size_sqft.kind==='estimated'?' <span class="badge b-est">EST</span>':' <span class="badge b-ver">DOC</span>'):'Not on record';
+ const sz=p=>p.same_address_records?(p.same_address_records.building_size_total_sqft?p.same_address_records.building_size_total_sqft.toLocaleString('en-US')+' sq ft <small>across units</small>':'Documented for '+p.same_address_records.documented_size_units+' of '+p.same_address_records.with_building+' units'):p.building_size_sqft.value?Math.round(p.building_size_sqft.value).toLocaleString('en-US')+' sq ft'+(p.building_size_sqft.kind==='estimated'?' <span class="badge b-est">EST</span>':' <span class="badge b-ver">DOC</span>'):'Not on record';
  const row=(label,fn,key)=>'<tr><th>'+label+'</th>'+P.map((p,i)=>'<td'+(key?hi(key,i):'')+'>'+fn(p)+'</td>').join('')+'</tr>';
  return '<p class="lead">Comparing <b>'+P.map(p=>esc(p.address)).join('</b> and <b>')+'</b>.</p>'+(pts.length?'<ul class="cmppts">'+pts.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')
   +'<table class="cmpq"><thead><tr><th></th>'+P.map(p=>'<th><button class="lnkb" data-id="'+esc(p.id)+'">'+esc(p.address)+'</button></th>').join('')+'</tr></thead><tbody>'
   +row('Building size',sz,'building_size')+row('Assessed value',p=>p.same_address_records?money(p.same_address_records.total_assessed)+'<small> across '+p.same_address_records.records+' records</small>':money(p.assessed.total),'assessed_value')
   +row('Assessed per sq ft',p=>{const v=p.same_address_records?p.same_address_records.total_assessed:p.assessed.total;return v&&p.building_size_sqft.value?money(Math.round(v/p.building_size_sqft.value)):'—'})
-  +row('Year built',p=>p.year_built||'Not on record')+row('Use',p=>esc(p.use))+row('Stories',p=>p.stories||'—')+row('Ownership',p=>esc(p.ownership))
+  +row('Tax records',p=>p.same_address_records?p.same_address_records.records+' (lots '+esc(p.same_address_records.breakdown[0].lot)+'–'+esc(p.same_address_records.breakdown[p.same_address_records.breakdown.length-1].lot)+')':'1')+row('Year built',p=>p.year_built||(p.same_address_records?[...new Set(p.same_address_records.breakdown.map(x=>x.year_built).filter(Boolean))].join(', ')||'Not on record':'Not on record'))+row('Use',p=>esc(p.use))+row('Stories',p=>p.stories||'—')+row('Ownership',p=>esc(p.ownership))
   +row('Last sale',p=>p.market.last_sale?(p.market.last_sale.market_sale?money(p.market.last_sale.price):'Nominal transfer')+'<small> '+esc(fmtD(p.market.last_sale.date))+'</small>':'None since 2020')
   +row('Zoning',p=>p.planning.zoning?esc(p.planning.zoning.code):'—')+row('Districts',p=>[p.planning.urban_enterprise_zone?'UEZ':'',p.planning.opportunity_zone?'Opportunity Zone':'',p.planning.redevelopment_area?'Redevelopment area':'',p.planning.historic?'Historic':''].filter(Boolean).join(', ')||'None')
   +'</tbody></table><div class="more"><button class="primary" data-cmpall="'+esc(P.map(p=>p.id).join('|'))+'">Open the full comparison</button></div>'
@@ -350,7 +392,7 @@ function specTurn(spec,corr){
 }
 function wireRefine(box){
  const spec=SPECS[+box.dataset.spec],corr=!!box.dataset.corridor;
- box.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>refineInPlace(box,spec.fund?(t=>{delete t[b.dataset.drop];return t})({...spec}):Ask.dropPill(spec,b.dataset.drop),corr));
+ box.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>refineInPlace(box,spec.fund?(t=>{delete t[b.dataset.drop];if(b.dataset.drop==='stage')delete t.who;return t})({...spec}):Ask.dropPill(spec,b.dataset.drop),corr));
  box.querySelectorAll('[data-cat]').forEach(b=>b.onclick=e=>{e.stopPropagation();openRefine(b,b.dataset.cat,spec,corr,box)});
 }
 function refPop(){let p=$('refPop');if(!p){p=document.createElement('div');p.id='refPop';p.setAttribute('role','dialog');document.body.append(p);
@@ -475,7 +517,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  const s=Ask.size(r),tax=Ask.tax(r),type=Ask.typeOf(r),inProj=projects.find(p=>p.props.includes(r[F.id]));
  const owner=Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(type)?'Public owner':'Private owner';
  const sizeVal=r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft<span class="badge b-ver">DOCUMENTED</span>':(r[F.lo]&&r[F.hi])?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft<span class="badge b-est">ESTIMATE</span>':'Not on record<span class="badge b-unk">UNKNOWN</span>';
- const sizeNote=r[F.sqft]?esc(Ask_srcName(r[F.src]))+(Ask.sizeNote(r[F.id])?.state==='living'?' (living space reported with the '+fmtD(Ask.sizeNote(r[F.id]).date)+' sale)':Ask.sizeNote(r[F.id])?.state==='added'?' (building description; added Dec 22, 2026)':Ask.sizeNote(r[F.id])?.state==='updated'?' (updated from '+Ask.sizeNote(r[F.id]).from.toLocaleString('en-US')+' sq ft to the current tax list)':''):(r[F.lo]?'Atlas estimate from building code and lot; verify before relying on it.':'No documented building size yet.');
+ const sizeNote=r[F.sqft]?esc(Ask_srcName(r[F.src]))+(Ask.sizeNote(r[F.id])?.state==='living'?' (living space reported with the '+fmtD(Ask.sizeNote(r[F.id]).date)+' sale)':Ask.sizeNote(r[F.id])?.state==='added'?' (building description; added Dec 22, 2026)':Ask.sizeNote(r[F.id])?.state==='updated'?' (updated from '+Ask.sizeNote(r[F.id]).from.toLocaleString('en-US')+' sq ft to the current tax list)':''):(Ask.sizeNote(r[F.id])?.state==='not-building'?'No building is described here. The records show an area of '+Ask.sizeNote(r[F.id]).area.toLocaleString('en-US')+' sq ft, which is most likely land, so Atlas does not use it as floor area.':r[F.lo]?'Atlas estimate from building code and lot; verify before relying on it.':'No documented building size yet.');
  const incentives=[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)?'Historic district':'',Ask.has(r,BIT.flood)?'Flood zone':''].filter(Boolean);
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
  $('pcrumb').textContent=type;
@@ -1217,6 +1259,7 @@ const opt=(label,q,sc='properties')=>({label,q,sc});
 function navigate(text){return goalPath(text)||Ask.ask(text)}
 function goalPath(text){
  const t=text.toLowerCase();
+ if(/\b(fund|funding|grant|loan|financ|capital|tax credit|money|invest)/.test(t)&&/\b(start|starting|startup|start-up|launch|grow|growing|expand|my business|small business|a business|bakery|restaurant|cafe|shop|store|salon|company|entrepreneur)\b/.test(t))return startGuide('startup',bizPre(text));
  if(/\b(open|start|launch|relocate|move)\b.*\b(business|restaurant|shop|store|cafe|caf[eé]|salon|company|office|practice|bakery|bar|gym|clinic|studio)\b|^open a business$/.test(t))return startGuide('business',guidePre(text));
  if(/\b(fund|funding|grant|loan|financ|capital|tax credit|money|invest)/.test(t))return startGuide('funding',(()=>{const f=fundFromText(text);delete f.fund;return f})());
  if(/\b(develop|build|construct|redevelop|housing project|new construction)\b|^develop a site$/.test(t))return startGuide('develop',guidePre(text));

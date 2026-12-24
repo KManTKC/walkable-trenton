@@ -25,24 +25,33 @@ const AtlasTools=(()=>{
     urban_enterprise_zone:Ask.has(r,BIT.uez),historic:!!(Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)),flood_zone:Ask.has(r,BIT.flood),
     contaminated_site_on_property:(L.ks||[]).length>0,contaminated_sites_nearby:L.kn||0,permits_since_2020:L.pc||0,latest_permit:L.pm&&L.pm[0]?L.pm[0][0]:null,
     layers_loaded:!!Ask.layers()},
-   same_address_records:(()=>{const g=Ask.sameAddress(Ask.rows().filter(x=>x[F.addr].toLowerCase()===r[F.addr].toLowerCase()));return g?{records:g.count,total_assessed:g.totalAssessed,main_record:g.main[F.id],this_is_main:g.main===r}:null})(),
+   same_address_records:(()=>{const g=Ask.sameAddress(Ask.rows().filter(x=>x[F.addr].toLowerCase()===r[F.addr].toLowerCase()));if(!g)return null;
+    return {records:g.count,block:g.block,subdivided_lot:g.subdivided,with_building:g.built.length,without_building:g.empty.length,total_assessed:g.totalAssessed,
+     building_size_total_sqft:g.buildingSize,documented_size_units:g.documentedUnits,
+     breakdown:g.records.map(x=>({id:x[F.id],lot:x[F.lot],building:x[F.bldg]||null,year_built:num(x[F.year])||null,size_sqft:x[F.sqft]||null,assessed:num(x[F.av]),use:Ask.typeOf(x)})),
+     note:'Separate tax records at one address. Do not describe them as one property; state how many records and what each is.'}})(),
+   size_note:(()=>{const n=Ask.sizeNote&&Ask.sizeNote(r[F.id]);return n&&n.state==='not-building'?'No building is described. The records show an area of '+n.area+' sq ft, most likely land, so it is not used as floor area.':null})(),
    sources:[SRC.tax,SRC.sales,SRC.zoning,SRC.layers,SRC.hist,SRC.listings]}
  }
  // differences between properties, stated only from values on record
  const AV=p=>p.same_address_records?p.same_address_records.total_assessed:p.assessed.total;
+ const SZ=p=>p.same_address_records?(p.same_address_records.building_size_total_sqft||null):p.building_size_sqft.value;
  function compare(P){const out={},pts=[];
+  P.filter(p=>p.same_address_records).forEach(p=>{const g=p.same_address_records;
+   pts.push(p.address+' is '+g.records+' separate tax records'+(g.subdivided_lot?' on one subdivided lot':'')+': '+g.with_building+' with a building'+(g.without_building?', '+g.without_building+' without':'')+', assessed '+Ask.money(g.total_assessed)+' together. Each record can be opened on its own.')});
   const by=(label,get,unit,fmt)=>{const v=P.map(get);const ok=v.map((x,i)=>[x,i]).filter(([x])=>x!=null&&x>0);if(ok.length<2)return;
    ok.sort((a,b)=>b[0]-a[0]);const [hi,hiI]=ok[0],[lo,loI]=ok[ok.length-1];out[label]={values:v,highest:P[hiI].address,lowest:P[loI].address,ratio:lo?+(hi/lo).toFixed(2):null,difference:hi-lo,unit};
    return {hi,hiI,lo,loI,fmt}};
-  const sz=by('building_size',p=>p.building_size_sqft.value,'sq ft');
+  const sz=by('building_size',SZ,'sq ft');
   if(sz){const est=P.some(p=>p.building_size_sqft.kind!=='documented'),r=sz.hi/sz.lo;
    pts.push(P[sz.hiI].address+' is the larger building: about '+Math.round(sz.hi).toLocaleString('en-US')+' sq ft'+(P[sz.hiI].building_size_sqft.kind==='estimated'?' (estimated)':'')+' against '+Math.round(sz.lo).toLocaleString('en-US')+' sq ft'+(P[sz.loI].building_size_sqft.kind==='estimated'?' (estimated)':'')+' at '+P[sz.loI].address+(r>=1.15?', roughly '+(r>=1.95?r.toFixed(1)+' times':Math.round((r-1)*100)+'%')+' '+(r>=1.95?'the size':'larger'):', about the same size')+'.'+(est?' At least one size is an Atlas estimate, so treat the difference as approximate.':''))}
-  else{const unk=P.filter(p=>!p.building_size_sqft.value).map(p=>p.address);if(unk.length)pts.push('Building size is not on record for '+unk.join(' and ')+', so sizes can’t be compared.')}
+  else{const why=P.filter(p=>!SZ(p)).map(p=>{const g=p.same_address_records;return g?p.address+' (size documented for '+g.documented_size_units+' of '+g.with_building+' units'+(g.documented_size_units?', '+g.breakdown.filter(x=>x.size_sqft).map(x=>'lot '+x.lot+' '+x.size_sqft.toLocaleString('en-US')+' sq ft').join(', '):'')+')':p.address+' (no size on record)'});
+   const known=P.filter(p=>SZ(p)).map(p=>p.address+' is about '+Math.round(SZ(p)).toLocaleString('en-US')+' sq ft'+(p.building_size_sqft.kind==='estimated'&&!p.same_address_records?' (estimated)':''));
+   pts.unshift('Sizes can’t be compared one to one: '+why.join('; ')+'.'+(known.length?' '+known.join('; ')+'.':''))}
   const av=by('assessed_value',AV,'$');if(av)pts.push(P[av.hiI].address+' is assessed higher: '+Ask.money(av.hi)+' against '+Ask.money(av.lo)+'. Assessed value is not market value.');
-  const per=by('assessed_per_sqft',p=>AV(p)&&p.building_size_sqft.value?AV(p)/p.building_size_sqft.value:null,'$ per sq ft');
-  if(per)pts.push('Per square foot of building: '+P.map(p=>p.address+' '+(AV(p)&&p.building_size_sqft.value?Ask.money(Math.round(AV(p)/p.building_size_sqft.value)):'n/a')).join(', ')+'.');
+  const per=by('assessed_per_sqft',p=>AV(p)&&SZ(p)?AV(p)/SZ(p):null,'$ per sq ft');
+  if(per)pts.push('Per square foot of building: '+P.map(p=>p.address+' '+(AV(p)&&SZ(p)?Ask.money(Math.round(AV(p)/SZ(p))):'n/a')).join(', ')+'.');
   const yr=P.map(p=>p.year_built);if(yr.filter(Boolean).length>=2&&new Set(yr).size>1)pts.push('Year built: '+P.map(p=>p.address+' '+(p.year_built||'not on record')).join(', ')+'.');
-  P.filter(p=>p.same_address_records).forEach(p=>pts.push(p.address+' has '+p.same_address_records.records+' tax records at one address (likely condominium units). Size uses the main record; together the records are assessed at '+Ask.money(p.same_address_records.total_assessed)+'.'));
   const uses=new Set(P.map(p=>p.use));if(uses.size>1)pts.push('They are classed differently: '+P.map(p=>p.address+' as '+p.use.toLowerCase()).join(', ')+'.');
   return {differences:out,summary_points:pts}}
  const F2S={uses:'uses',min_sqft:'min',max_sqft:'max',min_assessed:'avMin',max_assessed:'avMax',built_from:'yearFrom',built_to:'yearTo',owner:'own',zip:'zip',zoning:'zone',urban_enterprise_zone:'uez',opportunity_zone:'oz',redevelopment_area:'redev',historic:'hist',for_sale:'listed',for_lease:'lease',contaminated_site:'kcs',sort:'sort'};
@@ -66,7 +75,7 @@ const AtlasTools=(()=>{
    run:({text})=>{const t=normRange(text);let hits=Ask.findAddress(t);let corrected=null;
     if(!hits.length){const la=Ask.looseAddress('at '+t);if(la){hits=la.hits;corrected=la.fixed||null}}
     const g=Ask.sameAddress(hits);
-    return {matches:hits.slice(0,8).map(brief),total:hits.length,corrected_to:corrected,same_building:g?{main_record:g.main[F.id],records:g.count,total_assessed:g.totalAssessed,note:'Several tax records share this address (condominium units or a main lot with units). Use main_record for the building.'}:null,sources:[SRC.tax]}}},
+    return {matches:hits.slice(0,8).map(brief),total:hits.length,corrected_to:corrected,same_building:g?{records:g.count,block:g.block,lots:g.lots,with_building:g.built.length,total_assessed:g.totalAssessed,main_record:g.main[F.id],note:'Several separate tax records share this address. Say so and list them; use main_record only to refer to the address as a whole.'}:null,sources:[SRC.tax]}}},
   {name:'get_property',description:'Everything Atlas has on one property: facts, size (documented, estimated or unknown), assessment, ownership type, market activity, planning and incentive districts, with sources. Owner names are never returned.',
    input_schema:{type:'object',required:['id'],properties:{id:{type:'string'}}},
    run:({id})=>property(need(Ask.byId(id),id))},
@@ -101,6 +110,21 @@ const AtlasTools=(()=>{
   {name:'capital_for_property',description:'Funding programs that may fit one property, based on its use, districts and condition, with the reasons for each match.',
    input_schema:{type:'object',required:['id'],properties:{id:{type:'string'}}},
    run:async({id})=>{await capReady();const r=need(Ask.byId(id),id),sp=AtlasApp.fundSpecFor(r),a=AtlasApp.fundRun(sp);return {address:r[F.addr],matched_on:{purposes:sp.uses},total:a.total,programs:a.programs.slice(0,8).map(capBrief),sources:a.sources}}},
+{name:'capital_for_business',description:'Money and free help for a business, with or without a property: by stage, kind of business, what the money is for and owner certifications. Returns money (grants, loans, tax benefits) and free help (advising, technical assistance) separately, with next steps.',
+   input_schema:{type:'object',properties:{stage:{enum:['idea','new','established','growing']},sector:{enum:['retail','food','services','manufacturing','technology','arts']},
+    needs:{type:'array',items:{enum:['startup_costs','equipment','working_capital','hiring_training','space','advice']}},owner_certifications:{type:'array',items:{enum:['minority-owned','woman-owned','veteran-owned']}},
+    property_id:{type:'string',description:'Optional: the space the business would use, so space-related programs and zone benefits are included.'},open_now:{type:'boolean'},limit:{type:'integer',default:6}}},
+   run:async({stage,sector,needs,owner_certifications,property_id,open_now,limit=6})=>{await capReady();
+    const WHO={idea:['startup','small_business'],new:['startup','small_business','business'],established:['small_business','business'],growing:['small_business','business']};
+    const NEED={startup_costs:['startup','operations'],equipment:['equipment'],working_capital:['operations'],hiring_training:['workforce'],space:['real_estate','construction'],advice:['planning','operations']};
+    const sp={fund:true,biz:true};sp.who=WHO[stage]||['startup','small_business','business'];if(stage)sp.stage=stage;if(sector)sp.sector=sector;
+    let uses=[...new Set((needs||[]).flatMap(n=>NEED[n]||[]))];const r=property_id?need(Ask.byId(property_id),property_id):null;if(r){uses=[...new Set([...uses,'real_estate','construction'])];sp.forProp=property_id}
+    if(uses.length)sp.uses=uses;if(owner_certifications&&owner_certifications.length)sp.certs=owner_certifications.flatMap(c=>c==='veteran-owned'?['veteran-owned','disabled-veteran']:[c]);if(open_now)sp.status='open';
+    const a=AtlasApp.fundRun(sp),money=a.programs.filter(p=>p.kind!=='technical_assistance'),help=a.programs.filter(p=>p.kind==='technical_assistance');
+    return {matched_on:{stage:stage||null,sector:sector||null,needs:needs||[],owner_certifications:owner_certifications||[],property:r?r[F.addr]:null,property_in_enterprise_zone:r?Ask.has(r,BIT.uez):null},
+     total:a.total,money:money.slice(0,limit).map(capBrief),money_total:money.length,free_help:help.slice(0,4).map(capBrief),free_help_total:help.length,
+     next_steps:[{step:'Get free advice',programs:help.slice(0,2).map(p=>p.id)},{step:'Register the business',url:'https://business.nj.gov'},{step:'Line up money',action:'get_program'},{step:'Find a location',action:'start_guide',goal:'business',skip_if:!!r},{step:'Talk to someone',action:'request_help'}],
+     note:'Eligibility is set by each program. Programs for certified owners appear only when that certification is chosen.',sources:a.sources}}},
   {name:'get_program',description:'One funding program in full, with its next steps: who qualifies, how to apply, deadline and status.',
    input_schema:{type:'object',required:['id'],properties:{id:{type:'string'}}},
    run:async({id})=>{await capReady();const p=AtlasApp.capAll().find(x=>x.id===id);if(!p)throw new Error('No program with id '+id);const days=p.deadline?Math.ceil((new Date(p.deadline)-new Date())/864e5):null;
@@ -143,8 +167,9 @@ const AtlasTools=(()=>{
   const mer=Ask.findAddress('159-161 mercer st'),main=(Ask.sameAddress(mer)||{}).main,m141=Ask.findAddress('141 mercer st')[0];
   await T('resolve a range written with "to"','resolve_address',{text:'159 to 161 Mercer Street'},r=>r.same_building&&r.same_building.records>=2?r.same_building.records+' records, one building':'!no building group');
   await T('resolve without St','resolve_address',{text:'155 north broad'},r=>r.total===1?r.matches[0].address:'!'+r.total+' matches');
-  await T('get_property never returns owner names','get_property',{id:main?main[F.id]:''},r=>r.owner_names_shown===false&&!('owner' in r)?r.address+' · '+(r.building_size_sqft.value||'no size')+' sq ft':'!owner field present');
-  await T('compare the Mercer St pair','compare_properties',{ids:[main?main[F.id]:'',m141?m141[F.id]:'']},r=>r.differences.building_size&&r.differences.building_size.highest.startsWith('159-161')?'larger: '+r.differences.building_size.highest:'!size comparison missing');
+  await T('get_property never returns owner names','get_property',{id:main?main[F.id]:''},r=>r.owner_names_shown===false&&!('owner' in r)?r.address+' · '+(r.same_address_records?r.same_address_records.records+' records':'one record'):'!owner field present');
+  await T('compare a multi-record address honestly','compare_properties',{ids:[main?main[F.id]:'',m141?m141[F.id]:'']},r=>!r.differences.building_size&&r.summary_points.some(x=>/separate tax records/.test(x))?'no size winner claimed; records explained':'!claimed a size from incomplete records');
+  await T('empty lots have no building size','get_property',{id:'NJP-111196023701'},r=>r.building_size_sqft.value===null&&r.size_note?'area kept as a note':'!land area used as floor area');
   await T('search with filters','search_properties',{filters:{uses:['commercial'],min_sqft:2500,max_sqft:10000,urban_enterprise_zone:true},limit:3},r=>r.total>100?r.total+' matches':'!only '+r.total);
   await T('count on a misspelled street','count_properties',{filters:{street:'brod st',uses:['vacant']}},r=>r.total>10?r.total+' vacant on Broad':'!'+r.total);
   await T('nearby','nearby_properties',{id:m141?m141[F.id]:'',radius_ft:600,limit:3},r=>r.total>0?r.total+' within 600 ft':'!none');
@@ -153,6 +178,9 @@ const AtlasTools=(()=>{
   await T('find a street','find_streets',{query:'hamiltn'},r=>r.streets.length&&/Hamilton/.test(r.streets[0].name)?r.streets[0].name:'!no match');
   await T('capital','find_capital',{uses:['historic']},r=>r.total>0?r.total+' programs':'!none');
   await T('capital for a property','capital_for_property',{id:m141?m141[F.id]:''},r=>r.total>0?r.total+' programs':'!none');
+  await T('capital for a new food business, no property','capital_for_business',{stage:'new',sector:'food',needs:['startup_costs','equipment']},r=>r.total>0&&r.free_help_total>=0?r.money_total+' money · '+r.free_help_total+' free help':'!none');
+  await T('certified-owner programs need the certification','capital_for_business',{stage:'established',needs:['working_capital']},r=>{const C=new Map(AtlasApp.capAll().map(p=>[p.id,p]));const bad=r.money.concat(r.free_help).filter(p=>((C.get(p.id)||{}).certs||[]).filter(Boolean).length);return bad.length?'!'+bad[0].name+' needs a certification':'none shown without it'});
+  await T('capital for a business tied to a property','capital_for_business',{stage:'growing',sector:'retail',property_id:m141?m141[F.id]:''},r=>r.matched_on.property?r.total+' programs for '+r.matched_on.property:'!property not used');
   await T('tax rate','get_fact',{topic:'tax_rate'},r=>r.rate_per_100>0?String(r.rate_per_100):'!no rate');
   await T('actions wait for the person','request_help',{need:'lender'},r=>r.needs_confirmation===true?'needs confirmation':'!acted without confirmation');
   return out}

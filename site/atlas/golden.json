@@ -277,7 +277,7 @@
    ],
    "expect": {
     "kind": "guide",
-    "title": "Find funding"
+    "title": "Start or grow a business"
    }
   },
   {
@@ -287,7 +287,7 @@
    ],
    "expect": {
     "kind": "guide",
-    "title": "Find funding"
+    "title": "Start or grow a business"
    }
   },
   {
@@ -676,6 +676,16 @@
    "expect": {
     "kind": "props",
     "min": 500
+   }
+  },
+  {
+   "id": "Goal: funding without a business",
+   "steps": [
+    "find funding for historic rehab"
+   ],
+   "expect": {
+    "kind": "guide",
+    "title": "Find funding"
    }
   }
  ]

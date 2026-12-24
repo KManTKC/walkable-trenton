@@ -629,6 +629,67 @@
    }
   },
   {
+   "name": "capital_for_business",
+   "description": "Money and free help for a business, with or without a property: by stage, kind of business, what the money is for and owner certifications. Returns money (grants, loans, tax benefits) and free help (advising, technical assistance) separately, with next steps.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "stage": {
+      "enum": [
+       "idea",
+       "new",
+       "established",
+       "growing"
+      ]
+     },
+     "sector": {
+      "enum": [
+       "retail",
+       "food",
+       "services",
+       "manufacturing",
+       "technology",
+       "arts"
+      ]
+     },
+     "needs": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "startup_costs",
+        "equipment",
+        "working_capital",
+        "hiring_training",
+        "space",
+        "advice"
+       ]
+      }
+     },
+     "owner_certifications": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "minority-owned",
+        "woman-owned",
+        "veteran-owned"
+       ]
+      }
+     },
+     "property_id": {
+      "type": "string",
+      "description": "Optional: the space the business would use, so space-related programs and zone benefits are included."
+     },
+     "open_now": {
+      "type": "boolean"
+     },
+     "limit": {
+      "type": "integer",
+      "default": 6
+     }
+    }
+   }
+  },
+  {
    "name": "get_program",
    "description": "One funding program in full, with its next steps: who qualifies, how to apply, deadline and status.",
    "input_schema": {

@@ -93,6 +93,7 @@ Every answer gets its facts from a fixed set of named tools. A tool always reads
 | `property_sales` | Recorded sales plus comparable nearby sales for context. Atlas does not estimate a price. |
 | `corridor_scorecard` / `find_streets` | Any street's scorecard; street name lookup. |
 | `find_capital` / `capital_for_property` / `get_program` | Funding programs by purpose, applicant, type, status; programs that may fit a property; one program with its next steps. |
+| `capital_for_business` | Money and free help for a business, with or without a property: stage, kind of business, what the money is for, owner certifications. Money and free help come back separately, with next steps (free advice, registering on Business.NJ.gov, a location, an introduction). |
 | `get_fact` | City-wide facts: tax rate, data dates, coverage. |
 | `start_guide` | Opens a guided pathway when a request needs clarifying questions first. |
 | `request_help` / `save_to_project` | Actions. They return `needs_confirmation` and only happen after the person confirms. `request_help` goes to Trenton Forward staff and never contacts anyone directly. |
@@ -101,9 +102,11 @@ Every answer gets its facts from a fixed set of named tools. A tool always reads
 1. Call `resolve_address` for any address, and say so when it returns several matches.
 2. Answer only from tool results. If a tool returns `null` or nothing, say the information isn't on record.
 3. Keep assessed value, sale price, asking price and estimates apart, and label estimated sizes.
-4. Cite the sources and dates the tool returned.
-5. Never promise eligibility, financing, zoning approval or project success.
-6. Ask at most one or two clarifying questions, or use `start_guide`, when a requirement that changes the answer is missing.
-7. Navigator stays restricted to the product owner until approved otherwise. Log each call (tools used, inputs, cost) for metering and audit.
+4. When several tax records share an address, say so: how many records, which lots, what each is (`same_address_records.breakdown`). Never describe them as one property, and never add up sizes unless every unit has one on record.
+5. A size on a record with no building described is land area, not floor area (`size_note`).
+6. Cite the sources and dates the tool returned.
+7. Never promise eligibility, financing, zoning approval or project success.
+8. Ask at most one or two clarifying questions, or use `start_guide`, when a requirement that changes the answer is missing.
+9. Navigator stays restricted to the product owner until approved otherwise. Log each call (tools used, inputs, cost) for metering and audit.
 
-**In Lovable:** each tool becomes a database function or edge function with the same name, inputs and outputs, reading the canonical tables instead of the prototype's JSON files. The 73 health checks (59 questions plus 14 tool checks) become the acceptance tests: the Lovable version should return the same answers.
+**In Lovable:** each tool becomes a database function or edge function with the same name, inputs and outputs, reading the canonical tables instead of the prototype's JSON files. The 78 health checks (60 questions plus 18 tool checks) become the acceptance tests: the Lovable version should return the same answers.

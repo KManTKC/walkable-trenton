@@ -19,6 +19,9 @@ const Ask=(()=>{
   if(tl&&tl.byId){taxAsOf=tl.asOf;rows.forEach(r=>{const t=tl.byId[r[F.id]];if(!t)return;const [sq,sd,sp]=t;
    if(sd)sales[r[F.id]]={date:sd,price:sp};
    if(sq>0){if(!r[F.sqft]){r[F.sqft]=sq;r[F.src]=2;sizeNote[r[F.id]]={state:'added'}}else if(r[F.src]===2&&Math.abs(r[F.sqft]-sq)>Math.max(5,sq*0.01)){sizeNote[r[F.id]]={state:'updated',from:r[F.sqft]};r[F.sqft]=sq}}})}
+  // No building described means no building size: a bare "9228 SF" on an empty lot is land area, or a building that is gone.
+  // The number stays on record as an area note, never as floor area (Blueprint: parcel area is not gross building area).
+  rows.forEach(r=>{if(r[F.sqft]&&/^No building/i.test(r[F.bldg]||'')){sizeNote[r[F.id]]={state:'not-building',area:r[F.sqft],from:r[F.src]};r[F.sqft]=null;r[F.src]=0;r[F.lo]=null;r[F.hi]=null}});
   // Year built: impossible values (before 1700, after this year) and the placeholder 1700 are not shown as fact.
   // Approved corrections in corrections.json replace them, always keeping the original value.
   const YR=new Date().getFullYear(),byIdx=new Map(rows.map(r=>[r[F.id],r]));
@@ -369,12 +372,24 @@ const Ask=(()=>{
   return {kind:'props',rows:list,total:n,lead,quality,sources,spec:s,title:(noun.charAt(0).toUpperCase()+noun.slice(1))+(pills.length?' '+pills.join(', '):'')}}
  const zoneList=()=>{const seen=new Map();ZONES.forEach(([a,c])=>{if(!seen.has(c)&&!/^[a-z]{1,3}$|^[a-z]-/.test(a))seen.set(c,a)});ZONES.forEach(([a,c])=>{if(!seen.has(c))seen.set(c,a)});return [...seen].map(([code,a])=>({code,name:a.replace(/\b\w/g,x=>x.toUpperCase())}))};
 
- // several tax records at one address (condominium units, a main lot plus units): one building, led by its main record
+
+ // several tax records at one address: say exactly what they are, never collapse them into one property
  function sameAddress(hits){if(hits.length<2)return null;const a=hits[0][F.addr].toLowerCase();if(!hits.every(r=>r[F.addr].toLowerCase()===a))return null;
-  const all=rows.filter(r=>r[F.addr].toLowerCase()===a&&!/^TFP-/.test(r[F.id]));
-  const main=[...all].sort((x,y)=>(y[F.sqft]||0)-(x[F.sqft]||0)||(y[F.av]||0)-(x[F.av]||0))[0];
-  return {main,records:all,count:all.length,totalAssessed:all.reduce((t,r)=>t+(r[F.av]||0),0)}}
- const groupLead=g=>' <b>'+g.count+' tax records</b> share this address, most likely condominium units or a main lot with units. Shown here is the main record'+(g.main[F.sqft]?', which carries the building’s '+g.main[F.sqft].toLocaleString('en-US')+' sq ft':'')+'. Together they are assessed at '+money(g.totalAssessed)+'.';
+  const all=rows.filter(r=>r[F.addr].toLowerCase()===a&&!/^TFP-/.test(r[F.id])).sort((x,y)=>String(x[F.lot]).localeCompare(String(y[F.lot]),'en',{numeric:true}));
+  const built=all.filter(r=>!/^No building/i.test(r[F.bldg]||'')),empty=all.filter(r=>/^No building/i.test(r[F.bldg]||''));
+  const blocks=new Set(all.map(r=>r[F.block])),bases=new Set(all.map(r=>String(r[F.lot]).split('.')[0]));
+  const subdivided=blocks.size===1&&bases.size===1&&all.every(r=>String(r[F.lot]).includes('.'));
+  const main=[...all].sort((x,y)=>(y[F.av]||0)-(x[F.av]||0))[0];
+  const docs=built.filter(r=>r[F.sqft]),sizeAll=built.length&&docs.length===built.length?docs.reduce((t,r)=>t+r[F.sqft],0):null;
+  return {main,records:all,built,empty,count:all.length,subdivided,block:[...blocks].join(', '),lots:all.map(r=>r[F.lot]),
+   totalAssessed:all.reduce((t,r)=>t+(r[F.av]||0),0),documentedUnits:docs.length,documentedTotal:docs.reduce((t,r)=>t+r[F.sqft],0),buildingSize:sizeAll}}
+ const span=(a,b)=>a===b?money(a):money(a)+'–'+money(b);
+ function groupLead(g){const B=g.built,vals=B.map(r=>r[F.av]||0).filter(Boolean),yrs=[...new Set(B.map(r=>r[F.year]).filter(Boolean))],kinds=[...new Set(B.map(r=>(r[F.bldg]||'').toLowerCase()))];
+  let t='<b>'+esc(g.records[0][F.addr])+' is '+g.count+' separate tax records</b>, not one property: Block '+esc(g.block)+', lots '+esc(g.lots[0])+'–'+esc(g.lots[g.lots.length-1])+(g.subdivided?' (one lot subdivided)':'')+'. ';
+  if(B.length)t+=B.length+(B.length===1?' has a building':' are '+(kinds.length===1?esc(kinds[0])+' ':'')+'units')+(yrs.length===1?' built in '+yrs[0]:'')+(vals.length?', assessed '+span(Math.min(...vals),Math.max(...vals))+' each ('+money(g.totalAssessed)+' together)':'')+'. ';
+  if(g.empty.length)t+=g.empty.map(r=>'Lot '+esc(r[F.lot])).join(', ')+(g.empty.length===1?' has':' have')+' no building'+(g.empty.every(r=>!r[F.av])?' and no assessed value, most likely shared land':'')+'. ';
+  t+=g.documentedUnits===B.length&&B.length?'Building size: '+g.documentedTotal.toLocaleString('en-US')+' sq ft across the units.':g.documentedUnits?'Building size is documented for '+g.documentedUnits+' of '+B.length+' units only, so there is no total for the building.':'No building size is on record for the units.';
+  return t}
 
  function ask(text){
   const t=text.trim().replace(/\b(\d+)\s*(?:to|through|thru|–|—)\s*(\d+)\b/gi,'$1-$2');if(!t)return null;
@@ -384,7 +399,7 @@ const Ask=(()=>{
   if(f.address&&!f.any){
    let hits=findAddress(f.address),fixed='';
    if(!hits.length){const n=norm(f.address),m=n.match(/^(\S+)\s+(.*)$/),fx=m&&fixStreet(m[2]);if(fx){hits=findAddress(m[1]+' '+fx);if(hits.length)fixed=f.address}}
-   {const g=sameAddress(hits);if(g)return {kind:'property',row:g.main,group:g.records,lead:'Here is <b>'+esc(g.main[F.addr])+'</b>.'+groupLead(g),sources:[SRC.atlas,SRC.tax]}}
+   {const g=sameAddress(hits);if(g)return {kind:'building',row:g.main,group:g,lead:groupLead(g),sources:[SRC.tax]}}
    if(hits.length===1)return {kind:'property',row:hits[0],lead:'Here is <b>'+esc(hits[0][F.addr])+'</b>.'+(fixed?' (You typed “'+esc(fixed)+'”.)':''),sources:[SRC.atlas]};
    if(hits.length===1)return {kind:'property',row:hits[0],lead:'Here is <b>'+esc(hits[0][F.addr])+'</b>.',sources:[SRC.atlas]};
    if(hits.length>1)return {kind:'props',rows:hits,total:hits.length,lead:'I found <b>'+hits.length+' records</b> at or around '+esc(titleStreet(f.address))+'. Pick one:',quality:'',sources:[SRC.atlas]};
@@ -396,7 +411,7 @@ const Ask=(()=>{
   }
   if(!f.any){
    // an address written without St / Ave ("155 north broad")
-   {const la=looseAddress(t);if(la){const h=la.hits;const g=sameAddress(h);if(g)return {kind:'property',row:g.main,group:g.records,lead:'Here is <b>'+esc(g.main[F.addr])+'</b>.'+groupLead(g),sources:[SRC.atlas,SRC.tax]};if(h.length===1)return {kind:'property',row:h[0],lead:'Here is <b>'+esc(h[0][F.addr])+'</b>.'+(la.fixed?' (You typed “'+esc(la.typed)+'”.)':''),sources:[SRC.atlas]};
+   {const la=looseAddress(t);if(la){const h=la.hits;const g=sameAddress(h);if(g)return {kind:'building',row:g.main,group:g,lead:groupLead(g),sources:[SRC.tax]};if(h.length===1)return {kind:'property',row:h[0],lead:'Here is <b>'+esc(h[0][F.addr])+'</b>.'+(la.fixed?' (You typed “'+esc(la.typed)+'”.)':''),sources:[SRC.atlas]};
     return {kind:'props',rows:h,total:h.length,lead:'I found <b>'+h.length+' records</b> at or around '+esc(titleStreet(la.fixed||la.typed))+'. Pick one:',quality:'',sources:[SRC.atlas]}}}
    // last try: a bare street name
    const s=norm(t).replace(/\b(the|properties|property|buildings?|on|in|trenton|nj|what|is|are|show|me|find)\b/g,'').trim();
