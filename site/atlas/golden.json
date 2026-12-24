@@ -336,13 +336,23 @@
    }
   },
   {
-   "id": "Not ready yet says so",
+   "id": "Network finds who can help",
    "steps": [
     "accountants who work with startups"
    ],
    "scope": "network",
    "expect": {
-    "kind": "soon"
+    "kind": "dir"
+   }
+  },
+  {
+   "id": "Workforce finds training",
+   "steps": [
+    "CNA training"
+   ],
+   "scope": "workforce",
+   "expect": {
+    "kind": "dir"
    }
   },
   {
