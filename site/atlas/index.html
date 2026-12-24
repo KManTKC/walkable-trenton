@@ -585,6 +585,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 <section class="view" id="project" hidden><div class="page"><div class="col nb" id="nb"></div></div></section>
 <section class="view" id="model" hidden><div id="ml"></div><div id="mlNote" hidden></div></section>
 <section class="view" id="walk" hidden><iframe id="wt" title="Trenton in 3D" allow="fullscreen; screen-wake-lock"></iframe></section>
+<nav id="pnav" aria-label="Sections"><button type="button" data-view="ask" aria-label="Ask Atlas" title="Ask Atlas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg></button><button type="button" data-view="map" aria-label="Property Explorer" title="Property Explorer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button><button type="button" data-view="capital" aria-label="Capital" title="Capital"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg></button><button type="button" data-view="projects" aria-label="Projects" title="Projects"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v11H3z"/></svg></button></nav>
 </main>
 
 <style>
@@ -785,6 +786,22 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 }
 /* a note being written is never covered by the project's Ask box */
 #nb:has(.nb-note.open) .nb-ask,#nb:has(input:focus:not(#nbAskQ)) .nb-ask,#nb:has(textarea:focus:not(#nbAskQ)) .nb-ask{display:none}
+
+/* phones: the ChatGPT/Claude pattern. Two round buttons on top, a quiet row of icons under the input */
+#pnav{display:none}
+@media(max-width:600px){
+ .top{border-bottom:0;background:transparent;padding:calc(10px + env(safe-area-inset-top)) 14px 6px}
+ .top button#menu,.top button#topNew{width:44px;height:44px;min-width:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+ #topCap{display:none!important}
+ .ttl{font-size:15px;font-weight:600;color:var(--muted)}
+ body.on-ask .ttl{visibility:hidden}
+ #pnav{display:flex;justify-content:center;gap:10px;flex:none;padding:6px 0 calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
+ #pnav button{all:unset;cursor:pointer;width:64px;height:44px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
+ #pnav button[aria-current=true]{background:var(--line);color:var(--ink)}
+ #box{padding-bottom:6px}#box .hint{display:none}
+ .capask .micb{background:transparent!important;color:var(--muted)!important;border:0!important}
+ .hello{justify-content:center;min-height:calc(100% - 20px)}
+}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -839,7 +856,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="config.js?v=1"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=105"></script>
+<script src="app.js?v=108"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

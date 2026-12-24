@@ -24,6 +24,7 @@ function show(v){
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
  {const t=$('topTitle');if(t)t.textContent=v==='capital'?'Capital':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Property Explorer':v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas'}
+ document.body.classList.toggle('on-ask',v==='ask');
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
  if(v==='model')initModel();
@@ -1872,6 +1873,8 @@ function dockOpen(){if(view==='ask')return;$('dockBody').append($('thread'),$('b
  setTimeout(()=>{const th=$('thread');th.scrollTop=th.scrollHeight;try{$('q').focus({preventScroll:true})}catch(e){}},60)}
 function dockClose(){if(!docked)return;stopDictation();const a=$('ask');a.insertBefore($('thread'),$('mapSlot'));a.append($('box'));$('dock').hidden=true;docked=false;updatePill()}
 $('dockPill').onclick=dockOpen;
+// the first screen is Ask: mark it the way show() would
+if(view==='ask'){document.body.classList.add('on-ask');document.querySelectorAll('#pnav [data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view==='ask')))}
 const phoneQ=matchMedia('(max-width:900px)');
 $('topCap').onclick=e=>captureMenu(e.currentTarget,view==='project'?null:current?{type:'property',ref:current[F.id]}:null);
 $('mChat').onclick=e=>{e.stopPropagation();dockOpen()};
