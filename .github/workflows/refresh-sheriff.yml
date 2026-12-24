@@ -1,0 +1,26 @@
+name: Sheriff sales (Mercer County)
+# The county updates its sale list on Mondays, Wednesdays and Thursdays; this reads it each of those evenings.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 22 * * 1,3,4'
+permissions:
+  contents: write
+concurrency: refresh-sheriff
+jobs:
+  sheriff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Read the county's sale list (homeowner names are never kept)
+        run: python3 tools/refresh_sheriff.py
+      - name: Commit if anything changed
+        run: |
+          git config user.name "atlas-refresh"; git config user.email "atlas-refresh@users.noreply.github.com"
+          git add site/atlas/sheriff.json
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Sheriff sales refresh $(date -u +%Y-%m-%d)"
+          git pull --rebase -q && git push
