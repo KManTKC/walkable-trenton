@@ -737,6 +737,16 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 .seg2{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}.seg2 button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-weight:600;min-height:32px;color:var(--muted)}.seg2 button[aria-pressed=true]{background:var(--pbg);color:var(--pink)}
 #walk{position:relative}
 .pst{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin:6px 0 2px}.p-ok{background:#e3f1e8;color:#25643f}.p-warn{background:#fbefd6;color:#8a5a08}.p-no{background:#fde4e1;color:#b3261e}
+
+/* readable on every background, in both themes */
+:root{--c-green:#1f6b45;--c-blue:#245f9e;--c-purple:#6d28d9;--c-teal:#0b6378;--c-orange:#a8390a;--c-red:#9f3a2a}
+:root[data-theme=dark]{--c-green:#74d3a1;--c-blue:#8fbaee;--c-purple:#c6a8fb;--c-teal:#62c9e0;--c-orange:#f3a272;--c-red:#f2937e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--c-green:#74d3a1;--c-blue:#8fbaee;--c-purple:#c6a8fb;--c-teal:#62c9e0;--c-orange:#f3a272;--c-red:#f2937e}}
+.lnkb{color:var(--ink)}
+.guide .lnkb,.shelf-h .lnkb,.nb-add,.nb-links a,.nb-filter button,#csFix{color:var(--gold-ink)!important}
+.k-grant,.st-open,.st-rolling{color:var(--c-green)}.k-loan,.k-loan_guarantee{color:var(--c-blue)}.k-tax_benefit,.k-tax_credit{color:var(--c-purple)}
+.k-technical_assistance{color:var(--c-teal)}.k-equity{color:var(--c-orange)}.st-closed,.urgent{color:var(--c-red)!important}
+.nb-x{opacity:1!important}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -790,7 +800,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=101"></script>
+<script src="app.js?v=102"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
