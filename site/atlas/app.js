@@ -28,9 +28,36 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset
 document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>show(b.dataset.sub));
 {const tn=$('topNew');if(tn)tn.onclick=()=>$('newq').click()}
 $('menu').onclick=()=>document.body.classList.add('side-open');$('scrim').onclick=()=>document.body.classList.remove('side-open');
-$('newq').addEventListener('click',()=>clearFocus());$('newq').onclick=()=>{ctx.q=null;$('col').innerHTML='';$('col').append(hello);show('ask');$('q').focus()};
+$('newq').onclick=()=>newChat();
 
 
+
+// ---------- Conversations: like a chat app, everything stays in one conversation until you start a new one ----------
+// A conversation stores what was asked and chosen (questions, guided answers, refinements), not the answers:
+// reopening it replays them against the current records, so answers are always current.
+let chats=store.get('atlas.chats',[]),chatId=null,replaying=false,CUR_TURN=null;
+const saveChats=()=>{store.set('atlas.chats',chats.slice(0,40));renderLists()};
+const curChat=()=>chats.find(c=>c.id===chatId);
+function recordTurn(t){if(replaying)return t;let c=curChat();
+ if(!c){c={id:'c'+Date.now().toString(36),title:(t.text||t.label||'Conversation').slice(0,70),at:Date.now(),turns:[]};chats.unshift(c);chatId=c.id}
+ c.turns.push(t);c.at=Date.now();chats=[c,...chats.filter(x=>x!==c)];saveChats();return t}
+const touchChat=()=>{if(replaying)return;const c=curChat();if(c){c.at=Date.now();saveChats()}};
+function newChat(){chatId=null;CUR_TURN=null;clearFocus();ctx.q=null;$('col').innerHTML='';$('col').append(hello);show('ask');renderLists();$('q').focus()}
+async function openChat(id){const c=chats.find(x=>x.id===id);if(!c)return;
+ chatId=null;clearFocus();ctx.q=null;$('col').innerHTML='';show('ask');hello.remove();chatId=c.id;replaying=true;
+ try{for(const t of c.turns){CUR_TURN=t;
+  if(t.type==='ask')await runReplay(t.text);
+  else if(t.type==='focus'){const r=Ask.byId(t.id);if(r)setFocus(r)}
+  else if(t.type==='spec'){if(t.spec.fund)await loadCapital();specTurn(t.spec,t.corr)}
+  else if(t.type==='guide'){if(GUIDES[t.id].kind==='funds')await loadCapital();renderTurn(t.label,t.label,startGuide(t.id,t.pre))}
+  applyTurnState(t)}}
+ finally{replaying=false;CUR_TURN=null}
+ renderLists();const last=$('col').lastElementChild;if(last)try{last.scrollIntoView({block:'start'})}catch(e){}}
+// run a stored question, waiting for anything it loads first
+async function runReplay(text){if(Ask.needsLayers(text))await Ask.layersReady();if(/\b(fund|funding|grant|loan|financ|capital|money)/i.test(text))await loadCapital();run(text);await new Promise(r=>setTimeout(r,0))}
+// refinements made inside a stored answer
+function applyTurnState(t){if(!t.refine)return;const reg=[...$('col').querySelectorAll('.areg')].filter(r=>t.refine.inGuide?r.classList.contains('gres'):r.dataset.turn).pop();if(!reg)return;
+ const a=specAnswer(t.refine.spec,t.refine.corr);fillRegion(reg,reg._text,reg._text,a)}
 // ---------- ask ----------
 const hello=$('hello');
 $('goals').innerHTML=GOALS.map(([t,sub,ic])=>'<button class="goal" type="button" data-goal="'+esc(t)+'"><span class="gi">'+svg(ic)+'</span><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></button>').join('');
@@ -47,17 +74,16 @@ function run(text){
  if(!ready){toast('Atlas data is still loading…');return}
  hello.remove();
  if(compareTurn(text))return;
- if(focus){if(!startsNewTopic(text)){propertyTurn(focus,text);return}clearFocus()}
+ if(focus){if(!startsNewTopic(text)){if(!replaying)recordTurn({type:'ask',text});propertyTurn(focus,text);return}clearFocus()}
  if(Ask.needsLayers(text)){toast('Loading zoning and planning layers…');Ask.layersReady().then(()=>run(text));return}
- lastQ=text;const {eff,a}=answerFor(text);if(!a)return;lastAnswer=a;
- recent=[text,...recent.filter(x=>x!==text)].slice(0,8);store.set('atlas.recent',recent);renderLists();
+ lastQ=text;CUR_TURN=recordTurn(CUR_TURN&&replaying?CUR_TURN:{type:'ask',text});const {eff,a}=answerFor(text);if(!a)return;lastAnswer=a;
  renderTurn(text,eff,a);
 }
 // Draw one question and its answer in the conversation (typed questions and Refine turns both come here)
 function renderTurn(text,eff,a){
  const col=$('col'),qa=document.createElement('div');qa.className='turn';
  qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a areg" data-turn="1"></div>';
- col.append(qa);fillRegion(qa.querySelector('.areg'),text,eff,a);
+ col.append(qa);const rg=qa.querySelector('.areg');rg._turn=CUR_TURN;fillRegion(rg,text,eff,a);
  requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){qa.scrollIntoView()}});
  if(a.kind==='property'||(a.kind==='reply'&&a.row))openProfile(a.row);
 }
@@ -221,7 +247,7 @@ function dealHTML(r){
   +'<li><div><b>'+who.b+'</b><p>'+who.p+'</p><div class="dacts">'+who.a+'</div></div></li>'
   +'<li><div><b>Keep it moving</b><p>Save it as a deal with a dated next step, so nothing slips.</p><div class="dacts"><button type="button" data-track>Save with a next step</button></div></div></li></ol></div>'}
 function wireDeal(root){root.querySelectorAll('[data-deal]').forEach(d=>{const r=Ask.byId(d.dataset.deal);if(!r)return;
- d.querySelector('[data-fundfor]')?.addEventListener('click',async()=>{await loadCapital();const sp=fundSpecFor(r);closeProfile();renderTurn('Capital for '+r[F.addr],'Capital for '+r[F.addr],fundRun(sp))});
+ d.querySelector('[data-fundfor]')?.addEventListener('click',async()=>{await loadCapital();const sp=fundSpecFor(r);closeProfile();CUR_TURN=recordTurn({type:'spec',spec:sp,label:'Capital for '+r[F.addr]});renderTurn('Capital for '+r[F.addr],'Capital for '+r[F.addr],fundRun(sp))});
  d.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>askHelp({prop:r,need:b.dataset.help}));
  d.querySelector('[data-track]')?.addEventListener('click',()=>trackStep({prop:r,text:'Working on '+r[F.addr],next:'Decide on the next step'}))})}
 function progNextHTML(p,prop){const st=p.availability||'unknown',days=p.deadline?Math.ceil((new Date(p.deadline)-new Date())/864e5):null;
@@ -269,7 +295,8 @@ function bizPre(text){const t=text.toLowerCase(),f=fundFromText(text),pre={};if(
  return Object.keys(pre).length?pre:null}
 const GSTATE=[];
 const GKEYS={stage:['stage','who'],sector:['sector'],need:['uses','kind'],certs:['certs'],use:['uses'],size:['min','max'],where:['near','uez','oz','redev','streetKey','streetName'],deal:['listed','lease'],own:['own'],purpose:['uses'],who:['who'],kind:['kind'],status:['status']};
-function startGuide(id,pre){const g=GUIDES[id],st={id,spec:Object.assign(g.kind==='funds'?{fund:true}:{},g.biz?{biz:true}:{},pre||{}),ans:{}};
+function startGuide(id,pre){const g=GUIDES[id],st={id,spec:Object.assign(g.kind==='funds'?{fund:true}:{},g.biz?{biz:true}:{},pre||{}),ans:{}};st.turn=CUR_TURN;
+ if(replaying&&CUR_TURN&&CUR_TURN.g&&CUR_TURN.g.id===id){st.spec=JSON.parse(JSON.stringify(CUR_TURN.g.spec));st.ans=JSON.parse(JSON.stringify(CUR_TURN.g.ans));GSTATE.push(st);return {kind:'guide',gi:GSTATE.length-1,title:g.title}}
  // details already given in the question answer their questions up front
  if(pre)g.qs.forEach(q=>{const ks=(GKEYS[q.key]||[]).filter(k=>pre[k]!==undefined);if(ks.length){const set={};ks.forEach(k=>set[k]=pre[k]);
   const P=(g.kind==='funds'?fundPills(set):Ask.pillsOf(set)).map(x=>x[1]).join(', ');st.ans[q.key]={label:P?P.charAt(0).toUpperCase()+P.slice(1):'From your question',set,pre:true}}});
@@ -292,6 +319,7 @@ function guideHTML(gi){const st=GSTATE[gi],g=GUIDES[st.id],Q=gQs(st),cur=gCur(st
    h+='<div class="gnav">'+(Q.slice(0,i).some(x=>st.ans[x.key])?'<button type="button" class="lnkb" data-gback>Back</button>':'<span></span>')+'<button type="button" class="lnkb" data-gskip>Skip this question</button></div></li>'}});
  h+='</ol>';if(!cur)h+='<div class="gres areg"></div>';return h+'</div>'}
 function wireGuide(el){if(el._wired)return;el._wired=true;const gi=+el.dataset.g,st=GSTATE[gi],q=gCur(st);
+ if(st.turn&&!replaying){st.turn.g={id:st.id,spec:st.spec,ans:st.ans};touchChat()}
  const redraw=()=>{const holder=document.createElement('div');holder.innerHTML=guideHTML(gi);const nel=holder.firstChild;el.replaceWith(nel);wireGuide(nel);
   const c=nel.querySelector('.gcur')||nel.querySelector('.gres');if(c)requestAnimationFrame(()=>{try{c.scrollIntoView({behavior:'smooth',block:c.classList.contains('gres')?'start':'nearest'})}catch(e){}})};
  const clear=key=>{const a=st.ans[key];if(a)Object.keys(gResolve(a.set)).forEach(k=>delete st.spec[k]);delete st.ans[key]};
@@ -301,7 +329,7 @@ function wireGuide(el){if(el._wired)return;el._wired=true;const gi=+el.dataset.g
   GUIDES[st.id].qs.forEach(x=>{if(x.skipIf&&x.skipIf(st.spec)&&st.ans[x.key])clear(x.key)});redraw()};
  el.querySelectorAll('[data-gopt]').forEach(b=>b.onclick=()=>{const [l,set]=q.opts[+b.dataset.gopt];answer(l,set)});
  el.querySelector('[data-gskip]')?.addEventListener('click',()=>answer('Skipped',{}));
- el.querySelector('[data-ghand]')?.addEventListener('click',()=>{const holder=document.createElement('div');holder.innerHTML=guideHTML(startGuide(q.handoff.guide).gi);const nel=holder.firstChild;el.replaceWith(nel);wireGuide(nel)});
+ el.querySelector('[data-ghand]')?.addEventListener('click',()=>{if(st.turn){st.turn.type='guide';st.turn.id=q.handoff.guide;st.turn.label=GUIDES[q.handoff.guide].title;delete st.turn.g}const holder=document.createElement('div');holder.innerHTML=guideHTML(startGuide(q.handoff.guide).gi);const nel=holder.firstChild;el.replaceWith(nel);wireGuide(nel)});
  el.querySelector('[data-gback]')?.addEventListener('click',()=>{const Q=gQs(st),prev=Q.slice(0,Q.indexOf(q)).filter(x=>st.ans[x.key]).pop();if(prev){clear(prev.key);redraw()}});
  el.querySelectorAll('[data-gedit]').forEach(b=>b.onclick=()=>{clear(b.dataset.gedit);
   // later answers wait until this one is answered again, so it is asked next
@@ -330,8 +358,8 @@ function guideNext(st){const g=GUIDES[st.id];
   +'<li><div><b>Talk to someone</b><p>Trenton Forward can connect you with brokers, owners, lenders and City offices.</p><div class="dacts"><button type="button" data-gnhelp>Ask Trenton Forward</button></div></div></li>'
   +'<li><div><b>Keep it together</b><p>Save this search and its top properties as a project.</p><div class="dacts"><button type="button" data-gnsave>Save as a project</button></div></div></li></ol></div>'}
 function wireGuideNext(res,st,a){const g=GUIDES[st.id];
- res.querySelector('[data-gncap]')?.addEventListener('click',async()=>{await loadCapital();const sp=g.capital(st.spec);renderTurn('Capital for this search','Capital for this search',fundRun(sp))});
- res.querySelector('[data-gnloc]')?.addEventListener('click',()=>{const pre={uses:[st.spec.sector==='manufacturing'?'industrial':'commercial']};renderTurn('Find a location','Find a location',startGuide('business',pre))});
+ res.querySelector('[data-gncap]')?.addEventListener('click',async()=>{await loadCapital();const sp=g.capital(st.spec);CUR_TURN=recordTurn({type:'spec',spec:sp,label:'Capital for this search'});renderTurn('Capital for this search','Capital for this search',fundRun(sp))});
+ res.querySelector('[data-gnloc]')?.addEventListener('click',()=>{const pre={uses:[st.spec.sector==='manufacturing'?'industrial':'commercial']};CUR_TURN=recordTurn({type:'guide',id:'business',pre,label:'Find a location'});renderTurn('Find a location','Find a location',startGuide('business',pre))});
  res.querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen));
  res.querySelector('[data-gnhelp]')?.addEventListener('click',()=>askHelp({need:g.kind==='funds'?'intro-program':'property'}));
  res.querySelector('[data-gnsave]')?.addEventListener('click',()=>{const P=(g.kind==='funds'?fundPills(st.spec):Ask.pillsOf(st.spec)).map(x=>x[1]);const pr=newProject(g.title+(P.length?': '+P.join(', '):''),true);
@@ -347,7 +375,7 @@ function compareTurn(text){
  if(ids.length<2&&ids.length===1)ids=[...ids,...R.recent.filter(x=>!ids.includes(x)).slice(0,1)];
  ids=[...new Set(ids)].slice(0,4);if(ids.length<2)return false;
  AtlasTools.call('compare_properties',{ids}).then(res=>{const a={kind:'compare',tool:res,title:'Compare '+res.result.properties.map(p=>p.address).join(' and ')};lastQ=text;lastAnswer=a;
-  recent=[text,...recent.filter(x=>x!==text)].slice(0,8);store.set('atlas.recent',recent);renderLists();renderTurn(text,text,a)});
+  if(!replaying)recordTurn({type:'ask',text});renderTurn(text,text,a)});
  return true}
 function compareHTML(a){const P=a.tool.result.properties,D=a.tool.result.differences,pts=a.tool.result.summary_points;
  const hi=(key,i)=>D[key]&&D[key].values[i]!=null&&P[i].address===D[key].highest?' class="hi"':'';
@@ -380,10 +408,12 @@ function refineInPlace(box,spec,corr){
  const reg=box.closest('.areg');if(!reg){specTurn(spec,corr);return}
  const sc=$('thread'),y0=box.getBoundingClientRect().top,a=specAnswer(spec,corr);lastAnswer=a;
  fillRegion(reg,reg._text,reg._text,a);
+ {const tr=reg._turn||(reg.closest('.turn')&&reg.closest('.turn').querySelector('.areg[data-turn]')||{})._turn;if(tr&&!replaying){tr.refine={spec,corr:!!corr,inGuide:reg.classList.contains('gres')};touchChat()}}
  const nb=reg.querySelector('.refine');if(nb&&sc){const prev=sc.style.scrollBehavior;sc.style.scrollBehavior='auto';sc.scrollTop+=nb.getBoundingClientRect().top-y0;sc.style.scrollBehavior=prev}
  reg.classList.remove('flash');void reg.offsetWidth;reg.classList.add('flash')
 }
 function specTurn(spec,corr){
+ if(!replaying)CUR_TURN=recordTurn({type:'spec',spec,corr:!!corr,label:'Refined results'});
  if(spec.fund){const a=fundRun(spec),P=fundPills(spec).map(x=>x[1]),label='Funding'+(P.length?' · '+P.join(' · '):'');lastAnswer=a;renderTurn(label,label,a);return}
  const a=corr?corridorCard(spec):Ask.runSpec(spec);lastAnswer=a;
  const P=Ask.pillsOf(spec).filter(([k])=>!(corr&&k==='street')).map(x=>x[1]);
@@ -625,11 +655,11 @@ function renderLists(){
  const term=(($('sideSearch')||{}).value||'').toLowerCase(),okT=t=>!term||String(t).toLowerCase().includes(term);
  const pl=projects.filter(p=>okT(p.name));
  $('projectList').innerHTML=pl.length?pl.map(p=>row('data-pid',p.id,esc(p.name),' <span class="cnt">· '+p.props.length+'</span>')).join(''):'<li class="empty">'+(term?'No matching projects.':'Save properties, captures and answers to a project.')+'</li>';
- const rl=recent.filter(okT);
- $('recentList').innerHTML=rl.length?rl.map(t=>row('data-rq',t,esc(t))).join('')+(term?'':'<li><button class="clearall" id="clearRecent">Clear all recent</button></li>'):'<li class="empty">'+(term?'No matching questions.':'Your questions appear here.')+'</li>';
+ const rl=chats.filter(c=>okT(c.title)||c.turns.some(t=>okT(t.text||t.label||'')));
+ $('recentList').innerHTML=rl.length?rl.map(c=>'<li><button class="itm'+(c.id===chatId?' on':'')+'" data-chat="'+esc(c.id)+'"'+(c.id===chatId?' aria-current="true"':'')+'><span>'+esc(c.title)+'</span></button></li>').join('')+(term?'':'<li><button class="clearall" id="clearRecent">Clear all conversations</button></li>'):'<li class="empty">'+(term?'No matching conversations.':'Your conversations appear here.')+'</li>';
  $('projectList').querySelectorAll('.itm[data-pid]').forEach(b=>b.onclick=()=>openProject(b.dataset.pid));
- $('recentList').querySelectorAll('.itm[data-rq]').forEach(b=>b.onclick=()=>openRecent(b.dataset.rq));
- $('clearRecent')?.addEventListener('click',()=>{recent=[];store.set('atlas.recent',recent);renderLists();toast('Recent questions cleared')});
+ $('recentList').querySelectorAll('.itm[data-chat]').forEach(b=>b.onclick=()=>{if(b.dataset.chat!==chatId)openChat(b.dataset.chat);else show('ask')});
+ $('clearRecent')?.addEventListener('click',()=>{chats=[];chatId=null;saveChats();toast('Conversations cleared')});
  document.querySelectorAll('#side .more3').forEach(b=>b.onclick=e=>{e.stopPropagation();itemMenu(b,b.dataset.more,b.dataset.val)});
 }
 const TRASH='M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',PEN='M4 20h4L20 8l-4-4L4 16v4z',PIN='M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z';
@@ -836,7 +866,7 @@ function startsNewTopic(t){
  if(/\b(this|it|its|here|nearby|near it|around it|next door|the property|the building|same block)\b/i.test(t))return false;
  if(/^\s*\d+\s+[a-z]/i.test(t)&&!(focus&&normA(t).startsWith(normA(focus[F.addr]).split(' ').slice(0,2).join(' '))))return true;
  return /\b(show me|find|list|all|every|properties|lots|buildings|parcels|in trenton|citywide)\b/i.test(t)&&!/\b(near|around|close|within|block)\b/i.test(t)}
-function setFocus(r,quiet){if(window.AtlasTools&&r)AtlasTools.noteProperty(r);
+function setFocus(r,quiet){if(r&&!replaying&&!quiet)recordTurn({type:'focus',id:r[F.id],text:'Ask about '+r[F.addr]});if(window.AtlasTools&&r)AtlasTools.noteProperty(r);
  if(!r)return;focus=r;show('ask');try{hello.remove()}catch(e){}
  $('focusChip').hidden=false;$('focusChip').innerHTML='<span>About <b>'+esc(r[F.addr])+'</b></span><button type="button" aria-label="Stop asking about this property">×</button>';
  $('focusChip').querySelector('button').onclick=clearFocus;q.placeholder='Ask about '+r[F.addr]+'…';
