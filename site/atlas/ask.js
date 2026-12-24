@@ -213,7 +213,7 @@ const Ask=(()=>{
   if(f.yearMin&&!(r[F.year]&&r[F.year]>f.yearMin))return false;
   if(f.zip&&r[F.zip]!==f.zip)return false;
   if(f.near&&dist(r[F.lat],r[F.lng],f.near.lat,f.near.lng)>f.near.r)return false;
-  if(f.streetKey){if(SK.get(r[F.id])!==f.streetKey)return false}
+  if(f.streetKey){if(!streetMatch(r[F.id],f.streetKey))return false}
   else if(f.street){const i=rows.indexOf(r);const words=(addrIndex[i]||{street:''}).street;if(!(' '+words+' ').includes(' '+f.street+' '))return false}
   return true
  }
@@ -288,29 +288,36 @@ const Ask=(()=>{
   let a=(addr||'').toLowerCase().replace(/[.,#']/g,' ').trim();
   const m=a.match(/^[\d\-\/a-z]*\d[\da-z\-\/]*\s+(.+)$/);if(m)a=m[1];else if(/\d/.test(a.split(/\s+/)[0]))return '';
   a=a.replace(/-.*$/,'').replace(/\s+(rear|r|front|unit.*|bldg.*|lot.*)$/,'').trim();
-  let w=a.split(/\s+/).filter(Boolean);if(w.length>1&&/^(n|s|e|w|north|south|east|west)$/.test(w[0]))w=w.slice(1);
+  let w=a.split(/\s+/).filter(Boolean),dir='';if(w.length>2&&/^(n|s|e|w|north|south|east|west)$/.test(w[0])){dir=w[0][0];w=w.slice(1)}
   w=w.map(x=>x==='martin'||x==='mlk'?'mrtn':x==='king'?'king':x);
   while(w.length>2&&/^([a-z]|ext|extension)$/.test(w[w.length-1]))w.pop();
   const last=w[w.length-1];if(w.length>1&&SUF[last])w[w.length-1]=SUF[last];
   if(w.length<2&&SUF[w[0]])return '';
-  return w.join(' ')
+  return (dir?dir+' ':'')+w.join(' ')
  }
  let STREETS=[],SK=new Map();
+ const DIRN={n:'North',s:'South',e:'East',w:'West'},dirOf=k=>/^[nsew] /.test(k)?k[0]:'',baseOf=k=>k.replace(/^[nsew] /,'');
+ // a street key with * covers every side of a street ("*state st" = East and West State St)
+ const streetMatch=(id,key)=>{const k=SK.get(id);if(!k)return false;return key[0]==='*'?baseOf(k)===key.slice(1):k===key};
  function buildStreets(){const m=new Map();rows.forEach(r=>{const k=streetKey(r[F.addr]);if(!k)return;SK.set(r[F.id],k);m.set(k,(m.get(k)||0)+1)});
-  const nice=k=>k.split(' ').map((x,i,a)=>i===a.length-1&&SUFNAME[x]?SUFNAME[x]:x==='mrtn'?'Martin Luther':x==='jr'?'Jr':x.charAt(0).toUpperCase()+x.slice(1)).join(' ');
-  STREETS=[...m].map(([key,n])=>({key,n,name:nice(key)})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name))}
+  const nice=k=>{const d=dirOf(k),b=baseOf(k);return (d?DIRN[d]+' ':'')+b.split(' ').map((x,i,a)=>i===a.length-1&&SUFNAME[x]?SUFNAME[x]:x==='mrtn'?'Martin Luther':x==='jr'?'Jr':x.charAt(0).toUpperCase()+x.slice(1)).join(' ')};
+  const sides=[...m].map(([key,n])=>({key,n,name:nice(key),dir:dirOf(key),base:baseOf(key)}));
+  const byBase=new Map();sides.forEach(x=>{(byBase.get(x.base)||byBase.set(x.base,[]).get(x.base)).push(x)});
+  const combined=[...byBase].filter(([b,L])=>L.length>1&&L.some(x=>x.dir)).map(([b,L])=>{const ds=L.filter(x=>x.dir).map(x=>DIRN[x.dir]).sort();
+   return {key:'*'+b,base:b,n:L.reduce((t,x)=>t+x.n,0),combined:true,parts:L.sort((a,c)=>c.n-a.n).map(x=>x.key),name:nice(b)+(ds.length?' (all: '+ds.join(' and ')+(L.some(x=>!x.dir)?' and unmarked':'')+')':'')}});
+  STREETS=[...sides,...combined].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name))}
  // streets matching typed words, best first ("broad" -> Broad St; "hamilton ave" -> Hamilton Ave; "mlk" -> Martin Luther King Jr Blvd)
  function findStreets(text){
-  let w=(text||'').toLowerCase().replace(/[.,#']/g,' ').split(/\s+/).filter(Boolean).map(x=>x==='martin'||x==='mlk'?'mrtn':x);
-  while(w.length>1&&/^(n|s|e|w|north|south|east|west)$/.test(w[0]))w.shift();
+  let w=(text||'').toLowerCase().replace(/[.,#']/g,' ').split(/\s+/).filter(Boolean).map(x=>x==='martin'||x==='mlk'?'mrtn':x),dir='';
+  if(w.length>1&&/^(n|s|e|w|north|south|east|west)$/.test(w[0])){dir=w[0][0];w=w.slice(1)}
   let suf=null;if(w.length>1&&SUF[w[w.length-1]]){suf=SUF[w[w.length-1]];w=w.slice(0,-1)}
   w=w.filter(x=>!SOFT.has(x)&&!(w.length>1&&SUF[x]&&x!=='parkway'&&x!=='way'&&x!=='row'));if(!w.length)return [];
-  const core=k=>{const t=k.split(' ');return SUFNAME[t[t.length-1]]&&t.length>1?{w:t.slice(0,-1).filter(x=>!SOFT.has(x)),s:t[t.length-1]}:{w:t.filter(x=>!SOFT.has(x)),s:null}};
-  const hit=ws=>STREETS.filter(x=>{const c=core(x.key);return ws.every(y=>c.w.includes(y))&&(!suf||c.s===suf)});
+  const core=k=>{const t=baseOf(k.replace(/^\*/,'')).split(' ');return SUFNAME[t[t.length-1]]&&t.length>1?{w:t.slice(0,-1).filter(x=>!SOFT.has(x)),s:t[t.length-1]}:{w:t.filter(x=>!SOFT.has(x)),s:null}};
+  const hit=ws=>STREETS.filter(x=>{const c=core(x.key);return ws.every(y=>c.w.includes(y))&&(!suf||c.s===suf)&&(dir?x.dir===dir:true)});
   let out=hit(w);
   if(!out.length){const fx=w.map(x=>fixWord(x)||x);if(fx.join(' ')!==w.join(' '))out=hit(fx).map(x=>({...x,fixed:true}))}
   // a whole-name match beats a partial one ("state" -> State St before State House Plz)
-  return out.sort((a,b)=>{const ea=core(a.key).w.length===w.length?1:0,eb=core(b.key).w.length===w.length?1:0;return eb-ea||b.n-a.n})
+  return out.sort((a,b)=>{const ea=core(a.key).w.length===w.length?1:0,eb=core(b.key).w.length===w.length?1:0;return eb-ea||(b.combined?1:0)-(a.combined?1:0)||b.n-a.n})
  }
 
  // ---------- refine: one plain filter object ("spec") that typed questions and the Refine panels both edit ----------
@@ -445,5 +452,5 @@ const Ask=(()=>{
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
  const needsLayers=t=>{if(LY||layersTried)return false;const f=understand(t);return !!(f.oz||f.zone||f.redev||f.kcs||f.permitFrom)};
- return {sameAddress,findAddress,looseAddress,fixStreet,specOf,runSpec,countSpec,pillsOf,dropPill,USE,OWN,SORTS,zoneList,landmarks:()=>Object.entries(LAND).map(([n,v])=>({name:n,lat:v[0],lng:v[1],r:v[2]})),zips:()=>[...new Set(rows.map(r=>r[F.zip]).filter(z=>/^086/.test(z)))].sort(),streets:()=>STREETS,streetKey:id=>SK.get(id)||'',findStreets,layersReady:()=>layersReady,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ return {sameAddress,findAddress,looseAddress,fixStreet,specOf,runSpec,countSpec,pillsOf,dropPill,USE,OWN,SORTS,zoneList,landmarks:()=>Object.entries(LAND).map(([n,v])=>({name:n,lat:v[0],lng:v[1],r:v[2]})),zips:()=>[...new Set(rows.map(r=>r[F.zip]).filter(z=>/^086/.test(z)))].sort(),streetMatch,streetInfo:k=>STREETS.find(x=>x.key===k)||null,streets:()=>STREETS,streetKey:id=>SK.get(id)||'',findStreets,layersReady:()=>layersReady,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();

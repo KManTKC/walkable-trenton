@@ -104,9 +104,10 @@ Every answer gets its facts from a fixed set of named tools. A tool always reads
 3. Keep assessed value, sale price, asking price and estimates apart, and label estimated sizes.
 4. When several tax records share an address, say so: how many records, which lots, what each is (`same_address_records.breakdown`). Never describe them as one property, and never add up sizes unless every unit has one on record.
 5. A size on a record with no building described is land area, not floor area (`size_note`).
-6. Cite the sources and dates the tool returned.
-7. Never promise eligibility, financing, zoning approval or project success.
-8. Ask at most one or two clarifying questions, or use `start_guide`, when a requirement that changes the answer is missing.
-9. Navigator stays restricted to the product owner until approved otherwise. Log each call (tools used, inputs, cost) for metering and audit.
+6. Streets keep their side: West State St and East State St are different streets. A street name without a side ("State St") means all sides together; say so and offer each side (`find_streets` returns the combined entry first, then each side).
+7. Cite the sources and dates the tool returned.
+8. Never promise eligibility, financing, zoning approval or project success.
+9. Ask at most one or two clarifying questions, or use `start_guide`, when a requirement that changes the answer is missing.
+10. Navigator stays restricted to the product owner until approved otherwise. Log each call (tools used, inputs, cost) for metering and audit.
 
-**In Lovable:** each tool becomes a database function or edge function with the same name, inputs and outputs, reading the canonical tables instead of the prototype's JSON files. The 78 health checks (60 questions plus 18 tool checks) become the acceptance tests: the Lovable version should return the same answers.
+**In Lovable:** each tool becomes a database function or edge function with the same name, inputs and outputs, reading the canonical tables instead of the prototype's JSON files. The 81 health checks (63 questions plus 18 tool checks) become the acceptance tests: the Lovable version should return the same answers.
