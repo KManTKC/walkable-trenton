@@ -743,9 +743,9 @@
    }
   },
   {
-   "id": "Whole-street card label still finds the street",
+   "id": "Street with no direction covers the whole street",
    "steps": [
-    "State St (whole street) corridor"
+    "State St corridor"
    ],
    "scope": "properties",
    "expect": {
