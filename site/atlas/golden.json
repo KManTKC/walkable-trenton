@@ -741,6 +741,40 @@
     "kind": "property",
     "address": "155 N Broad"
    }
+  },
+  {
+   "id": "Whole-street card label still finds the street",
+   "steps": [
+    "State St (whole street) corridor"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "corridor",
+    "min": 650
+   }
+  },
+  {
+   "id": "Older whole-street label still finds the street",
+   "steps": [
+    "Clinton Ave (all: North and South) corridor"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "corridor",
+    "min": 650
+   }
+  },
+  {
+   "id": "East State St is its own corridor",
+   "steps": [
+    "East State St corridor"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "corridor",
+    "min": 300,
+    "max": 420
+   }
   }
  ]
 }

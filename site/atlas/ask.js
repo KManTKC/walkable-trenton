@@ -304,7 +304,7 @@ const Ask=(()=>{
   const sides=[...m].map(([key,n])=>({key,n,name:nice(key),dir:dirOf(key),base:baseOf(key)}));
   const byBase=new Map();sides.forEach(x=>{(byBase.get(x.base)||byBase.set(x.base,[]).get(x.base)).push(x)});
   const combined=[...byBase].filter(([b,L])=>L.length>1&&L.some(x=>x.dir)).map(([b,L])=>{const ds=L.filter(x=>x.dir).map(x=>DIRN[x.dir]).sort();
-   return {key:'*'+b,base:b,n:L.reduce((t,x)=>t+x.n,0),combined:true,parts:L.sort((a,c)=>c.n-a.n).map(x=>x.key),name:nice(b)+(ds.length?' (all: '+ds.join(' and ')+(L.some(x=>!x.dir)?' and unmarked':'')+')':'')}});
+   return {key:'*'+b,base:b,n:L.reduce((t,x)=>t+x.n,0),combined:true,parts:L.sort((a,c)=>c.n-a.n).map(x=>x.key),name:nice(b)+' (whole street)',plain:nice(b),sides:ds.join(' and ')+(L.some(x=>!x.dir)?' and unmarked':'')}});
   STREETS=[...sides,...combined].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name))}
  // streets matching typed words, best first ("broad" -> Broad St; "hamilton ave" -> Hamilton Ave; "mlk" -> Martin Luther King Jr Blvd)
  function findStreets(text){

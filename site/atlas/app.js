@@ -134,7 +134,7 @@ function homeSuggestions(){const mine=[],fresh=[];const I=interests();
  const forSale=Object.entries(listedStreets).filter(([,n])=>n>=2).map(([k])=>(Ask.streets().find(x=>x.key===k)||{}).name).filter(Boolean);
  const pool=[...pick(busyStreets,2).map(st=>'Vacant City-owned lots on '+st),...pick(forSale,2).map(st=>'What’s for sale on '+st+'?'),
   'Office buildings over 10,000 sq ft','Commercial space near the train station','Historic buildings for sale','Warehouses over 20,000 sq ft','Properties in an Opportunity Zone for sale',
-  ...pick(Ask.streets().slice(0,25),2).map(x=>x.name+' corridor'),...(TOUR_STOPS?pick(TOUR_STOPS.filter(t=>t.id&&Ask.byId(t.id)),2).map(t=>'What’s at '+Ask.byId(t.id)[F.addr]+'?'):[]),'Funding to start a business','Funding open now for historic buildings'];
+  ...pick(Ask.streets().slice(0,25),2).map(x=>(x.plain||x.name)+' corridor'),...(TOUR_STOPS?pick(TOUR_STOPS.filter(t=>t.id&&Ask.byId(t.id)),2).map(t=>'What’s at '+Ask.byId(t.id)[F.addr]+'?'):[]),'Funding to start a business','Funding open now for historic buildings'];
  pick(pool,10).forEach(q=>{if(fresh.length<6&&!mine.includes(q)&&(/funding/i.test(q)||works(q)))fresh.push(q)});
  const m=[...new Set(mine)].filter(q=>/funding/i.test(q)||works(q)).slice(0,2);return {mine:m,fresh:fresh.slice(0,4-m.length)}}
 function drawHome(){if(!ready)return;drawGoals();const {mine,fresh}=homeSuggestions(),c=chats[0];
@@ -1397,8 +1397,10 @@ function scopedAsk(text){
 // Street picker: every street in Trenton, busiest first; typing filters it
 function wireStreetPicker(box){
  const inp=box.querySelector('.stq'),list=box.querySelector('.stlist'),all=Ask.streets();
- const draw=()=>{const t=inp.value.trim();let L=t?Ask.findStreets(t):all;if(!t)L=all.slice(0,24);
-  list.innerHTML=L.length?L.slice(0,60).map(x=>'<button type="button" data-st="'+esc(x.name)+'"><b>'+esc(x.name)+'</b><small>'+x.n.toLocaleString('en-US')+' propert'+(x.n===1?'y':'ies')+'</small></button>').join('')+(L.length>60?'<p class="quality">'+(L.length-60)+' more. Keep typing to narrow it down.</p>':''):'<p class="quality">No street matches “'+esc(t)+'”.</p>';
+ const byKey=new Map(all.map(x=>[x.key,x]));
+ const group=L=>{const out=[],seen=new Set();L.forEach(x=>{if(seen.has(x.key))return;seen.add(x.key);out.push(x);if(x.combined)x.parts.forEach(k=>{const y=byKey.get(k);if(y&&!seen.has(k)){seen.add(k);out.push({...y,side:true})}})});return out};
+ const draw=()=>{const t=inp.value.trim();let L=t?Ask.findStreets(t):all;if(!t)L=all.slice(0,24);L=group(L);
+  list.innerHTML=L.length?L.slice(0,60).map(x=>'<button type="button" class="'+(x.combined?'st-whole':x.side?'st-side':'')+'" data-st="'+esc(x.combined?x.plain:x.name)+'"><b>'+esc(x.name)+'</b><small>'+(x.combined&&x.sides?esc(x.sides)+' · ':'')+x.n.toLocaleString('en-US')+' propert'+(x.n===1?'y':'ies')+'</small></button>').join('')+(L.length>60?'<p class="quality">'+(L.length-60)+' more. Keep typing to narrow it down.</p>':''):'<p class="quality">No street matches “'+esc(t)+'”.</p>';
   if(!t)list.insertAdjacentHTML('beforeend','<p class="quality">Showing the 24 busiest of '+all.length.toLocaleString('en-US')+' streets. Type to find any other.</p>')};
  inp.oninput=draw;list.onclick=e=>{const b=e.target.closest('[data-st]');if(b)run(b.dataset.st+' corridor')};draw()}
 // A corridor scorecard for a street, optionally narrowed by any Refine filters
@@ -1416,6 +1418,7 @@ function corridorCard(spec){
   sources:base.sources.concat([Ask.SRC.city,Ask.SRC.uez])}
 }
 function corridor(text){
+ text=text.replace(/\s*\((whole street|all:[^)]*)\)/ig,' ').replace(/\b(the )?(whole|entire|all of)\s+/ig,' ');
  const st=text.toLowerCase().replace(/^\s*(please\s+)?(can you\s+|could you\s+)?(give|show|tell|send|get)\s+(me|us)\s+/,' ').replace(/\b(corridors?|scorecards?|report|summary|overview|feedback|info|information|details|data|stats|the|on|along|for|how|is|are|doing|what|whats|about|of|an|me|please|look|at|things|trenton)\b/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
  if(!st)return {kind:'streets',lead:'Every street in Trenton has a scorecard. Search for one, or pick from the busiest corridors.'};
  const found=Ask.findStreets(st);
@@ -1686,12 +1689,23 @@ function nbQuick(p,k){
 // ---------- add a property or program ----------
 async function nbPicker(p,k){if(k==='prog')await loadCapital();
  const d=$('nbPickDlg');$('nbPickTitle').textContent=k==='prop'?'Add a property':'Add a program';$('nbPickQ').value='';$('nbPickQ').placeholder=k==='prop'?'Address, e.g. 155 N Broad St':'Search grants, loans, tax credits…';
- const list=t=>{t=t.trim();if(k==='prop'){if(!t)return [];const a=Ask.ask(/^\d/.test(t)?"What's at "+t:t);return (a&&(a.row?[a.row]:(a.rows||[]))||[]).filter(r=>!/^TFP-/.test(r[F.id])).slice(0,8).map(r=>({ref:r[F.id],title:r[F.addr],sub:Ask.typeOf(r)}))}
+ const list=t=>{t=t.trim();if(k==='prop'){if(!t)return [];const sug=addrSuggest(t);if(sug.length)return sug.map(r=>({ref:r[F.id],title:r[F.addr],sub:Ask.typeOf(r)}));const a=Ask.ask(/^\d/.test(t)?"What's at "+t:t);return (a&&(a.row?[a.row]:(a.rows||[]))||[]).filter(r=>!/^TFP-/.test(r[F.id])).slice(0,8).map(r=>({ref:r[F.id],title:r[F.addr],sub:Ask.typeOf(r)}))}
   const w=t.toLowerCase().split(/\s+/).filter(Boolean),P=capAll().filter(x=>(x.uses||[]).length||x.kind==='technical_assistance');
   return (w.length?P.filter(x=>{const s=(x.name+' '+x.provider+' '+(x.summary||'')).toLowerCase();return w.every(y=>s.includes(y))}):P.filter(x=>['trenton','county'].includes(x.geo))).slice(0,8).map(x=>({ref:x.id,title:x.name,sub:x.provider+' · '+capWhen(x).replace(/<[^>]+>/g,'')}))};
  const draw=()=>{const L=list($('nbPickQ').value);$('nbPickList').innerHTML=L.length?L.map(x=>'<li><button type="button" data-ref="'+esc(x.ref)+'"><b>'+esc(x.title)+'</b><small>'+esc(x.sub||'')+'</small></button></li>').join(''):'<li class="nb-empty">'+($('nbPickQ').value.trim()?'Nothing matched. Try fewer words.':(k==='prop'?'Type a street number and name.':''))+'</li>';
   $('nbPickList').querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>{nbAdd(p,{type:k==='prop'?'property':'program',ref:b.dataset.ref});touch(p);d.close();renderNB();toast(b.querySelector('b').textContent+' added')})};
  let t;$('nbPickQ').oninput=()=>{clearTimeout(t);t=setTimeout(draw,180)};draw();d.showModal();setTimeout(()=>$('nbPickQ').focus(),30)}
+// Address suggestions as you type: "226", "226 w", "226 West St" all narrow the list
+const ADN=s=>s.toLowerCase().replace(/[.,#]/g,' ').replace(/\bwest\b/g,'w').replace(/\beast\b/g,'e').replace(/\bnorth\b/g,'n').replace(/\bsouth\b/g,'s').replace(/\bstreet\b/g,'st').replace(/\bavenue\b/g,'ave').replace(/\broad\b/g,'rd').replace(/\bboulevard\b/g,'blvd').replace(/\bplace\b/g,'pl').replace(/\bdrive\b/g,'dr').replace(/\blane\b/g,'ln').replace(/\b(trenton|nj|new jersey|086\d\d)\b/g,' ').replace(/\s+/g,' ').trim();
+let ADDR_IX=null;
+function addrSuggest(t){const q=ADN(t),m=q.match(/^(\d+)([a-z])?(?:\s+(.*))?$/);if(!m)return [];
+ if(!ADDR_IX)ADDR_IX=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id])&&/^\d/.test(r[F.addr]||'')).map(r=>{const a=ADN(r[F.addr]),mm=a.match(/^(\d+)[a-z]?(?:-(\d+)[a-z]?)?\s+(.*)$/);return mm?{r,lo:+mm[1],hi:+(mm[2]||mm[1]),num:mm[1],st:mm[3]}:null}).filter(Boolean);
+ const num=m[1],rest=(m[3]||'').trim(),n=+num,words=rest?rest.split(' '):[];
+ const stOk=x=>{if(!words.length)return true;const sw=x.st.split(' ');let i=0;for(const w of words){while(i<sw.length&&!sw[i].startsWith(w))i++;if(i>=sw.length)return false;i++}return true};
+ const exact=ADDR_IX.filter(x=>n>=x.lo&&n<=x.hi&&stOk(x));
+ const pre=rest?[]:ADDR_IX.filter(x=>x.num.startsWith(num)&&x.num!==num);
+ const sc=x=>{const sw=x.st.split(' ');return words.filter(w=>sw.includes(w)).length};
+ return [...exact.sort((a,b)=>sc(b)-sc(a)||(a.lo===n?0:1)-(b.lo===n?0:1)||a.st.localeCompare(b.st)),...pre.sort((a,b)=>a.num.length-b.num.length||a.lo-b.lo)].slice(0,8).map(x=>x.r)}
 // ---------- photos ----------
 function shrinkImg(f,max=1400,q=.72){return new Promise(res=>{const u=URL.createObjectURL(f),img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>res('');img.src=u})}
 function pickPhotos(done,camera){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=!camera;if(camera)i.capture='environment';
@@ -1808,7 +1822,7 @@ async function projAsk(p,text,silent){text=(text||'').trim();if(!text)return;sto
  let res;try{res=await projAnswer(p,text)}catch(e){res={html:'<p class="pa-lead">Something went wrong answering that. Try asking another way.</p>',tags:[]}}
  const el=item.querySelector('.pa-a');
  if(res.prop){el.innerHTML='';const qa=propertyTurn(res.prop,text,el);qa.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>projAsk(p,b.dataset.pq.replace(/^Key facts$/,'key facts')+' of '+res.prop[F.addr]));el.insertAdjacentHTML('beforeend','<div class="pa-foot"><button type="button" data-tonote>Add to notes</button><button type="button" data-full>Open as a conversation</button></div>')}
- else el.innerHTML=res.html+'<div class="pa-foot"><button type="button" data-tonote>Add to notes</button><button type="button" data-full>Open as a conversation</button></div>';
+ else el.innerHTML=res.html+'<div class="pa-foot"><button type="button" data-tonote>Add to notes</button>'+(res.a?'<button type="button" data-full>Open as a conversation</button>':'')+'</div>';
  if(res.a)wireAnswer(el,text,res.q2,res.a);quietSources(el);
  el.querySelectorAll('[data-id]').forEach(b=>{b.onclick=()=>openProfile(Ask.byId(b.dataset.id));const id=b.dataset.id;if(/^TFP-/.test(id)||p.props.includes(id)||b.nextElementSibling?.classList.contains('pa-add'))return;
   const add=document.createElement('button');add.type='button';add.className='pa-add';add.textContent='+';add.title='Add to '+p.name;add.setAttribute('aria-label','Add to project');
@@ -1816,9 +1830,9 @@ async function projAsk(p,text,silent){text=(text||'').trim();if(!text)return;sto
  el.querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen));
  el.querySelectorAll('[data-addprog]').forEach(b=>b.onclick=()=>{nbAdd(p,{type:'program',ref:b.dataset.addprog});touch(p);b.replaceWith(Object.assign(document.createElement('span'),{className:'pa-in',textContent:'Added'}));refreshNBSections()});
  el.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>projAsk(p,b.dataset.follow));
- el.querySelector('[data-tonote]').onclick=e=>{const c=el.cloneNode(true);c.querySelectorAll('.pa-foot,.pa-add,.pa-in,.actline,.fb,.srcdot,button.chip').forEach(x=>x.remove());
-  const body=c.innerText.replace(/\n{3,}/g,'\n\n').trim().slice(0,2000);nbNote(p,{title:text,body,tags:res.tags||[]});e.target.textContent='Added to notes';e.target.disabled=true;refreshNBSections()};
- el.querySelector('[data-full]').onclick=()=>{newChat();run(res.q2||text)};
+ el.querySelector('[data-tonote]').onclick=e=>{const c=el.cloneNode(true);c.querySelectorAll('.pa-foot,.pa-add,.pa-in,.actline,.fb,.srcdot,.chips,.pacts2,.refine,.pills,button.chip').forEach(x=>x.remove());
+  c.style.cssText='position:fixed;left:-9999px;top:0;width:600px';document.body.append(c);const body=c.innerText.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,2000);c.remove();nbNote(p,{title:text,body,tags:res.tags||[]});e.target.textContent='Added to notes';e.target.disabled=true;refreshNBSections()};
+ el.querySelector('[data-full]')?.addEventListener('click',()=>{newChat();run(res.q2||text)});
  if(!silent)requestAnimationFrame(()=>{try{item.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})}
 // redraw the notebook but keep the project conversation where it is
 function refreshNBSections(){renderNB()}
@@ -2292,7 +2306,7 @@ Ask.load().then(info=>{
  if(h.startsWith('p/'))openProfile(Ask.byId(h.slice(2)));
  else if(h.startsWith('prog/'))loadCapital().then(()=>openCapProgram(h.slice(5)));
  else if(h.startsWith('q/')){show('ask');run(h.slice(2))}
- else if(h.startsWith('c/')){const si=Ask.streetInfo(h.slice(2));if(si){show('ask');run(si.name.replace(/ \(all:.*\)$/,'')+(si.combined?'':'')+' corridor')}}
+ else if(h.startsWith('c/')){const si=Ask.streetInfo(h.slice(2));if(si){show('ask');run((si.plain||si.name)+' corridor')}}
  else if(h==='walk')show('walk');else if(h==='map')show('map');
 }).catch(()=>{$('dataNote').textContent='Atlas data could not load. Reload to try again.'});
 }
