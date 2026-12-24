@@ -376,6 +376,7 @@ const Ask=(()=>{
  // several tax records at one address: say exactly what they are, never collapse them into one property
  function sameAddress(hits){if(hits.length<2)return null;const a=hits[0][F.addr].toLowerCase();if(!hits.every(r=>r[F.addr].toLowerCase()===a))return null;
   const all=rows.filter(r=>r[F.addr].toLowerCase()===a&&!/^TFP-/.test(r[F.id])).sort((x,y)=>String(x[F.lot]).localeCompare(String(y[F.lot]),'en',{numeric:true}));
+  if(all.length<2)return null;
   const built=all.filter(r=>!/^No building/i.test(r[F.bldg]||'')),empty=all.filter(r=>/^No building/i.test(r[F.bldg]||''));
   const blocks=new Set(all.map(r=>r[F.block])),bases=new Set(all.map(r=>String(r[F.lot]).split('.')[0]));
   const subdivided=blocks.size===1&&bases.size===1&&all.every(r=>String(r[F.lot]).includes('.'));

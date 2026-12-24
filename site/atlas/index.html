@@ -110,7 +110,38 @@ h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0;l
 table.bld tbody tr{cursor:pointer}table.bld tbody tr:hover td{background:var(--gold-soft)}table.bld td small{display:block;color:var(--muted)}
 h4.fhd{margin:14px 0 6px;font-size:14px}
 details.grp{margin:8px 0;font-size:13.5px}details.grp summary{cursor:pointer;color:var(--muted);font-weight:600}
-#recentList .itm.on{background:var(--gold-soft);font-weight:600}
+.trust{position:relative;margin-top:12px}
+.tbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);padding:4px 10px 4px 8px;border:1px solid var(--line);border-radius:999px}
+.tbtn svg{color:#3f8f63}.t-stale .tbtn svg{color:#c48a1d}
+.tbtn:hover,.tbtn[aria-expanded=true]{color:var(--ink);border-color:var(--gold)}
+.tbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tpop{position:absolute;z-index:40;left:0;bottom:calc(100% + 8px);width:min(420px,86vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:12px 14px;font-size:13px}
+.tpop ul{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:7px}.tpop li{display:flex;gap:8px;align-items:flex-start}
+.tpop small{display:block;color:var(--muted);font-size:11.5px}
+.tdot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;background:#3f8f63}.tdot.f-stale{background:#c48a1d}.tdot.f-unknown{background:#9aa3b2}
+.tq{margin:6px 0;font-size:12.5px}
+.srcdot{all:unset;cursor:help;display:inline-block;width:7px;height:7px;border-radius:50%;background:#3f8f63;margin-left:6px;vertical-align:1px;box-shadow:0 0 0 3px transparent}
+.srcdot.f-stale{background:#c48a1d}.srcdot.f-unknown{background:#9aa3b2}.srcdot:focus-visible{box-shadow:0 0 0 3px var(--gold-soft)}
+.srctip{position:fixed;z-index:120;max-width:280px;background:#0c1630;color:#fff;font-size:12px;line-height:1.35;padding:7px 10px;border-radius:8px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+/* values speak for themselves: documented is the default, estimates and unknowns are marked quietly */
+.badge.b-ver,.fact span.badge.b-ver{display:none}
+.badge.b-est,.badge.b-unk,.fact span.badge.b-est,.fact span.badge.b-unk{background:none;color:var(--muted);font-weight:600;letter-spacing:0;text-transform:lowercase;padding:0;margin-left:5px;font-size:11.5px}
+.conf{display:none}
+#recentList .ghead{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7f8aa3;padding:10px 12px 2px;list-style:none}
+#recentList .crow{display:flex;align-items:center;border-radius:10px;gap:2px;width:100%;box-sizing:border-box}
+#recentList .crow .itm{flex:1 1 auto;width:auto;min-width:0;background:none;text-align:left}#recentList .crow .itm span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#recentList .crow.on,#recentList .crow:hover{background:rgba(255,255,255,.08)}#recentList .crow.on .itm{color:#fff;font-weight:600}
+#recentList .cmore{flex:none;width:auto;min-width:0;background:none;border:0;color:#9aa3b2;cursor:pointer;font-size:12px;letter-spacing:1px;padding:5px 8px;border-radius:7px;opacity:0}
+#recentList .crow:hover .cmore,#recentList .crow.on .cmore,#recentList .cmore:focus-visible{opacity:1}
+#recentList .cmore:hover{color:#fff;background:rgba(255,255,255,.12)}
+@media (hover:none){#recentList .cmore{opacity:1}}
+.sidefoot #dataNote{display:none}
+#contLine{display:flex;justify-content:center;width:100%}
+.cont{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);padding:6px 12px;border-radius:999px}
+.cont b{color:var(--ink);font-weight:600;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cont:hover{background:var(--gold-soft)}.cont:focus-visible{outline:2px solid var(--gold)}
+.chip.mine{display:inline-flex;align-items:center;gap:7px}.chip .cdot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+.gaps{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
 </style>
 </head>
 <body>
@@ -156,7 +187,7 @@ details.grp{margin:8px 0;font-size:13.5px}details.grp summary{cursor:pointer;col
   <button data-view="explore"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>More</button>
  </nav>
  <div class="group"><h4><button type="button" class="ghd" data-view="projects">Projects</button> <button id="newProject" class="mini" aria-label="New project">+</button></h4><ul id="projectList"></ul></div>
- <div class="group"><h4>Recent</h4><ul id="recentList"></ul></div>
+ <div class="group"><h4>Conversations</h4><ul id="recentList"></ul></div>
  <div class="sidefoot"><span id="dataNote">Loading Atlas data…</span>
   <button id="me" type="button" class="me" aria-haspopup="menu"><span class="avatar">G</span><span><b>Guest</b><small>Sign in for member tools</small></span></button></div>
 </aside>
@@ -251,7 +282,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
   <div class="hello" id="hello">
    <img src="logo.png" alt="" width="56" height="56" style="border-radius:50%">
    <h1>What are you trying to get done in Trenton?</h1>
-   <p>Start with a goal. Atlas turns it into a pathway: the right properties, capital, people and next steps, with sources.</p>
+   <p>Start with a goal, or just ask. Atlas finds the properties, capital and people, and the next steps to get it done.</p>
    <div class="goals" id="goals"></div>
    <div class="chips" id="chips"></div>
   </div>
@@ -262,7 +293,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
  <button type="button" id="scope" class="tool scope" aria-haspopup="menu"><span id="scopeName">Properties</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
  <span style="flex:1"></span><button type="button" id="mic" class="tool" aria-label="Dictate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
  <button id="send" type="submit" aria-label="Ask" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
- <p class="hint">Atlas answers from its own records. No AI is used, and anything unknown is said plainly.</p></form>
+ <p class="hint">Atlas answers from public records and tells you what it doesn’t know.</p></form>
 </section>
 
 <style>
@@ -508,8 +539,6 @@ details.sx>summary::after{content:'';margin-left:auto;flex:none;width:8px;height
 .cbar i{display:block}.c-doc{background:#3f8a5f}.c-est{background:#d8a652}.c-unk{background:#b9c0cb}
 .clegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:5px}.clegend b{color:var(--ink);font-weight:600}
 .clegend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}.clegend .l-doc::before{background:#3f8a5f}.clegend .l-est::before{background:#d8a652}.clegend .l-unk::before{background:#b9c0cb}
-.trust{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.trust span{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid var(--line)}
-.trust .ok{background:#e8f2ec;color:#2f6f4e;border-color:#cfe5d7}.trust .est{background:var(--gold-soft);color:var(--gold-ink);border-color:#ecd9b1}.trust .no{background:transparent;color:var(--muted)}
 .aerial{position:relative;height:210px;margin:-16px -20px 14px;overflow:hidden;background:#cfd6de}
 .aerial img{position:absolute;width:256px;height:256px;max-width:none}
 .aerial svg{position:absolute;inset:0;width:100%;height:100%}
@@ -655,8 +684,8 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../parcels.js?v=32"></script>
-<script src="ask.js?v=54"></script>
-<script src="app.js?v=82"></script>
+<script src="ask.js?v=55"></script>
+<script src="app.js?v=88"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

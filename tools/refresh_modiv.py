@@ -38,7 +38,6 @@ def fetch():
 def sqft(desc):
     d = desc or ''
     if re.search(r'PARKING|PAVING|FENC|LOT\b', d, re.I): return None   # paved or lot area is not building floor area
-    if re.fullmatch(r'\s*[\d,]+\s*S\.?\s*F\.?\s*', d, re.I): return None   # a bare area with no building code is land area, not floor area
     m = re.search(r'(\d{1,3}(?:,\d{3})+|\d{3,7})\s*S\.?\s*F', d, re.I)
     return int(m.group(1).replace(',', '')) if m else None
 
@@ -59,7 +58,7 @@ def main():
     for a in recs:
         pid = pin2id.get((a.get('PAMS_PIN') or '').strip())
         if not pid: continue
-        e = {'desc': (a.get('BLDG_DESC') or '').strip() or None, 'sqft': sqft(a.get('BLDG_DESC')),
+        e = {'desc': (a.get('BLDG_DESC') or '').strip() or None, 'sqft': (None if (re.fullmatch(r'\s*[\d,]+\s*S\.?\s*F\.?\s*', a.get('BLDG_DESC') or '', re.I) and not (a.get('IMPRVT_VAL') or 0)) else sqft(a.get('BLDG_DESC'))),  # a bare area on a lot with no improvements is land
              'year': a.get('YR_CONSTR') or None, 'cls': (a.get('PROP_CLASS') or '').strip() or None,
              'sale': a.get('SALE_PRICE') or None, 'saleDate': deed(a.get('DEED_DATE')), 'saleCode': (a.get('SALES_CODE') or '').strip() or None,
              'land': a.get('LAND_VAL'), 'impr': a.get('IMPRVT_VAL'), 'net': a.get('NET_VALUE'), 'lastTax': a.get('LAST_YR_TX')}

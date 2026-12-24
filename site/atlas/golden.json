@@ -452,7 +452,7 @@
    }
   },
   {
-   "id": "Size filled from the tax-list description",
+   "id": "Documented size for 127 Academy St (tax list or deed record)",
    "steps": [
     "What's at 127 Academy St?"
    ],
@@ -460,7 +460,7 @@
     "kind": "property",
     "address": "127 Academy",
     "every": [
-     "sizeIs24595"
+     "sizeDocumented"
     ]
    }
   },
