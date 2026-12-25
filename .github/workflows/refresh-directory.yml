@@ -1,0 +1,47 @@
+name: Network and Workforce - weekly source check
+# Checks the official sources behind Network and Workforce every week and lists what changed in a review issue.
+# Nothing is published here: checked items in the issue are published by apply-directory-approvals.yml.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 11 * * 2'   # every Tuesday morning
+permissions:
+  contents: write
+  issues: write
+concurrency: directory
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tools
+        run: pip install --quiet duckdb
+      - name: NJ Eligible Training Provider List (state file)
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/newjersey/dol-mcnj-main /tmp/etpl
+          git -C /tmp/etpl sparse-checkout set --no-cone /backend/data/standardized_etpl.csv
+          echo "ETPL_COMMIT=$(git -C /tmp/etpl rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Newest Overture Maps release
+        run: |
+          REL=$(aws s3 ls --no-sign-request s3://overturemaps-us-west-2/release/ | awk '{print $2}' | tr -d / | sort | tail -1)
+          echo "Overture release: $REL"; echo "OVERTURE_RELEASE=$REL" >> "$GITHUB_ENV"
+      - name: Compare with what is approved
+        run: |
+          python3 tools/refresh_directory.py --etpl /tmp/etpl/backend/data/standardized_etpl.csv --etpl-commit "$ETPL_COMMIT" --overture-release "$OVERTURE_RELEASE"
+          python3 tools/build_directory.py
+      - name: Save results
+        run: |
+          git config user.name "atlas-data-bot"; git config user.email "atlas-data-bot@users.noreply.github.com"
+          git add tools/data/directory_pending.json tools/data/directory_review_issue.md tools/data/etpl_details.json tools/data/directory_review.md site/atlas/network.json site/atlas/workforce.json
+          git diff --cached --quiet || git commit -q -m "Network and Workforce: weekly source check (automatic)"
+          git pull -q --rebase && git push -q
+      - name: Review issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create atlas-review --color C9A227 --description "Atlas data changes waiting for approval" 2>/dev/null || true
+          N=$(python3 -c "import json;print(len(json.load(open('tools/data/directory_pending.json'))['items']))")
+          OPEN=$(gh issue list --label atlas-review --state open --json number --jq '.[0].number')
+          if [ -n "$OPEN" ]; then gh issue edit "$OPEN" --body-file tools/data/directory_review_issue.md --title "Atlas: $N Network and Workforce updates to review";
+          elif [ "$N" != "0" ]; then gh issue create --label atlas-review --assignee "${{ github.repository_owner }}" --title "Atlas: $N Network and Workforce updates to review" --body-file tools/data/directory_review_issue.md; fi

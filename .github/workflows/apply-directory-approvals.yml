@@ -1,0 +1,34 @@
+name: Network and Workforce - publish approved updates
+# Runs when the repository owner checks boxes in the review issue. Publishes only the checked items.
+on:
+  issues:
+    types: [edited]
+permissions:
+  contents: write
+  issues: write
+concurrency: directory
+jobs:
+  publish:
+    if: contains(github.event.issue.labels.*.name, 'atlas-review') && github.event.sender.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Publish checked items
+        run: |
+          jq -r '.issue.body' "$GITHUB_EVENT_PATH" > /tmp/body.md
+          python3 tools/apply_directory_approvals.py /tmp/body.md | tee /tmp/apply.log
+      - name: Save and update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          grep -q '^published' /tmp/apply.log || exit 0
+          git config user.name "atlas-data-bot"; git config user.email "atlas-data-bot@users.noreply.github.com"
+          git add tools/data/directory_approved.json tools/data/directory_pending.json tools/data/directory_review_issue.md tools/data/directory_review.md site/atlas/network.json site/atlas/workforce.json
+          git diff --cached --quiet || git commit -q -m "Network and Workforce: publish approved updates"
+          git pull -q --rebase && git push -q
+          N=$(python3 -c "import json;print(len(json.load(open('tools/data/directory_pending.json'))['items']))")
+          gh issue edit "$ISSUE" --body-file tools/data/directory_review_issue.md --title "Atlas: $N Network and Workforce updates to review"
+          gh issue comment "$ISSUE" --body "$(head -1 /tmp/apply.log | sed 's/published/Published/; s/left/· still waiting:/'). They are live in the Atlas now; the Lovable app gets them at its next daily sync."
+          if [ "$N" = "0" ]; then gh issue close "$ISSUE" --comment "Everything is reviewed. A new issue opens when next week's check finds changes."; fi

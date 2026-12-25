@@ -1,0 +1,240 @@
+{
+ "reviewed": "2026-12-24",
+ "note": "Corrections Trenton Forward applies when building Network from the database snapshot. The database records are not changed; directory_review.md lists each record so it can be corrected or unapproved there.",
+ "drop": {
+  "Getty Gas Station": "a gas station, not a real estate service",
+  "Foundation For New Jersey Public Broadcasting, Inc.": "a broadcaster, not real estate",
+  "Clinton House": "a building, not a service",
+  "Capitol Commons Office Plaza": "a building, not a service",
+  "Brookville Commons": "an apartment complex",
+  "Roebling Lofts": "an apartment building",
+  "Mayor Donnelly Homes": "a housing complex",
+  "120 East State": "a building",
+  "Capital Place": "a building",
+  "Escher SRO Project": "a residence",
+  "Lincoln Homes Board of Directo": "a housing complex board",
+  "MOCCA LAUNDRY CENTER": "a laundromat",
+  "Princeton Marble & Tile": "a tile shop, not finance",
+  "Trenton Times": "a newspaper",
+  "Parks Projects Nj": "not a financial service",
+  "New Jersey's Hardest Hit Fund": "a closed state program",
+  "Carini Meat Market": "a meat market, not legal",
+  "Modern Demand Dance A Nj Nonprofit Corporation": "a dance group, not legal",
+  "Podhale Travel Service": "a travel agency",
+  "New Jersey Law Journal": "a publication",
+  "Nj Online": "a media company",
+  "Open Door Media": "a media company",
+  "Thomas A Edison State College Foundation Inc": "a college foundation, not legal",
+  "Z": "no usable name",
+  "MBI": "unclear what it is",
+  "Capitol Information Service, Inc.": "unclear service",
+  "Lab Corporation": "a medical lab",
+  "Labcorp": "a medical lab",
+  "Electronic Television Svc": "a TV repair shop",
+  "Government News Network": "a media company",
+  "Mahajan Overseas Ltd": "unclear service",
+  "My Trenton Wireless": "a phone store",
+  "My Trenton Wirlees1 llc": "a phone store",
+  "NBV Wireless & More LLC": "a phone store",
+  "Simple Mobile Solutions": "a phone store",
+  "Optimum WiFi Hotspot": "a WiFi hotspot",
+  "Apex Billiards Services": "billiards",
+  "Arm National Foods Inc": "a food distributor",
+  "Dove Dental Laboratory Inc": "a dental lab",
+  "Jaded Faith Mods": "unclear service",
+  "Shine Bright Like a Diamond": "unclear service",
+  "Bergen County Education Assoc": "outside Trenton",
+  "Buffalo Public Schools": "in New York, not Trenton",
+  "Hamilton TWP Public Schools": "outside Trenton",
+  "Best Brains Learning Center -Franklin Park": "outside Trenton",
+  "Cherry Street Kitchen": "a restaurant",
+  "Dunn Middle School Boys Gym": "a school gym",
+  "DanceSpora": "a dance studio",
+  "Divine Edition": "unclear service",
+  "Divine kidz Academy": "a daycare, not a builder",
+  "East Side Lounge": "a bar",
+  "Glorious Hair": "a hair salon",
+  "Environmental Education Fund": "not a builder",
+  "Cultural Concepts Of Trenton": "not a builder",
+  "Home Furn": "a furniture store",
+  "Dc Starting & Charging Systems": "an auto parts shop",
+  "A D O M C": "no usable name",
+  "N J P": "no usable name",
+  "Homcertin llc": "unclear service",
+  "Dell Tech Inc": "unclear service",
+  "Glamour Upholstery": "an upholstery shop",
+  "Trenton Biogas": "a utility plant",
+  "Superior Distribution": "a distributor",
+  "Craftman Club of Lebanon": "a social club",
+  "Coalition for Medical Marijuana New Jersey": "an advocacy group outside Network's purpose",
+  "Urban Warfare": "unclear organization",
+  "Green Paradise nj": "unclear organization",
+  "Celebration of Life": "unclear organization",
+  "Al-An Club": "a support group meeting",
+  "Commissionors Office": "no usable name",
+  "Ewing Residential Center": "a residential facility",
+  "Monsignor Lipinski Center": "a residential facility",
+  "Gary Smith": "a person’s name with no business named",
+  "Jose Rodriguez": "a person’s name with no business named",
+  "Juan Rivera": "a person’s name with no business named",
+  "Keith Motusesky": "a person’s name with no business named",
+  "Burton Trent": "a person’s name with no business named",
+  "Superior Mold & Die Inc": "a manufacturer, not a design service"
+ },
+ "move": {
+  "Trenton Makes": [
+   "community",
+   "an organization, not a real estate service"
+  ],
+  "Trenton Urban Enterprise Zone (uez)": [
+   "gov",
+   "a City office"
+  ],
+  "Nj State Real Estate Comm": [
+   "gov",
+   "a State commission"
+  ],
+  "Trenton Housing Authority": [
+   "gov",
+   "a public housing authority"
+  ],
+  "Trenton Nj Housing Authority": [
+   "gov",
+   "a public housing authority"
+  ],
+  "Economic Development Auth": [
+   "gov",
+   "a State authority"
+  ],
+  "New Jersey Economic Development Authority (njeda)": [
+   "gov",
+   "a State authority"
+  ],
+  "New Jersey Division of Taxation": [
+   "gov",
+   "a State office"
+  ],
+  "Nj Department Of Banking And Insurance": [
+   "gov",
+   "a State office"
+  ],
+  "New Jersey Office Of The Insurance Fraud Prosecutor (oifp)": [
+   "gov",
+   "a State office"
+  ],
+  "Regional Business Assistance": [
+   "finance",
+   "a lender (RBAC)"
+  ],
+  "Social Security Administration": [
+   "gov",
+   "a federal office"
+  ],
+  "Bureau Of Guardianship Svc": [
+   "gov",
+   "a State office"
+  ],
+  "New Jersey Office Of The Public Defender": [
+   "gov",
+   "a State office"
+  ],
+  "Federal Public Defender": [
+   "gov",
+   "a federal office"
+  ],
+  "Bureau Of Rooming And Boarding House Standards": [
+   "gov",
+   "a State office"
+  ],
+  "Mercer County One Stop Career Center": [
+   "gov",
+   "a County office"
+  ],
+  "Westminster Community Life Center": [
+   "community",
+   "a community center"
+  ],
+  "Trenton Emergency Medical Services": [
+   "gov",
+   "a City service"
+  ],
+  "Unemployment & Disability Office": [
+   "gov",
+   "a State office"
+  ],
+  "Vocational Rehabilitation Services": [
+   "gov",
+   "a State office"
+  ],
+  "Division Of Family Development": [
+   "gov",
+   "a State office"
+  ],
+  "NJHMFA": [
+   "gov",
+   "a State agency"
+  ],
+  "New Jersey's Clean Energy Program": [
+   "gov",
+   "a State program"
+  ],
+  "African American Chamber of Commerce of New Jersey": [
+   "assoc",
+   "a chamber of commerce"
+  ],
+  "New Jersey State Chamber Of Commerce": [
+   "assoc",
+   "a chamber of commerce"
+  ],
+  "Main Street New Jersey": [
+   "assoc",
+   "a statewide organization"
+  ],
+  "New Jersey Future": [
+   "assoc",
+   "a statewide organization"
+  ],
+  "Housing & Community Development Network Of New Jersey": [
+   "assoc",
+   "a statewide network"
+  ],
+  "New Jersey Realtors": [
+   "assoc",
+   "a trade association"
+  ],
+  "Innovation New Jersey Coalition": [
+   "assoc",
+   "a statewide coalition"
+  ],
+  "New Jersey Business and Industry Association": [
+   "assoc",
+   "a trade association"
+  ],
+  "Nfib New Jersey": [
+   "assoc",
+   "a trade association"
+  ],
+  "New Jersey Farm Bureau": [
+   "assoc",
+   "a statewide association"
+  ],
+  "Children's Home Society of New Jersey": [
+   "community",
+   "a social service nonprofit"
+  ],
+  "The Children's Home Society of New Jersey": [
+   "community",
+   "a social service nonprofit"
+  ]
+ },
+ "rename": {
+  "Governor Phil Murphy's Office": "Office of the Governor",
+  "Office of the Governor 225 West State Street Trenton NJ": "Office of the Governor",
+  "Judicary Courts Of NJ": "New Jersey Courts",
+  "Njdep": "New Jersey Department of Environmental Protection",
+  "Nj Department Of Environmental Protection": "New Jersey Department of Environmental Protection",
+  "New Jersey Department Of Treasury": "New Jersey Department of the Treasury",
+  "Department of Treasury": "New Jersey Department of the Treasury",
+  "Division of Revenue Enterprises & Services": "Division of Revenue and Enterprise Services"
+ }
+}

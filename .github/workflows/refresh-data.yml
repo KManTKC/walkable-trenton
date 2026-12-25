@@ -39,6 +39,10 @@ jobs:
         id: capital
         continue-on-error: true
         run: set -o pipefail; python3 tools/refresh_capital.py 2>&1 | tee /tmp/capital.log
+      - name: Network funders and free help follow the Capital catalog
+        id: directory
+        continue-on-error: true
+        run: set -o pipefail; python3 tools/build_directory.py 2>&1 | tee /tmp/directory.log
       - name: Building footprints for the 3D model (OpenStreetMap + parcels)
         id: footprints
         continue-on-error: true
@@ -69,7 +73,7 @@ jobs:
           } > data/refresh-log.txt
           git config user.name "atlas-data-bot"
           git config user.email "atlas-data-bot@users.noreply.github.com"
-          for f in data/refresh-log.txt site/atlas/listings.json site/atlas/modiv.json site/atlas/taxlist.json site/atlas/sales.json site/atlas/layers.json site/atlas/buildings.json site/atlas/capital.json site/atlas/historic.json site/atlas/taxrate.json; do [ -f "$f" ] && git add "$f"; done
+          for f in data/refresh-log.txt site/atlas/listings.json site/atlas/modiv.json site/atlas/taxlist.json site/atlas/sales.json site/atlas/layers.json site/atlas/buildings.json site/atlas/capital.json site/atlas/network.json site/atlas/workforce.json site/atlas/historic.json site/atlas/taxrate.json; do [ -f "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -q -m "Data refresh: historic layers and tax rate (automatic)"
           git pull --rebase --autostash -q origin main
           git push -q origin HEAD:main

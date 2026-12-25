@@ -1,0 +1,699 @@
+{
+"asOf": "2026-12-24",
+"etplCommit": "e9476034c260205e0f181dab19ef8fbe52f09469",
+"programs": {
+"nj-etpl-20143": {
+"cost": 90,
+"hours": 3,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-20141": {
+"cost": 1616,
+"hours": 90,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-20140": {
+"cost": 699,
+"hours": 76,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-45836": {
+"cost": 699,
+"hours": 76,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-34866": {
+"cost": 798,
+"hours": 40,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-5919": {
+"cost": 2097,
+"hours": 90,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-34867": {
+"cost": 360,
+"hours": 10,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-45835": {
+"cost": 360,
+"hours": 10,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-44897": {
+"cost": 4131,
+"hours": 354,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-20142": {
+"cost": 1974,
+"hours": 174,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-44901": {
+"cost": 3074,
+"hours": 264,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-41744": {
+"cost": 15474,
+"hours": 1200,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-41675": {
+"cost": 12999,
+"hours": 900,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-41544": {
+"cost": 1699,
+"hours": 120,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-30713": {
+"cost": 3600,
+"hours": 252,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-38409": {
+"cost": 4010,
+"hours": 304,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-51507": {
+"cost": 3534,
+"hours": 472,
+"funds": true,
+"evening": true,
+"spanish": true,
+"access": false,
+"provider_approval_expires": "2026-11-30 00:00:00"
+},
+"nj-etpl-49792": {
+"cost": 0,
+"hours": 9000,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-46366": {
+"cost": 5000,
+"hours": 160,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-50593": {
+"cost": 3000,
+"hours": 120,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-38215": {
+"cost": 1819,
+"hours": 70,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-5923": {
+"cost": 499,
+"hours": 36,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-50492": {
+"cost": 1160,
+"hours": 6,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-19128": {
+"cost": 791,
+"hours": 62,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-5951": {
+"cost": 666,
+"hours": 62,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-5928": {
+"cost": 791,
+"hours": 30,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-44095": {
+"cost": 2317,
+"hours": 130,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-5924": {
+"cost": 375,
+"hours": 45,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-48230": {
+"cost": 549,
+"hours": 18,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-44141": {
+"cost": 685,
+"hours": 18,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-47401": {
+"cost": 8368,
+"hours": 765,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-44369": {
+"cost": 15033,
+"hours": 705,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-48176": {
+"cost": 8583,
+"hours": 450,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-44429": {
+"cost": 8560,
+"hours": 510,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-44377": {
+"cost": 7967,
+"hours": 960,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-44396": {
+"cost": 61233,
+"hours": 915,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-44401": {
+"cost": 8848,
+"hours": 410,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-44402": {
+"cost": 13733,
+"hours": 945,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-44530": {
+"cost": 12733,
+"hours": 945,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-44532": {
+"cost": 8938,
+"hours": 520,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-47514": {
+"cost": 6891,
+"hours": 450,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-44535": {
+"cost": 12400,
+"hours": 960,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-47418": {
+"cost": 9205,
+"hours": 350,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-46997": {
+"cost": 8490,
+"hours": 525,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-47410": {
+"cost": 7790,
+"hours": 450,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-47412": {
+"cost": 1100,
+"hours": 90,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-44174": {
+"cost": 9260,
+"hours": 630,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-47413": {
+"cost": 7935,
+"hours": 535,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-47166": {
+"cost": 13193,
+"hours": 585,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-33822": {
+"cost": 13450,
+"hours": 2880,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-47414": {
+"cost": 12700,
+"hours": 540,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-52682": {
+"cost": 105,
+"hours": 4,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-52683": {
+"cost": 5500,
+"hours": 160,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-52684": {
+"cost": 1950,
+"hours": 72,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-52685": {
+"cost": 105,
+"hours": 3,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-52686": {
+"cost": 2500,
+"hours": 40,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-52614": {
+"cost": 0,
+"hours": 150,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-52687": {
+"cost": 1302,
+"hours": 60,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-52688": {
+"cost": 2296,
+"hours": 102,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-52689": {
+"cost": 2502,
+"hours": 100,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-52690": {
+"cost": 150,
+"hours": 9,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-52691": {
+"cost": 99,
+"hours": 3,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-52692": {
+"cost": 1620,
+"hours": 42,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-52693": {
+"cost": 4610,
+"hours": 250,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-07-07 00:00:00"
+},
+"nj-etpl-47138": {
+"cost": 590,
+"hours": 76,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-05-31 00:00:00"
+},
+"nj-etpl-47960": {
+"cost": 853,
+"hours": 30,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-05-31 00:00:00"
+},
+"nj-etpl-44177": {
+"cost": 1949,
+"hours": 90,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-05-31 00:00:00"
+},
+"nj-etpl-48577": {
+"cost": 4800,
+"hours": 300,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-05-31 00:00:00"
+},
+"nj-etpl-42860": {
+"cost": 5000,
+"hours": 400,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-05-31 00:00:00"
+},
+"nj-etpl-42859": {
+"cost": 1700,
+"hours": 120,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-05-31 00:00:00"
+},
+"nj-etpl-42858": {
+"cost": 1700,
+"hours": 120,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-05-31 00:00:00"
+},
+"nj-etpl-52484": {
+"cost": 8870,
+"hours": 570,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": "2027-03-14 00:00:00"
+},
+"nj-etpl-49790": {
+"cost": 8400,
+"hours": 6414,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-32168": {
+"cost": 0,
+"hours": 300,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-48428": {
+"cost": 2379,
+"hours": 500,
+"funds": true,
+"evening": false,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-30853": {
+"cost": 3008,
+"hours": 48,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": true,
+"provider_approval_expires": ""
+},
+"nj-etpl-52111": {
+"cost": 4275,
+"hours": 130,
+"funds": true,
+"evening": true,
+"spanish": false,
+"access": false,
+"provider_approval_expires": "2027-05-31 00:00:00"
+}
+}
+}
