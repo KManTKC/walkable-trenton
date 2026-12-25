@@ -23,7 +23,7 @@ function show(v){
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&(v==='walk'||v==='model'))||(b.dataset.view==='projects'&&v==='project'))));
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
- {const t=$('topTitle');if(t)t.textContent=v==='capital'?'Capital':v==='network'?'Network':v==='workforce'?'Workforce':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Property Explorer':v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas'}
+ {const t=$('topTitle');if(t)t.textContent=v==='capital'?'Capital':v==='network'?'Network':v==='workforce'?'Workforce':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Map':v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas'}
  document.body.classList.toggle('on-ask',v==='ask');
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
@@ -840,7 +840,12 @@ const LAYERS=[
 const BOTH={k:'both',label:'In all chosen layers',color:'#d8a652'};let layerN={all:0,any:0,by:{}};
 let layerOn=new Set(),layerAll=true,layerZone='',layerHits=[],layerCounts={};
 try{const sv=JSON.parse(localStorage.getItem('atlasLayers')||'null');if(sv){layerOn=new Set(sv.on||[]);layerAll=sv.all!==false;layerZone=sv.zone||''}}catch(e){}
-const saveLayers=()=>{try{localStorage.setItem('atlasLayers',JSON.stringify({on:[...layerOn],all:layerAll,zone:layerZone}))}catch(e){}};
+// Businesses: every approved business location, drawn as its own layer (not a property filter).
+let BIZ=null,bizP=null,bizOn=false,bizG='',bizLayer=null;
+try{const sv=JSON.parse(localStorage.getItem('atlasLayers')||'null');if(sv){bizOn=!!sv.biz;bizG=sv.bizG||''}}catch(e){}
+const loadBiz=()=>bizP||(bizP=fetch('businesses.json').then(r=>r.json()).then(d=>{BIZ=d;return d}).catch(()=>{bizP=null;return null}));
+const BIZC='#0b7a75';
+const saveLayers=()=>{try{localStorage.setItem('atlasLayers',JSON.stringify({on:[...layerOn],all:layerAll,zone:layerZone,biz:bizOn,bizG}))}catch(e){}};
 function computeLayers(){
  const on=LAYERS.filter(x=>layerOn.has(x.k));layerHits=[];layerCounts={};layerN={all:0,any:0,by:{}};
  const rs=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id])&&r[F.lat]);
@@ -857,8 +862,20 @@ function layerDots(inView){
   out.push({r,color:x.color,ring:multi&&k>1});if(out.length>=3000)break}
  return out
 }
+function bizDots(inView){if(!bizOn||!BIZ)return [];const out=[];
+ for(const x of BIZ.places){if(bizG&&x.g!==bizG)continue;if(inView&&!inView(x.lat,x.lng))continue;out.push(x);if(out.length>=2500)break}return out}
+function drawBiz(){
+ if(!map)return;if(!bizLayer)bizLayer=L.layerGroup().addTo(map);bizLayer.clearLayers();if(!bizOn)return;
+ if(!BIZ){loadBiz().then(d=>{if(d){drawBiz();safely('panel',renderLayerPanel);safely('legend',layerLegend)}});return}
+ const b=map.getBounds().pad(.1),z=map.getZoom();
+ for(const x of bizDots((la,ln)=>b.contains([la,ln])))L.circleMarker([x.lat,x.lng],{radius:z>=17?6:4,weight:1.5,color:'#fff',fillColor:BIZC,fillOpacity:.95}).on('click',ev=>{L.DomEvent.stopPropagation(ev);bizCard(x)}).addTo(bizLayer)}
+function bizCard(x){const c=$('bizCard');if(!c)return;const r=x.a?addrSuggest(x.a)[0]:null,same=r&&ADN(r[F.addr]).split(' ').slice(0,2).join(' ')===ADN(x.a).split(' ').slice(0,2).join(' ');
+ const g=(BIZ.groups.find(y=>y.key===x.g)||{}).label||'';
+ c.innerHTML='<button type="button" class="bc-x" aria-label="Close">×</button><div class="eyebrow">'+esc(x.c||g)+'</div><h3>'+esc(x.n)+'</h3>'+(x.a?'<p>'+esc(x.a)+'</p>':'')
+  +'<div class="bc-acts">'+(x.ph?'<a href="tel:'+esc(x.ph.replace(/\D/g,''))+'">Call '+esc(x.ph)+'</a>':'')+(x.w?'<a href="'+esc(x.w)+'" target="_blank" rel="noopener">Website ↗</a>':'')+(same?'<button type="button" class="bc-p">See the property</button>':'')+'</div>';
+ c.hidden=false;c.querySelector('.bc-x').onclick=()=>{c.hidden=true};const pb=c.querySelector('.bc-p');if(pb)pb.onclick=()=>{c.hidden=true;openProfile(r)}}
 function drawLayers(){
- if(!map)return;layerLayer.clearLayers();if(!layerOn.size)return;
+ if(!map)return;safely('businesses',drawBiz);layerLayer.clearLayers();if(!layerOn.size)return;
  const b=map.getBounds().pad(.1);
  for(const d of layerDots((la,ln)=>b.contains([la,ln]))){const r=d.r;
   L.circleMarker([r[F.lat],r[F.lng]],{radius:d.ring?7:5,weight:d.ring?3:1,color:d.ring?'#d8a652':'#fff',fillColor:d.color,fillOpacity:.85}).on('click',ev=>{L.DomEvent.stopPropagation(ev);openProfile(r)}).addTo(layerLayer)}
@@ -894,6 +911,8 @@ function renderLayerPanel(){
  p.innerHTML='<h5>View</h5><div class="lp-g three"><button type="button" class="lp-t" data-base="map" aria-pressed="'+(flat&&layerBase==='map')+'"><span>Map<small>Streets</small></span></button><button type="button" class="lp-t" data-base="sat" aria-pressed="'+(flat&&layerBase==='sat')+'"><span>Satellite<small>2020 aerial photos</small></span></button><button type="button" class="lp-t" data-base="3dany" aria-pressed="'+in3d+'"><span>3D<small>Buildings in 3D</small></span></button></div>'
   +(in3d?'<div class="style3d" role="group" aria-label="3D style"><button type="button" data-base="model" aria-pressed="'+(view==='model')+'">Model<small>Atlas footprints</small></button><button type="button" data-base="3d" aria-pressed="'+(view==='walk')+'">Photo<small>Google, real buildings</small></button></div>':'')
   +(in3d?'':'<div class="lp-g" style="margin-top:6px"><button type="button" class="lp-t" id="lpLines" aria-pressed="'+parcelLines+'"><span>Parcel lines<small>Zoom in to see</small></span></button></div>')
+  +'<h5>Businesses</h5><div class="lp-g"><button type="button" class="lp-t" id="lpBiz" aria-pressed="'+bizOn+'" style="color:'+BIZC+'"><i style="background:'+BIZC+'"></i><span style="color:var(--ink)">Businesses<small>'+(BIZ?BIZ.places.length.toLocaleString('en-US')+' places':'Shops, restaurants, services')+'</small></span></button></div>'
+  +(bizOn&&BIZ?'<select id="lpBizG" aria-label="Type of business"><option value="">All types</option>'+BIZ.groups.map(g=>'<option value="'+g.key+'"'+(g.key===bizG?' selected':'')+'>'+esc(g.label)+' · '+g.n.toLocaleString('en-US')+'</option>').join('')+'</select>':'')
   +LGROUPS.map(([g,ks],gi)=>'<h5>'+esc(g)+(gi===0&&layerOn.size?'<button type="button" id="lpClear">Clear all</button>':'')+'</h5><div class="lp-g">'+ks.map(k=>tile(by[k])).join('')+'</div>'
    +(ks.includes('zone')&&layerOn.has('zone')?'<select id="lpZone" aria-label="Zoning district"><option value="">Any zoning district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')
   +(layerOn.size>1?(()=>{const names=LAYERS.filter(x=>layerOn.has(x.k)).map(x=>x.label.toLowerCase()),list=(w)=>names.length===2?names[0]+' '+w+' '+names[1]:names.slice(0,-1).join(', ')+', '+w+' '+names[names.length-1];
@@ -906,19 +925,24 @@ function renderLayerPanel(){
  p.querySelectorAll('[data-all]').forEach(bn=>bn.onclick=()=>{layerAll=bn.dataset.all==='1';layersChanged()});
  const zs=$('lpZone');if(zs)zs.onchange=()=>{layerZone=zs.value;layersChanged()};
  const cl=$('lpClear');if(cl)cl.onclick=()=>{layerOn.clear();layerZone='';layersChanged()};
+ if($('lpBiz'))$('lpBiz').onclick=()=>{bizOn=!bizOn;if(!bizOn&&$('bizCard'))$('bizCard').hidden=true;if(bizOn&&!BIZ)loadBiz().then(()=>layersChanged());layersChanged()};
+ const bg=$('lpBizG');if(bg)bg.onchange=()=>{bizG=bg.value;layersChanged()};
 }
 function layerLegend(){
  const on=LAYERS.filter(x=>layerOn.has(x.k));
- $('mLayers').querySelector('span').innerHTML='Layers'+(on.length?' <b>'+on.length+'</b>':'');$('mLayers').setAttribute('aria-pressed',String(!!on.length));
- $('layerLegend').hidden=!on.length;
- $('legendBody').innerHTML=(on.length>1&&layerAll?'<span><i style="background:'+BOTH.color+'"></i>All of: '+esc(on.map(x=>x.label).join(' + '))+'</span>':on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' · '+layerZone:''))+'</span>').join(''))+(on.length>1&&!layerAll&&Object.keys(layerN.by).length>1?'<span><i style="background:transparent;box-shadow:0 0 0 2px #d8a652"></i>In more than one layer ('+(layerN.any-(layerN.by[1]||0)).toLocaleString('en-US')+')</span>':'')+'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+' properties'+(on.length>1?(layerAll?' that are all of these':' in at least one, each counted once'):'')+'</span>';
+ const nOn=on.length+(bizOn?1:0),bg=bizOn&&BIZ?(BIZ.groups.find(g=>g.key===bizG)||{}).label:'';
+ $('mLayers').querySelector('span').innerHTML='Layers'+(nOn?' <b>'+nOn+'</b>':'');$('mLayers').setAttribute('aria-pressed',String(!!nOn));
+ $('layerLegend').hidden=!nOn;
+ $('legendBody').innerHTML=(on.length>1&&layerAll?'<span><i style="background:'+BOTH.color+'"></i>All of: '+esc(on.map(x=>x.label).join(' + '))+'</span>':on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' · '+layerZone:''))+'</span>').join(''))+(on.length>1&&!layerAll&&Object.keys(layerN.by).length>1?'<span><i style="background:transparent;box-shadow:0 0 0 2px #d8a652"></i>In more than one layer ('+(layerN.any-(layerN.by[1]||0)).toLocaleString('en-US')+')</span>':'')+(on.length?'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+' properties'+(on.length>1?(layerAll?' that are all of these':' in at least one, each counted once'):'')+'</span>':'');
+ if(bizOn)$('legendBody').insertAdjacentHTML('afterbegin','<span><i style="background:'+BIZC+'"></i>Businesses'+(bg?' · '+esc(bg):'')+'</span>');
 }
 $('legendBtn').onclick=()=>{const b=$('legendBtn'),o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));$('legendBody').hidden=o};
 const safely=(name,fn)=>{try{fn()}catch(e){console.error('Atlas layers: '+name+' failed',e)}};
 function layersChanged(){computeLayers();saveLayers();safely('panel',renderLayerPanel);safely('legend',layerLegend);safely('map',drawLayers);safely('3D photo',send3dLayers);safely('3D model',modelColors);safely('count',countLine)}
 $('mLayers').onclick=ev=>{ev.stopPropagation();const p=$('layerPanel');p.hidden=!p.hidden;$('mLayers').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){computeLayers();renderLayerPanel()}};
 document.addEventListener('click',ev=>{const p=$('layerPanel');if(p&&!p.hidden&&!p.contains(ev.target)&&!$('mLayers').contains(ev.target)){p.hidden=true;$('mLayers').setAttribute('aria-expanded','false')}});
-window.AtlasLayers={set:(keys,all=true,zone='')=>{layerOn=new Set(keys);layerAll=all;layerZone=zone;layersChanged();return {hits:layerHits.length,counts:layerCounts}}};
+window.AtlasLayers={set:(keys,all=true,zone='')=>{layerOn=new Set(keys);layerAll=all;layerZone=zone;layersChanged();return {hits:layerHits.length,counts:layerCounts}},
+ biz:async(on,g='')=>{await loadBiz();bizOn=on;bizG=g;layersChanged();return bizDots().length},bizCard:i=>bizCard(BIZ.places[i])};
 async function selectOnMap(r){
  if(!map)return;selLayer.clearLayers();
  L.circleMarker([r[F.lat],r[F.lng]],{radius:9,color:'#0c1630',weight:3,fillColor:'#d8a652',fillOpacity:1}).addTo(selLayer);
@@ -940,7 +964,7 @@ function placeUI(){
  $('ctl3d').hidden=!(inW||inM);$('tourCard').hidden=!(inW&&touring&&tourStop);
  if(!$('layerPanel').hidden)renderLayerPanel();countLine();if(inW)send3dLayers()
 }
-function countLine(){if(view==='model'){$('mapCount').innerHTML=layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · colored in the model':'3D model from building footprints · tap a building for its profile';return}if(view!=='walk')return;$('mapCount').innerHTML=touring?'<b>Tour</b> · Trenton Forward’s 25 catalytic sites':layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · nearest ones shown in 3D':'Drag to move, pinch to zoom · tap any building for its profile'}
+function countLine(){if(view==='model'){$('mapCount').innerHTML=layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · colored in the model':'3D model from building footprints · tap a building for its profile';return}if(view!=='walk')return;$('mapCount').innerHTML=touring?'<b>Site tour</b> · 25 sites that matter for Trenton’s future':layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · nearest ones shown in 3D':'Drag to move, pinch to zoom · tap any building for its profile'}
 function layer3dHits(c){const R=Math.min(1200,Math.max(350,(c.range||800)*.7));
  return layerHits.map(([r,x])=>[Ask.dist(r[F.lat],r[F.lng],c.lat,c.lng),r,x]).filter(a=>a[0]<=R).sort((a,b)=>a[0]-b[0]).slice(0,220).map(([d,r,x])=>[r[F.lat],r[F.lng],x.color])}
 function modelColorMap(){const m=new Map();if(layerOn.size)for(const [r,x] of layerHits)m.set(r[F.id],x.color);return m}
@@ -1409,7 +1433,7 @@ function modelColors(){if(ml&&ml.getSource&&ml.getSource('bld'))ml.getSource('bl
 // ---------- scopes (what Atlas covers) ----------
 const SCOPES=[
  {id:'navigator',name:'All of Trenton',icon:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 6.5-2 5-5 2 2-5z',desc:'Turns a goal into a guided pathway: properties, capital, people and next steps.',ready:true},
- {id:'properties',name:'Property Explorer',icon:'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6',desc:'Every parcel in Trenton on the map or in 3D, with layers, the catalytic-sites tour and corridor scorecards for any street.',ready:true},
+ {id:'properties',name:'Map',icon:'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6',desc:'Every parcel in Trenton on the map or in 3D, with layers, the site tour and corridors for any street.',ready:true},
  {id:'capital',name:'Capital and incentives',icon:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',desc:'Grants, loans, tax credits and zone benefits that may fit a project.',ready:true},
  {id:'network',name:'Network',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',desc:'Organizations, businesses and professionals who can move a project forward.',ready:true,items:['Organizations and professionals by capability, with evidenced experience','Banks, CDFIs and investors active in Trenton','Introductions through Trenton Forward (members)']},
  {id:'workforce',name:'Workforce',icon:'M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',desc:'Training programs, providers and talent pipelines serving Trenton employers.',ready:true,items:['Training programs by occupation and provider','Programs near a site','Employer partnerships and hiring pipelines']}
@@ -1518,7 +1542,8 @@ function pathHTML(a){
   +(x.help?'<div class="opts"><button data-helpgen>Ask Trenton Forward for help</button></div>':'')
   +(x.save?'<div class="opts"><button data-saveproj>Save as a project</button></div>':'')+'</div></div>').join('')+'</div>'
 }
-// Browse: everything in Atlas, A to Z, each with what it holds right now
+// Browse: the seven places in Atlas, each with what it holds right now
+function openCorridors(){scope='navigator';setScope();newChat();run('Corridor scorecard')}
 function renderExplore(){
  if(!DIRN&&!dirP)loadDir().then(()=>{if(view==='explore')renderExplore()});
  const I={chat:'M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z',cap:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',tour:'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',bar:'M4 20V10M10 20V4M16 20v-7M22 20H2',
@@ -1528,25 +1553,19 @@ function renderExplore(){
  const guide=id=>async()=>{if(GUIDES[id].kind==='funds')await loadCapital();newChat();hello.remove();const lb=GUIDES[id].title;CUR_TURN=recordTurn({type:'guide',id,label:lb});renderTurn(lb,lb,startGuide(id))};
  const n=x=>x.toLocaleString('en-US'),openNow=CAP?capAll().filter(p=>capStatusOk(p,'open')).length:null;
  const items=[
-  {name:'Ask Atlas',icon:I.chat,desc:'Ask anything about Trenton properties, streets, funding and next steps, in your own words.',st:'New conversation',run:()=>newChat()},
-  {name:'Capital',icon:I.cap,desc:'Grants, loans, tax credits and free help, with deadlines and next steps.',st:CAP?n(capAll().length)+' programs · '+n(openNow)+' open now':'Funding programs',run:()=>show('capital')},
-  {name:'Catalytic sites tour',icon:I.tour,desc:'25 sites that matter for Trenton’s future, from downtown to the neighborhoods, in 3D.',st:'25 sites',run:()=>startTour()},
-  {name:'Compare properties',icon:I.cmp,desc:'Two to four properties side by side: size, value, sales, zoning and incentives.',st:'Up to 4 at a time',run:()=>{newChat();$('q').value='Compare ';$('q').placeholder='Compare 155 N Broad St and 128 W State St';$('q').focus();toast('Type two or more addresses to compare')}},
-  {name:'Corridor scorecards',icon:I.bar,desc:'Any street, or one side of it: vacancy, City ownership, commercial mix, value and listings.',st:n(Ask.streets().length)+' streets and sides',run:()=>{scope='navigator';setScope();newChat();run('Corridor scorecard')}},
-  {name:'Develop a site',icon:I.dev,desc:'Narrow down land or buildings to redevelop, then line up capital.',st:n(Ask.countSpec({uses:['vacant'],own:'city'}))+' City-owned vacant lots',run:guide('develop')},
-  {name:'Find a property',icon:I.home,desc:'A few quick questions, then the properties that fit and what to do next.',st:n(Ask.countSpec({listed:true}))+' for sale · '+n(Ask.countSpec({lease:true}))+' for lease',run:guide('property')},
-  {name:'My organization',icon:I.org,desc:'Claim or add your business or organization, with or without a Trenton location.',st:'Profile',run:()=>show('org')},
-  {name:'Network',icon:I.net,desc:'The people and organizations who can help: lenders, brokers, architects, City offices.',st:DIRN?DIRN.places.length.toLocaleString('en-US')+' businesses and offices · '+DIRN.funders.length+' funders':'Offices, funders and local businesses',run:()=>show('network')},
-  {name:'Open a business',icon:I.shop,desc:'Find a location that fits the business, with permits, funding and free advice.',st:n(Ask.countSpec({uses:['commercial']}))+' commercial spaces',run:guide('business')},
+  {name:'Map',icon:I.map,desc:'Every property in Trenton, in 2D and 3D, with layers for zoning, incentives and businesses.',st:n(Ask.rows().length)+' properties',run:()=>show('map')},
+  {name:'Capital',icon:I.cap,desc:'Grants, loans, tax credits and free help, with deadlines.',st:CAP?n(capAll().length)+' programs · '+n(openNow)+' open now':'Funding programs',run:()=>show('capital')},
+  {name:'Network',icon:I.net,desc:'Lenders, brokers, architects, City offices and other people who can help.',st:DIRN?n(DIRN.places.length)+' businesses and offices':'Who can help',run:()=>show('network')},
+  {name:'Workforce',icon:I.work,desc:'Training near Trenton, and help hiring and training staff.',st:DIRW?n(DIRW.programs.length)+' training programs':'Training and hiring',run:()=>show('workforce')},
+  {name:'Corridors',icon:I.bar,desc:'Any street, or one side of it: vacancy, City ownership, mix of uses and value.',st:n(Ask.streets().length)+' streets and sides',run:openCorridors},
+  {name:'Site tour',icon:I.tour,desc:'25 sites that matter for Trenton’s future, in 3D.',st:'25 sites',run:()=>startTour()},
   {name:'Projects',icon:I.fold,desc:'Everything you save: properties, notes, photos, next steps and deadlines.',st:projects.length?n(projects.length)+' project'+(projects.length===1?'':'s'):'Start one',run:()=>show('projects')},
-  {name:'Property Explorer',icon:I.map,desc:'The map and 3D views, with layers for zoning, districts, incentives and more.',st:n(Ask.rows().length)+' properties',run:()=>show('map')},
-  {name:'Start or grow a business',icon:I.rocket,desc:'Money and free help for the business itself, with or without a location.',st:'Guided questions',run:guide('startup')},
-  {name:'Workforce',icon:I.work,desc:'Training providers, programs and hiring support in and around Trenton.',st:DIRW?DIRW.programs.length+' training programs · '+DIRW.hire.length+' hiring incentives':'Training and hiring help',run:()=>show('workforce')},
- ].sort((a,b)=>a.name.localeCompare(b.name));
+ ];
  $('cats').innerHTML=items.map((x,k)=>'<button class="cat" data-bi="'+k+'"><span class="ic">'+svg(x.icon)+'</span><b>'+esc(x.name)+'</b><p>'+esc(x.desc)+'</p><span class="st'+(x.soon?' soon':'')+'">'+esc(x.st)+'</span></button>').join('');
  $('cats').querySelectorAll('[data-bi]').forEach(b=>b.onclick=()=>items[+b.dataset.bi].run());
 }
 document.querySelectorAll('[data-view="explore"]').forEach(b=>b.addEventListener('click',renderExplore));
+if($('navCorr'))$('navCorr').onclick=()=>{closeMenu();openCorridors()};if($('navTour'))$('navTour').onclick=()=>{closeMenu();startTour()};
 
 // ---------- menus ----------
 function openMenu(anchor,items){
