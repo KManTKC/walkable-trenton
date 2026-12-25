@@ -30,7 +30,11 @@ GROUPS=[
 CAT2G={c:g for g,_,_,cs in GROUPS for c in cs}
 NICE=lambda c:c.replace('_',' ').replace(' or ',' / ').capitalize()
 # Trenton and its edges; keep good-confidence, open places only
-inside=lambda la,lo:40.175<=la<=40.265 and -74.83<=lo<=-74.69
+_C=json.load(open(D/'trenton_cells.json'));_S=_C['step'];_CELLS=set(_C['cells'])
+def inside(la,lo):
+    """In Trenton: in or next to a grid cell that holds a Trenton parcel (about 150 m)."""
+    i,j=round(la/_S),round(lo/_S)
+    return any(f"{i+a}:{j+b}" in _CELLS for a in (-1,0,1) for b in (-1,0,1))
 SKIP=re.compile(r'\b(garage|parking|cemetery|atm)\b',re.I)
 
 def phone(p):

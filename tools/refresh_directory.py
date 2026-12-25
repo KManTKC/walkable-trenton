@@ -91,7 +91,7 @@ def main():
             if rid not in base:
                 if 'ov:new:'+rid not in decided:items.append({'key':'ov:new:'+rid,'group':'New businesses and offices in Trenton','title':r['name'],'detail':' · '.join(x for x in (r['category'].replace('_',' '),r['address'],phone(r['phone'])) if x),'record':r})
             else:
-                b=base[rid];ch={k:r[k] for k in FIELDS if not same(r,b,k)}
+                b=base[rid];ch={k:r[k] for k in FIELDS if (r.get(k) or '').strip() and not same(r,b,k)}  # a blank in the new data is not a change
                 key='ov:chg:'+rid+':'+'|'.join(f'{k}={ch[k]}' for k in sorted(ch))
                 if ch and key not in decided:items.append({'key':key,'group':'Changed details for businesses already in Atlas','title':b.get('name',''),'detail':'; '.join(f"{k}: {b.get(k) or '—'} → {v or '—'}" for k,v in ch.items()),'record':{'id':rid,'update':ch}})
         for rid,b in base.items():
