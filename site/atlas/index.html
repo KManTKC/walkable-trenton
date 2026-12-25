@@ -556,7 +556,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
  <div class="capask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="netQ" type="search" placeholder="Who do you need? e.g. a real estate lawyer, a lender, a roofer" aria-label="Search the network" autocomplete="off"></div>
  <div class="captopics" id="netTopics"></div>
  <div id="netBody"></div>
- <p class="dirsrc" id="netSrc"></p>
+ <p id="netSrc" hidden></p>
 </div></div></section>
 <section class="view" id="workforce" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><h1 style="margin:0;flex:1">Workforce</h1></div>
@@ -564,7 +564,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
  <div class="capask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="wfQ" type="search" placeholder="What are you looking for? e.g. CNA training, hire and train workers" aria-label="Search workforce programs" autocomplete="off"></div>
  <div class="captopics" id="wfTopics"></div>
  <div id="wfBody"></div>
- <p class="dirsrc" id="wfSrc"></p>
+ <p id="wfSrc" hidden></p>
 </div></div></section>
 <section class="view" id="capital" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><h1 style="margin:0;flex:1">Capital and incentives</h1><button id="capAdd" type="button" class="capadd">+ Add a program</button></div>
@@ -670,7 +670,7 @@ details.sx>summary::after{content:'';margin-left:auto;flex:none;width:8px;height
 .cmpt .cbtn{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.cmpt .cbtn button{font:600 12.5px Inter,sans-serif;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 9px;min-height:32px;color:var(--ink)}
 </style>
 <div id="tray" hidden><span id="trayTxt"></span><button id="trayGo">Compare</button><button id="trayClear" class="ghost">Clear</button></div>
-<section id="compareView" hidden aria-label="Compare properties"><div class="bbar"><button id="cClose">Close</button><button id="cSave">Save to project</button><button id="cCopy">Copy table</button></div><div class="cmp"><h2>Compare properties</h2><p class="sub">Side by side from Atlas records, up to 4 properties. Green marks the best value on a row where “best” is clear (largest size, lowest tax, lowest price per sq ft). Estimates are labelled.</p><form id="cAdd"><input id="cAddQ" placeholder="Add a property by address" autocomplete="off"><button>Add</button></form><div class="cmpwrap" id="cmpBody"></div></div></section>
+<section id="compareView" hidden aria-label="Compare properties"><div class="bbar"><button id="cClose">Close</button><button id="cSave">Save to project</button><button id="cCopy">Copy table</button></div><div class="cmp"><h2>Compare properties</h2><p class="sub">Side by side, up to 4 properties. Green marks the best value on a row where “best” is clear (largest size, lowest tax, lowest price per sq ft). Estimates are labelled.</p><form id="cAdd"><input id="cAddQ" placeholder="Add a property by address" autocomplete="off"><button>Add</button></form><div class="cmpwrap" id="cmpBody"></div></div></section>
 <style>
 .refining{margin:-2px 0 8px;text-align:right;font-size:12.5px;color:var(--muted)}.refining b{color:var(--ink);font-weight:600}
 .follow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
@@ -960,7 +960,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="config.js?v=1"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=122"></script>
+<script src="app.js?v=123"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

@@ -970,7 +970,7 @@ addEventListener('message',e=>{
  if(e.origin!==location.origin||!e.data)return;const d=e.data;
  if(d.type==='atlas:ready'){w3ready=true;send();send3dLayers();if(touring)w3({type:'atlas:cmd',cmd:'tour'})}
  if(d.type==='atlas:arrived'){pendingGoto=null}
- if(d.type==='atlas:open'){const r=Ask.byId(d.id);if(r)openProfile(r);else toast('That property is not in the Atlas records loaded here.')}
+ if(d.type==='atlas:open'){const r=Ask.byId(d.id);if(r)openProfile(r);else toast('Atlas doesn’t have that property yet.')}
  if(d.type==='atlas:view'){w3view=d;send3dLayers()}
  if(d.type==='atlas:stop'&&touring)renderStop(d);
  if(d.type==='atlas:toast')toast(d.text);
@@ -1025,7 +1025,7 @@ function propertyTurn(r,text,host){
   else if(!/\?\s*$/.test(text)&&!/^(what|how|is|are|can|does|do|who|when|where|why|which|tell|show)\b/i.test(text)){
    kind='note';title='Noted for '+r[F.addr];
    body='<blockquote class="note">'+esc(text)+'</blockquote><p>Atlas doesn’t change its records from a chat message, but you can keep this and share it:</p><div class="nacts"><button type="button" class="pri" data-notecap>Save as a capture in a project</button><button type="button" data-notefix>Suggest it as a correction to Atlas</button></div>';
-  }else{kind='other';title=r[F.addr];body='<p>I can answer from Atlas records about this property’s zoning, sales, nearby sales, programs that may fit, permits, environment, listings, neighborhood and key facts. Try one of these:</p>'}
+  }else{kind='other';title=r[F.addr];body='<p>I can tell you about this property’s zoning, sales, nearby sales, programs that may fit, permits, environment, listings, neighborhood and key facts. Try one of these:</p>'}
  }
  const chips=PINTENTS.filter(([k])=>!kind.includes(k)).slice(0,4).map(([k,re,t])=>'<button type="button" class="chip" data-pq="'+esc(t)+'">'+esc(t)+'</button>').join('')+'<button type="button" class="chip" data-pq="for sale nearby">For sale nearby</button>';
  qa.innerHTML=(text!==null&&!host?'<div class="q"><span>'+esc(text)+'</span></div>':'')+'<div class="a pconv"><div class="pconv-h"><span class="ptag">'+A+'</span><b>'+esc(title)+'</b></div>'+body
@@ -1087,13 +1087,13 @@ function renderCapHome(){const P=capAll().filter(p=>(p.uses||[]).length),rank=L=
  h+=shelf('For small businesses',rank(P.filter(p=>(p.who||[]).some(w=>['small_business','startup'].includes(w))&&openish(p))),'smallbiz','open now');
  h+=shelf('Buying, building or fixing up property',rank(P.filter(p=>(p.uses||[]).some(u=>['real_estate','construction'].includes(u))&&openish(p))),'property','open now');
  h+=shelf('Historic buildings',rank(P.filter(p=>(p.uses||[]).includes('historic'))),'historic');
- h+=shelf('New federal opportunities',rank(P.filter(p=>p.source==='grants.gov'&&openish(p))),null,'from Grants.gov, updated weekly');
+ h+=shelf('New federal opportunities',rank(P.filter(p=>p.source==='grants.gov'&&openish(p))),null,'from Grants.gov');
  $('capShelves').innerHTML=h;
  document.querySelectorAll('#capital [data-topic]').forEach(b=>b.onclick=()=>capTopic(b.dataset.topic));
  document.querySelectorAll('#capShelves [data-ccmp]').forEach(b=>b.onchange=()=>{const id=b.dataset.ccmp;capCmp=b.checked?[...capCmp,id].slice(-3):capCmp.filter(x=>x!==id);capTray()})}
 async function openCapital(){
  await loadCapital();const c=CAP.counts||{};
- $('capMeta').innerHTML='<b>'+capAll().length.toLocaleString('en-US')+'</b> programs: Atlas’s reviewed catalog, Trenton Forward additions, the State’s funding library'+(c.federal_live?', <b>'+c.federal_live.toLocaleString('en-US')+'</b> live federal opportunities':'')+(partnerProgs.length?' and your partner submissions':'')+'. Updated '+esc(fmtD(CAP.asOf||''))+'; federal listings refresh weekly.';
+ $('capMeta').innerHTML='Grants, loans, tax credits and free help for projects in Trenton: <b>'+capAll().length.toLocaleString('en-US')+'</b> programs, <b>'+capAll().filter(p=>capStatusOk(p,'open')).length.toLocaleString('en-US')+'</b> open now.';
  renderCapFilters();renderCapIntents();renderCapHome();renderCap()}
 function renderCapFilters(){
  const P=capAll(),cnt=(k,v)=>P.filter(p=>k==='uses'||k==='who'||k==='certs'?(p[k]||[]).includes(v):k==='level'?(p.partner?'partner':p.level)===v:p[k]===v).length;
@@ -1238,7 +1238,7 @@ function renderOrg(){
   B.innerHTML='<h1>My organization</h1><p class="lede">Put your organization on Atlas so partners can find you, and connect it to the places you operate in Trenton.</p>'
    +'<div class="orgcard"><h3>Find your organization</h3><div class="orgf"><input id="orgFind" placeholder="Organization name" autocomplete="off"></div><p class="orgdir" id="orgFindNote">Many Trenton businesses and organizations are already on Atlas. If yours is, you claim it; if not, you add it.</p><div class="orgacts"><button class="pri" id="orgNew" type="button">Add a new organization</button></div></div>'
    +'<div class="orgcard"><h3>How it works</h3><ul><li>Claim or add your organization and say how you’re connected to it.</li><li>Connect your locations in Trenton, or note that you serve Trenton from somewhere else.</li><li>Trenton Forward verifies the claim (business email, website or a document) before anything goes public.</li><li>Once verified, your organization shows in Network and on the profiles of the properties you’re connected to. Business information only: no home addresses or personal details.</li></ul></div>';
-  $('orgFind').oninput=()=>{const t=$('orgFind').value.trim();$('orgFindNote').innerHTML=t.length<2?'Many Trenton businesses and organizations are already on Atlas. If yours is, you claim it; if not, you add it.':'In the Atlas app this searches the organizations already on the platform, and you claim the one that’s yours. The directory isn’t loaded in this prototype, so add <b>'+e(t)+'</b> as new to try the flow.'};
+  $('orgFind').oninput=()=>{const t=$('orgFind').value.trim();$('orgFindNote').innerHTML=t.length<2?'Many Trenton businesses and organizations are already on Atlas. If yours is, you claim it; if not, you add it.':(()=>{const L=DIRN?DIRN.places.filter(x=>x.n.toLowerCase().includes(t.toLowerCase())).slice(0,4):[];if(!DIRN)loadDir();return L.length?'Already on Atlas: '+L.map(x=>'<b>'+e(x.n)+'</b>'+(x.a?' ('+e(x.a)+')':'')).join(', ')+'. If one of these is yours, add it with the same name and address.':'Not on Atlas yet. Add <b>'+e(t)+'</b> as a new organization.'})()};
   $('orgNew').onclick=()=>{orgEdit=true;orgDraft={name:$('orgFind').value.trim(),type:'Business',web:'',role:'',email:'',desc:'',caps:[],locs:[],remote:false,remoteWhere:''};renderOrg()};
   return}
  if(orgEdit){
@@ -1370,7 +1370,7 @@ async function initModel(){
   try{if(!window.maplibregl){loadCssOnce('https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css');await loadScriptOnce(['https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js','https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js'])}}
   catch(e){note('The 3D model library could not load. Check the connection and try again.');mlLoading=null;return}
   try{const d=await fetch('buildings.json?'+new Date().toISOString().slice(0,10)).then(r=>{if(!r.ok)throw Error();return r.json()});mlData=d}
-  catch(e){note('The building model is being prepared by the weekly data update. Try again shortly.');mlLoading=null;return}
+  catch(e){note('The 3D model is still loading. Try again in a moment.');mlLoading=null;return}
   // The State basemap's tile levels start at web zoom 8, so tile requests are re-numbered.
   const dark=isDark();
   ml=new maplibregl.Map({container:'ml',center:[-74.764,40.2205],zoom:14.6,pitch:55,bearing:-20,maxPitch:70,attributionControl:{compact:true},
@@ -1434,7 +1434,7 @@ function corridorCard(spec){
  const info=Ask.streetInfo(spec.streetKey),sides=info&&info.combined?info.parts.map(k=>{const si=Ask.streetInfo(k),R=rows.filter(r=>Ask.streetMatch(r[F.id],k)),m=R.length,cc=f=>R.filter(f).length,av2=R.map(r=>r[F.av]).filter(x=>x>0).sort((x,y)=>x-y);
   return {key:k,name:si?si.name:k,n:m,vacant:m?Math.round(100*cc(Ask.isVacant)/m):0,city:m?Math.round(100*cc(r=>Ask.has(r,BIT.city))/m):0,commercial:m?Math.round(100*cc(r=>/Commercial|Office|Retail|Mixed|Industrial/.test(Ask.typeOf(r)))/m):0,median:av2.length?av2[Math.floor(av2.length/2)]:null,listed:cc(r=>Ask.has(r,BIT.listed))}}).filter(x=>x.n):null;
  return {kind:'corridor',spec,street:name,sides,rows,total:n,title:name+' corridor'+(extra.length?', '+extra.join(', '):''),
-  lead:'<b>'+esc(name)+' corridor</b>'+(extra.length?', '+esc(extra.join(', ')):'')+': '+n.toLocaleString('en-US')+' propert'+(n===1?'y':'ies')+' in Atlas records.',
+  lead:'<b>'+esc(name)+' corridor</b>'+(extra.length?', '+esc(extra.join(', ')):'')+': '+n.toLocaleString('en-US')+' propert'+(n===1?'y':'ies')+'.',
   stats:[['Vacant or no building',vac.toLocaleString('en-US'),pct(vac)+' of the corridor'],['City-owned',city.toLocaleString('en-US'),pct(city)],['Commercial and industrial',com.toLocaleString('en-US'),pct(com)],['In the Urban Enterprise Zone',uez.toLocaleString('en-US'),pct(uez)],['Median assessed value',money(med),'Across '+av.length.toLocaleString('en-US')+' assessed properties'],['Listed for sale',listed.toLocaleString('en-US'),doc.toLocaleString('en-US')+' with documented building size']],
   sources:base.sources.concat([Ask.SRC.city,Ask.SRC.uez])}
 }
@@ -1476,7 +1476,7 @@ function pathProperty(text){
   {h:'Keep it together',p:'Save this pathway as a project; add properties, notes and captures as you go.',save:true}]}
 }
 function pathBusiness(text){
- return {kind:'path',title:'Open a business',lead:'<b>Opening a business in Trenton.</b> A pathway from location to support, built from Atlas records.',steps:[
+ return {kind:'path',title:'Open a business',lead:'<b>Opening a business in Trenton.</b> From finding a location to getting support.',steps:[
   {h:'Choose a location',p:cnt('commercial properties in the enterprise zone').toLocaleString('en-US')+' commercial properties are in the Urban Enterprise Zone; '+cnt('what is for sale')+' are listed for sale in Atlas.',opts:[opt('Storefronts in the Enterprise Zone','retail properties in the enterprise zone'),opt('Commercial near the train station','commercial properties near the train station'),opt('Retail on State Street','retail properties on State Street'),opt('What’s for sale','what is for sale')],refine:{uses:['commercial']}},
   {h:'Confirm the use is allowed',p:'Before signing a lease or buying, confirm with the City that your use is permitted at the address and which permits and inspections apply. Atlas shows zoning and permits when that data is connected.'},
   progStep(['uez','msasg','cpace'],'Line up support and capital','Zone benefits and programs that often help new or relocating businesses.'),
@@ -1491,7 +1491,7 @@ function pathFunding(text){
   {h:'Keep it together',p:'Save this pathway as a project and attach the properties it applies to.',save:true}]}
 }
 function pathDevelop(text){
- return {kind:'path',title:'Develop a site',lead:'<b>Developing a site.</b> From land to capital, using Atlas records.',steps:[
+ return {kind:'path',title:'Develop a site',lead:'<b>Developing a site.</b> From land to capital.',steps:[
   {h:'Find a site',p:cnt('vacant city-owned lots').toLocaleString('en-US')+' vacant or unbuilt City-owned parcels and '+cnt('vacant lots near the train station').toLocaleString('en-US')+' vacant lots near the train station.',opts:[opt('Vacant City-owned lots','vacant city-owned lots'),opt('Vacant lots near the train station','vacant lots near the train station'),opt('Vacant lots in the Enterprise Zone','vacant lots in the enterprise zone'),opt('Vacant lots on Broad Street','vacant lots on Broad Street')],refine:{uses:['vacant']}},
   {h:'Read the corridor',p:'Scorecards show vacancy, City ownership, commercial mix and zone coverage along a street.',opts:[opt('Broad Street','Broad Street corridor'),opt('State Street','State Street corridor'),opt('Hamilton Avenue','Hamilton Ave corridor'),opt('Any street…','Corridor scorecard')]},
   progStep(['aspire','hprp','bif','bag','ahsi'],'Line up capital','Gap financing, historic, brownfield and housing programs. Eligibility is set by each program.'),
@@ -1504,7 +1504,7 @@ function pathHTML(a){
   +(x.programs?'<div class="results">'+x.programs.map(p=>'<div class="prog"><b>'+esc(p.n)+'</b><small>'+esc(p.by)+' · '+esc(p.ty)+'</small><div>'+esc(p.t)+'</div>'+(p.u?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">Program source ↗</a>':'')+progFresh(p)+'</div>').join('')+'</div>':'')
   +(x.refine?'<div class="pref"><p class="rnote">Or set your own:</p>'+refineHTML(x.refine.fund?{kind:'funds',spec:x.refine}:{kind:'props',spec:x.refine})+'</div>':'')
   +(x.help?'<div class="opts"><button data-helpgen>Ask Trenton Forward for help</button></div>':'')
-  +(x.save?'<div class="opts"><button data-saveproj>Save as a project</button></div>':'')+'</div></div>').join('')+'</div><p class="src">Built from Atlas records and program sources. Counts are live from the records; no AI is used.</p>'
+  +(x.save?'<div class="opts"><button data-saveproj>Save as a project</button></div>':'')+'</div></div>').join('')+'</div>'
 }
 // Browse: everything in Atlas, A to Z, each with what it holds right now
 function renderExplore(){
@@ -1836,7 +1836,7 @@ function funderCard(x,help){const P=CAP?capAll():[],L=x.progs.map(id=>P.find(p=>
   +'<div class="oc-a">'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Official page</a>':'')+'<button type="button" data-dsave="f:'+esc(x.n)+'">Save to project</button></div></article>'}
 function trainCard(x){const F2=DIRW.fields.find(f=>f.key===x.f);
  return '<article class="ocard"><span class="oc-k">'+esc(F2?F2.label:'Training')+(x.where?' · '+esc(x.where):'')+'</span><h4>'+esc(x.n)+'</h4><span class="oc-k">'+esc(x.prov)+'</span>'+(x.cred?'<p class="oc-t">'+esc(x.cred.split(';')[0])+'</p>':'')+'<div class="oc-l">'+(typeof x.cost==='number'?'<span>'+(x.cost?'$'+x.cost.toLocaleString('en-US'):'No cost listed')+'</span>':'')+(x.hours?'<span>'+x.hours.toLocaleString('en-US')+' hours</span>':'')+(x.funds?'<span>Eligible for training funds</span>':'')+(x.evening?'<span>Evening classes</span>':'')+(x.spanish?'<span>Spanish</span>':'')+'</div>'+(x.elig?'<div class="oc-l"><span>Requires: '+esc(x.elig)+'</span></div>':'')
-  +(x.expired?'<span class="oc-warn">State approval was listed through '+esc(fmtD(x.exp))+'. Confirm with the provider.</span>':'')
+  +(x.expired?'<span class="oc-warn">Check with the provider that this program is still enrolling.</span>':'')
   +'<div class="oc-a">'+(x.url?'<a href="'+esc(/^https?:/.test(x.url)?x.url:'https://'+x.url)+'" target="_blank" rel="noopener">Provider site</a>':'')+'<button type="button" data-dsave="t:'+esc(x.id)+'">Save to project</button></div></article>'}
 function serviceCard(x){const who={seekers:'For job seekers',employers:'For employers',youth:'Ages 16–24'}[x.who]||'';
  return '<article class="ocard"><span class="oc-k">'+esc(who)+'</span><h4>'+esc(x.n)+'</h4><span class="oc-k">'+esc(x.by)+'</span><p class="oc-t">'+esc(x.what)+'</p><div class="oc-l">'+(x.a?'<span>'+esc(x.a)+'</span>':'')+(x.ph?'<a href="'+telLink(x.ph)+'">'+esc(x.ph)+'</a>':'')+(x.email?'<a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>':'')+'</div>'
@@ -1868,8 +1868,8 @@ function wfSearch(t){t=t.toLowerCase();const keys=WFW.filter(([k,re])=>re.test(t
  const hire=keys.includes('employers')?DIRW.hire:[];return {keys,programs,services,hire}}
 let netTopic='',wfTopic='';
 async function openNetwork(){$('netBody').innerHTML='<p class="lede">Loading…</p>';await Promise.all([loadDir(),loadCapital()]);if(!DIRN){$('netBody').innerHTML='<p class="lede">Network could not load. Check your connection and try again.</p>';return}
- $('netMeta').textContent='Who can help in Trenton: '+DIRN.offices.length+' offices to start with, '+DIRN.funders.length+' funders and lenders, '+DIRN.helpers.length+' sources of free help, and '+DIRN.places.length.toLocaleString('en-US')+' local businesses and organizations.';
- $('netSrc').textContent='Organizations and businesses only. '+DIRN.note+' As of '+fmtD(DIRN.asOf)+'.';
+ $('netMeta').textContent='The offices, funders, free help and local businesses that can help you get it done in Trenton.';
+ $('netSrc').textContent='';
  const T=[['','All'],['start','Start here'],['funders','Funders and lenders'],['help','Free help'],...DIRN.groups.map(g=>[g.key,g.label])];
  $('netTopics').innerHTML=T.map(([k,l])=>'<button type="button" class="ctopic" data-ntopic="'+k+'" aria-pressed="'+(k===netTopic)+'">'+esc(l)+'</button>').join('');
  $('netTopics').querySelectorAll('[data-ntopic]').forEach(b=>b.onclick=()=>{netTopic=b.dataset.ntopic;$('netQ').value='';openNetwork()});
@@ -1881,15 +1881,15 @@ function renderNet(){const box=$('netBody'),q=$('netQ').value.trim();let h='';
    +(r.places.length?'<h3 class="dh">Local businesses and organizations · '+r.places.length+'</h3><div class="dgrid" id="netList">'+r.places.slice(0,30).map(placeCard).join('')+'</div>'+(r.places.length>30?'<button type="button" class="lnkb dmore" id="netMore">Show more</button>':''):'');
   box.innerHTML=h;wireDir(box);const m=$('netMore');if(m){let k=30;m.onclick=()=>{k+=30;$('netList').innerHTML=r.places.slice(0,k).map(placeCard).join('');wireDir($('netList'));if(k>=r.places.length)m.remove()}}return}
  if(netTopic){const g=DIRN.groups.find(x=>x.key===netTopic);let L=[],head='';
-  if(netTopic==='start'){head='Offices and organizations to start with';L=DIRN.offices.map(officeCard)}else if(netTopic==='funders'){head='Funders and lenders in the Capital catalog';L=DIRN.funders.map(x=>funderCard(x))}else if(netTopic==='help'){head='Free and low-cost business help';L=DIRN.helpers.map(x=>funderCard(x,true))}
+  if(netTopic==='start'){head='Offices and organizations to start with';L=DIRN.offices.map(officeCard)}else if(netTopic==='funders'){head='Funders and lenders';L=DIRN.funders.map(x=>funderCard(x))}else if(netTopic==='help'){head='Free and low-cost business help';L=DIRN.helpers.map(x=>funderCard(x,true))}
   else if(g){head=g.label+' · '+g.desc;L=DIRN.places.filter(x=>x.g===g.key).map(placeCard)}
   box.innerHTML='<h3 class="dh">'+esc(head)+' · '+L.length+'</h3><div class="dgrid">'+L.join('')+'</div>';wireDir(box);return}
  h=dshelf('Start here',DIRN.offices.map(officeCard),'start')+dshelf('Funders and lenders',DIRN.funders.map(x=>funderCard(x)),'funders',DIRN.funders.length)+dshelf('Free business help',DIRN.helpers.map(x=>funderCard(x,true)),'help')
   +DIRN.groups.map(g=>{const L=DIRN.places.filter(x=>x.g===g.key);return dshelf(g.label,L.map(placeCard),g.key,L.length)}).join('');
  box.innerHTML=h;wireDir(box)}
 async function openWorkforce(){$('wfBody').innerHTML='<p class="lede">Loading…</p>';await Promise.all([loadDir(),loadCapital()]);if(!DIRW){$('wfBody').innerHTML='<p class="lede">Workforce could not load. Check your connection and try again.</p>';return}
- $('wfMeta').textContent='Training and hiring help in and around Trenton: '+DIRW.services.length+' places to start, '+DIRW.hire.length+' hiring and training incentives for employers, and '+DIRW.programs.length+' state-approved training programs.';
- $('wfSrc').textContent=DIRW.note+' As of '+fmtD(DIRW.asOf)+'.';
+ $('wfMeta').textContent='Find training, get hired, or hire and train your team in and around Trenton.';
+ $('wfSrc').textContent='';
  const T=[['','All'],['seekers','Job seekers'],['employers','Employers'],['youth','Ages 16–24'],...DIRW.fields.filter(f=>DIRW.programs.some(p=>p.f===f.key)).map(f=>[f.key,f.label])];
  $('wfTopics').innerHTML=T.map(([k,l])=>'<button type="button" class="ctopic" data-wtopic="'+k+'" aria-pressed="'+(k===wfTopic)+'">'+esc(l)+'</button>').join('');
  $('wfTopics').querySelectorAll('[data-wtopic]').forEach(b=>b.onclick=()=>{wfTopic=b.dataset.wtopic;$('wfQ').value='';openWorkforce()});
@@ -1922,9 +1922,9 @@ const DIRQ_WF=/\b(job training|training program|training for|train (my|our)|appr
 function dirAnswer(text){const t=text.toLowerCase();if(/^\s*\d+\s+[a-z]/i.test(text))return null;
  const net=DIRQ_NET.test(t)||scope==='network',wf=!net&&(DIRQ_WF.test(t)||scope==='workforce');if(!net&&!wf)return null;
  if(net){const r=netSearch(t),L=[...r.offices.map(officeCard),...r.funders.slice(0,4).map(x=>funderCard(x)),...r.helpers.slice(0,3).map(x=>funderCard(x,true)),...r.places.slice(0,9).map(placeCard)];const n=r.offices.length+r.funders.length+r.helpers.length+r.places.length;
-  return {kind:'net',html:'<p class="lead">'+(n?'Here’s who can help in Trenton'+(r.places.length?': '+r.places.length+' local business'+(r.places.length===1?'':'es')+' and organizations':'')+'.':'I didn’t find that kind of help in the Network yet.')+'</p>'+(L.length?'<div class="dgrid">'+L.slice(0,12).join('')+'</div>':'')+'<p><button type="button" class="primary" data-opendir="network" data-dq="'+esc(text)+'">Open Network</button></p><p class="dirsrc">Businesses and offices only. Places from Overture Maps; confirm details with each one.</p>'}}
+  return {kind:'net',html:'<p class="lead">'+(n?'Here’s who can help in Trenton'+(r.places.length?': '+r.places.length+' local business'+(r.places.length===1?'':'es')+' and organizations':'')+'.':'I didn’t find that kind of help in the Network yet.')+'</p>'+(L.length?'<div class="dgrid">'+L.slice(0,12).join('')+'</div>':'')+'<p><button type="button" class="primary" data-opendir="network" data-dq="'+esc(text)+'">Open Network</button></p>'}}
  const r=wfSearch(t),P=capAll(),hr=r.hire.map(id=>P.find(p=>p.id===id)).filter(Boolean),L=[...r.services.map(serviceCard),...hr.slice(0,6).map(capCard),...r.programs.slice(0,9).map(trainCard)];if(!L.length)L.push(...DIRW.services.map(serviceCard));
- return {kind:'wf',html:'<p class="lead">'+(L.length?'Here’s training and hiring help in and around Trenton'+(r.programs.length?': '+r.programs.length+' training program'+(r.programs.length===1?'':'s')+' matched':'')+'.':'I didn’t find that in Workforce yet.')+'</p>'+(L.length?'<div class="dgrid">'+L.slice(0,12).join('')+'</div>':'')+'<p><button type="button" class="primary" data-opendir="workforce" data-dq="'+esc(text)+'">Open Workforce</button></p><p class="dirsrc">Training programs from New Jersey’s Eligible Training Provider List. Check enrollment dates with each provider.</p>'}}
+ return {kind:'wf',html:'<p class="lead">'+(L.length?'Here’s training and hiring help in and around Trenton'+(r.programs.length?': '+r.programs.length+' training program'+(r.programs.length===1?'':'s')+' matched':'')+'.':'I didn’t find that in Workforce yet.')+'</p>'+(L.length?'<div class="dgrid">'+L.slice(0,12).join('')+'</div>':'')+'<p><button type="button" class="primary" data-opendir="workforce" data-dq="'+esc(text)+'">Open Workforce</button></p>'}}
 function wireDirOpen(root){wireDir(root);root.querySelectorAll('[data-opendir]').forEach(b=>b.onclick=()=>{const v=b.dataset.opendir;show(v);setTimeout(()=>{const i=$(v==='network'?'netQ':'wfQ');if(i){i.value=b.dataset.dq;i.dispatchEvent(new Event('input'))}},350)})}
 function dirTurn(text,res){const col=$('col'),qa=document.createElement('div');qa.className='turn';qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div><div class="a dirans">'+res.html+'</div>';col.append(qa);wireDirOpen(qa);
  requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})}
@@ -1991,7 +1991,7 @@ async function projAnswer(p,text){const pn=(p.name||'').toLowerCase().trim(),t=(
   else{out.html='<p class="pa-lead">'+esc(fh.map(h=>h[2]).join(' and '))+' for the '+T.length+' properties in '+esc(p.name)+':</p><div class="pa-tw"><table class="pa-tbl"><thead><tr><th>Property</th>'+fh.map(h=>'<th>'+esc(h[2])+'</th>').join('')+'</tr></thead><tbody>'
    +T.map(r=>'<tr><td><button type="button" class="lnkb" data-id="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</button></td>'+fh.map(([k,re,lab,fn])=>'<td>'+esc(fn(r))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
    if(fh.some(h=>h[0]==='size')){const zs=T.map(r=>Ask.size(r)).filter(Boolean),est=zs.some(z=>z.kind==='estimate');if(zs.length>1)out.html+='<p class="pa-note">Together: '+(est?'about ':'')+zs.reduce((a,z)=>a+z.v,0).toLocaleString('en-US')+' sq ft across '+zs.length+' buildings'+(est?', including estimates':'')+(zs.length<T.length?'. '+(T.length-zs.length)+' ha'+(T.length-zs.length===1?'s':'ve')+' no documented size':'')+'.</p>'}}
-  out.html+='<p class="pa-note">From Atlas public records.</p>'+projFoundHTML(p,found,'Your notes also mention');out.tags=T.slice(0,6).map(r=>tagOf('property',r[F.id]));return out}
+  out.html+=projFoundHTML(p,found,'Your notes also mention');out.tags=T.slice(0,6).map(r=>tagOf('property',r[F.id]));return out}
  // a question that matches what you wrote down in this project
  if(found.notes.length&&!fh.length&&!T.length){out.html='<p class="pa-lead">Here’s what this project has on that.</p>'+projFoundHTML(p,found);return out}
  if(/\b(capital|fund|grant|loan|incentive|money|financ|tax credit|abatement|program)/.test(t)&&rows.length&&!/\d+\s+[a-z]/i.test(t)){await loadCapital();const seen=new Set(),L=[];
@@ -2009,8 +2009,8 @@ async function projAnswer(p,text){const pn=(p.name||'').toLowerCase().trim(),t=(
  let q2=text;
  if(r)q2=text.replace(/\b(the (property|building|site|lot)|this (property|building|site|lot)|it|its|it's|this|that|there)\b/i,r[F.addr]).replace(/\?$/,'');
  if(Ask.needsLayers(q2))await Ask.layersReady();if(/\b(fund|grant|loan|financ|capital|money|program)/i.test(q2))await loadCapital();
- let a=scopedAsk(q2);const fhtml=projFoundHTML(p,found,'In this project');if(a&&a.kind==='none'&&fhtml)a=null;if(!a){out.html=fhtml?'<p class="pa-lead">Here’s what this project has on that.</p>'+fhtml:'<p class="pa-lead">Atlas couldn’t answer that from its records or this project yet.</p>';return out}
- out.a=a;out.q2=q2;out.html=(fhtml?fhtml+'<h4>From Atlas records</h4>':'')+answerHTML(a,q2);if(r)out.tags=[tagOf('property',r[F.id])];return out}
+ let a=scopedAsk(q2);const fhtml=projFoundHTML(p,found,'In this project');if(a&&a.kind==='none'&&fhtml)a=null;if(!a){out.html=fhtml?'<p class="pa-lead">Here’s what this project has on that.</p>'+fhtml:'<p class="pa-lead">I don’t have an answer for that yet. Try asking about a property, a program, a person or a note in this project.</p>';return out}
+ out.a=a;out.q2=q2;out.html=(fhtml?fhtml+'<h4>Across Trenton</h4>':'')+answerHTML(a,q2);if(r)out.tags=[tagOf('property',r[F.id])];return out}
 async function projAsk(p,text,silent,host){text=(text||'').trim();if(!text)return;stopDictation();
  p.thread=p.thread||[];if(!silent&&!host){p.thread.push({q:text,at:Date.now()});p.thread=p.thread.slice(-15);touch(p)}
  const box=host||$('nbThread');if(!box)return;if(!host)$('nbAskChips')?.remove();
@@ -2269,10 +2269,10 @@ function srcLine(list,extra){
  const map=[[/Atlas, records|Atlas records|capital catalog/,'atlas'],[/MOD-IV|tax list/,'tax'],[/SR1A|deed/,'sr1a'],[/estimate/i,'est'],[/City-ownership/,'city'],[/Enterprise|historic|flood|zoning|layers/i,'maps']];
  const items=(list||[]).filter(Boolean).map(x=>{const m=map.find(([re])=>re.test(x)),k=m&&m[1];return {x,f:k?fresh(k):'ok',d:k&&SOURCES[k]?SOURCES[k].label:''}});
  const stale=items.some(i=>i.f==='stale'),est=items.some(i=>/estimate/i.test(i.x));
- const label=stale?'Public records · some may be out of date':'Public records · updated Dec 22'+(est?' · includes estimates':'');
+ const label=stale?'Sources · check dates':'Sources';
  return '<div class="trust'+(stale?' t-stale':'')+'"><button type="button" class="tbtn" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(stale?'<path d="M12 8v5M12 16.5h.01"/><circle cx="12" cy="12" r="9"/>':'<path d="M5 12.5l4.5 4.5L19 7.5"/>')+'</svg>'+esc(label)+'</button>'
   +'<div class="tpop" hidden><b>Where this comes from</b><ul>'+items.map(i=>'<li><span class="tdot f-'+i.f+'"></span><span>'+esc(i.x)+(i.d&&!/Dec 22, 2026|2026 tax/.test(i.x)?'<small>'+esc(i.d)+'</small>':'')+'</span></li>').join('')+'</ul>'+(extra||'')
-  +'<p class="rnote">Atlas answers only from these records. Anything not on record is shown as unknown, never guessed.</p></div></div>'}
+  +(est?'<p class="rnote">Some figures are estimates and are labeled that way.</p>':'')+'</div></div>'}
 function sizeQuality(rows,q){if(!rows||!rows.length)return '';const n=rows.length,d=rows.filter(r=>r[F.sqft]).length,e=rows.filter(r=>!r[F.sqft]&&r[F.lo]).length;
  return '<p class="tq"><b>Building sizes:</b> '+d.toLocaleString('en-US')+' documented, '+e.toLocaleString('en-US')+' estimated, '+(n-d-e).toLocaleString('en-US')+' not on record.'+(q&&/left out/.test(q)?' Properties with no size on record are left out of size filters.':'')+'</p>'}
 document.addEventListener('click',e=>{const b=e.target.closest('.tbtn');document.querySelectorAll('.tpop:not([hidden])').forEach(p=>{if(!b||p!==b.nextElementSibling){p.hidden=true;p.previousElementSibling.setAttribute('aria-expanded','false')}});
@@ -2512,7 +2512,7 @@ renderLists();
 Ask.load().then(info=>{
  ready=true;Parcels.index(Ask.rows());renderExplore();setScope();drawHome();loadCapital().then(()=>{if(document.body.contains(hello))drawGoals()}).catch(()=>{});listingsReady.then(()=>{if(document.body.contains(hello))drawHome()}).catch(()=>{});
  Ask.layersReady().then(()=>{try{layersChanged();if(current)openProfile(current)}catch(e){}});
- $('dataNote').textContent=info.count.toLocaleString('en-US')+' properties · updated Dec 22, 2026';
+ $('dataNote').textContent=info.count.toLocaleString('en-US')+' properties';
  const h=decodeURIComponent(location.hash.slice(1));
  if(h.startsWith('p/'))openProfile(Ask.byId(h.slice(2)));
  else if(h.startsWith('prog/'))loadCapital().then(()=>openCapProgram(h.slice(5)));
