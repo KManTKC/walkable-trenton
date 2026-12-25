@@ -796,31 +796,61 @@ function undoToast(text,undo){
 }
 
 // ---------- map ----------
-let baseLayer=null,map=null,resLayer=null,layerLayer=null,selLayer=null,parcelLayer=null,plotted=null;
-function initMap(){
- if(map){setTimeout(()=>map.invalidateSize(),50);return}
- if(!window.L){$('mapCount').textContent='Map library could not load.';return}
- map=L.map('leaf',{zoomControl:false,preferCanvas:true}).setView([40.2206,-74.7640],14);
- L.control.zoom({position:'bottomright'}).addTo(map);
- baseLayer=new NJBase('',{maxZoom:20,minZoom:8,tileSize:256,keepBuffer:4,attribution:'Basemap: NJ Office of GIS · Parcels: NJGIN'}).addTo(map);baseTone();
- resLayer=L.layerGroup().addTo(map);layerLayer=L.layerGroup().addTo(map);selLayer=L.layerGroup().addTo(map);
+// ---------- Property map: Mapbox GL. Dots are GeoJSON sources drawn on the GPU; the State's 2020 aerial photos are the satellite view ----------
+const MB_V='3.8.0',MB_JS='https://api.mapbox.com/mapbox-gl-js/v'+MB_V+'/mapbox-gl.js',MB_CSS='https://api.mapbox.com/mapbox-gl-js/v'+MB_V+'/mapbox-gl.css';
+let mbLoad=null;
+function loadMapbox(){if(window.mapboxgl)return Promise.resolve(window.mapboxgl);
+ return mbLoad||(mbLoad=(loadCssOnce(MB_CSS),loadScriptOnce([MB_JS])).then(()=>{mapboxgl.accessToken=(window.ATLAS_CONFIG||{}).mapboxToken||'';return mapboxgl}).catch(e=>{mbLoad=null;throw e}))}
+let map=null,mapReady=false,mapStarting=false,mapDark=null,plotted=null;
+// Each source keeps its features and a click handler per feature, so a style change (light/dark) can redraw everything.
+const MSRC={lines:[],res:[],layer:[],biz:[],selpoly:[],sel:[]},TAP={res:[],layer:[],biz:[]};
+const FC=f=>({type:'FeatureCollection',features:f});
+const pt=(lat,lng,props,id)=>({type:'Feature',id,geometry:{type:'Point',coordinates:[lng,lat]},properties:props});
+function setSrc(k,feats,taps){MSRC[k]=feats;if(taps)TAP[k]=taps;if(mapReady){const s=map.getSource(k);if(s)s.setData(FC(feats))}}
+const mapStyleUrl=()=>isDark()?'mapbox://styles/mapbox/dark-v11':'mapbox://styles/mapbox/light-v11';
+const DOT={'circle-radius':['get','r'],'circle-color':['get','fc'],'circle-stroke-color':['get','sc'],'circle-stroke-width':['get','sw'],'circle-opacity':['coalesce',['get','fo'],.9]};
+function addOverlays(){
+ const st=map.getStyle(),firstSym=((st&&st.layers)||[]).find(l=>l.type==='symbol');const below=firstSym&&firstSym.id;
+ map.addSource('aerial',{type:'raster',tiles:[NJT+'Orthos_Natural_2020_NJ_WM/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Aerial photos: NJ Office of GIS, 2020'});
+ map.addLayer({id:'aerial',type:'raster',source:'aerial',layout:{visibility:layerBase==='sat'?'visible':'none'}},below);
+ if(map.getSource('composite'))map.addLayer({id:'bld3d',type:'fill-extrusion',source:'composite','source-layer':'building',filter:['==',['get','extrude'],'true'],minzoom:15,
+  paint:{'fill-extrusion-color':isDark()?'#2b3242':'#dcd6cc','fill-extrusion-height':['get','height'],'fill-extrusion-base':['get','min_height'],'fill-extrusion-opacity':.55}},below);
+ for(const k in MSRC)map.addSource(k,{type:'geojson',data:FC(MSRC[k])});
+ map.addLayer({id:'lines',type:'line',source:'lines',paint:{'line-color':layerBase==='sat'?'#ffe08a':(isDark()?'#a99a7a':'#6b5a3a'),'line-width':1,'line-opacity':.85}});
+ for(const k of ['res','layer','biz'])map.addLayer({id:k,type:'circle',source:k,paint:DOT});
+ map.addLayer({id:'selpoly',type:'fill',source:'selpoly',paint:{'fill-color':'#d8a652','fill-opacity':.25}});
+ map.addLayer({id:'selline',type:'line',source:'selpoly',paint:{'line-color':'#d8a652','line-width':3}});
+ map.addLayer({id:'sel',type:'circle',source:'sel',paint:DOT});
+}
+function inViewFn(pad=.1){const b=map.getBounds(),w=b.getWest(),e=b.getEast(),so=b.getSouth(),n=b.getNorth(),dx=(e-w)*pad,dy=(n-so)*pad;return (la,ln)=>ln>=w-dx&&ln<=e+dx&&la>=so-dy&&la<=n+dy}
+async function initMap(){
+ if(map){setTimeout(()=>map.resize(),50);return}if(mapStarting)return;mapStarting=true;
+ try{await loadMapbox()}catch(e){$('mapCount').textContent='The map could not load. Check the connection and try again.';mapStarting=false;return}
+ if(!mapboxgl.accessToken){$('mapCount').textContent='The map is not set up yet.';mapStarting=false;return}
+ mapDark=isDark();
+ map=new mapboxgl.Map({container:'leaf',style:mapStyleUrl(),center:[-74.7640,40.2206],zoom:13,minZoom:8,maxZoom:19.5,attributionControl:false,pitchWithRotate:true,dragRotate:true,cooperativeGestures:false});
+ map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
+ map.addControl(new mapboxgl.NavigationControl({visualizePitch:true}),'bottom-right');
+ map.on('style.load',()=>{addOverlays();mapReady=true;drawLines()});
  map.on('click',async e=>{
-  const {lat,lng}=e.latlng;await Parcels.ensure(lat,lng);const p=Parcels.at(lat,lng),rs=Parcels.rows(p);
+  const P=e.point,ids=['sel','biz','layer','res'].filter(id=>map.getLayer(id)),f=ids.length?map.queryRenderedFeatures([[P.x-10,P.y-10],[P.x+10,P.y+10]],{layers:ids})[0]:null;
+  const tap=f&&TAP[f.layer.id]&&TAP[f.layer.id][f.id];if(tap){tap();return}
+  const {lat,lng}=e.lngLat;await Parcels.ensure(lat,lng);const p=Parcels.at(lat,lng),rs=Parcels.rows(p);
   if(rs&&rs.length){openProfile(rs[0]);return}
   let best=null,bd=35;for(const r of Ask.rows()){const d=Ask.dist(r[F.lat],r[F.lng],lat,lng);if(d<bd){bd=d;best=r}}
   if(best)openProfile(best);else toast(p===null?'No property here (street or open space).':'Nothing on record at that spot.')
  });
- map.on('moveend',()=>{drawLayers();drawLines()});
- if(plotted)drawPlot();setTimeout(()=>map.invalidateSize(),50);
- applyBase();
- Promise.all([historicReady,listingsReady]).then(()=>{if(layerOn.size)layersChanged();else layerLegend()});
+ for(const id of ['res','layer','biz']){map.on('mouseenter',id,()=>{map.getCanvas().style.cursor='pointer'});map.on('mouseleave',id,()=>{map.getCanvas().style.cursor=''})}
+ map.on('moveend',drawLines);
+ if(plotted)drawPlot();setTimeout(()=>map.resize(),50);
+ Promise.all([historicReady,listingsReady]).then(()=>{if(layerOn.size||bizOn)layersChanged();else layerLegend()});
 }
 function plot(a){plotted=a;if(map)drawPlot();if(view==='ask')placeMap()}
 function drawPlot(){
- resLayer.clearLayers();const list=(plotted?.rows||[]).slice(0,3000);
- for(const r of list)L.circleMarker([r[F.lat],r[F.lng]],{radius:6,color:'#8a6420',weight:1.5,fillColor:'#d8a652',fillOpacity:.9}).on('click',ev=>{L.DomEvent.stopPropagation(ev);openProfile(r)}).addTo(resLayer);
+ const list=(plotted?.rows||[]).slice(0,3000);
+ setSrc('res',list.map((r,i)=>pt(r[F.lat],r[F.lng],{r:6,fc:'#d8a652',sc:'#8a6420',sw:1.5},i)),list.map(r=>()=>openProfile(r)));
  $('mapCount').innerHTML=plotted?('<b>'+(plotted.total||list.length).toLocaleString('en-US')+'</b> '+esc(plotted.title||'results')+(plotted.total>3000?' (first 3,000 shown)':'')):'Tap any spot for its profile.';
- if(list.length){const b=L.latLngBounds(list.map(r=>[r[F.lat],r[F.lng]]));map.fitBounds(b.pad(.15),{maxZoom:17})}
+ if(list.length&&map){const b=new mapboxgl.LngLatBounds();for(const r of list)b.extend([r[F.lng],r[F.lat]]);map.fitBounds(b,{padding:48,maxZoom:16,duration:600})}
 }
 // Map layers: switch on any mix; with "match all", only properties in every chosen layer show.
 const zcode=z=>z?String(z).split(':')[0].trim().toUpperCase():'';
@@ -841,7 +871,7 @@ const BOTH={k:'both',label:'In all chosen layers',color:'#d8a652'};let layerN={a
 let layerOn=new Set(),layerAll=true,layerZone='',layerHits=[],layerCounts={};
 try{const sv=JSON.parse(localStorage.getItem('atlasLayers')||'null');if(sv){layerOn=new Set(sv.on||[]);layerAll=sv.all!==false;layerZone=sv.zone||''}}catch(e){}
 // Businesses: every approved business location, drawn as its own layer (not a property filter).
-let BIZ=null,bizP=null,bizOn=false,bizG='',bizLayer=null;
+let BIZ=null,bizP=null,bizOn=false,bizG='';
 try{const sv=JSON.parse(localStorage.getItem('atlasLayers')||'null');if(sv){bizOn=!!sv.biz;bizG=sv.bizG||''}}catch(e){}
 const loadBiz=()=>bizP||(bizP=fetch('businesses.json').then(r=>r.json()).then(d=>{BIZ=d;return d}).catch(()=>{bizP=null;return null}));
 const BIZC='#0b7a75';
@@ -858,46 +888,42 @@ function computeLayers(){
 // Which layer dots to draw on the flat map: pure logic (no map library), so the health check can test it.
 function layerDots(inView){
  const multi=!layerAll&&layerOn.size>1,out=[];
- for(const [r,x,k] of layerHits){if(inView&&!inView(r[F.lat],r[F.lng]))continue;
-  out.push({r,color:x.color,ring:multi&&k>1});if(out.length>=3000)break}
+ for(const [r,x,k] of layerHits){if(inView&&!inView(r[F.lat],r[F.lng]))continue;out.push({r,color:x.color,ring:multi&&k>1})}
  return out
 }
 function bizDots(inView){if(!bizOn||!BIZ)return [];const out=[];
- for(const x of BIZ.places){if(bizG&&x.g!==bizG)continue;if(inView&&!inView(x.lat,x.lng))continue;out.push(x);if(out.length>=2500)break}return out}
+ for(const x of BIZ.places){if(bizG&&x.g!==bizG)continue;if(inView&&!inView(x.lat,x.lng))continue;out.push(x)}return out}
 function drawBiz(){
- if(!map)return;if(!bizLayer)bizLayer=L.layerGroup().addTo(map);bizLayer.clearLayers();if(!bizOn)return;
+ if(!bizOn){setSrc('biz',[],[]);return}
  if(!BIZ){loadBiz().then(d=>{if(d){drawBiz();safely('panel',renderLayerPanel);safely('legend',layerLegend)}});return}
- const b=map.getBounds().pad(.1),z=map.getZoom();
- for(const x of bizDots((la,ln)=>b.contains([la,ln])))L.circleMarker([x.lat,x.lng],{radius:z>=17?6:4,weight:1.5,color:'#fff',fillColor:BIZC,fillOpacity:.95}).on('click',ev=>{L.DomEvent.stopPropagation(ev);bizCard(x)}).addTo(bizLayer)}
+ const xs=bizDots();setSrc('biz',xs.map((x,i)=>pt(x.lat,x.lng,{r:4.5,fc:BIZC,sc:'#fff',sw:1.2,fo:.95},i)),xs.map(x=>()=>bizCard(x)))}
 function bizCard(x){const c=$('bizCard');if(!c)return;const r=x.a?addrSuggest(x.a)[0]:null,same=r&&ADN(r[F.addr]).split(' ').slice(0,2).join(' ')===ADN(x.a).split(' ').slice(0,2).join(' ');
  const g=(BIZ.groups.find(y=>y.key===x.g)||{}).label||'';
  c.innerHTML='<button type="button" class="bc-x" aria-label="Close">×</button><div class="eyebrow">'+esc(x.c||g)+'</div><h3>'+esc(x.n)+'</h3>'+(x.a?'<p>'+esc(x.a)+'</p>':'')
   +'<div class="bc-acts">'+(x.ph?'<a href="tel:'+esc(x.ph.replace(/\D/g,''))+'">Call '+esc(x.ph)+'</a>':'')+(x.w?'<a href="'+esc(x.w)+'" target="_blank" rel="noopener">Website ↗</a>':'')+(same?'<button type="button" class="bc-p">See the property</button>':'')+'</div>';
  c.hidden=false;c.querySelector('.bc-x').onclick=()=>{c.hidden=true};const pb=c.querySelector('.bc-p');if(pb)pb.onclick=()=>{c.hidden=true;openProfile(r)}}
 function drawLayers(){
- if(!map)return;safely('businesses',drawBiz);layerLayer.clearLayers();if(!layerOn.size)return;
- const b=map.getBounds().pad(.1);
- for(const d of layerDots((la,ln)=>b.contains([la,ln]))){const r=d.r;
-  L.circleMarker([r[F.lat],r[F.lng]],{radius:d.ring?7:5,weight:d.ring?3:1,color:d.ring?'#d8a652':'#fff',fillColor:d.color,fillOpacity:.85}).on('click',ev=>{L.DomEvent.stopPropagation(ev);openProfile(r)}).addTo(layerLayer)}
+ safely('businesses',drawBiz);
+ const ds=layerOn.size?layerDots():[];
+ setSrc('layer',ds.map((d,i)=>pt(d.r[F.lat],d.r[F.lng],{r:d.ring?7:5,fc:d.color,sc:d.ring?'#d8a652':'#fff',sw:d.ring?3:1,fo:.85},i)),ds.map(d=>()=>openProfile(d.r)))
 }
 // Basemap: street map, the State's 2020 aerial photos, or the 3D view; optional parcel lines (State parcel map tiles)
 const NJT='https://maps.nj.gov/arcgis/rest/services/Basemap/';
-let layerBase='map',parcelLines=false,satLayer=null,linesLayer=null;
+let layerBase='map',parcelLines=false;
 try{const sv=JSON.parse(localStorage.getItem('atlasBase')||'null');if(sv){layerBase=sv.base==='sat'?'sat':'map';parcelLines=!!sv.lines}}catch(e){}
 let linesAt='';
 async function drawLines(){
- if(!map)return;if(!linesLayer)linesLayer=L.layerGroup().addTo(map);
- if(!parcelLines||map.getZoom()<16){linesLayer.clearLayers();linesAt='';return}
- const c=map.getCenter(),k=c.lat.toFixed(4)+','+c.lng.toFixed(4)+','+map.getZoom();if(k===linesAt)return;linesAt=k;
+ if(!mapReady)return;
+ if(!parcelLines||map.getZoom()<15){if(MSRC.lines.length)setSrc('lines',[]);linesAt='';return}
+ const c=map.getCenter(),k=c.lat.toFixed(4)+','+c.lng.toFixed(4)+','+map.getZoom().toFixed(1);if(k===linesAt)return;linesAt=k;
  await Parcels.ensure(c.lat,c.lng);if(linesAt!==k)return;
- const b=map.getBounds();linesLayer.clearLayers();const sat=layerBase==='sat';
- for(const p of Parcels.near(c.lat,c.lng,700)){if(p.box[2]<b.getWest()||p.box[0]>b.getEast()||p.box[3]<b.getSouth()||p.box[1]>b.getNorth())continue;
-  L.geoJSON({type:'MultiPolygon',coordinates:p.polys},{interactive:false,style:{color:sat?'#ffe08a':'#6b5a3a',weight:1,opacity:.85,fill:false}}).addTo(linesLayer)}
+ const b=map.getBounds(),fs=[];
+ for(const p of Parcels.near(c.lat,c.lng,700)){if(p.box[2]<b.getWest()||p.box[0]>b.getEast()||p.box[3]<b.getSouth()||p.box[1]>b.getNorth())continue;fs.push({type:'Feature',geometry:{type:'MultiPolygon',coordinates:p.polys},properties:{}})}
+ setSrc('lines',fs)
 }
 function applyBase(){
- if(!map||!window.L)return;
- if(layerBase==='sat'){if(!satLayer)satLayer=L.tileLayer(NJT+'Orthos_Natural_2020_NJ_WM/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Aerial photos: NJ Office of GIS, 2020'});if(baseLayer&&map.hasLayer(baseLayer))map.removeLayer(baseLayer);if(!map.hasLayer(satLayer))satLayer.addTo(map).bringToBack()}
- else{if(satLayer&&map.hasLayer(satLayer))map.removeLayer(satLayer);if(baseLayer&&!map.hasLayer(baseLayer))baseLayer.addTo(map).bringToBack();baseTone()}
+ if(map&&mapDark!==isDark()){mapDark=isDark();mapReady=false;linesAt='';map.setStyle(mapStyleUrl(),{diff:false})}
+ else if(mapReady){map.setLayoutProperty('aerial','visibility',layerBase==='sat'?'visible':'none');map.setPaintProperty('lines','line-color',layerBase==='sat'?'#ffe08a':(isDark()?'#a99a7a':'#6b5a3a'))}
  drawLines();
  try{localStorage.setItem('atlasBase',JSON.stringify({base:layerBase,lines:parcelLines}))}catch(e){}
 }
@@ -942,13 +968,14 @@ function layersChanged(){computeLayers();saveLayers();safely('panel',renderLayer
 $('mLayers').onclick=ev=>{ev.stopPropagation();const p=$('layerPanel');p.hidden=!p.hidden;$('mLayers').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){computeLayers();renderLayerPanel()}};
 document.addEventListener('click',ev=>{const p=$('layerPanel');if(p&&!p.hidden&&!p.contains(ev.target)&&!$('mLayers').contains(ev.target)){p.hidden=true;$('mLayers').setAttribute('aria-expanded','false')}});
 window.AtlasLayers={set:(keys,all=true,zone='')=>{layerOn=new Set(keys);layerAll=all;layerZone=zone;layersChanged();return {hits:layerHits.length,counts:layerCounts}},
- biz:async(on,g='')=>{await loadBiz();bizOn=on;bizG=g;layersChanged();return bizDots().length},bizCard:i=>bizCard(BIZ.places[i])};
+ biz:async(on,g='')=>{await loadBiz();bizOn=on;bizG=g;layersChanged();return bizDots().length},bizCard:i=>bizCard(BIZ.places[i]),
+ mapState:()=>({ready:mapReady,n:Object.fromEntries(Object.entries(MSRC).map(([k,v])=>[k,v.length]))})};
 async function selectOnMap(r){
- if(!map)return;selLayer.clearLayers();
- L.circleMarker([r[F.lat],r[F.lng]],{radius:9,color:'#0c1630',weight:3,fillColor:'#d8a652',fillOpacity:1}).addTo(selLayer);
+ if(!map)return;setSrc('selpoly',[]);
+ setSrc('sel',[pt(r[F.lat],r[F.lng],{r:9,fc:'#d8a652',sc:'#0c1630',sw:3,fo:1},0)]);
  await Parcels.ensure(r[F.lat],r[F.lng]);const p=Parcels.at(r[F.lat],r[F.lng]);
- if(p&&current===r)L.geoJSON({type:'MultiPolygon',coordinates:p.polys},{style:{color:'#d8a652',weight:3,fillColor:'#d8a652',fillOpacity:.25}}).addTo(selLayer);
- if(view==='map')map.panTo([r[F.lat],r[F.lng]])
+ if(p&&current===r)setSrc('selpoly',[{type:'Feature',geometry:{type:'MultiPolygon',coordinates:p.polys},properties:{}}]);
+ if(view==='map')map.easeTo({center:[r[F.lng],r[F.lat]],duration:500})
 }
 
 // ---------- walk (3D, the Walkable Trenton viewer) ----------
@@ -1374,7 +1401,7 @@ function goProperty(r){
  mSug.hidden=true;mQ.value=r[F.addr];mQ.blur();openProfile(r);
  if(view==='model'&&ml)ml.flyTo({center:[r[F.lng],r[F.lat]],zoom:18,pitch:55,duration:1400}),ml.getLayer('sel')&&ml.setFilter('sel',['==',['get','a'],r[F.id]]);
  else if(view==='walk'){pendingGoto=r[F.id];send()}
- else if(map)map.flyTo([r[F.lat],r[F.lng]],18,{duration:1})
+ else if(map)map.flyTo({center:[r[F.lng],r[F.lat]],zoom:17,duration:1000})
 }
 function searchAsk(text){
  mSug.hidden=true;mQ.blur();if(!text)return;
@@ -1395,7 +1422,7 @@ $('mSearch').onsubmit=e=>{e.preventDefault();const bs=[...mSug.querySelectorAll(
  if(/^\d+\s+\S/.test(t)&&sugRows.length===1){goProperty(sugRows[0]);return}searchAsk(t)};
 $('mQx').onclick=()=>{mQ.value='';$('mQx').hidden=true;mSug.hidden=true;mQ.focus()};
 
-// ---------- 3D model: Atlas's own building footprints, extruded by height (MapLibre, loaded on first use) ----------
+// ---------- 3D model: Atlas's own building footprints, extruded by height (Mapbox GL, loaded on first use) ----------
 let ml=null,mlData=null,mlLoading=null;
 function loadScriptOnce(srcs){return new Promise((ok,no)=>{let i=0;const next=()=>{if(i>=srcs.length)return no(Error('load'));const sc=document.createElement('script');sc.src=srcs[i++];sc.onload=ok;sc.onerror=()=>{sc.remove();next()};document.head.append(sc)};next()})}
 function loadCssOnce(href){const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.append(l)}
@@ -1403,15 +1430,15 @@ async function initModel(){
  if(ml){setTimeout(()=>ml.resize(),60);return}if(mlLoading)return;
  const note=t=>{$('mlNote').hidden=!t;$('mlNote').textContent=t||''};note('Loading the 3D model…');
  mlLoading=(async()=>{
-  try{if(!window.maplibregl){loadCssOnce('https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css');await loadScriptOnce(['https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js','https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js'])}}
+  try{await loadMapbox()}
   catch(e){note('The 3D model library could not load. Check the connection and try again.');mlLoading=null;return}
   try{const d=await fetch('buildings.json?'+new Date().toISOString().slice(0,10)).then(r=>{if(!r.ok)throw Error();return r.json()});mlData=d}
   catch(e){note('The 3D model is still loading. Try again in a moment.');mlLoading=null;return}
   // The State basemap's tile levels start at web zoom 8, so tile requests are re-numbered.
   const dark=isDark();
-  ml=new maplibregl.Map({container:'ml',center:[-74.764,40.2205],zoom:14.6,pitch:55,bearing:-20,maxPitch:70,attributionControl:{compact:true},
+  ml=new mapboxgl.Map({container:'ml',center:[-74.764,40.2205],zoom:14.6,pitch:55,bearing:-20,maxPitch:70,attributionControl:false,
    style:{version:8,sources:{base:{type:'raster',tiles:[NJ_EXPORT+'{bbox-epsg-3857}'],tileSize:256,minzoom:8,maxzoom:20,attribution:'Basemap: NJ Office of GIS'}},layers:[{id:'bg',type:'background',paint:{'background-color':dark?'#151b26':'#efece6'}},{id:'base',type:'raster',source:'base',paint:dark?{'raster-brightness-min':.92,'raster-brightness-max':.12,'raster-saturation':-1}:{'raster-opacity':.9}}]}});
-  ml.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+  ml.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');ml.addControl(new mapboxgl.NavigationControl({visualizePitch:true}),'bottom-right');
   ml.on('load',()=>{
    ml.addSource('bld',{type:'geojson',data:modelGeo(),attribution:'Buildings © OpenStreetMap contributors (ODbL) · heights: OSM or NJ tax list'});
    ml.addLayer({id:'bld',type:'fill-extrusion',source:'bld',paint:{'fill-extrusion-color':['coalesce',['get','c'],['case',['==',['get','s'],3],dark?'#3a4250':'#d9d4ca',dark?'#56607a':'#c4baa8']],'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-opacity':.92,'fill-extrusion-vertical-gradient':true}});
@@ -2164,13 +2191,11 @@ function saveAnswer(text,eff,a,btn){
 // ---------- theme ----------
 let theme=store.get('atlas.theme','auto');
 const isDark=()=>theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
-function applyTheme(){if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=theme;baseTone();if(map)applyBase()}
+function applyTheme(){if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=theme;if(map)applyBase()}
 // Street basemap: the State's light-gray basemap (its tile levels start at web zoom 8); dark theme inverts it.
 // The State's gray basemap uses its own tile grid (512 px tiles, shifted origin), so map tiles are requested by area (export).
 const NJ_EXPORT='https://maps.nj.gov/arcgis/rest/services/Basemap/LtGray_NJ_WM/MapServer/export?bboxSR=3857&imageSR=3857&size=512,512&format=png&transparent=false&f=image&bbox=';
 function tileUrl(){return ''}
-const NJBase=window.L?L.TileLayer.extend({getTileUrl(c){const W=20037508.342789244,s=2*W/Math.pow(2,c.z),x0=-W+c.x*s,y1=W-c.y*s;return NJ_EXPORT+[x0,y1-s,x0+s,y1].map(v=>v.toFixed(2)).join(',')}}):null;
-function baseTone(){try{const c=baseLayer&&baseLayer.getContainer();if(c)c.style.filter=isDark()?'invert(1) hue-rotate(180deg) brightness(.82) contrast(.92)':''}catch(e){}}
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);applyTheme();
 
 // ---------- list and map side by side on wide screens ----------
@@ -2180,7 +2205,7 @@ function placeMap(){
  $('ask').classList.toggle('split',side);
  const target=side?$('mapSlot'):$('map');
  if($('mapwrap').parentNode!==target)target.append($('mapwrap'));
- if(side||view==='map'){initMap();setTimeout(()=>map&&map.invalidateSize(),60)}
+ if(side||view==='map'){initMap();setTimeout(()=>map&&map.resize(),60)}
 }
 wideQ.addEventListener?.('change',placeMap);addEventListener('resize',()=>{clearTimeout(placeMap.t);placeMap.t=setTimeout(placeMap,150)});
 
@@ -2414,7 +2439,7 @@ async function healthCheck(){
   for(const [keys,all] of [[['city','vacant'],false],[['city','vacant','redev'],false],[['city','vacant','redev'],true],[['sale'],true]]){
    const res={id:'Layers draw: '+keys.join(' + ')+(keys.length>1?(all?' (all)':' (any)'):''),q:'Layer rendering',status:'pass',got:'',why:[]};
    try{layerOn=new Set(keys);layerAll=all;layerZone='';computeLayers();
-    const dots=layerDots(null).length,model=modelColorMap().size,photo=layer3dHits({lat:40.2206,lng:-74.764,range:3000}).length,want=Math.min(layerHits.length,3000);
+    const dots=layerDots(null).length,model=modelColorMap().size,photo=layer3dHits({lat:40.2206,lng:-74.764,range:3000}).length,want=layerHits.length;
     res.got=layerHits.length+' matches · map '+dots+' · model '+model+' · 3D photo '+photo+' nearby';
     if(!layerHits.length)res.why.push('No matches');if(dots!==want)res.why.push('Map would draw '+dots+' of '+want);if(model!==layerHits.length)res.why.push('Model would colour '+model+' of '+layerHits.length);
     if(layerHits.length>20&&!photo)res.why.push('3D photo would show nothing downtown');

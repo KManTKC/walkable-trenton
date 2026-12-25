@@ -8,7 +8,6 @@
 <meta name="description" content="Ask about any property in Trenton, see it on the map or in 3D, and open its full Atlas profile.">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://maps.googleapis.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{--bg:#f6f5f1;--side:#efede6;--card:#fff;--ink:#0c1630;--muted:#5b6475;--line:#e3e0d8;--gold:#d8a652;--gold-ink:#8a6420;--gold-soft:#f6ecd8;--navy:#0c1630;--ok:#2f6f4e;--blue:#2f6fb5;--coral:#c4553f;--pbg:#0c1630;--pink:#fff;color-scheme:light}
 :root[data-theme=dark]{--bg:#0e141d;--side:#151c27;--card:#161e2b;--ink:#e8edf4;--muted:#9aa6b6;--line:#273246;--gold-ink:#e3bd76;--gold-soft:#3a301c;--ok:#7cc79d;--pbg:#d8a652;--pink:#0c1630;color-scheme:dark}
@@ -513,7 +512,10 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 .mapbar .pill b{font-weight:650}
 .mapbar button.pill{min-height:40px;font-weight:600}
 .mapbar button.pill[aria-pressed=true]{background:var(--pbg);color:var(--pink);border-color:var(--pbg)}
-.leaflet-container{font:inherit}#leaf.leaflet-container{background:var(--bg)}
+#leaf .mapboxgl-canvas{outline:none}.mapboxgl-map{font:inherit}
+.mapboxgl-ctrl-group{border-radius:14px!important;overflow:hidden;box-shadow:0 4px 14px #0c163026!important}.mapboxgl-ctrl-group button{width:40px!important;height:40px!important}
+[data-theme=dark] .mapboxgl-ctrl-group{background:#1d2433}[data-theme=dark] .mapboxgl-ctrl-group button+button{border-top-color:#2c3446}[data-theme=dark] .mapboxgl-ctrl-icon{filter:invert(1)}
+[data-theme=dark] .mapboxgl-ctrl-attrib{background:#1d2433cc!important;color:#c9d1e0}[data-theme=dark] .mapboxgl-ctrl-attrib a{color:#c9d1e0}
 </style>
 <section class="view" id="map" hidden>
  <div id="mapwrap"><div id="leaf"></div>
@@ -856,9 +858,9 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 @media(max-width:900px){
  /* layers sheet sits above the map's zoom buttons and credits, and leaves the map visible */
  #layerPanel{z-index:1200;max-height:52dvh}
- #mapUI:has(#layerPanel:not([hidden])) .leaflet-control-zoom,#mapUI:has(#layerPanel:not([hidden])) .leaflet-control-attribution,
- body:has(#layerPanel:not([hidden])) .leaflet-control-zoom,body:has(#layerPanel:not([hidden])) .leaflet-control-attribution{display:none}
- .leaflet-control-attribution{font-size:9px!important;opacity:.8}
+ #mapUI:has(#layerPanel:not([hidden])) .mapboxgl-ctrl-bottom-right,#mapUI:has(#layerPanel:not([hidden])) .mapboxgl-ctrl-bottom-left,
+ body:has(#layerPanel:not([hidden])) .mapboxgl-ctrl-bottom-right,body:has(#layerPanel:not([hidden])) .mapboxgl-ctrl-bottom-left{display:none}
+ .mapboxgl-ctrl-attrib{font-size:10px!important}
  /* the legend stays small */
  #layerLegend{font-size:11.5px;padding:6px 9px!important;max-width:62%!important}
  #layerLegend *{font-size:11.5px}
@@ -987,11 +989,10 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Save</button></div></form></dialog>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="config.js?v=1"></script>
+<script src="config.js?v=2"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=129"></script>
+<script src="app.js?v=131"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
