@@ -326,7 +326,7 @@ function fundRun(s){const fp=s.forProp?Ask.byId(s.forProp):null;const L=capAll()
  return {kind:'funds',spec:s,programs:L,total:n,title:'Funding'+(P.length?': '+P.join(', '):''),
   lead:(fp?'For <b>'+esc(fp[F.addr])+'</b>: ':'')+(n?'<b>'+n.toLocaleString('en-US')+' funding program'+(n===1?'':'s')+'</b>'+(P.length?' · '+esc(P.join(' · ')):' in Atlas')+'. Open and local programs come first. Eligibility is set by each program, so confirm with the source.':'No programs match'+(P.length?' '+esc(P.join(', ')):'')+'. Try removing a filter below.'),
   sources:['Trenton Forward Atlas capital catalog, updated '+fmtD((CAP&&CAP.asOf)||'')]}}
-const fundCard=p=>capCard(p).replace(/<label class="dc-cmp"[\s\S]*?<\/label>/,'');
+const fundCard=p=>progRow(p);
 
 // ---------- Get the deal done: every property and program ends with what to do next ----------
 let helpCtx={};
@@ -1074,23 +1074,89 @@ function capTopic(id){capReset();CAPT.find(x=>x[0]===id)[2](capF);capF._topic=id
 function capAskRun(){const q=($('capAsk').value||'').trim();capReset();if(!q){renderCap();return}$('capAsk').value=q;
  const sp=fundFromText(q);(sp.uses||[]).forEach(x=>capF.uses.add(x));(sp.kind||[]).forEach(x=>capF.kind.add(x));(sp.who||[]).forEach(x=>capF.who.add(x));if(sp.status)capF.status=sp.status;if(sp.trenton)capF.trenton=true;
  if(!sp.uses&&!sp.kind&&!sp.who)$('capQ').value=q;renderCapFilters();renderCap()}
-function shelf(title,L,topic,note){if(!L.length)return '';return '<section class="shelf"><div class="shelf-h"><h3>'+esc(title)+'</h3><span>'+L.length.toLocaleString('en-US')+(note?' · '+esc(note):'')+'</span>'+(topic?'<button type="button" class="lnkb" data-topic="'+topic+'">See all</button>':'')+'</div><div class="shelf-row">'+L.slice(0,10).map(capCard).join('')+'</div></section>'}
+function shelf(title,L,topic,note){if(!L.length)return '';return '<section class="pshelf"><div class="shelf-h"><h3>'+esc(title)+'</h3>'+(topic&&L.length>5?'<button type="button" class="lnkb" data-topic="'+topic+'">See all '+L.length+'</button>':'')+'</div>'+progList(L.slice(0,5))+'</section>'}
 function renderCapHome(){const P=capAll().filter(p=>(p.uses||[]).length),rank=L=>L.sort((a,b)=>capRank(a)-capRank(b)),openish=p=>['open','rolling'].includes(p.availability);
  const days=p=>p.deadline&&p.availability!=='closed'?Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5):null;
  $('capTopics').innerHTML=CAPT.map(([id,l])=>'<button type="button" data-topic="'+id+'">'+esc(l)+'</button>').join('');
  let h='';
  const mine=projects.flatMap(p=>p.props).map(Ask.byId).filter(Boolean)[0];
  if(mine){const a=fundRun(fundSpecFor(mine));h+=shelf('For '+mine[F.addr]+', in your projects',a.programs,null,'matched to the property')}
- h+=shelf('Closing soon',P.filter(p=>{const d=days(p);return d!=null&&d>=0&&d<=60}).sort((a,b)=>a.deadline.localeCompare(b.deadline)),'closing','next 60 days');
- h+=shelf('Open now in Trenton and Mercer County',rank(P.filter(p=>['trenton','county'].includes(p.geo)&&openish(p))),'local');
- h+=shelf('Free help to get started',rank(P.filter(p=>p.kind==='technical_assistance')),'help','advising and assistance');
- h+=shelf('For small businesses',rank(P.filter(p=>(p.who||[]).some(w=>['small_business','startup'].includes(w))&&openish(p))),'smallbiz','open now');
- h+=shelf('Buying, building or fixing up property',rank(P.filter(p=>(p.uses||[]).some(u=>['real_estate','construction'].includes(u))&&openish(p))),'property','open now');
- h+=shelf('Historic buildings',rank(P.filter(p=>(p.uses||[]).includes('historic'))),'historic');
- h+=shelf('New federal opportunities',rank(P.filter(p=>p.source==='grants.gov'&&openish(p))),null,'from Grants.gov');
- $('capShelves').innerHTML=h;
+ h+=shelf('Open now in Trenton',rank(P.filter(p=>['trenton','county'].includes(p.geo)&&openish(p))),'local');
+ h+=shelf('Closing soon',P.filter(p=>{const d=days(p);return d!=null&&d>=0&&d<=60&&p.geo!=='national'}).sort((a,b)=>a.deadline.localeCompare(b.deadline)),'closing','next 60 days');
+ h+=shelf('Free help to get started',rank(P.filter(p=>p.kind==='technical_assistance')),'help');
+ $('capShelves').innerHTML=planHeroHTML()+h;wirePlan();
  document.querySelectorAll('#capital [data-topic]').forEach(b=>b.onclick=()=>capTopic(b.dataset.topic));
  document.querySelectorAll('#capShelves [data-ccmp]').forEach(b=>b.onchange=()=>{const id=b.dataset.ccmp;capCmp=b.checked?[...capCmp,id].slice(-3):capCmp.filter(x=>x!==id);capTray()})}
+// ---------- Build my funding plan: three questions, then programs stacked toward the project ----------
+const PLAN_WHO=[['small_business','A small business',['small_business','business']],['nonprofit','A nonprofit',['nonprofit']],['owner','A property owner or developer',['property_owner','developer']],['startup','Starting a business',['startup','small_business']],['home','A homeowner or buyer',['property_owner']]];
+const PLAN_WHAT=[['fixup','Fix up a building or storefront',['construction','historic']],['buy','Buy a property',['real_estate']],['housing','Build or rehab housing',['housing','construction']],['hire','Hire and train people',['workforce']],['grow','Start or grow a business',['startup','operations','equipment']],['energy','Lower energy costs',['energy']],['cleanup','Clean up a site',['environmental']]];
+let PLAN={step:0,who:'',what:'',prop:null,cost:0,open:false};
+const PLAN_DEP={'tf:ccrc-small-business-attraction':'tf:trenton-commercial-building-forgivable-loan'};
+function planHeroHTML(){if(!PLAN.open)return '<section class="planhero"><div><h3>Build my funding plan</h3><p>Answer three questions. See which programs could pay for your project, how much, and what to do first.</p></div><button type="button" class="primary" id="planGo">Start</button></section>';
+ const opt=(k,l,on,key)=>'<button type="button" class="planopt" data-'+key+'="'+k+'" aria-pressed="'+on+'">'+esc(l)+'</button>';
+ const bar='<div class="planbar"><span style="width:'+Math.round((PLAN.step+1)/3*100)+'%"></span></div>';
+ if(PLAN.step===0)return '<section class="planhero on">'+bar+'<p class="planq">Who is this for?</p><div class="planopts">'+PLAN_WHO.map(([k,l])=>opt(k,l,PLAN.who===k,'pw')).join('')+'</div><div class="planfoot"><button type="button" class="lnkb" id="planX">Cancel</button></div></section>';
+ if(PLAN.step===1)return '<section class="planhero on">'+bar+'<p class="planq">What’s the project?</p><div class="planopts">'+PLAN_WHAT.map(([k,l])=>opt(k,l,PLAN.what===k,'pt')).join('')+'</div><div class="planfoot"><button type="button" class="lnkb" id="planBack">Back</button></div></section>';
+ const mine=[...new Set(projects.flatMap(p=>p.props))].map(Ask.byId).filter(Boolean).slice(0,4);
+ return '<section class="planhero on">'+bar+'<p class="planq">Where, and about how much?</p>'
+  +'<label class="planlab">Address in Trenton <span>(optional)</span><input id="planAddr" autocomplete="off" placeholder="e.g. 128 W State St" value="'+esc(PLAN.prop?PLAN.prop[F.addr]:'')+'"></label><div id="planSug" class="plansug"></div>'
+  +(mine.length?'<div class="planopts small">'+mine.map(r=>'<button type="button" class="planopt" data-pp="'+esc(r[F.id])+'" aria-pressed="'+(PLAN.prop&&PLAN.prop[F.id]===r[F.id])+'">'+esc(r[F.addr])+'</button>').join('')+'</div>':'')
+  +'<label class="planlab">Project cost <span>(optional)</span><input id="planCost" inputmode="numeric" placeholder="$" value="'+(PLAN.cost?'$'+PLAN.cost.toLocaleString('en-US'):'')+'"></label>'
+  +'<div class="planfoot"><button type="button" class="lnkb" id="planBack">Back</button><button type="button" class="primary" id="planShow">See my plan</button></div></section>'}
+function wirePlan(){const root=$('capShelves');if(!root)return;const rer=()=>{renderCapHome();$('capShelves').querySelector('.planhero')?.scrollIntoView({block:'nearest'})};
+ $('planGo')&&($('planGo').onclick=()=>{PLAN={step:0,who:'',what:'',prop:null,cost:0,open:true};rer()});
+ $('planX')&&($('planX').onclick=()=>{PLAN.open=false;rer()});
+ $('planBack')&&($('planBack').onclick=()=>{PLAN.step=Math.max(0,PLAN.step-1);rer()});
+ root.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{PLAN.who=b.dataset.pw;PLAN.step=1;rer()});
+ root.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{PLAN.what=b.dataset.pt;PLAN.step=2;rer()});
+ root.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{PLAN.prop=Ask.byId(b.dataset.pp);$('planAddr').value=PLAN.prop[F.addr];root.querySelectorAll('[data-pp]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+ const a=$('planAddr');if(a){a.oninput=()=>{PLAN.prop=null;const L=addrSuggest(a.value).slice(0,5);$('planSug').innerHTML=L.map(r=>'<button type="button" data-ps="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</button>').join('');
+  $('planSug').querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{PLAN.prop=Ask.byId(b.dataset.ps);a.value=PLAN.prop[F.addr];$('planSug').innerHTML=''})}}
+ const c=$('planCost');if(c)c.oninput=()=>{const v=+c.value.replace(/[^\d]/g,'');PLAN.cost=v||0};
+ $('planShow')&&($('planShow').onclick=()=>{if(a&&!PLAN.prop&&a.value.trim()){const L=addrSuggest(a.value);if(L.length)PLAN.prop=L[0]}showPlan()})}
+function buildPlan(o){const who=(PLAN_WHO.find(x=>x[0]===o.who)||[])[2]||[],uses=(PLAN_WHAT.find(x=>x[0]===o.what)||[])[2]||[],r=o.prop,uez=r?Ask.has(r,BIT.uez):null;
+ const needsUEZ=p=>/\b(UEZ|Urban Enterprise Zone)\b/.test((p.applicants||'')+' '+(p.name||''));
+ const downtown=p=>/Capital City District|Capital District|downtown/i.test(p.applicants||'');
+ let L=capAll().filter(p=>fundMatch(p,{uses,who})&&p.availability!=='closed'&&!(p.source==='grants.gov'&&o.who!=='nonprofit')&&!(uez===false&&needsUEZ(p)));
+ const why=p=>{const W=[];if(uez&&needsUEZ(p))W.push('Your property is in the Urban Enterprise Zone');else if(uez===null&&needsUEZ(p))W.push('If your property is in the Urban Enterprise Zone');
+  if(downtown(p))W.push('If your project is downtown');
+  const wl=(p.who||[]).filter(w=>who.includes(w)).map(w=>(CAPW[w]||w).toLowerCase());if(wl.length)W.push(wl[0]==='any business'?'Open to any business':'Made for '+wl[0]+(/s$/.test(wl[0])?'es':'s'));
+  const ul=(p.uses||[]).filter(u=>uses.includes(u)).map(u=>(CAPU[u]||u).toLowerCase());if(ul.length)W.push('Pays for: '+ul.join(', '));
+  if(['trenton','county'].includes(p.geo))W.push('A Trenton and Mercer County program');
+  if(['open','rolling'].includes(p.availability))W.push(p.availability==='rolling'?'You can apply anytime':'Open now');else if(p.availability==='unknown')W.push('Check with the program that it’s taking applications');
+  return W.slice(0,4)};
+ const local=p=>['trenton','county'].includes(p.geo)?0:p.geo==='statewide'?1:2,live=p=>['open','rolling'].includes(p.availability)?0:p.availability==='upcoming'?1:2;
+ const by=(a,b)=>live(a)-live(b)||local(a)-local(b)||(b.amountMax||0)-(a.amountMax||0);
+ const money=L.filter(p=>['grant','equity'].includes(p.kind)).sort(by),loans=L.filter(p=>['loan','loan_guarantee'].includes(p.kind)).sort(by);
+ const tax=L.filter(p=>['tax_benefit','tax_credit'].includes(p.kind)).sort(by).slice(0,3),help=L.filter(p=>p.kind==='technical_assistance').sort(by).slice(0,3);
+ let steps=[...money.slice(0,3),...loans.slice(0,2)];
+ // a program that requires another comes right after it
+ Object.entries(PLAN_DEP).forEach(([a,b])=>{const ia=steps.findIndex(p=>p.id===a);if(ia<0)return;let ib=steps.findIndex(p=>p.id===b);if(ib<0){const pb=capAll().find(p=>p.id===b);if(pb&&L.includes(pb)){steps.splice(ia,0,pb);ib=ia}else return}
+  if(ib>ia){const [x]=steps.splice(ib,1);steps.splice(ia,0,x)}});
+ steps=steps.slice(0,5);let left=o.cost||Infinity,total=0,grants=0;
+ const pctOf=p=>{const m=(p.amount||'').match(/(\d{1,3})%\s*(?:of\s*(?:the\s*)?(?:project\s*|total\s*)?cost)/i);return m?+m[1]/100:null};
+ const parts=steps.map(p=>{const live2=['open','rolling'].includes(p.availability)&&p.amountMax;const pc=pctOf(p),cap=pc&&o.cost?Math.round(o.cost*pc):Infinity;const gap=/\bgap\b/i.test((p.summary||'')+' '+(p.amount||''));const v=live2&&!gap?Math.min(p.amountMax,left,cap):0;left-=v;total+=v;if(['grant','equity'].includes(p.kind))grants+=v;return {p,v,gap,why:why(p),unlock:Object.entries(PLAN_DEP).find(([a,b])=>b===p.id&&steps.some(x=>x.id===a))}});
+ [...steps,...tax,...help].forEach(p=>CAPWHY[p.id]=why(p));
+ return {parts,tax,help,total,grants,cost:o.cost||0,count:L.length}}
+function showPlan(){const R=buildPlan(PLAN),box=$('capShelves').querySelector('.planhero');const W=PLAN_WHAT.find(x=>x[0]===PLAN.what),pct=R.cost?Math.min(100,Math.round(R.total/R.cost*100)):0;
+ const seg=R.parts.filter(x=>x.v).map(x=>'<span class="'+(['grant','equity'].includes(x.p.kind)?'g':'l')+'" style="flex:'+x.v+'"></span>').join('')+(R.cost&&R.total<R.cost?'<span class="r" style="flex:'+(R.cost-R.total)+'"></span>':'');
+ box.className='planhero on done';
+ box.innerHTML='<p class="planeyebrow">Your funding plan'+(W?' · '+esc(W[1].toLowerCase()):'')+(PLAN.prop?' · '+esc(PLAN.prop[F.addr]):'')+'</p>'
+  +(R.total?'<p class="plantotal">'+(R.grants?'Up to '+fmtAmt(R.grants)+' in grants':'Up to '+fmtAmt(R.total)+' in loans')+'<span>'+(R.grants&&R.total>R.grants?'plus up to '+fmtAmt(R.total-R.grants)+' in loans · ':'')+(R.cost?'could cover '+pct+'% of $'+R.cost.toLocaleString('en-US'):'')+'</span></p><div class="planstack">'+seg+'</div><p class="planlegend"><i class="g"></i>Grants '+fmtAmt(R.grants)+' <i class="l"></i>Loans '+fmtAmt(R.total-R.grants)+'</p>'
+   :'<p class="plantotal small">'+(R.parts.length?'Here’s where to start':'No programs match yet')+'</p>')
+  +(R.parts.length?'<ol class="plansteps">'+R.parts.map((x,i)=>'<li data-capcard="'+esc(x.p.id)+'" role="button" tabindex="0"><span class="pn">'+(i+1)+'</span><div><b>'+esc(x.p.name)+'</b><small>'+esc(x.why[0]||x.p.provider)+(x.unlock?' · do this first: it unlocks the next step':'')+'</small></div><span class="pv">'+(x.v?fmtAmt(x.v):x.gap?'Fills the gap':esc(capAmtShort(x.p)))+'</span></li>').join('')+'</ol>':'<p class="planmuted">Try a different project type, or ask Trenton Forward for help finding funding.</p>')
+  +(R.tax.length?'<p class="planplus"><b>Also:</b> '+R.tax.map(p=>'<button type="button" class="lnkb" data-capopen="'+esc(p.id)+'">'+esc(p.name)+'</button>').join(', ')+'</p>':'')
+  +(R.help.length?'<p class="planplus"><b>Free help:</b> '+R.help.map(p=>'<button type="button" class="lnkb" data-capopen="'+esc(p.id)+'">'+esc(p.name)+'</button>').join(', ')+'</p>':'')
+  +(R.total?'<p class="planmuted">Each amount is the program’s maximum. Each program decides who qualifies.</p>':'')
+  +'<div class="planfoot"><button type="button" class="lnkb" id="planAgain">Start over</button><button type="button" id="planHelp">Ask Trenton Forward</button><button type="button" class="primary" id="planSave">Save plan to a project</button></div>';
+ box.querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen,PLAN.prop));
+ box.querySelectorAll('li[data-capcard]').forEach(li=>li.onclick=()=>openCapProgram(li.dataset.capcard,PLAN.prop));
+ $('planAgain').onclick=()=>{PLAN={step:0,who:'',what:'',prop:null,cost:0,open:true};renderCapHome()};
+ $('planHelp').onclick=()=>askHelp({prop:PLAN.prop,need:'application'});
+ $('planSave').onclick=()=>pickProject('Save this funding plan to a project',p=>{R.parts.forEach(x=>nbAdd(p,{type:'program',ref:x.p.id}));if(PLAN.prop)nbAdd(p,{type:'property',ref:PLAN.prop[F.id]});
+  nbNote(p,{title:'Funding plan'+(W?': '+W[1].toLowerCase():''),body:(R.total?'Up to '+fmtAmt(R.total)+(R.cost?' toward $'+R.cost.toLocaleString('en-US'):'')+'\n\n':'')+R.parts.map((x,i)=>(i+1)+'. '+x.p.name+' ('+x.p.provider+')'+(x.v?' · up to '+fmtAmt(x.v):'')).join('\n'),tags:R.parts.map(x=>({t:'program',ref:x.p.id,label:x.p.name}))});
+  touch(p);toast('Plan saved to '+p.name);$('planSave').textContent='Saved to '+p.name;$('planSave').disabled=true});
+ box.scrollIntoView({behavior:'smooth',block:'start'})}
 async function openCapital(){
  await loadCapital();const c=CAP.counts||{};
  $('capMeta').innerHTML='Grants, loans, tax credits and free help for projects in Trenton: <b>'+capAll().length.toLocaleString('en-US')+'</b> programs, <b>'+capAll().filter(p=>capStatusOk(p,'open')).length.toLocaleString('en-US')+'</b> open now.';
@@ -1129,9 +1195,23 @@ function capCard(p){const st=p.availability||'unknown',who=(p.who||[]).filter(w=
   +'<h4>'+esc(p.name)+'</h4><div class="dc-prov">'+esc(p.provider)+(p.partner?' · <b>Partner, pending review</b>':'')+'</div>'
   +'<p class="dc-get">'+esc(capGet(p))+'</p><p class="dc-for">For '+esc(who.toLowerCase())+(where?' · '+esc(where):'')+'</p>'
   +'<div class="dc-acts">'+actHTML('program',p.id,['capture'])+'<label class="dc-cmp" title="Compare"><input type="checkbox" data-ccmp="'+esc(p.id)+'"'+(capCmp.includes(p.id)?' checked':'')+'> Compare</label></div></article>'}
+// ---------- Program rows: amount first, then the name and why it fits, then where it stands ----------
+const CAPWHY={};
+function capStatusChip(p){const st=p.availability||'unknown';
+ if(p.deadline&&st!=='closed'){const d=Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5);if(d>=0&&d<=45)return '<span class="pr-st s-soon">'+d+' day'+(d===1?'':'s')+' left</span>';if(d>=0)return '<span class="pr-st s-open">Due '+esc(fmtD(p.deadline))+'</span>'}
+ return '<span class="pr-st s-'+({open:'open',rolling:'open',upcoming:'soon',closed:'closed'}[st]||'check')+'">'+({open:'Open',rolling:'Apply anytime',upcoming:'Opening soon',closed:'Closed'}[st]||'Check status')+'</span>'}
+function capAmtShort(p){if(p.amountMax)return (p.amountMin&&p.amountMin!==p.amountMax?fmtAmt(p.amountMin)+'–'+fmtAmt(p.amountMax):'Up to '+fmtAmt(p.amountMax));
+ return p.kind==='technical_assistance'?'Free help':p.kind==='tax_benefit'||p.kind==='tax_credit'?'Tax savings':p.kind==='loan'?'Loan':p.kind==='equity'?'Investment':'Grant'}
+function capWhyLine(p){if(CAPWHY[p.id]&&CAPWHY[p.id].length)return CAPWHY[p.id][0];
+ const who=(p.who||[]).filter(w=>w!=='any').map(w=>(CAPW[w]||w).toLowerCase()).slice(0,2).join(' and '),use=(p.uses||[]).map(u=>(CAPU[u]||'').toLowerCase()).filter(Boolean)[0];
+ const where={trenton:'Trenton',county:'Mercer County',statewide:'New Jersey',national:'Nationwide',regional:'NY–NJ region'}[p.geo]||'';
+ return [use?use.charAt(0).toUpperCase()+use.slice(1):'',who?'for '+who:'',where].filter(Boolean).join(' · ')}
+function progRow(p){return '<div class="prow" role="button" tabindex="0" data-capcard="'+esc(p.id)+'"><div class="pr-amt'+(p.amountMax?'':' na')+'">'+esc(capAmtShort(p))+'<small>'+esc(p.amountMax?(CAPK[p.kind]||''):p.kind==='technical_assistance'?'Advising':'Amount varies')+'</small></div>'
+ +'<div class="pr-main"><b>'+esc(p.name)+'</b><small>'+esc(p.provider||'')+'</small><span class="pr-why">'+esc(capWhyLine(p))+'</span></div>'+capStatusChip(p)+'</div>'}
+const progList=L=>L.length?'<div class="plist">'+L.map(progRow).join('')+'</div>':'';
 // a card opens its program (except when a button, link or checkbox inside it is used)
 document.addEventListener('click',e=>{const c=e.target.closest('[data-capcard]');if(!c||e.target.closest('button,a,label,input'))return;const reg=c.closest('.areg'),a=reg&&reg._a;openCapProgram(c.dataset.capcard,a&&a.spec&&a.spec.forProp?Ask.byId(a.spec.forProp):(focus||null))});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-capcard]'))openCapProgram(e.target.dataset.capcard)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-capcard]')){e.preventDefault();openCapProgram(e.target.dataset.capcard)}});
 
 function capSort(L,sort){return L.sort(sort==='az'?(a,b)=>a.name.localeCompare(b.name):sort==='deadline'?(a,b)=>((a.deadline&&a.availability!=='closed')?a.deadline:'9999').localeCompare((b.deadline&&b.availability!=='closed')?b.deadline:'9999')||capRank(a)-capRank(b):sort==='amount'?(a,b)=>(b.amountMax||0)-(a.amountMax||0)||capRank(a)-capRank(b):(a,b)=>capRank(a)-capRank(b)||((b.amountMax?1:0)-(a.amountMax?1:0))||a.name.localeCompare(b.name))}
 function renderCap(){
@@ -1148,12 +1228,12 @@ function renderCap(){
  let html='';
  if(!base.length)html='<p class="quality">No programs match. Try fewer filters or a different word.</p>';
  else if(sort==='fit'&&st==='all'&&!q){
-  const groups=[['Open or rolling now',p=>['open','rolling'].includes(p.availability)],['Coming up',p=>p.availability==='upcoming'],['Status not confirmed',p=>p.availability==='unknown',' · listed by the provider; check the official page before applying'],['Closed',p=>p.availability==='closed']];
+  const groups=[['Open or rolling now',p=>['open','rolling'].includes(p.availability)],['Coming up',p=>p.availability==='upcoming'],['Check status with the program',p=>p.availability==='unknown'],['Closed',p=>p.availability==='closed']];
   let left=capShown;
   for(const [t,fn,note] of groups){const L=capSort(base.filter(fn),sort);if(!L.length)continue;
    if(t==='Closed'&&!capClosedOpen){html+='<div class="capsec">Closed <em>'+L.length+'</em> <button type="button" class="lnkb" id="capShowClosed">Show</button></div>';continue}
-   const n=Math.max(0,Math.min(L.length,left));html+='<div class="capsec">'+t+' <em>'+L.length+(note||'')+'</em></div><div class="capgrid">'+L.slice(0,n).map(capCard).join('')+'</div>';left-=n;if(left<=0)break}
- }else{const L=capSort(base,sort);html='<p class="orgdir" style="margin:4px 0 8px">'+L.length.toLocaleString('en-US')+' program'+(L.length===1?'':'s')+'</p><div class="capgrid">'+L.slice(0,capShown).map(capCard).join('')+'</div>'}
+   const n=Math.max(0,Math.min(L.length,left));html+='<div class="capsec">'+t+' <em>'+L.length+'</em></div>'+progList(L.slice(0,n));left-=n;if(left<=0)break}
+ }else{const L=capSort(base,sort);html='<p class="orgdir" style="margin:4px 0 8px">'+L.length.toLocaleString('en-US')+' program'+(L.length===1?'':'s')+'</p>'+progList(L.slice(0,capShown))}
  $('capList').innerHTML=html;
  {const act=capActive();$('capHome').hidden=act;$('capRes').hidden=!act;$('capBack').hidden=!act}
  $('capMore').innerHTML=base.length>capShown?'<button type="button" id="capMoreBtn">Show more</button>':'';
@@ -1176,16 +1256,22 @@ $('capTrayGo').onclick=()=>{const L=capCmp.map(id=>capAll().find(p=>p.id===id)).
 let capProp=null;
 function openCapProgram(id,prop){capProp=prop||null;{const bar=document.querySelector('#capSheet .cs-bar');bar.querySelector('.acts')?.remove();const box=document.createElement('span');box.innerHTML=actHTML('program',id);bar.append(box.firstChild)}
  const p=capAll().find(x=>x.id===id);if(!p)return;capCur=p;const st=p.availability||'unknown',row=(k,v)=>v?'<dt>'+k+'</dt><dd>'+v+'</dd>':'';
- $('csBody').innerHTML='<div class="eyebrow">'+esc(CAPK[p.kind]||p.kind)+' · '+esc(CAPL[p.partner?'partner':p.level]||p.level)+'</div><h2>'+esc(p.name)+'</h2><p class="orgdir" style="margin:0">'+esc(p.provider)+'</p>'
-  +'<p><span class="st2 st-'+esc(st)+'">'+esc(CAPS[st]||st)+'</span>'+(p.deadline?' <span class="orgdir">Deadline '+esc(fmtD(p.deadline))+'</span>':'')+'</p><p>'+esc(p.summary||'')+'</p>'
-  +'<dl>'+row('Who qualifies',esc(p.applicants||''))+row('Eligible uses',esc(p.activities||''))+row('Amount and terms',p.amount&&!/^Unknown|unknown from/i.test(p.amount)?esc(p.amount):'')+row('Conditions',esc(p.conditions||''))+row('Timing',esc(p.deadlineNote||''))
+ const live=st!=='closed',days=p.deadline?Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5):null,W=CAPWHY[p.id]||[];
+ const when=st==='closed'?'This round is closed. Watch for the next one.':st==='upcoming'?'Opens soon. Get your documents ready now.':days!=null&&days>=0?'Apply by '+fmtD(p.deadline)+' ('+days+' day'+(days===1?'':'s')+' left).':st==='rolling'?'Apply anytime.':st==='open'?'Open now.':'Check with the program that it’s taking applications.';
+ $('csBody').innerHTML='<div class="eyebrow">'+esc(CAPK[p.kind]||p.kind)+' · '+esc(p.provider||'')+'</div><h2>'+esc(p.name)+'</h2>'
+  +'<div class="cs-amt">'+esc(capAmtShort(p))+'</div><p class="cs-st">'+capStatusChip(p)+'</p>'
+  +(W.length?'<div class="cs-why"><h4>Why it fits</h4><ul>'+W.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>':'')
+  +'<p class="cs-sum">'+esc(p.summary||'')+'</p>'
+  +'<div class="cs-acts">'+(p.url?'<a class="primary" href="'+esc(p.url)+'" target="_blank" rel="noopener">'+(live?(p.source==='grants.gov'?'Apply on Grants.gov':'Start application'):'Official page')+' ↗</a>':'')+'<button type="button" id="pnTrack">Save to project</button><button type="button" id="pnHelp">Ask Trenton Forward</button></div>'
+  +'<div class="cs-steps"><h4>How to apply</h4><ol><li><b>Check you qualify.</b> '+esc((p.applicants||'Each program sets who qualifies.').slice(0,220))+((p.applicants||'').length>220?'…':'')+'</li><li><b>Apply.</b> '+esc(when)+(p.mail?' Questions: <a href="mailto:'+esc(p.mail)+'">'+esc(p.mail)+'</a>.':'')+'</li><li><b>Get help if you need it.</b> Trenton Forward can introduce you to the program’s staff, or to a lender who has used it.</li></ol></div>'
+  +'<details class="cs-more"><summary>Program details</summary><dl>'+row('Who qualifies',esc(p.applicants||''))+row('Eligible uses',esc(p.activities||''))+row('Amount and terms',p.amount&&!/^Unknown|unknown from/i.test(p.amount)?esc(p.amount):'')+row('Conditions',esc(p.conditions||''))+row('Timing',esc(p.deadlineNote||''))
   +row('Where',esc({trenton:'Trenton',county:'Mercer County',statewide:'New Jersey',national:'United States',regional:'New York and New Jersey region'}[p.geo]||p.geo||''))+row('Used for',(p.uses||[]).map(u=>esc(CAPU[u]||u)).join(', '))+row('Certifications',(p.certs||[]).map(u=>esc(CAPC[u]||u)).join(', '))+row('Contact',p.mail?esc(p.mail):'')+'</dl>'
-  +progNextHTML(p,capProp)
-  +'<p class="src">'+(p.partner?'Submitted by your organization. Pending Trenton Forward review: only you can see it.':'Source: '+esc((CAP.sources||{})[p.source]||p.source)+(p.reviewed?' · reviewed '+esc(fmtD(p.reviewed)):'')+'. Always confirm current terms with the provider.')+'</p>'
-  +(p.partner?'':'<p class="src"><button type="button" class="lnkb" id="csFix">Something out of date? Tell Trenton Forward</button></p>');
+  +'<p class="cs-cmp"><label><input type="checkbox" id="csCmp"'+(capCmp.includes(p.id)?' checked':'')+'> Compare with other programs</label></p></details>'
+  +(p.partner?'<p class="src">Submitted by your organization. Only you can see it until Trenton Forward reviews it.</p>':'<p class="src"><button type="button" class="lnkb" id="csFix">Something out of date? Tell Trenton Forward</button></p>');
+ $('csCmp').onchange=e=>{const id=p.id;if(e.target.checked){if(capCmp.length>=3){e.target.checked=false;toast('Compare up to 3 programs.');return}capCmp.push(id)}else capCmp=capCmp.filter(x=>x!==id);capTray()};
  if($('csFix'))$('csFix').onclick=()=>suggest(null,{question:'Update for '+p.name+': '});
  $('pnHelp').onclick=()=>askHelp({prog:p,prop:capProp,need:'intro-program'});
- if(p.deadline&&p.availability!=='closed'&&p.deadline>=todayISO()){$('csBody').querySelector('p .orgdir')?.insertAdjacentHTML('afterend',' <button type="button" class="nb-cal" id="csCal">'+CAL_SVG+' Add to calendar</button>');$('csCal')?.addEventListener('click',()=>icsDownload([{title:'Deadline: '+p.name,date:p.deadline,note:p.provider,url:p.url||''}],p.name))}
+ if(p.deadline&&p.availability!=='closed'&&p.deadline>=todayISO()){$('csBody').querySelector('.cs-st')?.insertAdjacentHTML('beforeend',' <button type="button" class="nb-cal" id="csCal">'+CAL_SVG+' Add to calendar</button>');$('csCal')?.addEventListener('click',()=>icsDownload([{title:'Deadline: '+p.name,date:p.deadline,note:p.provider,url:p.url||''}],p.name))}
  $('pnTrack').onclick=()=>trackStep({prop:capProp,text:'Apply to '+p.name+' ('+p.provider+')',next:p.url?'Start the application: '+p.url:'',due:p.deadline&&p.availability!=='closed'?p.deadline:'',kind:'Next step'});
  $('capSheet').hidden=false}
 $('csClose').onclick=()=>{$('capSheet').hidden=true;capTray()};$('capSheet').onclick=e=>{if(e.target===$('capSheet')){$('capSheet').hidden=true;capTray()}};
@@ -1887,24 +1973,51 @@ function renderNet(){const box=$('netBody'),q=$('netQ').value.trim();let h='';
  h=dshelf('Start here',DIRN.offices.map(officeCard),'start')+dshelf('Funders and lenders',DIRN.funders.map(x=>funderCard(x)),'funders',DIRN.funders.length)+dshelf('Free business help',DIRN.helpers.map(x=>funderCard(x,true)),'help')
   +DIRN.groups.map(g=>{const L=DIRN.places.filter(x=>x.g===g.key);return dshelf(g.label,L.map(placeCard),g.key,L.length)}).join('');
  box.innerHTML=h;wireDir(box)}
+let wfMode='seek';
+const wfCost=x=>typeof x.cost==='number'?(x.cost?'$'+x.cost.toLocaleString('en-US'):'No cost listed'):'Ask for cost';
+function trainRow(x){const F2=DIRW.fields.find(f=>f.key===x.f);
+ return '<div class="prow" role="button" tabindex="0" data-train="'+esc(x.id)+'"><div class="pr-amt'+(typeof x.cost==='number'?'':' na')+'">'+esc(wfCost(x))+'<small>'+esc(x.hours?x.hours.toLocaleString('en-US')+' hours':(F2?F2.label:'Training'))+'</small></div>'
+ +'<div class="pr-main"><b>'+esc(x.n)+'</b><small>'+esc(x.prov)+(x.where?' · '+esc(x.where):'')+'</small><span class="pr-why">'+esc([x.cred?x.cred.split(';')[0]:'',x.evening?'Evening classes':'',x.spanish?'Spanish':''].filter(Boolean).join(' · '))+'</span></div>'
+ +(x.expired?'<span class="pr-st s-check">Check status</span>':x.funds?'<span class="pr-st s-open">Training funds</span>':'<span></span>')+'</div>'}
+function svcRow(x){return '<div class="prow" role="button" tabindex="0" data-svc="'+esc(x.n)+'"><div class="pr-amt na">'+({seekers:'Free',employers:'For employers',youth:'Ages 16–24'}[x.who]||'')+'<small>'+esc(x.ph||'')+'</small></div>'
+ +'<div class="pr-main"><b>'+esc(x.n)+'</b><small>'+esc(x.by)+'</small><span class="pr-why">'+esc(x.what.split(/(?<=\.)\s/)[0])+'</span></div><span></span></div>'}
+const rowList=a=>a.length?'<div class="plist">'+a.join('')+'</div>':'';
 async function openWorkforce(){$('wfBody').innerHTML='<p class="lede">Loading…</p>';await Promise.all([loadDir(),loadCapital()]);if(!DIRW){$('wfBody').innerHTML='<p class="lede">Workforce could not load. Check your connection and try again.</p>';return}
- $('wfMeta').textContent='Find training, get hired, or hire and train your team in and around Trenton.';
+ $('wfMeta').textContent=wfMode==='seek'?'Training and job help in and around Trenton, with the cost and time up front.':'Programs that pay you to hire and train, and the people who help you do it.';
  $('wfSrc').textContent='';
- const T=[['','All'],['seekers','Job seekers'],['employers','Employers'],['youth','Ages 16–24'],...DIRW.fields.filter(f=>DIRW.programs.some(p=>p.f===f.key)).map(f=>[f.key,f.label])];
- $('wfTopics').innerHTML=T.map(([k,l])=>'<button type="button" class="ctopic" data-wtopic="'+k+'" aria-pressed="'+(k===wfTopic)+'">'+esc(l)+'</button>').join('');
+ const T=wfMode==='seek'?[['','All'],['youth','Ages 16–24'],...DIRW.fields.filter(f=>DIRW.programs.some(p=>p.f===f.key)).map(f=>[f.key,f.label])]:[];
+ $('wfTopics').innerHTML='<div class="seg" role="tablist"><button type="button" role="tab" data-wmode="seek" aria-selected="'+(wfMode==='seek')+'">Find training</button><button type="button" role="tab" data-wmode="hire" aria-selected="'+(wfMode==='hire')+'">Hire and train</button></div>'
+  +(T.length?'<div class="captopics wfchips">'+T.map(([k,l])=>'<button type="button" data-wtopic="'+k+'" aria-pressed="'+(k===wfTopic)+'">'+esc(l)+'</button>').join('')+'</div>':'');
+ $('wfTopics').querySelectorAll('[data-wmode]').forEach(b=>b.onclick=()=>{wfMode=b.dataset.wmode;wfTopic='';$('wfQ').value='';openWorkforce()});
  $('wfTopics').querySelectorAll('[data-wtopic]').forEach(b=>b.onclick=()=>{wfTopic=b.dataset.wtopic;$('wfQ').value='';openWorkforce()});
+ $('wfQ').placeholder=wfMode==='seek'?'What do you want to learn? e.g. CNA, CDL, HVAC':'What do you need? e.g. train new hires, apprentices';
  const q=$('wfQ');q.oninput=()=>{clearTimeout(q._t);q._t=setTimeout(renderWf,200)};renderWf()}
-function renderWf(){const box=$('wfBody'),q=$('wfQ').value.trim(),P=capAll(),hire=DIRW.hire.map(id=>P.find(p=>p.id===id)).filter(Boolean);
- const progGrid=(L,head)=>L.length?'<h3 class="dh">'+esc(head)+' · '+L.length+'</h3><div class="dgrid">'+L.map(trainCard).join('')+'</div>':'';
- if(q){const r=wfSearch(q),hr=r.hire.map(id=>P.find(p=>p.id===id)).filter(Boolean);
-  box.innerHTML=(r.programs.length+r.services.length+hr.length?'':'<p class="lede">Nothing matched “'+esc(q)+'”. Try a field like health care or construction, or “hire workers”.</p>')
-   +(r.services.length?'<h3 class="dh">Start here</h3><div class="dgrid">'+r.services.map(serviceCard).join('')+'</div>':'')+(hr.length?'<h3 class="dh">Hiring and training incentives</h3><div class="dgrid">'+hr.slice(0,12).map(capCard).join('')+'</div>':'')+progGrid(r.programs,'Training programs');wireDir(box);return}
- if(wfTopic){let h='';if(['seekers','employers','youth'].includes(wfTopic)){const S=DIRW.services.filter(x=>x.who===wfTopic);h='<h3 class="dh">Start here</h3><div class="dgrid">'+S.map(serviceCard).join('')+'</div>';
-   if(wfTopic==='employers')h+='<h3 class="dh">Hiring and training incentives · '+hire.length+'</h3><div class="dgrid">'+hire.map(capCard).join('')+'</div>';else h+=progGrid(DIRW.programs.filter(p=>!p.expired).slice(0,24),'Training programs you can apply to')}
-  else{const f=DIRW.fields.find(x=>x.key===wfTopic);h=progGrid(DIRW.programs.filter(p=>p.f===wfTopic),(f?f.label:'')+' training')}
-  box.innerHTML=h;wireDir(box);return}
- box.innerHTML=dshelf('Start here',DIRW.services.map(serviceCard))+dshelf('Hiring and training incentives for employers',hire.map(capCard),'employers',hire.length)
-  +DIRW.fields.map(f=>{const L=DIRW.programs.filter(p=>p.f===f.key);return dshelf(f.label+' training',L.map(trainCard),f.key,L.length)}).join('');wireDir(box)}
+function renderWf(){const box=$('wfBody'),q=$('wfQ').value.trim(),P=capAll(),HIREW=/\b(hire|hires|hiring|employees|employment|apprentic\w*|workforce|on-the-job|OJT|wages?|internships?|job training|employee training|train (?:new |their |your )?(?:workers|employees|staff))\b/i,hire=DIRW.hire.map(id=>P.find(p=>p.id===id)).filter(p=>p&&p.availability!=='closed'&&(HIREW.test(p.name)||/\b(hire|hires|hiring|apprentic\w*|on-the-job)\b/i.test(p.summary||''))).sort((a,b)=>capRank(a)-capRank(b)||(b.amountMax||0)-(a.amountMax||0));
+ const live=L=>L.slice().sort((a,b)=>(a.expired-b.expired)||((b.funds?1:0)-(a.funds?1:0))||a.n.localeCompare(b.n));
+ const H=(t,n)=>'<div class="shelf-h"><h3>'+esc(t)+'</h3>'+(n?'<span>'+n+'</span>':'')+'</div>';
+ if(q){const r=wfSearch((wfMode==='hire'?'hire ':'')+q),hr=r.hire.map(id=>P.find(p=>p.id===id)).filter(Boolean);
+  box.innerHTML=(r.programs.length+r.services.length+hr.length?'':'<p class="lede">Nothing matched “'+esc(q)+'”. Try a field like health care or construction.</p>')
+   +(r.services.length?H('Start here')+rowList(r.services.map(svcRow)):'')+(hr.length?H('Programs that pay you',hr.length)+progList(hr.slice(0,20)):'')+(r.programs.length?H('Training',r.programs.length)+rowList(live(r.programs).map(trainRow)):'');wireDir(box);return}
+ if(wfMode==='hire'){box.innerHTML=H('Start here')+rowList(DIRW.services.filter(x=>x.who==='employers').map(svcRow))+H('Programs that pay you to hire and train',hire.length)+progList(hire);wireDir(box);return}
+ const S=DIRW.services.filter(x=>wfTopic==='youth'?x.who==='youth':x.who!=='employers');
+ const L=wfTopic&&wfTopic!=='youth'?DIRW.programs.filter(p=>p.f===wfTopic):DIRW.programs;
+ box.innerHTML=(wfTopic&&wfTopic!=='youth'?'':H('Start here')+rowList(S.map(svcRow)))+(wfTopic==='youth'?'':H(wfTopic?(DIRW.fields.find(f=>f.key===wfTopic)||{}).label+' training':'Training near Trenton',L.length)+rowList(live(L).map(trainRow)));wireDir(box)}
+function openTrain(id){const x=DIRW&&DIRW.programs.find(y=>y.id===id);if(!x)return;capCur=null;const row=(k,v)=>v?'<dt>'+k+'</dt><dd>'+v+'</dd>':'';const F2=DIRW.fields.find(f=>f.key===x.f);
+ document.querySelector('#capSheet .cs-bar .acts')?.remove();
+ $('csBody').innerHTML='<div class="eyebrow">'+esc(F2?F2.label:'Training')+' · '+esc(x.prov)+'</div><h2>'+esc(x.n)+'</h2><div class="cs-amt">'+esc(wfCost(x))+'</div>'
+  +'<p class="cs-st">'+(x.hours?'<span class="pr-st s-check">'+x.hours.toLocaleString('en-US')+' hours</span> ':'')+(x.funds?'<span class="pr-st s-open">Eligible for training funds</span> ':'')+(x.expired?'<span class="pr-st s-soon">Check that it’s enrolling</span>':'')+'</p>'
+  +(x.desc?'<p class="cs-sum">'+esc(x.desc)+'</p>':'')
+  +'<div class="cs-acts">'+(x.url?'<a class="primary" href="'+esc(/^https?:/.test(x.url)?x.url:'https://'+x.url)+'" target="_blank" rel="noopener">Enroll with the provider ↗</a>':'')+'<button type="button" id="trSave">Save to project</button><button type="button" id="trHelp">Get help paying for it</button></div>'
+  +'<div class="cs-steps"><h4>How to get started</h4><ol><li><b>Check the requirements.</b> '+esc(x.elig||'Ask the provider what you need to enroll.')+'</li><li><b>Ask about cost and dates.</b> Contact '+esc(x.prov)+' for the next start date.</li>'+(x.funds?'<li><b>Get it paid for.</b> This program qualifies for state training funds. The Mercer County One-Stop Career Center, (609) 989-6523, can tell you if you qualify.</li>':'')+'</ol></div>'
+  +'<details class="cs-more"><summary>Program details</summary><dl>'+row('Credential',esc(x.cred))+row('Where',esc(x.where))+row('Schedule',[x.evening?'Evening classes':'',x.spanish?'Taught in Spanish':''].filter(Boolean).join(', '))+'</dl></details>';
+ $('trSave').onclick=()=>dirSave('t:'+x.id,$('trSave'));$('trHelp').onclick=()=>{wfMode='seek';openSvc(DIRW.services.find(s=>s.who==='seekers').n)};$('capSheet').hidden=false}
+function openSvc(n){const x=DIRW&&DIRW.services.find(y=>y.n===n);if(!x)return;capCur=null;document.querySelector('#capSheet .cs-bar .acts')?.remove();
+ $('csBody').innerHTML='<div class="eyebrow">'+esc({seekers:'For job seekers',employers:'For employers',youth:'Ages 16–24'}[x.who]||'')+'</div><h2>'+esc(x.n)+'</h2><p class="cs-sum" style="margin-top:2px">'+esc(x.by)+'</p><p class="cs-sum">'+esc(x.what)+'</p>'
+  +'<div class="cs-acts">'+(x.ph?'<a class="primary" href="'+telLink(x.ph)+'">Call '+esc(x.ph)+'</a>':x.email?'<a class="primary" href="mailto:'+esc(x.email)+'">Email</a>':'')+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Official page ↗</a>':'')+'<button type="button" id="svSave">Save to project</button></div>'
+  +(x.a?'<p class="cs-sum"><a href="'+esc(mapsLink(x.by,x.a))+'" target="_blank" rel="noopener">'+esc(x.a)+'</a></p>':'');
+ $('svSave').onclick=()=>dirSave('s:'+x.n,$('svSave'));$('capSheet').hidden=false}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-train],[data-svc]');if(!t)return;t.dataset.train?openTrain(t.dataset.train):openSvc(t.dataset.svc)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest&&e.target.closest('[data-train],[data-svc]');if(!t)return;e.preventDefault();t.dataset.train?openTrain(t.dataset.train):openSvc(t.dataset.svc)});
 function wireDir(root){root.querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen));
  root.querySelectorAll('[data-dtopic]').forEach(b=>b.onclick=()=>{const k=b.dataset.dtopic;if(view==='network'||b.closest('#network')){netTopic=k;openNetwork()}else{wfTopic=k;openWorkforce()}window.scrollTo&&root.closest('.page')?.scrollTo({top:0})});
  root.querySelectorAll('[data-dsave]').forEach(b=>b.onclick=()=>dirSave(b.dataset.dsave,b))}
@@ -1923,8 +2036,8 @@ function dirAnswer(text){const t=text.toLowerCase();if(/^\s*\d+\s+[a-z]/i.test(t
  const net=DIRQ_NET.test(t)||scope==='network',wf=!net&&(DIRQ_WF.test(t)||scope==='workforce');if(!net&&!wf)return null;
  if(net){const r=netSearch(t),L=[...r.offices.map(officeCard),...r.funders.slice(0,4).map(x=>funderCard(x)),...r.helpers.slice(0,3).map(x=>funderCard(x,true)),...r.places.slice(0,9).map(placeCard)];const n=r.offices.length+r.funders.length+r.helpers.length+r.places.length;
   return {kind:'net',html:'<p class="lead">'+(n?'Here’s who can help in Trenton'+(r.places.length?': '+r.places.length+' local business'+(r.places.length===1?'':'es')+' and organizations':'')+'.':'I didn’t find that kind of help in the Network yet.')+'</p>'+(L.length?'<div class="dgrid">'+L.slice(0,12).join('')+'</div>':'')+'<p><button type="button" class="primary" data-opendir="network" data-dq="'+esc(text)+'">Open Network</button></p>'}}
- const r=wfSearch(t),P=capAll(),hr=r.hire.map(id=>P.find(p=>p.id===id)).filter(Boolean),L=[...r.services.map(serviceCard),...hr.slice(0,6).map(capCard),...r.programs.slice(0,9).map(trainCard)];if(!L.length)L.push(...DIRW.services.map(serviceCard));
- return {kind:'wf',html:'<p class="lead">'+(L.length?'Here’s training and hiring help in and around Trenton'+(r.programs.length?': '+r.programs.length+' training program'+(r.programs.length===1?'':'s')+' matched':'')+'.':'I didn’t find that in Workforce yet.')+'</p>'+(L.length?'<div class="dgrid">'+L.slice(0,12).join('')+'</div>':'')+'<p><button type="button" class="primary" data-opendir="workforce" data-dq="'+esc(text)+'">Open Workforce</button></p>'}}
+ const r=wfSearch(t),P=capAll(),hr=r.hire.map(id=>P.find(p=>p.id===id)).filter(Boolean),L=[...r.services.map(svcRow),...hr.slice(0,6).map(progRow),...r.programs.slice(0,9).map(trainRow)];if(!L.length)L.push(...DIRW.services.map(svcRow));
+ return {kind:'wf',html:'<p class="lead">'+(L.length?'Here’s training and hiring help in and around Trenton'+(r.programs.length?': '+r.programs.length+' training program'+(r.programs.length===1?'':'s')+' matched':'')+'.':'I didn’t find that in Workforce yet.')+'</p>'+(L.length?'<div class="plist">'+L.slice(0,12).join('')+'</div>':'')+'<p><button type="button" class="primary" data-opendir="workforce" data-dq="'+esc(text)+'">Open Workforce</button></p>'}}
 function wireDirOpen(root){wireDir(root);root.querySelectorAll('[data-opendir]').forEach(b=>b.onclick=()=>{const v=b.dataset.opendir;show(v);setTimeout(()=>{const i=$(v==='network'?'netQ':'wfQ');if(i){i.value=b.dataset.dq;i.dispatchEvent(new Event('input'))}},350)})}
 function dirTurn(text,res){const col=$('col'),qa=document.createElement('div');qa.className='turn';qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div><div class="a dirans">'+res.html+'</div>';col.append(qa);wireDirOpen(qa);
  requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})}
