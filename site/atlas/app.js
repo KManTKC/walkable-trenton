@@ -1079,84 +1079,12 @@ function renderCapHome(){const P=capAll().filter(p=>(p.uses||[]).length),rank=L=
  const days=p=>p.deadline&&p.availability!=='closed'?Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5):null;
  $('capTopics').innerHTML=CAPT.map(([id,l])=>'<button type="button" data-topic="'+id+'">'+esc(l)+'</button>').join('');
  let h='';
- const mine=projects.flatMap(p=>p.props).map(Ask.byId).filter(Boolean)[0];
- if(mine){const a=fundRun(fundSpecFor(mine));h+=shelf('For '+mine[F.addr]+', in your projects',a.programs,null,'matched to the property')}
  h+=shelf('Open now in Trenton',rank(P.filter(p=>['trenton','county'].includes(p.geo)&&openish(p))),'local');
  h+=shelf('Closing soon',P.filter(p=>{const d=days(p);return d!=null&&d>=0&&d<=60&&p.geo!=='national'}).sort((a,b)=>a.deadline.localeCompare(b.deadline)),'closing','next 60 days');
  h+=shelf('Free help to get started',rank(P.filter(p=>p.kind==='technical_assistance')),'help');
- $('capShelves').innerHTML=planHeroHTML()+h;wirePlan();
+ $('capShelves').innerHTML=h;
  document.querySelectorAll('#capital [data-topic]').forEach(b=>b.onclick=()=>capTopic(b.dataset.topic));
  document.querySelectorAll('#capShelves [data-ccmp]').forEach(b=>b.onchange=()=>{const id=b.dataset.ccmp;capCmp=b.checked?[...capCmp,id].slice(-3):capCmp.filter(x=>x!==id);capTray()})}
-// ---------- Build my funding plan: three questions, then programs stacked toward the project ----------
-const PLAN_WHO=[['small_business','A small business',['small_business','business']],['nonprofit','A nonprofit',['nonprofit']],['owner','A property owner or developer',['property_owner','developer']],['startup','Starting a business',['startup','small_business']],['home','A homeowner or buyer',['property_owner']]];
-const PLAN_WHAT=[['fixup','Fix up a building or storefront',['construction','historic']],['buy','Buy a property',['real_estate']],['housing','Build or rehab housing',['housing','construction']],['hire','Hire and train people',['workforce']],['grow','Start or grow a business',['startup','operations','equipment']],['energy','Lower energy costs',['energy']],['cleanup','Clean up a site',['environmental']]];
-let PLAN={step:0,who:'',what:'',prop:null,cost:0,open:false};
-const PLAN_DEP={'tf:ccrc-small-business-attraction':'tf:trenton-commercial-building-forgivable-loan'};
-function planHeroHTML(){if(!PLAN.open)return '<section class="planhero"><div><h3>Build my funding plan</h3><p>Answer three questions. See which programs could pay for your project, how much, and what to do first.</p></div><button type="button" class="primary" id="planGo">Start</button></section>';
- const opt=(k,l,on,key)=>'<button type="button" class="planopt" data-'+key+'="'+k+'" aria-pressed="'+on+'">'+esc(l)+'</button>';
- const bar='<div class="planbar"><span style="width:'+Math.round((PLAN.step+1)/3*100)+'%"></span></div>';
- if(PLAN.step===0)return '<section class="planhero on">'+bar+'<p class="planq">Who is this for?</p><div class="planopts">'+PLAN_WHO.map(([k,l])=>opt(k,l,PLAN.who===k,'pw')).join('')+'</div><div class="planfoot"><button type="button" class="lnkb" id="planX">Cancel</button></div></section>';
- if(PLAN.step===1)return '<section class="planhero on">'+bar+'<p class="planq">What’s the project?</p><div class="planopts">'+PLAN_WHAT.map(([k,l])=>opt(k,l,PLAN.what===k,'pt')).join('')+'</div><div class="planfoot"><button type="button" class="lnkb" id="planBack">Back</button></div></section>';
- const mine=[...new Set(projects.flatMap(p=>p.props))].map(Ask.byId).filter(Boolean).slice(0,4);
- return '<section class="planhero on">'+bar+'<p class="planq">Where, and about how much?</p>'
-  +'<label class="planlab">Address in Trenton <span>(optional)</span><input id="planAddr" autocomplete="off" placeholder="e.g. 128 W State St" value="'+esc(PLAN.prop?PLAN.prop[F.addr]:'')+'"></label><div id="planSug" class="plansug"></div>'
-  +(mine.length?'<div class="planopts small">'+mine.map(r=>'<button type="button" class="planopt" data-pp="'+esc(r[F.id])+'" aria-pressed="'+(PLAN.prop&&PLAN.prop[F.id]===r[F.id])+'">'+esc(r[F.addr])+'</button>').join('')+'</div>':'')
-  +'<label class="planlab">Project cost <span>(optional)</span><input id="planCost" inputmode="numeric" placeholder="$" value="'+(PLAN.cost?'$'+PLAN.cost.toLocaleString('en-US'):'')+'"></label>'
-  +'<div class="planfoot"><button type="button" class="lnkb" id="planBack">Back</button><button type="button" class="primary" id="planShow">See my plan</button></div></section>'}
-function wirePlan(){const root=$('capShelves');if(!root)return;const rer=()=>{renderCapHome();$('capShelves').querySelector('.planhero')?.scrollIntoView({block:'nearest'})};
- $('planGo')&&($('planGo').onclick=()=>{PLAN={step:0,who:'',what:'',prop:null,cost:0,open:true};rer()});
- $('planX')&&($('planX').onclick=()=>{PLAN.open=false;rer()});
- $('planBack')&&($('planBack').onclick=()=>{PLAN.step=Math.max(0,PLAN.step-1);rer()});
- root.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{PLAN.who=b.dataset.pw;PLAN.step=1;rer()});
- root.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{PLAN.what=b.dataset.pt;PLAN.step=2;rer()});
- root.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{PLAN.prop=Ask.byId(b.dataset.pp);$('planAddr').value=PLAN.prop[F.addr];root.querySelectorAll('[data-pp]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
- const a=$('planAddr');if(a){a.oninput=()=>{PLAN.prop=null;const L=addrSuggest(a.value).slice(0,5);$('planSug').innerHTML=L.map(r=>'<button type="button" data-ps="'+esc(r[F.id])+'">'+esc(r[F.addr])+'</button>').join('');
-  $('planSug').querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{PLAN.prop=Ask.byId(b.dataset.ps);a.value=PLAN.prop[F.addr];$('planSug').innerHTML=''})}}
- const c=$('planCost');if(c)c.oninput=()=>{const v=+c.value.replace(/[^\d]/g,'');PLAN.cost=v||0};
- $('planShow')&&($('planShow').onclick=()=>{if(a&&!PLAN.prop&&a.value.trim()){const L=addrSuggest(a.value);if(L.length)PLAN.prop=L[0]}showPlan()})}
-function buildPlan(o){const who=(PLAN_WHO.find(x=>x[0]===o.who)||[])[2]||[],uses=(PLAN_WHAT.find(x=>x[0]===o.what)||[])[2]||[],r=o.prop,uez=r?Ask.has(r,BIT.uez):null;
- const needsUEZ=p=>/\b(UEZ|Urban Enterprise Zone)\b/.test((p.applicants||'')+' '+(p.name||''));
- const downtown=p=>/Capital City District|Capital District|downtown/i.test(p.applicants||'');
- let L=capAll().filter(p=>fundMatch(p,{uses,who})&&p.availability!=='closed'&&!(p.source==='grants.gov'&&o.who!=='nonprofit')&&!(uez===false&&needsUEZ(p)));
- const why=p=>{const W=[];if(uez&&needsUEZ(p))W.push('Your property is in the Urban Enterprise Zone');else if(uez===null&&needsUEZ(p))W.push('If your property is in the Urban Enterprise Zone');
-  if(downtown(p))W.push('If your project is downtown');
-  const wl=(p.who||[]).filter(w=>who.includes(w)).map(w=>(CAPW[w]||w).toLowerCase());if(wl.length)W.push(wl[0]==='any business'?'Open to any business':'Made for '+wl[0]+(/s$/.test(wl[0])?'es':'s'));
-  const ul=(p.uses||[]).filter(u=>uses.includes(u)).map(u=>(CAPU[u]||u).toLowerCase());if(ul.length)W.push('Pays for: '+ul.join(', '));
-  if(['trenton','county'].includes(p.geo))W.push('A Trenton and Mercer County program');
-  if(['open','rolling'].includes(p.availability))W.push(p.availability==='rolling'?'You can apply anytime':'Open now');else if(p.availability==='unknown')W.push('Check with the program that it’s taking applications');
-  return W.slice(0,4)};
- const local=p=>['trenton','county'].includes(p.geo)?0:p.geo==='statewide'?1:2,live=p=>['open','rolling'].includes(p.availability)?0:p.availability==='upcoming'?1:2;
- const by=(a,b)=>live(a)-live(b)||local(a)-local(b)||(b.amountMax||0)-(a.amountMax||0);
- const money=L.filter(p=>['grant','equity'].includes(p.kind)).sort(by),loans=L.filter(p=>['loan','loan_guarantee'].includes(p.kind)).sort(by);
- const tax=L.filter(p=>['tax_benefit','tax_credit'].includes(p.kind)).sort(by).slice(0,3),help=L.filter(p=>p.kind==='technical_assistance').sort(by).slice(0,3);
- let steps=[...money.slice(0,3),...loans.slice(0,2)];
- // a program that requires another comes right after it
- Object.entries(PLAN_DEP).forEach(([a,b])=>{const ia=steps.findIndex(p=>p.id===a);if(ia<0)return;let ib=steps.findIndex(p=>p.id===b);if(ib<0){const pb=capAll().find(p=>p.id===b);if(pb&&L.includes(pb)){steps.splice(ia,0,pb);ib=ia}else return}
-  if(ib>ia){const [x]=steps.splice(ib,1);steps.splice(ia,0,x)}});
- steps=steps.slice(0,5);let left=o.cost||Infinity,total=0,grants=0;
- const pctOf=p=>{const m=(p.amount||'').match(/(\d{1,3})%\s*(?:of\s*(?:the\s*)?(?:project\s*|total\s*)?cost)/i);return m?+m[1]/100:null};
- const parts=steps.map(p=>{const live2=['open','rolling'].includes(p.availability)&&p.amountMax;const pc=pctOf(p),cap=pc&&o.cost?Math.round(o.cost*pc):Infinity;const gap=/\bgap\b/i.test((p.summary||'')+' '+(p.amount||''));const v=live2&&!gap?Math.min(p.amountMax,left,cap):0;left-=v;total+=v;if(['grant','equity'].includes(p.kind))grants+=v;return {p,v,gap,why:why(p),unlock:Object.entries(PLAN_DEP).find(([a,b])=>b===p.id&&steps.some(x=>x.id===a))}});
- [...steps,...tax,...help].forEach(p=>CAPWHY[p.id]=why(p));
- return {parts,tax,help,total,grants,cost:o.cost||0,count:L.length}}
-function showPlan(){const R=buildPlan(PLAN),box=$('capShelves').querySelector('.planhero');const W=PLAN_WHAT.find(x=>x[0]===PLAN.what),pct=R.cost?Math.min(100,Math.round(R.total/R.cost*100)):0;
- const seg=R.parts.filter(x=>x.v).map(x=>'<span class="'+(['grant','equity'].includes(x.p.kind)?'g':'l')+'" style="flex:'+x.v+'"></span>').join('')+(R.cost&&R.total<R.cost?'<span class="r" style="flex:'+(R.cost-R.total)+'"></span>':'');
- box.className='planhero on done';
- box.innerHTML='<p class="planeyebrow">Your funding plan'+(W?' · '+esc(W[1].toLowerCase()):'')+(PLAN.prop?' · '+esc(PLAN.prop[F.addr]):'')+'</p>'
-  +(R.total?'<p class="plantotal">'+(R.grants?'Up to '+fmtAmt(R.grants)+' in grants':'Up to '+fmtAmt(R.total)+' in loans')+'<span>'+(R.grants&&R.total>R.grants?'plus up to '+fmtAmt(R.total-R.grants)+' in loans · ':'')+(R.cost?'could cover '+pct+'% of $'+R.cost.toLocaleString('en-US'):'')+'</span></p><div class="planstack">'+seg+'</div><p class="planlegend"><i class="g"></i>Grants '+fmtAmt(R.grants)+' <i class="l"></i>Loans '+fmtAmt(R.total-R.grants)+'</p>'
-   :'<p class="plantotal small">'+(R.parts.length?'Here’s where to start':'No programs match yet')+'</p>')
-  +(R.parts.length?'<ol class="plansteps">'+R.parts.map((x,i)=>'<li data-capcard="'+esc(x.p.id)+'" role="button" tabindex="0"><span class="pn">'+(i+1)+'</span><div><b>'+esc(x.p.name)+'</b><small>'+esc(x.why[0]||x.p.provider)+(x.unlock?' · do this first: it unlocks the next step':'')+'</small></div><span class="pv">'+(x.v?fmtAmt(x.v):x.gap?'Fills the gap':esc(capAmtShort(x.p)))+'</span></li>').join('')+'</ol>':'<p class="planmuted">Try a different project type, or ask Trenton Forward for help finding funding.</p>')
-  +(R.tax.length?'<p class="planplus"><b>Also:</b> '+R.tax.map(p=>'<button type="button" class="lnkb" data-capopen="'+esc(p.id)+'">'+esc(p.name)+'</button>').join(', ')+'</p>':'')
-  +(R.help.length?'<p class="planplus"><b>Free help:</b> '+R.help.map(p=>'<button type="button" class="lnkb" data-capopen="'+esc(p.id)+'">'+esc(p.name)+'</button>').join(', ')+'</p>':'')
-  +(R.total?'<p class="planmuted">Each amount is the program’s maximum. Each program decides who qualifies.</p>':'')
-  +'<div class="planfoot"><button type="button" class="lnkb" id="planAgain">Start over</button><button type="button" id="planHelp">Ask Trenton Forward</button><button type="button" class="primary" id="planSave">Save plan to a project</button></div>';
- box.querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen,PLAN.prop));
- box.querySelectorAll('li[data-capcard]').forEach(li=>li.onclick=()=>openCapProgram(li.dataset.capcard,PLAN.prop));
- $('planAgain').onclick=()=>{PLAN={step:0,who:'',what:'',prop:null,cost:0,open:true};renderCapHome()};
- $('planHelp').onclick=()=>askHelp({prop:PLAN.prop,need:'application'});
- $('planSave').onclick=()=>pickProject('Save this funding plan to a project',p=>{R.parts.forEach(x=>nbAdd(p,{type:'program',ref:x.p.id}));if(PLAN.prop)nbAdd(p,{type:'property',ref:PLAN.prop[F.id]});
-  nbNote(p,{title:'Funding plan'+(W?': '+W[1].toLowerCase():''),body:(R.total?'Up to '+fmtAmt(R.total)+(R.cost?' toward $'+R.cost.toLocaleString('en-US'):'')+'\n\n':'')+R.parts.map((x,i)=>(i+1)+'. '+x.p.name+' ('+x.p.provider+')'+(x.v?' · up to '+fmtAmt(x.v):'')).join('\n'),tags:R.parts.map(x=>({t:'program',ref:x.p.id,label:x.p.name}))});
-  touch(p);toast('Plan saved to '+p.name);$('planSave').textContent='Saved to '+p.name;$('planSave').disabled=true});
- box.scrollIntoView({behavior:'smooth',block:'start'})}
 async function openCapital(){
  await loadCapital();const c=CAP.counts||{};
  $('capMeta').innerHTML='Grants, loans, tax credits and free help for projects in Trenton: <b>'+capAll().length.toLocaleString('en-US')+'</b> programs, <b>'+capAll().filter(p=>capStatusOk(p,'open')).length.toLocaleString('en-US')+'</b> open now.';
@@ -1195,14 +1123,13 @@ function capCard(p){const st=p.availability||'unknown',who=(p.who||[]).filter(w=
   +'<h4>'+esc(p.name)+'</h4><div class="dc-prov">'+esc(p.provider)+(p.partner?' · <b>Partner, pending review</b>':'')+'</div>'
   +'<p class="dc-get">'+esc(capGet(p))+'</p><p class="dc-for">For '+esc(who.toLowerCase())+(where?' · '+esc(where):'')+'</p>'
   +'<div class="dc-acts">'+actHTML('program',p.id,['capture'])+'<label class="dc-cmp" title="Compare"><input type="checkbox" data-ccmp="'+esc(p.id)+'"'+(capCmp.includes(p.id)?' checked':'')+'> Compare</label></div></article>'}
-// ---------- Program rows: amount first, then the name and why it fits, then where it stands ----------
-const CAPWHY={};
+// ---------- Program rows: amount first, then the name and what it pays for, then where it stands ----------
 function capStatusChip(p){const st=p.availability||'unknown';
  if(p.deadline&&st!=='closed'){const d=Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5);if(d>=0&&d<=45)return '<span class="pr-st s-soon">'+d+' day'+(d===1?'':'s')+' left</span>';if(d>=0)return '<span class="pr-st s-open">Due '+esc(fmtD(p.deadline))+'</span>'}
  return '<span class="pr-st s-'+({open:'open',rolling:'open',upcoming:'soon',closed:'closed'}[st]||'check')+'">'+({open:'Open',rolling:'Apply anytime',upcoming:'Opening soon',closed:'Closed'}[st]||'Check status')+'</span>'}
 function capAmtShort(p){if(p.amountMax)return (p.amountMin&&p.amountMin!==p.amountMax?fmtAmt(p.amountMin)+'–'+fmtAmt(p.amountMax):'Up to '+fmtAmt(p.amountMax));
  return p.kind==='technical_assistance'?'Free help':p.kind==='tax_benefit'||p.kind==='tax_credit'?'Tax savings':p.kind==='loan'?'Loan':p.kind==='equity'?'Investment':'Grant'}
-function capWhyLine(p){if(CAPWHY[p.id]&&CAPWHY[p.id].length)return CAPWHY[p.id][0];
+function capWhyLine(p){
  const who=(p.who||[]).filter(w=>w!=='any').map(w=>(CAPW[w]||w).toLowerCase()).slice(0,2).join(' and '),use=(p.uses||[]).map(u=>(CAPU[u]||'').toLowerCase()).filter(Boolean)[0];
  const where={trenton:'Trenton',county:'Mercer County',statewide:'New Jersey',national:'Nationwide',regional:'NY–NJ region'}[p.geo]||'';
  return [use?use.charAt(0).toUpperCase()+use.slice(1):'',who?'for '+who:'',where].filter(Boolean).join(' · ')}
@@ -1256,11 +1183,10 @@ $('capTrayGo').onclick=()=>{const L=capCmp.map(id=>capAll().find(p=>p.id===id)).
 let capProp=null;
 function openCapProgram(id,prop){capProp=prop||null;{const bar=document.querySelector('#capSheet .cs-bar');bar.querySelector('.acts')?.remove();const box=document.createElement('span');box.innerHTML=actHTML('program',id);bar.append(box.firstChild)}
  const p=capAll().find(x=>x.id===id);if(!p)return;capCur=p;const st=p.availability||'unknown',row=(k,v)=>v?'<dt>'+k+'</dt><dd>'+v+'</dd>':'';
- const live=st!=='closed',days=p.deadline?Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5):null,W=CAPWHY[p.id]||[];
+ const live=st!=='closed',days=p.deadline?Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5):null;
  const when=st==='closed'?'This round is closed. Watch for the next one.':st==='upcoming'?'Opens soon. Get your documents ready now.':days!=null&&days>=0?'Apply by '+fmtD(p.deadline)+' ('+days+' day'+(days===1?'':'s')+' left).':st==='rolling'?'Apply anytime.':st==='open'?'Open now.':'Check with the program that it’s taking applications.';
  $('csBody').innerHTML='<div class="eyebrow">'+esc(CAPK[p.kind]||p.kind)+' · '+esc(p.provider||'')+'</div><h2>'+esc(p.name)+'</h2>'
   +'<div class="cs-amt">'+esc(capAmtShort(p))+'</div><p class="cs-st">'+capStatusChip(p)+'</p>'
-  +(W.length?'<div class="cs-why"><h4>Why it fits</h4><ul>'+W.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>':'')
   +'<p class="cs-sum">'+esc(p.summary||'')+'</p>'
   +'<div class="cs-acts">'+(p.url?'<a class="primary" href="'+esc(p.url)+'" target="_blank" rel="noopener">'+(live?(p.source==='grants.gov'?'Apply on Grants.gov':'Start application'):'Official page')+' ↗</a>':'')+'<button type="button" id="pnTrack">Save to project</button><button type="button" id="pnHelp">Ask Trenton Forward</button></div>'
   +'<div class="cs-steps"><h4>How to apply</h4><ol><li><b>Check you qualify.</b> '+esc((p.applicants||'Each program sets who qualifies.').slice(0,220))+((p.applicants||'').length>220?'…':'')+'</li><li><b>Apply.</b> '+esc(when)+(p.mail?' Questions: <a href="mailto:'+esc(p.mail)+'">'+esc(p.mail)+'</a>.':'')+'</li><li><b>Get help if you need it.</b> Trenton Forward can introduce you to the program’s staff, or to a lender who has used it.</li></ol></div>'
@@ -1609,7 +1535,6 @@ function renderExplore(){
   {name:'Corridor scorecards',icon:I.bar,desc:'Any street, or one side of it: vacancy, City ownership, commercial mix, value and listings.',st:n(Ask.streets().length)+' streets and sides',run:()=>{scope='navigator';setScope();newChat();run('Corridor scorecard')}},
   {name:'Develop a site',icon:I.dev,desc:'Narrow down land or buildings to redevelop, then line up capital.',st:n(Ask.countSpec({uses:['vacant'],own:'city'}))+' City-owned vacant lots',run:guide('develop')},
   {name:'Find a property',icon:I.home,desc:'A few quick questions, then the properties that fit and what to do next.',st:n(Ask.countSpec({listed:true}))+' for sale · '+n(Ask.countSpec({lease:true}))+' for lease',run:guide('property')},
-  {name:'Find funding',icon:I.cap,desc:'Funding for a property or project: purpose, applicant, type and timing.',st:openNow!=null?n(openNow)+' programs open now':'Guided questions',run:guide('funding')},
   {name:'My organization',icon:I.org,desc:'Claim or add your business or organization, with or without a Trenton location.',st:'Profile',run:()=>show('org')},
   {name:'Network',icon:I.net,desc:'The people and organizations who can help: lenders, brokers, architects, City offices.',st:DIRN?DIRN.places.length.toLocaleString('en-US')+' businesses and offices · '+DIRN.funders.length+' funders':'Offices, funders and local businesses',run:()=>show('network')},
   {name:'Open a business',icon:I.shop,desc:'Find a location that fits the business, with permits, funding and free advice.',st:n(Ask.countSpec({uses:['commercial']}))+' commercial spaces',run:guide('business')},
