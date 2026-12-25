@@ -23,7 +23,7 @@ function show(v){
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&(v==='walk'||v==='model'))||(b.dataset.view==='projects'&&v==='project'))));
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
- {const t=$('topTitle');if(t)t.textContent=v==='capital'?'Capital':v==='network'?'Network':v==='workforce'?'Workforce':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Map':v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas'}
+ {const t=$('topTitle');if(t)t.textContent=v==='capital'?'Capital':v==='network'?'Network':v==='workforce'?'Workforce':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Property Explorer':v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas'}
  document.body.classList.toggle('on-ask',v==='ask');
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
@@ -1433,7 +1433,7 @@ function modelColors(){if(ml&&ml.getSource&&ml.getSource('bld'))ml.getSource('bl
 // ---------- scopes (what Atlas covers) ----------
 const SCOPES=[
  {id:'navigator',name:'All of Trenton',icon:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 6.5-2 5-5 2 2-5z',desc:'Turns a goal into a guided pathway: properties, capital, people and next steps.',ready:true},
- {id:'properties',name:'Map',icon:'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6',desc:'Every parcel in Trenton on the map or in 3D, with layers, the site tour and corridors for any street.',ready:true},
+ {id:'properties',name:'Property Explorer',icon:'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6',desc:'Every parcel in Trenton on the map or in 3D, with layers, the site tour and corridors for any street.',ready:true},
  {id:'capital',name:'Capital and incentives',icon:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',desc:'Grants, loans, tax credits and zone benefits that may fit a project.',ready:true},
  {id:'network',name:'Network',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',desc:'Organizations, businesses and professionals who can move a project forward.',ready:true,items:['Organizations and professionals by capability, with evidenced experience','Banks, CDFIs and investors active in Trenton','Introductions through Trenton Forward (members)']},
  {id:'workforce',name:'Workforce',icon:'M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',desc:'Training programs, providers and talent pipelines serving Trenton employers.',ready:true,items:['Training programs by occupation and provider','Programs near a site','Employer partnerships and hiring pipelines']}
@@ -1553,7 +1553,7 @@ function renderExplore(){
  const guide=id=>async()=>{if(GUIDES[id].kind==='funds')await loadCapital();newChat();hello.remove();const lb=GUIDES[id].title;CUR_TURN=recordTurn({type:'guide',id,label:lb});renderTurn(lb,lb,startGuide(id))};
  const n=x=>x.toLocaleString('en-US'),openNow=CAP?capAll().filter(p=>capStatusOk(p,'open')).length:null;
  const items=[
-  {name:'Map',icon:I.map,desc:'Every property in Trenton, in 2D and 3D, with layers for zoning, incentives and businesses.',st:n(Ask.rows().length)+' properties',run:()=>show('map')},
+  {name:'Property Explorer',icon:I.map,desc:'Every property in Trenton, in 2D and 3D, with layers for zoning, incentives and businesses.',st:n(Ask.rows().length)+' properties',run:()=>show('map')},
   {name:'Capital',icon:I.cap,desc:'Grants, loans, tax credits and free help, with deadlines.',st:CAP?n(capAll().length)+' programs · '+n(openNow)+' open now':'Funding programs',run:()=>show('capital')},
   {name:'Network',icon:I.net,desc:'Lenders, brokers, architects, City offices and other people who can help.',st:DIRN?n(DIRN.places.length)+' businesses and offices':'Who can help',run:()=>show('network')},
   {name:'Workforce',icon:I.work,desc:'Training near Trenton, and help hiring and training staff.',st:DIRW?n(DIRW.programs.length)+' training programs':'Training and hiring',run:()=>show('workforce')},
@@ -1565,7 +1565,6 @@ function renderExplore(){
  $('cats').querySelectorAll('[data-bi]').forEach(b=>b.onclick=()=>items[+b.dataset.bi].run());
 }
 document.querySelectorAll('[data-view="explore"]').forEach(b=>b.addEventListener('click',renderExplore));
-if($('navCorr'))$('navCorr').onclick=()=>{closeMenu();openCorridors()};if($('navTour'))$('navTour').onclick=()=>{closeMenu();startTour()};
 
 // ---------- menus ----------
 function openMenu(anchor,items){
