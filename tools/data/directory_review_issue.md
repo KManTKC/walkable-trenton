@@ -1,6 +1,6 @@
 Atlas checked its sources for Network and Workforce. **Nothing below is published until you check its box.** Checked items go live in the Atlas within a few minutes; the Lovable app picks them up at its next daily sync and shows them after you publish there.
 
-Sources: NJ training list version `e947603` · Overture Maps release `—` · checked 2026-12-24
+Sources: NJ training list version `e947603` · Overture Maps release `2026-12-16.0` · checked 2026-12-25
 
 ### New training programs the state approved (12)
 
@@ -17,3 +17,242 @@ Sources: NJ training list version `e947603` · Overture Maps release `—` · ch
 - [ ] Assistant Teacher Certification Program — LEARNED POTENTIAL LLC · Ewing <!--k:wf:new:nj-etpl-52206-->
 - [ ] Customer Service & Sales Training — African American Chamber of Commerce of New Jersey - Grantee · Trenton <!--k:wf:new:nj-etpl-52065-->
 - [ ] NJ Teacher Certification Program for Special Education Teachers — LEARNED POTENTIAL LLC · Ewing <!--k:wf:new:nj-etpl-52207-->
+
+### New businesses and offices in Trenton (1407)
+
+- [ ] **Approve all 1407 in this section** <!--all:ov:new-->
+- [ ] Lower Bucks County Stump Grinding — home service · 166 Vermillion Dr · (215) 584-0015 <!--k:ov:new:overture-22144148-8bf7-4589-9491-7f711eeb0f88-->
+- [ ] Gilbert & Thomson Law Offices — attorney or law firm · 952 Trenton Rd · (215) 337-9300 <!--k:ov:new:overture-842ff145-27ee-4c96-9fce-8806b4d3277f-->
+- [ ] John's Driving School — specialty school · 957 Trenton Rd suite a · (215) 295-8014 <!--k:ov:new:overture-3f3fb7de-b48b-41d2-a1db-1522603efef9-->
+- [ ] Alpha Ii Mortgage Inc — financial service · 956 Trenton Rd · (215) 295-7300 <!--k:ov:new:overture-1edfd64c-5abf-4b1b-8e5b-85fca3bf296e-->
+- [ ] Golden Real Estate — real estate service · 988 Trenton Rd · (215) 736-2551 <!--k:ov:new:overture-c6fa12d8-ec49-4732-9c5c-49782ef807e6-->
+- [ ] Taxfunction Consulting — technical service · 646 Lincoln Hwy <!--k:ov:new:overture-2f3c6137-72e5-4f93-b185-311c9444093c-->
+- [ ] Township of Falls Authority — government office · 557 Lincoln Hwy · (215) 946-6062 <!--k:ov:new:overture-f496d38c-c53c-467f-9f48-b3ff9ad5bae6-->
+- [ ] Wells Fargo — bank or credit union · 951 Trenton Rd · (215) 295-4126 <!--k:ov:new:overture-faa59a6c-040f-4135-9558-889b63e98e74-->
+- [ ] Vereen Marketing Group — professional service · 41 Howley Dr · (215) 428-1141 <!--k:ov:new:overture-ea2121cb-f9cc-4514-ac16-1d38e89b38c9-->
+- [ ] David's Construction — home service · 43 Peaceful Dr · (215) 428-0353 <!--k:ov:new:overture-d9546aaf-0359-4d26-b5ac-df6ff56ef377-->
+- [ ] C & B General Contractors — home service · 1463 Makefield Rd · (215) 736-3079 <!--k:ov:new:overture-41dcceae-4c4f-4a30-966b-21b08a5562f3-->
+- [ ] Joy Sill - State Farm Insurance Agent — financial service · 1056 Trenton Rd · (215) 295-7000 <!--k:ov:new:overture-c0c44d21-d8e5-460d-a5da-f75667cea53c-->
+- [ ] S & L Glass Works — home service · 662 Lincoln Hwy · (215) 428-4010 <!--k:ov:new:overture-5d3bfc03-f163-41bf-b632-5a8614a8a94c-->
+- [ ] Quick Tax & Accounting Services — financial service · 660 Lincoln Hwy · (215) 736-2255 <!--k:ov:new:overture-db03cc0e-2683-43f2-8499-844c15971dae-->
+- [ ] Comprehensive Insurance Services — financial service · 660 Lincoln Hwy · (215) 736-2255 <!--k:ov:new:overture-b07e4d1f-a84b-4584-a044-d4c0c459dca4-->
+- [ ] Primetime Construction Llc — home service · 660 Lincoln Hwy · (267) 455-2111 <!--k:ov:new:overture-ff117fbf-bb5f-4734-a73e-bb952e9a7fc0-->
+- [ ] Jack Krauss CFP Financial and Tax Services — financial service · 1028 Trenton Rd · (215) 486-7333 <!--k:ov:new:overture-7d31454e-d7b0-472e-a117-62f89d51b1bf-->
+- [ ] Quality Granite & More LLC — home service · 1016 Trenton Rd · (267) 650-0883 <!--k:ov:new:overture-9e8274b2-b11c-4978-b79b-6dd4eeadc7b4-->
+- [ ] Victory Christian Academy — place of learning · 676 Lincoln Hwy · (215) 736-2391 <!--k:ov:new:overture-9fdde577-1152-403b-829b-fce76fac33b5-->
+- [ ] Evan Leslie Images — professional service · 85 Vermont Ln · (215) 801-3852 <!--k:ov:new:overture-09adc105-e9e9-4dd8-ad97-2be52a45abc8-->
+- [ ] Innovation House Silicon Valley — technical service · 9159 New Falls Rd <!--k:ov:new:overture-0f1454d6-50eb-4fe5-8dd7-6264fad90b52-->
+- [ ] Joe Veiga - State Farm Insurance Agent — financial service · 8919 New Falls Rd <!--k:ov:new:overture-78a0df38-ceeb-46ad-a6d1-238741cbc981-->
+- [ ] State Farm — financial service · Vermillion Square Shopping Center 8919 New Falls Rd Suite 1 <!--k:ov:new:overture-bddf2e45-b46e-46f1-bd4b-7dac7c4a93a1-->
+- [ ] Shred Nations — b2b office and professional service · 8919 New Falls Rd · (215) 377-9935 <!--k:ov:new:overture-4ff2802f-53a6-4089-8bb5-95331729cf59-->
+- [ ] Bucks County Martial Arts — place of learning · 8919 New Falls Rd · (215) 949-2678 <!--k:ov:new:overture-d73831b6-b18a-4351-8f71-afd39ab4c2b0-->
+- [ ] Tyburn Road Assoc — real estate service · 435 Tyburn Rd <!--k:ov:new:overture-8cb54677-842c-4e0e-98f7-1ee52537bb3d-->
+- [ ] Bray Brothers Inc — home service · 16 Moon Dr · (215) 295-5282 <!--k:ov:new:overture-a5ee697a-1456-4f38-ae78-dc7c1576e587-->
+- [ ] Bucks County District Court — courthouse · 9187 New Falls Rd · (215) 736-0231 <!--k:ov:new:overture-4eef73de-a394-49ab-8562-6ffb5436f847-->
+- [ ] William R Urban & Associates — financial service · 9187 New Falls Rd Ste 201 · (215) 295-6680 <!--k:ov:new:overture-84057b54-2f5a-47df-814d-97a932701cd3-->
+- [ ] Bucks County Montessori Charter School — place of learning · 219 Tyburn Rd · (215) 428-6700 <!--k:ov:new:overture-632461d6-2672-4c4c-b129-078e4d3263a8-->
+- [ ] Kid Time — family service · 219 Tyburn Rd  # 4403 · (215) 932-1764 <!--k:ov:new:overture-304b4095-171e-4d7d-9e15-45e47a88c788-->
+- [ ] Prestige Exterior — home service · 31 Martha Dr · (609) 553-4059 <!--k:ov:new:overture-77c110a3-8c51-4c73-a3e4-8cecf7aa9654-->
+- [ ] Wayne Moving & Storage Co. — home service · 8 Headley Pl · (609) 585-8600 <!--k:ov:new:overture-4ba215fa-6731-4747-b96d-38591533cdf0-->
+- [ ] Fallsington Post 834 Public Page — social or community service · 300 Yardley Ave · (215) 295-9858 <!--k:ov:new:overture-7541fdab-569a-4fbd-8e0d-7566e36195d7-->
+- [ ] Montessori Cottage — family service · 9 Old Locust Ave · (215) 295-3125 <!--k:ov:new:overture-c31679fd-844d-4e01-bc56-e09f0fd9199c-->
+- [ ] Magic Years Childcare Center — home service · 9 Old Locust Ave · (267) 865-0070 <!--k:ov:new:overture-4b4e0b25-3f0e-48d1-951c-b2d8cd91ba2b-->
+- [ ] Accu-Tax — financial service · 201 Woolston Dr suite 2d Second Floor · (215) 295-6226 <!--k:ov:new:overture-d6efb973-c707-4a16-938c-78dc60665497-->
+- [ ] Gap Properties — financial service · 201 Woolston Dr <!--k:ov:new:overture-c9d1c142-28f7-418a-90e1-1967c5da2f14-->
+- [ ] Viking Associates — real estate service · 1 Makefield Rd Ste A · (215) 295-5600 <!--k:ov:new:overture-0e76b851-3735-4f46-98ac-8fd630dead43-->
+- [ ] Amanda Chen — financial service · 85 Makefield Rd #4 · (267) 799-1872 <!--k:ov:new:overture-8b811f5a-d841-4dc5-8391-1b11583d502d-->
+- [ ] State Farm — financial service · 85 Makefield Road Suite 4 <!--k:ov:new:overture-7d3ecee4-acec-4c2c-82f1-739ab581c661-->
+- [ ] Blank Space Community Center — community center · 85 Makefield Rd · (215) 614-8037 <!--k:ov:new:overture-159d6af1-372c-421b-8fa7-4bf223084ae4-->
+- [ ] Insurance Solutions Concept — financial service · 77 Makefield Rd · (215) 736-8630 <!--k:ov:new:overture-754edfcd-6c72-42f6-9cba-1f9d2ec4f849-->
+- [ ] OgniwoPl — government office · 752 Big Oak Rd · (267) 566-6208 <!--k:ov:new:overture-11a0ab3c-be79-4ad0-91b1-6d3749722727-->
+- [ ] Big Oak Day Camp/ Camp Concepts — home service · 752 Big Oak Rd · (267) 261-4098 <!--k:ov:new:overture-1c7211f4-d6e3-4045-9d90-07ac8ae02bc5-->
+- [ ] VAD Construction — home service · 207 Vernon Rd · (412) 378-7991 <!--k:ov:new:overture-49a18cda-bddf-40d4-84b0-87f7d7eabee1-->
+- [ ] Century Pest Control — home service · 50 Noreen Dr · (215) 295-7356 <!--k:ov:new:overture-cb90042b-7326-4549-9980-b088cf76ace3-->
+- [ ] The Water Cleaner — professional service · 200 Valley Rd · (215) 804-4463 <!--k:ov:new:overture-f2503d26-740b-45e0-aea3-0940e2b8be47-->
+- [ ] Holley Construction — home service · 220 Vernon Rd · (215) 295-5620 <!--k:ov:new:overture-f260e300-5ff2-4c32-a6b4-a13ba00714c9-->
+- [ ] Valley Day School — specialty school · 300 Allendale Dr · (215) 295-1155 <!--k:ov:new:overture-a68f7874-65f6-4d68-9653-760b3319a336-->
+- [ ] Catherine Stroud Photography/Cie Photo/Cie Media/Cie-Mail — professional service · 950 W Trenton Ave · (609) 731-2195 <!--k:ov:new:overture-5af75149-3a0b-4173-953e-117023f77c42-->
+- [ ] Smiles For Kids — professional service · 467 N Sumneytown Pike Ste 320 · (445) 400-5601 <!--k:ov:new:overture-3bdbd43d-5b66-4b34-ae82-d90ada52540c-->
+- [ ] Mid-Atlantic Judgement Enforcement — financial service · 668 Stony Hill Rd · (215) 321-8957 <!--k:ov:new:overture-8be22c56-97be-4cf7-800a-4996002ff851-->
+- [ ] Orleans Home Buliders — home service · 49 Valley View Dr · (215) 337-8245 <!--k:ov:new:overture-d17aaec5-5f07-4bce-b8f6-ae204ed5ba91-->
+- [ ] Coinstar — bank or credit union · 833 W Trenton Ave · (800) 928-2274 <!--k:ov:new:overture-3b96e79f-3d4b-44ab-b87b-1d5f7238f0f3-->
+- [ ] County Auto Tags & Ninerell Insurance Agency, Inc — financial service · 830 W Trenton Ave  Ste 6 · (215) 874-0919 <!--k:ov:new:overture-243e5a29-c56e-490b-ac55-e688ecc25c83-->
+- [ ] New Horizon Learning Center — home service · 830 W Trenton Ave · (267) 799-4684 <!--k:ov:new:overture-65f3f432-bf70-45d0-82f1-52d19cb1bbb3-->
+- [ ] Gregory Tech Drum Center — specialty school · 173 Jay Dr · (267) 393-4458 <!--k:ov:new:overture-10df4dc4-f87b-4133-bc8a-e896d589379e-->
+- [ ] Western Union — financial service · 441 Alden Ave · (215) 295-6460 <!--k:ov:new:overture-a3875732-37ac-4314-8ecb-4b8fd6d04f2e-->
+- [ ] Nitro Graphics — design service · 225 Plaza Blvd · (215) 337-9333 <!--k:ov:new:overture-f72a39f0-7e4a-4aec-ada4-7dc304fccbbd-->
+- [ ] Garrett Liners Inc — home service · 295 Lower Morrisville Rd · (215) 295-0200 <!--k:ov:new:overture-fc166f88-7144-434c-964f-e7cda587615f-->
+- [ ] Airtex Products Inc — b2b service · 259 Lower Morrisville Rd · (215) 295-4115 <!--k:ov:new:overture-316684d8-3954-4f11-b5fa-7c56fd7843de-->
+- [ ] APCO Pool Specialties, Inc. — home service · 86 Martha Dr · (215) 428-9300 <!--k:ov:new:overture-fc7a30aa-7001-42b3-bb2f-8be8ca78b0e4-->
+- [ ] Sunbelt Forest Products - Fairless Hills, PA — b2b service · 400 Rock Run Rd · (267) 799-1028 <!--k:ov:new:overture-b2a16e3a-3376-47a9-98fa-054b1b38dc88-->
+- [ ] Sugaright LLC — b2b service · 200 Rock Run Rd · (215) 278-4077 <!--k:ov:new:overture-1c041eba-e5e2-47cf-970c-d523ffb09ec7-->
+- [ ] Reilly Sweeping Inc — professional service · 10 Kresge Rd · (215) 736-1556 <!--k:ov:new:overture-f2661e64-7761-48d7-96ce-34b696f836cb-->
+- [ ] KPK Development Co — real estate service · 149 Newbold Rd · (215) 428-0503 <!--k:ov:new:overture-94ac072a-279e-4dcc-ae58-25be8d22764c-->
+- [ ] Silvi Materials — building or construction service · 355 Newbold Rd · (215) 295-0777 <!--k:ov:new:overture-22e12d61-e190-4bc2-8a23-baa2cb68d905-->
+- [ ] Green Grass Landscape Services Inc — home service · 65 M Y Ln · (215) 295-4881 <!--k:ov:new:overture-33429c5c-a335-4841-b28f-6018d41a0ff0-->
+- [ ] Garrett Equipment Landscape — home service · 65 M Y Ln · (215) 736-0482 <!--k:ov:new:overture-19bb2d5c-fe59-4f4b-b6bb-6c02a9a72610-->
+- [ ] Snipes Farm and Education Center — social or community service · 890 W Bridge St · (215) 295-1139 <!--k:ov:new:overture-358bc7c9-38b9-440a-8323-4989cee9126e-->
+- [ ] Snipes Properties Inc — real estate service · 890 W Bridge St <!--k:ov:new:overture-0a1f987b-e462-47b6-8b89-986fdd7908a3-->
+- [ ] Colonial Gardens — real estate service · 250 Plaza Blvd Apt A1 · (215) 295-1040 <!--k:ov:new:overture-e66afa8d-4101-4995-9f62-87cf9b9e00f7-->
+- [ ] GIANT FOOD STORE #6103 — financial service · 833 W Trenton Ave <!--k:ov:new:overture-ae4cd5bb-0979-4162-8776-fcff10dc6d50-->
+- [ ] Western Union — financial service · 833 W Trenton Ave · (215) 295-8032 <!--k:ov:new:overture-6c680564-7439-43af-9b01-78b49b6902e4-->
+- [ ] Dascase Technologies Inc. — technical service · 81 Big Oak Rd  Ste 134 · (267) 317-4806 <!--k:ov:new:overture-0f07bc1c-c17a-4731-85db-9038fce47d09-->
+- [ ] Omfs Associates — b2b service · 81 Big Oak Rd · (267) 809-2364 <!--k:ov:new:overture-876e5a8a-fffd-4e82-a9a7-2fea057cac45-->
+- [ ] Pro Roofing Solutions — home service · 81 Big Oak Rd  Ste 102d · (732) 776-7663 <!--k:ov:new:overture-0c738e82-fdcc-4aa5-8fa5-35a92bd4ab10-->
+- [ ] William Penn Bank — bank or credit union · 400 W Trenton Ave · (215) 295-5008 <!--k:ov:new:overture-8c94b566-3c54-4fe4-85f7-9e1958f72e2f-->
+- [ ] Dreyer Financial — financial service · 833 W Trenton Ave Ste 4 <!--k:ov:new:overture-62a65fbc-dcaa-45df-9a2e-c9d21fe2da70-->
+- [ ] Wells Fargo Advisors — financial service · 833 W Trenton Ave · (215) 295-6573 <!--k:ov:new:overture-c611c7b6-d578-4ad3-8371-a16ad7d08b43-->
+- [ ] Consumers Choice Financial Ctr — real estate service · 833 W Trenton Ave Ste 4 <!--k:ov:new:overture-67cf1d2e-81e6-464f-98fe-daf9b61dd0c6-->
+- [ ] Coinstar Kiosk - Bitcoin ATM — financial service · 833 West Trenton Avenue · (800) 928-2274 <!--k:ov:new:overture-9c7e3b8c-6abc-4dcf-8676-3d85c0e0be0c-->
+- [ ] Coinme — financial service · Giant Food Stores, 833 W Trenton Ave · (800) 944-3405 <!--k:ov:new:overture-6a8c7865-46b3-4142-ab09-f5dcd9816c1f-->
+- [ ] Citizens Supermarket Branch — bank or credit union · 833 W Trenton Ave · (215) 428-4450 <!--k:ov:new:overture-7b0e998d-e853-4dff-9c6f-eb76a2adcf6d-->
+- [ ] Accurate Temperature LLC — home service · 810 Rennard Ln · (215) 917-2115 <!--k:ov:new:overture-990fe810-5ba8-459d-80bd-b00c0fc2e2fc-->
+- [ ] Master Associates — financial service · 803 W Trenton Ave · (215) 295-4477 <!--k:ov:new:overture-7a28ab39-c5df-438e-8e94-3c6640d26d06-->
+- [ ] Jeff Sawyer - State Farm Insurance Agent — financial service · 803 W Trenton Ave · (215) 295-4555 <!--k:ov:new:overture-29ef4b2b-8690-425e-8d46-eb20d8608fdf-->
+- [ ] State Farm — financial service · 803 W Trenton Avenue <!--k:ov:new:overture-43f87bfd-b26e-4d5c-86e9-c51cf9826388-->
+- [ ] Total Roofing & Siding — home service · 250 Plaza Blvd Apt B6 · (267) 795-8661 <!--k:ov:new:overture-11385cd8-2011-455c-966a-34ca9241006b-->
+- [ ] Riverstone Landscaping LLC — home service · 608 Dorset Dr · (267) 210-0681 <!--k:ov:new:overture-715e9d9b-221d-413c-8fd3-882887d9f2e3-->
+- [ ] Urban Enterprise — home service · 121 Grandview Ave · (866) 742-1246 <!--k:ov:new:overture-5680fb0f-70fe-45e8-8fc0-2b984878a735-->
+- [ ] Gabe’s Truck Yard Elks Lodge — social or community service · 835 W Bridge St · (215) 295-5333 <!--k:ov:new:overture-dff29b37-d74b-49fd-a165-34542cde7969-->
+- [ ] Precision #1 Contractors, inc. — home service · 822 W Bridge St · (215) 364-5115 <!--k:ov:new:overture-458f58d7-2f1d-46d5-9583-b1a4e4339df5-->
+- [ ] Turtle Tech Inc — home service · 215 Barnsley Ave · (215) 690-1195 <!--k:ov:new:overture-048a424a-b74f-4484-a40d-f2c7d14d6dba-->
+- [ ] 21st Century Community Learning Centers — tutoring service · 80 Grandview Ave · (215) 736-2680 <!--k:ov:new:overture-6a4146b9-629a-4aab-b63a-0daf4e68a685-->
+- [ ] Jackson Geothermal Hvac & Drilling — home service · 608 Nolan Ave · (215) 295-2823 <!--k:ov:new:overture-00687fa4-7b79-4afa-9f34-06e1d4a69029-->
+- [ ] Malanda Exteriors  Roofing and Siding Company — home service · 543 Osborne Ave · (609) 558-7842 <!--k:ov:new:overture-2e0f92fe-ed6e-42bb-b2b0-839967d20c85-->
+- [ ] Nanny's Nest — family service · 631 Osborne Ave · (267) 279-3942 <!--k:ov:new:overture-dd8beb08-adb9-4548-a6a3-c0148b5b2d35-->
+- [ ] DC Electric — home service · 130 N Lafayette Ave · (267) 799-4462 <!--k:ov:new:overture-b15de983-4918-40b2-9487-2113350127e4-->
+- [ ] Kitchen Air Inc — home service · 550 W Bridge St  Ste 2a · (800) 524-7352 <!--k:ov:new:overture-d0f569b7-ab6c-43be-a35f-c790c1cdfb80-->
+- [ ] Hill Renovations — home service · 262 Osborne Ave · (215) 295-1419 <!--k:ov:new:overture-431593b2-35db-4538-9a31-5208356aa1f0-->
+- [ ] B J Meier & Sons — home service · 442 W Bridge St · (215) 493-8085 <!--k:ov:new:overture-d667b20d-7cc9-4ba3-b6c2-e6cedb50c214-->
+- [ ] Eastern Appliance — home service · 437 W Bridge St <!--k:ov:new:overture-121fae57-3d42-4384-bec9-aa57ea8717e0-->
+- [ ] Property Handy Pro LLC — home service · 500 Woodland Ave Ste #2 · (866) 776-7782 <!--k:ov:new:overture-a68b857b-19c9-4ead-ad35-dd431c482d90-->
+- [ ] Britton Industries, Inc. — home service · 1 E M-Y Ln · (844) 274-8866 <!--k:ov:new:overture-166160cc-2ed4-4264-9c7b-262b02933da4-->
+- [ ] Palacios Tree Service — home service · 791 W Bridge St  Unit B · (609) 516-8695 <!--k:ov:new:overture-2227bc19-e666-4581-a17c-4ec05c2d3fc5-->
+- [ ] Premium Excavating & Demolition — home service · 269 Canal Rd · (267) 249-8220 <!--k:ov:new:overture-d87bd210-d7f8-4d77-a0da-859af982ffb8-->
+- [ ] Refrigeration Design And Service Inc — home service · 352 Newbold Rd · (267) 316-0800 <!--k:ov:new:overture-faa58eb9-182d-443d-87d8-30dae603c158-->
+- [ ] Tavo Packaging — professional service · 2 Canal Rd · (215) 428-9326 <!--k:ov:new:overture-f3ac01ec-e14e-483f-bfd5-219c6c255538-->
+- [ ] A.M. Gatti, Inc. — b2b service · 1 Canal Rd · (215) 428-4500 <!--k:ov:new:overture-07d098a2-61ef-4da2-a0c5-fa8c0c9a7836-->
+- [ ] Cambridge Landscapes Inc — building or construction service · 9291 old tyburn rd, Morrisville, 19067 · (215) 337-4326 <!--k:ov:new:overture-b780d1cd-f761-4f80-89a5-57e3a40befb5-->
+- [ ] Esco Concrete — home service · 1045 Old Bristol Pike · (215) 295-9520 <!--k:ov:new:overture-211f4735-c5ce-4ae5-ae7f-fc14402cc7fa-->
+- [ ] Side-Rite — home service · 1036 Bristol Pike · (215) 428-4744 <!--k:ov:new:overture-897186e3-a1d4-4fd9-b5c4-ff11e22ccb3a-->
+- [ ] Western Union — financial service · 1279 Old Bristol Pike · (267) 797-7956 <!--k:ov:new:overture-7873278b-1ba3-4bc8-ab05-7246a4ae4462-->
+- [ ] Harrison Asphalt LLC — home service · 5137 Gowan Dr · (215) 919-0511 <!--k:ov:new:overture-2524445d-066f-4ee4-9cd2-3429f398af0e-->
+- [ ] Pennwood Crossing Manufactured Home Community — housing or property service · 1201 Adler Dr · (215) 295-3732 <!--k:ov:new:overture-d0d77231-2f12-4c76-9445-2ea13b085ec9-->
+- [ ] Patch Management, Inc. — building or construction service · 451 Tyburn Rd · (215) 949-9400 <!--k:ov:new:overture-fb7a4390-fe3e-431f-9263-cb4adfb6777c-->
+- [ ] Pothole Killers — home service · 451 Tyburn Rd · (215) 949-9400 <!--k:ov:new:overture-82811a70-feaa-418c-ac26-39535eb76509-->
+- [ ] Clean Energy — professional service · 451 Tyburn Rd · (215) 736-1256 <!--k:ov:new:overture-405393b6-afec-4860-8140-ecbb8b23e5c7-->
+- …and 1287 more (use “Approve all”, or they stay here for next week)
+
+### Changed details for businesses already in Atlas (90)
+
+- [ ] **Approve all 90 in this section** <!--all:ov:chg-->
+- [ ] New Jersey Coalition Against Sexual Assault — website: — → https://njcasa.org <!--k:ov:chg:overture-9e2de4b0-cc5f-4a7b-ba2a-3604302fed1e:website=https://njcasa.org-->
+- [ ] Segal Labate Commercial Real Estate — website: — → https://segal-labate.com <!--k:ov:chg:overture-3f771e17-735c-4dbb-9179-e09d8356f137:website=https://segal-labate.com-->
+- [ ] The Trenton Sewer Utility — website: — → https://www.trentonnj.org <!--k:ov:chg:overture-10e02d0d-38ed-4a9f-b4d1-ef6bff455349:website=https://www.trentonnj.org-->
+- [ ] National Staffing Services — website: http://NationalStaffingService.com/ → — <!--k:ov:chg:overture-2f524389-3fb2-4732-a034-ddee357d3707:website=-->
+- [ ] NJHMFA — category: socialorcommunityservice → financialservice <!--k:ov:chg:overture-7d27e3ac-1f67-4ce3-8de6-1d1122618258:category=financial_service-->
+- [ ] Homcertin llc — website: https://homcertinqualityroof.com/ → https://homcertin.com/ <!--k:ov:chg:overture-f60c4c2d-da48-470e-b688-141530d8200e:website=https://homcertin.com/-->
+- [ ] Another Door Opens Recovery Center — website: — → https://adorc.org <!--k:ov:chg:overture-59030069-0107-4580-83ff-7c298a30de9f:website=https://adorc.org-->
+- [ ] Division of Revenue Enterprises & Services — website: — → https://www.state.nj.us/treasury/revenue <!--k:ov:chg:overture-c069896b-1465-4b45-8604-400a313023f1:website=https://www.state.nj.us/treasury/revenue-->
+- [ ] Veterans of Foreign Wars — website: http://www.vfwnj.org/ → — <!--k:ov:chg:overture-1302a9c0-104a-4e9c-82f9-3dd039e5252e:website=-->
+- [ ] Staffing Alternatives — website: — → https://saworks.com <!--k:ov:chg:overture-5c96131c-0dd7-4751-8d3a-44f504cb4395:website=https://saworks.com-->
+- [ ] Ogniwo Polish Learning Center — website: — → https://ogniwopl.com <!--k:ov:chg:overture-744e0541-8b38-4f43-b5a6-43fff590f3df:website=https://ogniwopl.com-->
+- [ ] Jackson Hewitt Tax Service — address: 247 Adeline St → 105 S Olden Ave; website: https://office.jacksonhewitt.com/tax-preparation-services-locations/en/nj/trenton/247-adeline-street/14400?u <!--k:ov:chg:overture-2d0aaf3d-2f8e-4a26-bdb5-84732f2a3302:address=105 S Olden Ave|website=https://office.jacksonhewitt.com/tax-preparation-services-locations/en/nj/trenton/105-south-olden-avenue/14400?utm_source=facebook&utm_medium=local&utm_campaign=localmaps&utm_content=14400-->
+- [ ] Jv Multiservices — category: professionalservice → financialservice <!--k:ov:chg:overture-08723ed0-0e56-468b-8e9b-5682e3724f36:category=financial_service-->
+- [ ] Noah's Ark Daycare — website: http://www.noahsarktrenton.com/nj → — <!--k:ov:chg:overture-bb0578bd-2bf6-4917-9b72-56fa0266f16e:website=-->
+- [ ] Trenton Housing Authority — website: — → https://tha-nj.org <!--k:ov:chg:overture-62dd8efa-5c03-4149-bc8c-bd7d669bea98:website=https://tha-nj.org-->
+- [ ] eMoney The Design Agency — website: http://www.emoneyllc.com/ → — <!--k:ov:chg:overture-02a50761-bd8d-46f2-b2f6-9531a7498043:website=-->
+- [ ] MoneyGram — category: financialservice → bankorcreditunion; address: 1100 Liberty Street → 1100 Liberty St; website: https://www.moneygram.com/locations/us/en?utmsource=goo <!--k:ov:chg:overture-3bd8dc61-7993-492a-9a65-1375db2685c7:address=1100 Liberty St|category=bank_or_credit_union|website=-->
+- [ ] Gaylord Popp, LLC — category: attorneyorlawfirm → legalservice; phone: +16093002149 → —; website: https://gaylordpopp.com/ → https://gaylordpopp.com <!--k:ov:chg:overture-08c01304-2ca6-439b-8728-2ebcc7d8ca5d:category=legal_service|phone=|website=https://gaylordpopp.com-->
+- [ ] The Williamson Law Firm, LLC — category: attorneyorlawfirm → legalservice <!--k:ov:chg:overture-e9ce4b7e-6bfa-4f99-b785-2493be4279ee:category=legal_service-->
+- [ ] Rainbow House — website: — → https://www.rainbowhousepaterson.com <!--k:ov:chg:overture-80b51138-0393-44b6-8213-456923e2da0e:website=https://www.rainbowhousepaterson.com-->
+- [ ] UrbanPromise Trenton — website: https://linktr.ee/uptforthecommunity → https://urbanpromisetrenton.app.neoncrm.com/forms/givingtuesday2026 <!--k:ov:chg:overture-bbc1b4f6-880c-4a2e-a23b-c5a06b8f5026:website=https://urbanpromisetrenton.app.neoncrm.com/forms/givingtuesday2026-->
+- [ ] Interstate Realty Management Co — website: — → https://ironhorsebrewpub.com <!--k:ov:chg:overture-6c36c170-566a-4efb-8f90-782eb38a71a3:website=https://ironhorsebrewpub.com-->
+- [ ] New Jersey State Archives — name: New Jersey State Archives → NJ State Archives <!--k:ov:chg:overture-f10c24f5-d0aa-4648-98a2-1c19977b41ce:name=NJ State Archives-->
+- [ ] Lutine Management — website: — → https://lutinemanagement.com <!--k:ov:chg:overture-7c11454c-2dc7-4455-a0d0-6a2db3e42c4e:website=https://lutinemanagement.com-->
+- [ ] Duane Morris Government Strategies — website: — → https://dmgs.com <!--k:ov:chg:overture-afe3b631-e10b-42d8-9592-3aee7bd2076a:website=https://dmgs.com-->
+- [ ] City Works Inc — website: — → https://cityworks.com <!--k:ov:chg:overture-b1cb960a-5e90-44b0-b078-08ffb95fa404:website=https://cityworks.com-->
+- [ ] New Jersey Advocates For Aging Well — website: — → https://njaaw.org <!--k:ov:chg:overture-04915026-8553-42a1-b13e-a061d35670eb:website=https://njaaw.org-->
+- [ ] New Jersey Cannabusiness Association — website: — → https://newjerseycannabusiness.com <!--k:ov:chg:overture-331268e7-5a80-48d3-9aa8-eb8be39aaede:website=https://newjerseycannabusiness.com-->
+- [ ] Axel Miranda & Associates, Llc — website: — → https://axelmiranda.com <!--k:ov:chg:overture-0142f84d-8532-4bea-9192-1e72024eb7a6:website=https://axelmiranda.com-->
+- [ ] Secretary Of State — website: https://www.nj.gov → http://www.njleg.state.nj.us/legislativepub/directions.asp <!--k:ov:chg:overture-2f2012b0-c17c-4137-bc9e-ad633db73001:website=http://www.njleg.state.nj.us/legislativepub/directions.asp-->
+- [ ] Governor Phil Murphy's Office — website: http://nj.gov/governor → https://www.nj.gov <!--k:ov:chg:overture-4aadf51a-d7d5-4510-a76d-793b5584ea6c:website=https://www.nj.gov-->
+- [ ] New Jersey Food Processors Association. — website: — → https://njfoodprocessors.org <!--k:ov:chg:overture-9d810db5-e5d8-427d-af03-b7687b131bb6:website=https://njfoodprocessors.org-->
+- [ ] MBI — category: legalservice → professionalservice <!--k:ov:chg:overture-ae09a94f-40c5-49e3-bc9a-6f85d5a0710d:category=professional_service-->
+- [ ] Shiloh Community Development Corporation — category: civicorganization → socialorcommunityservice; website: http://www.shilohcdc.org → http://www.shilohcdc.org/ <!--k:ov:chg:overture-a84dba54-8640-46dd-a1ca-0b4eea21f6cf:category=social_or_community_service|website=http://www.shilohcdc.org/-->
+- [ ] Celebration of Life — website: http://www.celebrationoflife2000.com/blog/2013/10/18/Breast-Cancer-Awareness-Month.aspx → — <!--k:ov:chg:overture-c58de9ba-d931-4b63-857e-cce902bf44a4:website=-->
+- [ ] Trenton Housing Authority — category: socialorcommunityservice → communityandgovernment <!--k:ov:chg:overture-226f5a5b-0406-479f-a94c-c0cd0bb9588d:category=community_and_government-->
+- [ ] Trenton Housing Authority — website: — → https://tha-nj.org <!--k:ov:chg:overture-57633a9d-e1cd-483a-8249-86398a3074ad:website=https://tha-nj.org-->
+- [ ] Brighton Exteriors, Inc. — website: — → https://brightonexteriors.com <!--k:ov:chg:overture-9ea3ef65-f46e-4faf-9a9a-83dd5ade21cc:website=https://brightonexteriors.com-->
+- [ ] Jennye Stubblefield Senior Center — website: https://www.trentonnj.org/facilities/facility/details/jennyewstubblefieldseniorcenter-82 → http://www.trentonnj.org/ <!--k:ov:chg:overture-e28d6c50-6a90-48ba-bc51-e0acfb10ba45:website=http://www.trentonnj.org/-->
+- [ ] African American Chamber of Commerce of New Jersey — category: governmentoffice → socialorcommunityservice; website: http://www.aaccnj.com/ → http://www.aaccnj.com <!--k:ov:chg:overture-bbf10fe6-ef2e-4a08-86af-7c23bb9a7a70:category=social_or_community_service|website=http://www.aaccnj.com-->
+- [ ] M-Bridge — website: https://m-bridgeregisteredagents.com/ → — <!--k:ov:chg:overture-6b45281e-c414-49f6-bc50-0ec4ff6a2ac9:website=-->
+- [ ] New Jersey Higher Education Student Assistance Authority, Hesaa — website: — → https://hesaa.org <!--k:ov:chg:overture-558c1369-029b-4f5f-b480-0775eb555bb2:website=https://hesaa.org-->
+- [ ] MoneyGram — address: 918 Brunswick Avenue → 918 Brunswick Ave; website: https://www.moneygram.com/locations/us/en?utmsource=google&utmmedium=organic&utmcampaign=gbp → https <!--k:ov:chg:overture-20ed25a1-6fc1-4d73-8bdd-9b40bc7ee5ab:address=918 Brunswick Ave|website=https://www.moneygram.com-->
+- [ ] Children's Home Society of New Jersey — category: familyservice → socialorcommunityservice <!--k:ov:chg:overture-81e58865-713b-48d1-b208-a7a1d91c6663:category=social_or_community_service-->
+- [ ] World Insurance Associates — website: https://locations.worldinsurance.com/collier-oneill-and-associates-a-world-company-d73b329a62f1?ysource=1MjIyNTg0MTYtNTU5LWxvY2F0aW9uLndlYnNpdGU%3D → — <!--k:ov:chg:overture-bb7d1ac2-fcb4-4ced-baa8-4685123f1bce:website=-->
+- [ ] Roof Wizards — address: 839 Brunswick Ave → 839 Brunswick Avenue; website: https://roofwizards.com/ → http://theroofwizards.com <!--k:ov:chg:overture-3ae0e0a6-7604-4f63-ac96-4c4dd817c914:address=839 Brunswick Avenue|website=http://theroofwizards.com-->
+- [ ] Mayor Donnelly Homes — website: — → https://tha-nj.org <!--k:ov:chg:overture-4421e52c-79f3-495f-9562-6f080b1230b5:website=https://tha-nj.org-->
+- [ ] Craftman Club of Lebanon — address: 520 New Willow St → 520 Willow St <!--k:ov:chg:overture-3a47d287-b2a0-4b49-b741-5d82c05f11e3:address=520 Willow St-->
+- [ ] G.m.h. Associates Of America, Inc — website: — → https://gmhassociates.com <!--k:ov:chg:overture-0fa36598-24dc-4143-8c71-37a8f929db05:website=https://gmhassociates.com-->
+- [ ] Salvation and Social Justice — address: 36 Pennington Ave → 34 Pennington Ave <!--k:ov:chg:overture-7f47717e-e021-403a-ad55-f1e609f6b392:address=34 Pennington Ave-->
+- [ ] Mercer County Surrogate's Office — website: — → www.mercercounty.org <!--k:ov:chg:overture-bd153469-b978-4230-aa90-59c2c1ee5a20:website=www.mercercounty.org-->
+- [ ] State Department Historic Trust — address: 101 S Broad St → State New jersey william ashby community affairs building, 101 S Broad St <!--k:ov:chg:overture-6506dc28-978e-49e0-927c-4e932904a9d4:address=State New jersey william ashby community affairs building, 101 S Broad St-->
+- [ ] Mercer County Medical Evltns — name: Mercer County Medical Evltns → Mercer County Medical Evaluations; address: 50 E State St → Captial Center BET, 50 E State St, Broad Street&Warren Street <!--k:ov:chg:overture-9867ff54-9ee7-4722-b3b0-0dad7f52ec0a:address=Captial Center BET, 50 E State St, Broad Street&Warren Street|name=Mercer County Medical Evaluations-->
+- [ ] Trenton Health Team — website: — → https://trentonhealthteam.org <!--k:ov:chg:overture-9ba59041-3fc9-4275-a080-77f7f13e95e5:website=https://trentonhealthteam.org-->
+- [ ] The New Jersey Council On Developmental Disabilities — website: https://njcdd.org → https://njcdd.org/ <!--k:ov:chg:overture-bb681432-d988-40a1-83fb-e5fe9ce6c39f:website=https://njcdd.org/-->
+- [ ] Hospital Alliance Of New Jersey — website: — → https://hospitalalliance.org <!--k:ov:chg:overture-cde1362a-837e-4d09-93de-7f30e14842f7:website=https://hospitalalliance.org-->
+- [ ] Economic Development Auth — website: — → https://njeda.com <!--k:ov:chg:overture-a7cb1ba6-991c-45d1-ad9c-8d374a4b6455:website=https://njeda.com-->
+- [ ] Santander Bank Branch — website: https://locations.santanderbank.com/nj/trenton/33-west-state-street-281.html → https://locations.santanderbank.com/nj/trenton/33-west-state-street-281. <!--k:ov:chg:overture-a9abdc36-f0d6-4e17-97e9-1f494b4fe88d:website=https://locations.santanderbank.com/nj/trenton/33-west-state-street-281.html?utm_medium=local&utm_source=facebook&utm_campaign=facebook-->
+- [ ] Vaughn Collaborative Inc — website: — → https://tvcarch.com <!--k:ov:chg:overture-b7f2ddf8-9bee-4009-a854-3637f9646a1c:website=https://tvcarch.com-->
+- [ ] State Capitol — website: — → https://www.nj.gov <!--k:ov:chg:overture-b8ded6fe-a145-4767-9730-ab99ad88ccca:website=https://www.nj.gov-->
+- [ ] Porzio Governmental Affairs, Llc — website: — → https://porziogovaffairs.com <!--k:ov:chg:overture-070d213a-1232-4edf-a4eb-dc542728bd3a:website=https://porziogovaffairs.com-->
+- [ ] Innovation New Jersey Coalition — website: — → https://innovationnj.net <!--k:ov:chg:overture-5942f687-fd2a-4454-b616-93ac80ff9731:website=https://innovationnj.net-->
+- [ ] New Jersey Business and Industry Association — name: New Jersey Business and Industry Association → New Jersey Business & Industry Association; category: professionalservice → civicorganization; website: htt <!--k:ov:chg:overture-368d4994-b766-4496-9b78-444b1d7c6089:category=civic_organization|name=New Jersey Business & Industry Association|website=https://www.njbia.org/-->
+- [ ] Ids, Inc. — website: — → https://ids-info.com <!--k:ov:chg:overture-ae16d11a-9581-41b8-b6a0-e833336361a0:website=https://ids-info.com-->
+- [ ] New Jersey Department of Labor and Workforce Development — address: 1 John Way → 1 John Fitch Plz <!--k:ov:chg:overture-9841e994-3409-4441-92a0-c5feb792bd90:address=1 John Fitch Plz-->
+- [ ] New Jersey Office Of The Insurance Fraud Prosecutor (oifp) — website: — → https://njinsurancefraud.org <!--k:ov:chg:overture-32257fa8-b186-4316-ac9e-50e43bb27975:website=https://njinsurancefraud.org-->
+- [ ] N.j.l. & P.s. Credit Union — website: — → https://njlpscu.org <!--k:ov:chg:overture-0e74b465-531b-4b1e-8143-a8ed350a058d:website=https://njlpscu.org-->
+- [ ] New Jersey Office Of The Public Defender — phone: +16092927087 → — <!--k:ov:chg:overture-cbcd49ea-1816-4848-937e-4e7884370c6e:phone=-->
+- [ ] Vital Statistics — name: Vital Statistics → Department of Health Office of Vital Statistics and Registry; category: governmentoffice → communityandgovernment; website: http://www. <!--k:ov:chg:overture-cef245c0-8f80-42bc-9854-949be42f8fc8:category=community_and_government|name=Department of Health Office of Vital Statistics and Registry|website=http://www.trentonnj.org/-->
+- [ ] Isles — category: socialorcommunityservice → civicorganization <!--k:ov:chg:overture-d5fda493-9bb9-404a-aa30-f019ace987ef:category=civic_organization-->
+- [ ] Segal Labate Commercial Real Estate — website: — → http://www.segal-labate.com/ <!--k:ov:chg:overture-03810d03-0d05-4c3d-a387-0e2be748ee99:website=http://www.segal-labate.com/-->
+- [ ] Foundation For New Jersey Public Broadcasting, Inc. — website: — → https://njn.net <!--k:ov:chg:overture-6deb7e08-2f95-4965-a21f-82b0ac0f2212:website=https://njn.net-->
+- [ ] Radiance Realty & Associates — website: — → https://iamradiancerealty.com <!--k:ov:chg:overture-a1c721f7-2175-4e05-92ee-0fa2cb226cb8:website=https://iamradiancerealty.com-->
+- [ ] Trenton Urban Enterprise Zone (uez) — website: — → https://trentonuez.com <!--k:ov:chg:overture-f688897e-1752-4002-b211-3ff686ce483a:website=https://trentonuez.com-->
+- [ ] The Williamson Law Firm — website: — → https://wlawllc.com <!--k:ov:chg:overture-80cc7c86-5972-48f4-81b5-e64a1f5dbc5a:website=https://wlawllc.com-->
+- [ ] Legacy Business Advisors, Llc — website: — → https://legacybizadvisors.com <!--k:ov:chg:overture-e75e36e9-2acc-47a6-97a0-05a09266760e:website=https://legacybizadvisors.com-->
+- [ ] New Jersey's Clean Energy Program — website: — → https://www.njcleanenergy.com <!--k:ov:chg:overture-cdede64a-bcea-4f2c-86bd-ed9a79e6c460:website=https://www.njcleanenergy.com-->
+- [ ] Catholic Charities — name: Catholic Charities → Catholic Charities Diocese Of Trenton; category: civicorganization → socialorcommunityservice; phone: +18003607711 → +16093936336; we <!--k:ov:chg:overture-4dec88fe-9e37-474e-accb-c0887364bc0c:category=social_or_community_service|name=Catholic Charities Diocese Of Trenton|phone=+16093936336|website=https://www.catholiccharitiestrenton.org-->
+- [ ] International Academy of Trenton — website: — → https://www.uscharters.org <!--k:ov:chg:overture-8c6cc2a7-5cee-43ce-9aa5-94083558bd87:website=https://www.uscharters.org-->
+- [ ] The Salvation Army Worship and Community Center — category: socialorcommunityservice → communitycenter <!--k:ov:chg:overture-5a3b64b4-3420-4f3b-8621-7f6c3116f9d1:category=community_center-->
+- [ ] MoneyGram — address: 482 Chestnut Avenue → 150 Butler St; phone: +16099101926 → +16096953151; website: https://www.moneygram.com/locations/us/en?utmsource=google&utmmedium= <!--k:ov:chg:overture-32718f95-ec28-4f90-9924-30fbe7b24fef:address=150 Butler St|phone=+16096953151|website=https://www.moneygram.com-->
+- [ ] Columbus Multiservices — category: financialservice → socialorcommunityservice <!--k:ov:chg:overture-cf70c5a0-63b3-4bb3-a8e6-ca0cd4ad7b98:category=social_or_community_service-->
+- [ ] Vallejos Sport Multiservices — category: professionalservice → financialservice <!--k:ov:chg:overture-653f359b-c44d-4434-960d-0b9d0f7cd744:category=financial_service-->
+- [ ] Law Office Of Antonio Martinez — website: — → https://antonio-martinez-law-ofcs.business.site <!--k:ov:chg:overture-e1b97c70-b4d5-4268-b80f-6b1d13259fb6:website=https://antonio-martinez-law-ofcs.business.site-->
+- [ ] CYO East State Street Center — website: — → https://www.nj.gov/dcf/families/childcare/centers/120800172.shtml <!--k:ov:chg:overture-cd1fd55b-fc8c-4fda-b2d7-40c9b2eb6a3b:website=https://www.nj.gov/dcf/families/childcare/centers/120800172.shtml-->
+- [ ] Courtlaw Injury Lawyers — website: — → https://courtlaw.com <!--k:ov:chg:overture-946349f8-38da-4169-afb1-72f67b5321ab:website=https://courtlaw.com-->
+- [ ] Guatemalan Merchants Association — website: https://gt-merchants.com/ → — <!--k:ov:chg:overture-13fb5ab9-5f2b-4a09-9054-64e4846a71ff:website=-->
+- [ ] MoneyGram — category: financialservice → bankorcreditunion; address: 1153 East State Street → 1153 E State St; website: https://www.moneygram.com/locations/us/en?utmsource= <!--k:ov:chg:overture-e549041c-42cc-4972-91cd-c2c6852a0382:address=1153 E State St|category=bank_or_credit_union|website=-->
+- [ ] Rudy Painting LLC — website: http://rudypaintingllc.us/ → — <!--k:ov:chg:overture-13fa5c17-adda-41fd-8d44-bd565515a563:website=-->
+- [ ] ACX Tax & Insurance — website: https://mercercounty-businessservices.com/ → — <!--k:ov:chg:overture-480bb868-e80e-44c3-87b5-7ef8dc6cc8f8:website=-->
+
+### Businesses that may have closed or moved (16)
+
+- [ ] **Approve all 16 in this section** <!--all:ov:gone-->
+- [ ] Trenton Nj Housing Authority — 875 N Willow St · no longer in the map data <!--k:ov:gone:overture-16df60f7-60fe-4a1d-befb-e36d2a446688-->
+- [ ] College of New Jersey — 36 S Broad St # 4700 · no longer in the map data <!--k:ov:gone:overture-d6b3da96-cfc7-42eb-a873-c7f31bce4a81-->
+- [ ] State Of New Jersey Family Division — 222 S Warren St · no longer in the map data <!--k:ov:gone:overture-92e27a0c-2f6e-4e7e-9a66-3ce89ec7b419-->
+- [ ] Superior Court Appellate Division — 25 Market St City · no longer in the map data <!--k:ov:gone:overture-042c2170-23f4-4509-a0db-02e308d0ce67-->
+- [ ] Jackson Hewitt Tax Service — 1009 N Olden Ave · no longer in the map data <!--k:ov:gone:overture-e0dfa954-1b59-47a9-b64f-20c9229e5f9b-->
+- [ ] MoneyGram — 566 South Clinton Avenue · no longer in the map data <!--k:ov:gone:overture-47cd9652-6740-42ba-b1a5-6f86a3d00153-->
+- [ ] MoneyGram — 669 Chambers Street · no longer in the map data <!--k:ov:gone:overture-b8921201-50e9-479d-ad4e-4975dc1e79b1-->
+- [ ] MoneyGram — Hamilton Avenue · no longer in the map data <!--k:ov:gone:overture-5e8c4b18-8197-42c8-b7cb-af5db73e0d37-->
+- [ ] MoneyGram — 1100 Chestnut Avenue · no longer in the map data <!--k:ov:gone:overture-a208a576-564f-4387-a1e9-d5a429d3f4e4-->
+- [ ] MoneyGram — 127 Perry Street · no longer in the map data <!--k:ov:gone:overture-b53fb1e0-3560-437f-9d12-c6dbe1218309-->
+- [ ] Department of Treasury — 50 W State St · no longer in the map data <!--k:ov:gone:overture-55f564eb-2226-49eb-b20d-bf1e63b300d9-->
+- [ ] New Jersey Department Of Treasury — 125 W State St · no longer in the map data <!--k:ov:gone:overture-86cb2657-59ea-462d-bf91-e8d5dd42ef85-->
+- [ ] Paving the Way LLC — 139 Anderson St · no longer in the map data <!--k:ov:gone:overture-b5b1ce13-96f8-4fcd-8efb-d9441d1b014b-->
+- [ ] Plumbing Trenton & Drain Cleaning Services — 14 Lincoln Ave #140 · no longer in the map data <!--k:ov:gone:overture-3796c92a-53e9-403c-a8ce-cdc7d0e40c27-->
+- [ ] Trenton High West — 1001 W State St · no longer in the map data <!--k:ov:gone:overture-2af4e22f-c9a6-483e-9ba8-d9863a21287b-->
+- [ ] Uih Family Partners — 4 N Broad St Fl 2 , Ste 2r · no longer in the map data <!--k:ov:gone:overture-63cb1353-ea59-4b98-8aac-8bb63aecd5b1-->

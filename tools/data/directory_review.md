@@ -1,6 +1,6 @@
 # Network data review
 
-Built 2026-12-24 from the approved database snapshot. These changes apply to what Atlas shows; the database records are unchanged. Each line is a proposed correction to make (or unapprove) in the database.
+Built 2026-12-25 from the approved database snapshot. These changes apply to what Atlas shows; the database records are unchanged. Each line is a proposed correction to make (or unapprove) in the database.
 
 ## Drop (121)
 
