@@ -49,6 +49,10 @@ GOVNAME=re.compile(r"^(new jersey|nj|n\.j\.|state of|state|us|u\.s\.|united stat
 ASSOC=re.compile(r"\b(association|assoc|society|council|coalition|league|alliance|federation|conference|chamber of commerce)\b",re.I)
 NJISH=re.compile(r"\b(new jersey|nj)\b",re.I)
 network_log=[]
+def excluded(name):
+    """Records the quality rules always leave out (see directory_overrides.json)."""
+    ov=load(D/'directory_overrides.json');name=re.sub(r'&amp;?','&',name or '').strip()
+    return name in ov['drop'] or bool(re.match(r'^honorable\b',name,re.I) or COUNTER.search(name) or re.search(r'funeral',name,re.I))
 def norm(n):return re.sub(r'[^a-z0-9]','',n.lower())
 def build_network(cap,cur):
     rows=load(D/'lovable_business_locations.json')['rows']; places=[]; seen=set(); ov=load(D/'directory_overrides.json'); log=[]

@@ -13,7 +13,7 @@ Usage: python3 tools/refresh_directory.py --etpl PATH_TO_CSV --etpl-commit SHA [
 import argparse, csv, json, re, sys, datetime, pathlib
 ROOT=pathlib.Path(__file__).resolve().parent.parent; D=ROOT/'tools/data'
 sys.path.insert(0,str(ROOT/'tools'))
-from build_directory import CAT2G, inside, phone, load
+from build_directory import CAT2G, inside, phone, load, excluded
 today=datetime.date.today().isoformat()
 
 def approved_state():
@@ -87,6 +87,7 @@ def main():
         for k,u in A['places_update'].items():
             if k in base:base[k]=dict(base[k],**u)
         for rid,r in cur.items():
+            if excluded(r['name']):continue
             if not CAT2G.get(r['category']) or float(r['conf'] or 0)<0.6 or r['st']!='open' or not inside(float(r['lat']),float(r['lng'])):continue
             if rid not in base:
                 if 'ov:new:'+rid not in decided:items.append({'key':'ov:new:'+rid,'group':'New businesses and offices in Trenton','title':r['name'],'detail':' · '.join(x for x in (r['category'].replace('_',' '),r['address'],phone(r['phone'])) if x),'record':r})
@@ -95,6 +96,7 @@ def main():
                 key='ov:chg:'+rid+':'+'|'.join(f'{k}={ch[k]}' for k in sorted(ch))
                 if ch and key not in decided:items.append({'key':key,'group':'Changed details for businesses already in Atlas','title':b.get('name',''),'detail':'; '.join(f"{k}: {b.get(k) or '—'} → {v or '—'}" for k,v in ch.items()),'record':{'id':rid,'update':ch}})
         for rid,b in base.items():
+            if excluded(b.get('name')):continue
             r=cur.get(rid)
             if (r is None or r['st']!='open') and 'ov:gone:'+rid not in decided:
                 items.append({'key':'ov:gone:'+rid,'group':'Businesses that may have closed or moved','title':b.get('name',''),'detail':(b.get('address') or '')+(' · marked '+r['st']+' in the new map data' if r else ' · no longer in the map data'),'record':{'id':rid}})
