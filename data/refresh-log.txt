@@ -1,12 +1,12 @@
-Refresh run 2026-12-24T19:21Z  (run 51650956112)
+Refresh run 2026-12-25T00:01Z  (run 51688866414)
 --- historic: success
-{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
+{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
 {"year": 2026, "rate": 6.201, "source": "https://www.nj.gov/treasury/taxation/pdf/lpt/ratables/Mercer2026.pdf", "line": "11 Trenton City 6.201 53.53% 0) 0 0 2,000,798,607 4,198,815,507"}
 --- listings: success
-[{"source": "Segal LaBate", "read": 55, "trenton": 42, "matched": 36, "error": null}, {"source": "Fennelly", "read": 20, "trenton": 0, "matched": 0, "error": null}, {"source": "Pott Real Estate", "read": 7, "trenton": 7, "matched": 7, "error": null}]
+[{"source": "Segal LaBate", "read": 55, "trenton": 42, "matched": 36, "error": null}, {"source": "Fennelly", "read": 0, "trenton": 0, "matched": 0, "error": null}, {"source": "Pott Real Estate", "read": 7, "trenton": 7, "matched": 7, "error": null}]
 unmatched: Segal LaBate | 08611 | 08611 | For sale
 unmatched: Segal LaBate | 08609 | 08609 | For lease
 unmatched: Segal LaBate | 27 Perry | 08618 | For sale
