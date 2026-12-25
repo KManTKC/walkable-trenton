@@ -18,9 +18,9 @@ Sources: NJ training list version `e947603` · Overture Maps release `2026-12-16
 - [ ] Customer Service & Sales Training — African American Chamber of Commerce of New Jersey - Grantee · Trenton <!--k:wf:new:nj-etpl-52065-->
 - [ ] NJ Teacher Certification Program for Special Education Teachers — LEARNED POTENTIAL LLC · Ewing <!--k:wf:new:nj-etpl-52207-->
 
-### New businesses and offices in Trenton (283)
+### New businesses and offices in Trenton (271)
 
-- [ ] **Approve all 283 in this section** <!--all:ov:new-->
+- [ ] **Approve all 271 in this section** <!--all:ov:new-->
 - [ ] State Office Of Information Technology — government office · 200 River View Plz <!--k:ov:new:overture-55e23a4e-03cc-4491-82c1-cc7d39a84ab2-->
 - [ ] State of Nj Education Department River View — government office · 329 W State St · (609) 777-1050 <!--k:ov:new:overture-0482613b-d285-47a9-b026-7dec8a943de4-->
 - [ ] Special Education Division — specialty school · 100 River View Plz · (609) 633-6833 <!--k:ov:new:overture-0a1d6b70-6468-40bd-bec1-b238ee8d4be3-->
@@ -59,10 +59,8 @@ Sources: NJ training list version `e947603` · Overture Maps release `2026-12-16
 - [ ] Saint John's Cemetery — community and government · 635 Lalor St · (609) 394-2017 <!--k:ov:new:overture-9b8d8e43-03a9-4952-a8e7-a599c164fcd3-->
 - [ ] Call Quest Services — home service · 691 Lalor St Apt 1 · (609) 600-4905 <!--k:ov:new:overture-4b8cf2e5-e28e-4d50-af4a-aa06e1e11054-->
 - [ ] Fabian Home Improvement — home service · 140 Barnt Ave · (609) 902-9555 <!--k:ov:new:overture-b91bbbd6-40fe-434f-a3c0-9740b4e872e0-->
-- [ ] Kutch Funeral Home — family service · 215 Grand St · (609) 393-6320 <!--k:ov:new:overture-8de935f0-fb87-4ca9-9e1d-8db55a9a86eb-->
 - [ ] Learn and Play Academy — family service · 901 S Clinton Ave · (609) 393-0861 <!--k:ov:new:overture-f7326b05-bece-4efe-8ec9-b02c758e9678-->
 - [ ] Signal 22 Canteen Unit — social or community service · 1005 S Clinton Ave · (609) 989-4052 <!--k:ov:new:overture-0610f966-131f-47cd-8d87-8192015b5f08-->
-- [ ] Vigo — financial service · 1201 Chestnut Ave, Mary Multiservices · (609) 392-0990 <!--k:ov:new:overture-47a7b6fe-9274-467f-b24d-3f84648a678e-->
 - [ ] Divorce 101 — attorney or law firm · 1027 S Broad St · (609) 392-0229 <!--k:ov:new:overture-06df4881-c4df-4c60-87dc-2b67baab581a-->
 - [ ] Cesar's Painting — home service · 602 Adeline St · (609) 571-0385 <!--k:ov:new:overture-a1559622-7b1c-46eb-9f95-aa2b8357eae2-->
 - [ ] Tabor House — housing or property service · 1000 S Broad St · (609) 456-8857 <!--k:ov:new:overture-1c21a99a-ca6b-489b-93d4-66e97f1f0b1c-->
@@ -123,7 +121,6 @@ Sources: NJ training list version `e947603` · Overture Maps release `2026-12-16
 - [ ] CWA Local 1040 — labor union · 230 Parkway Ave · (609) 538-8899 <!--k:ov:new:overture-023c5eb3-dc46-4be1-b707-9d03f159da40-->
 - [ ] Dogwood Lawn Service — home service · 270 Brookside Ave · (609) 721-0015 <!--k:ov:new:overture-c98ef4ef-5e53-4e73-99f1-db7a87bded22-->
 - [ ] Vicente Concrete LLC — home service · 274 Clover Ave · (609) 672-0551 <!--k:ov:new:overture-8eb5cd42-9662-4430-8171-0cafcbaf03e1-->
-- [ ] Western Union — financial service · 1020 Pennington Rd · (609) 771-6947 <!--k:ov:new:overture-8f3a5f69-e87f-4153-b508-a46e9660ed41-->
 - [ ] mercer county extension office — real estate service · 1040 Parkside Ave <!--k:ov:new:overture-d64ed212-b7ef-4b4f-a280-a388888bcdb2-->
 - [ ] Ewing Township Board of Educat — government office · 446 Parkway Ave · (609) 538-9800 <!--k:ov:new:overture-d975efab-2cf5-4ad0-9fa4-30d22196d5e9-->
 - [ ] Trenton Housing Authority — social or community service · 490 Hoffman Ave · (609) 989-5219 <!--k:ov:new:overture-4798fbcf-184d-4e3f-a165-5c1fb6d42643-->
@@ -141,16 +138,18 @@ Sources: NJ training list version `e947603` · Overture Maps release `2026-12-16
 - [ ] Mercer County Board of Elections — government office · 930 Spruce St. · (609) 989-6522 <!--k:ov:new:overture-451f921b-ba17-489f-aa98-d765f73a503b-->
 - [ ] Tri J Electric — home service · 1531 N Olden Ave Ext · (609) 396-7000 <!--k:ov:new:overture-f20d0c04-06e5-43aa-94b2-3391894013ac-->
 - [ ] Rjd Machine Products Inc — technical service · 1424 Heath Ave · (609) 392-1515 <!--k:ov:new:overture-f9c1efe9-576a-459e-92b2-a45996ebf9da-->
-- …and 163 more (use “Approve all”, or they stay here for next week)
+- [ ] AG Tree & Maintenance Services — home service · 1349 Princeton Ave · (609) 802-9942 <!--k:ov:new:overture-5784d95e-902a-4bbc-8b24-656fa7fd8135-->
+- [ ] Job One Lawn & Landscape — home service · 53 Stout Ave · (609) 245-6908 <!--k:ov:new:overture-94954626-0104-4980-abe9-eef9a4d4bb93-->
+- [ ] Ibs Comprecore — technical service · 1561 N Olden Avenue Ext <!--k:ov:new:overture-85ac8261-51da-46dd-a94a-52a58abc0352-->
+- …and 151 more (use “Approve all”, or they stay here for next week)
 
-### Changed details for businesses already in Atlas (79)
+### Changed details for businesses already in Atlas (70)
 
-- [ ] **Approve all 79 in this section** <!--all:ov:chg-->
+- [ ] **Approve all 70 in this section** <!--all:ov:chg-->
 - [ ] New Jersey Coalition Against Sexual Assault — website: — → https://njcasa.org <!--k:ov:chg:overture-9e2de4b0-cc5f-4a7b-ba2a-3604302fed1e:website=https://njcasa.org-->
 - [ ] Segal Labate Commercial Real Estate — website: — → https://segal-labate.com <!--k:ov:chg:overture-3f771e17-735c-4dbb-9179-e09d8356f137:website=https://segal-labate.com-->
 - [ ] The Trenton Sewer Utility — website: — → https://www.trentonnj.org <!--k:ov:chg:overture-10e02d0d-38ed-4a9f-b4d1-ef6bff455349:website=https://www.trentonnj.org-->
 - [ ] NJHMFA — category: socialorcommunityservice → financialservice <!--k:ov:chg:overture-7d27e3ac-1f67-4ce3-8de6-1d1122618258:category=financial_service-->
-- [ ] Homcertin llc — website: https://homcertinqualityroof.com/ → https://homcertin.com/ <!--k:ov:chg:overture-f60c4c2d-da48-470e-b688-141530d8200e:website=https://homcertin.com/-->
 - [ ] Another Door Opens Recovery Center — website: — → https://adorc.org <!--k:ov:chg:overture-59030069-0107-4580-83ff-7c298a30de9f:website=https://adorc.org-->
 - [ ] Division of Revenue Enterprises & Services — website: — → https://www.state.nj.us/treasury/revenue <!--k:ov:chg:overture-c069896b-1465-4b45-8604-400a313023f1:website=https://www.state.nj.us/treasury/revenue-->
 - [ ] Staffing Alternatives — website: — → https://saworks.com <!--k:ov:chg:overture-5c96131c-0dd7-4751-8d3a-44f504cb4395:website=https://saworks.com-->
@@ -158,7 +157,6 @@ Sources: NJ training list version `e947603` · Overture Maps release `2026-12-16
 - [ ] Jackson Hewitt Tax Service — address: 247 Adeline St → 105 S Olden Ave; website: https://office.jacksonhewitt.com/tax-preparation-services-locations/en/nj/trenton/247-adeline-street/14400?u <!--k:ov:chg:overture-2d0aaf3d-2f8e-4a26-bdb5-84732f2a3302:address=105 S Olden Ave|website=https://office.jacksonhewitt.com/tax-preparation-services-locations/en/nj/trenton/105-south-olden-avenue/14400?utm_source=facebook&utm_medium=local&utm_campaign=localmaps&utm_content=14400-->
 - [ ] Jv Multiservices — category: professionalservice → financialservice <!--k:ov:chg:overture-08723ed0-0e56-468b-8e9b-5682e3724f36:category=financial_service-->
 - [ ] Trenton Housing Authority — website: — → https://tha-nj.org <!--k:ov:chg:overture-62dd8efa-5c03-4149-bc8c-bd7d669bea98:website=https://tha-nj.org-->
-- [ ] MoneyGram — category: financialservice → bankorcreditunion; address: 1100 Liberty Street → 1100 Liberty St <!--k:ov:chg:overture-3bd8dc61-7993-492a-9a65-1375db2685c7:address=1100 Liberty St|category=bank_or_credit_union-->
 - [ ] Gaylord Popp, LLC — category: attorneyorlawfirm → legalservice; website: https://gaylordpopp.com/ → https://gaylordpopp.com <!--k:ov:chg:overture-08c01304-2ca6-439b-8728-2ebcc7d8ca5d:category=legal_service|website=https://gaylordpopp.com-->
 - [ ] The Williamson Law Firm, LLC — category: attorneyorlawfirm → legalservice <!--k:ov:chg:overture-e9ce4b7e-6bfa-4f99-b785-2493be4279ee:category=legal_service-->
 - [ ] Rainbow House — website: — → https://www.rainbowhousepaterson.com <!--k:ov:chg:overture-80b51138-0393-44b6-8213-456923e2da0e:website=https://www.rainbowhousepaterson.com-->
@@ -174,7 +172,6 @@ Sources: NJ training list version `e947603` · Overture Maps release `2026-12-16
 - [ ] Secretary Of State — website: https://www.nj.gov → http://www.njleg.state.nj.us/legislativepub/directions.asp <!--k:ov:chg:overture-2f2012b0-c17c-4137-bc9e-ad633db73001:website=http://www.njleg.state.nj.us/legislativepub/directions.asp-->
 - [ ] Governor Phil Murphy's Office — website: http://nj.gov/governor → https://www.nj.gov <!--k:ov:chg:overture-4aadf51a-d7d5-4510-a76d-793b5584ea6c:website=https://www.nj.gov-->
 - [ ] New Jersey Food Processors Association. — website: — → https://njfoodprocessors.org <!--k:ov:chg:overture-9d810db5-e5d8-427d-af03-b7687b131bb6:website=https://njfoodprocessors.org-->
-- [ ] MBI — category: legalservice → professionalservice <!--k:ov:chg:overture-ae09a94f-40c5-49e3-bc9a-6f85d5a0710d:category=professional_service-->
 - [ ] Shiloh Community Development Corporation — category: civicorganization → socialorcommunityservice; website: http://www.shilohcdc.org → http://www.shilohcdc.org/ <!--k:ov:chg:overture-a84dba54-8640-46dd-a1ca-0b4eea21f6cf:category=social_or_community_service|website=http://www.shilohcdc.org/-->
 - [ ] Trenton Housing Authority — category: socialorcommunityservice → communityandgovernment <!--k:ov:chg:overture-226f5a5b-0406-479f-a94c-c0cd0bb9588d:category=community_and_government-->
 - [ ] Trenton Housing Authority — website: — → https://tha-nj.org <!--k:ov:chg:overture-57633a9d-e1cd-483a-8249-86398a3074ad:website=https://tha-nj.org-->
@@ -182,11 +179,8 @@ Sources: NJ training list version `e947603` · Overture Maps release `2026-12-16
 - [ ] Jennye Stubblefield Senior Center — website: https://www.trentonnj.org/facilities/facility/details/jennyewstubblefieldseniorcenter-82 → http://www.trentonnj.org/ <!--k:ov:chg:overture-e28d6c50-6a90-48ba-bc51-e0acfb10ba45:website=http://www.trentonnj.org/-->
 - [ ] African American Chamber of Commerce of New Jersey — category: governmentoffice → socialorcommunityservice; website: http://www.aaccnj.com/ → http://www.aaccnj.com <!--k:ov:chg:overture-bbf10fe6-ef2e-4a08-86af-7c23bb9a7a70:category=social_or_community_service|website=http://www.aaccnj.com-->
 - [ ] New Jersey Higher Education Student Assistance Authority, Hesaa — website: — → https://hesaa.org <!--k:ov:chg:overture-558c1369-029b-4f5f-b480-0775eb555bb2:website=https://hesaa.org-->
-- [ ] MoneyGram — address: 918 Brunswick Avenue → 918 Brunswick Ave; website: https://www.moneygram.com/locations/us/en?utmsource=google&utmmedium=organic&utmcampaign=gbp → https <!--k:ov:chg:overture-20ed25a1-6fc1-4d73-8bdd-9b40bc7ee5ab:address=918 Brunswick Ave|website=https://www.moneygram.com-->
 - [ ] Children's Home Society of New Jersey — category: familyservice → socialorcommunityservice <!--k:ov:chg:overture-81e58865-713b-48d1-b208-a7a1d91c6663:category=social_or_community_service-->
 - [ ] Roof Wizards — address: 839 Brunswick Ave → 839 Brunswick Avenue; website: https://roofwizards.com/ → http://theroofwizards.com <!--k:ov:chg:overture-3ae0e0a6-7604-4f63-ac96-4c4dd817c914:address=839 Brunswick Avenue|website=http://theroofwizards.com-->
-- [ ] Mayor Donnelly Homes — website: — → https://tha-nj.org <!--k:ov:chg:overture-4421e52c-79f3-495f-9562-6f080b1230b5:website=https://tha-nj.org-->
-- [ ] Craftman Club of Lebanon — address: 520 New Willow St → 520 Willow St <!--k:ov:chg:overture-3a47d287-b2a0-4b49-b741-5d82c05f11e3:address=520 Willow St-->
 - [ ] G.m.h. Associates Of America, Inc — website: — → https://gmhassociates.com <!--k:ov:chg:overture-0fa36598-24dc-4143-8c71-37a8f929db05:website=https://gmhassociates.com-->
 - [ ] Salvation and Social Justice — address: 36 Pennington Ave → 34 Pennington Ave <!--k:ov:chg:overture-7f47717e-e021-403a-ad55-f1e609f6b392:address=34 Pennington Ave-->
 - [ ] Mercer County Surrogate's Office — website: — → www.mercercounty.org <!--k:ov:chg:overture-bd153469-b978-4230-aa90-59c2c1ee5a20:website=www.mercercounty.org-->
@@ -209,7 +203,6 @@ Sources: NJ training list version `e947603` · Overture Maps release `2026-12-16
 - [ ] Vital Statistics — name: Vital Statistics → Department of Health Office of Vital Statistics and Registry; category: governmentoffice → communityandgovernment; website: http://www. <!--k:ov:chg:overture-cef245c0-8f80-42bc-9854-949be42f8fc8:category=community_and_government|name=Department of Health Office of Vital Statistics and Registry|website=http://www.trentonnj.org/-->
 - [ ] Isles — category: socialorcommunityservice → civicorganization <!--k:ov:chg:overture-d5fda493-9bb9-404a-aa30-f019ace987ef:category=civic_organization-->
 - [ ] Segal Labate Commercial Real Estate — website: — → http://www.segal-labate.com/ <!--k:ov:chg:overture-03810d03-0d05-4c3d-a387-0e2be748ee99:website=http://www.segal-labate.com/-->
-- [ ] Foundation For New Jersey Public Broadcasting, Inc. — website: — → https://njn.net <!--k:ov:chg:overture-6deb7e08-2f95-4965-a21f-82b0ac0f2212:website=https://njn.net-->
 - [ ] Radiance Realty & Associates — website: — → https://iamradiancerealty.com <!--k:ov:chg:overture-a1c721f7-2175-4e05-92ee-0fa2cb226cb8:website=https://iamradiancerealty.com-->
 - [ ] Trenton Urban Enterprise Zone (uez) — website: — → https://trentonuez.com <!--k:ov:chg:overture-f688897e-1752-4002-b211-3ff686ce483a:website=https://trentonuez.com-->
 - [ ] The Williamson Law Firm — website: — → https://wlawllc.com <!--k:ov:chg:overture-80cc7c86-5972-48f4-81b5-e64a1f5dbc5a:website=https://wlawllc.com-->
@@ -218,27 +211,20 @@ Sources: NJ training list version `e947603` · Overture Maps release `2026-12-16
 - [ ] Catholic Charities — name: Catholic Charities → Catholic Charities Diocese Of Trenton; category: civicorganization → socialorcommunityservice; phone: +18003607711 → +16093936336; we <!--k:ov:chg:overture-4dec88fe-9e37-474e-accb-c0887364bc0c:category=social_or_community_service|name=Catholic Charities Diocese Of Trenton|phone=+16093936336|website=https://www.catholiccharitiestrenton.org-->
 - [ ] International Academy of Trenton — website: — → https://www.uscharters.org <!--k:ov:chg:overture-8c6cc2a7-5cee-43ce-9aa5-94083558bd87:website=https://www.uscharters.org-->
 - [ ] The Salvation Army Worship and Community Center — category: socialorcommunityservice → communitycenter <!--k:ov:chg:overture-5a3b64b4-3420-4f3b-8621-7f6c3116f9d1:category=community_center-->
-- [ ] MoneyGram — address: 482 Chestnut Avenue → 150 Butler St; phone: +16099101926 → +16096953151; website: https://www.moneygram.com/locations/us/en?utmsource=google&utmmedium= <!--k:ov:chg:overture-32718f95-ec28-4f90-9924-30fbe7b24fef:address=150 Butler St|phone=+16096953151|website=https://www.moneygram.com-->
 - [ ] Columbus Multiservices — category: financialservice → socialorcommunityservice <!--k:ov:chg:overture-cf70c5a0-63b3-4bb3-a8e6-ca0cd4ad7b98:category=social_or_community_service-->
 - [ ] Vallejos Sport Multiservices — category: professionalservice → financialservice <!--k:ov:chg:overture-653f359b-c44d-4434-960d-0b9d0f7cd744:category=financial_service-->
 - [ ] Law Office Of Antonio Martinez — website: — → https://antonio-martinez-law-ofcs.business.site <!--k:ov:chg:overture-e1b97c70-b4d5-4268-b80f-6b1d13259fb6:website=https://antonio-martinez-law-ofcs.business.site-->
 - [ ] CYO East State Street Center — website: — → https://www.nj.gov/dcf/families/childcare/centers/120800172.shtml <!--k:ov:chg:overture-cd1fd55b-fc8c-4fda-b2d7-40c9b2eb6a3b:website=https://www.nj.gov/dcf/families/childcare/centers/120800172.shtml-->
 - [ ] Courtlaw Injury Lawyers — website: — → https://courtlaw.com <!--k:ov:chg:overture-946349f8-38da-4169-afb1-72f67b5321ab:website=https://courtlaw.com-->
-- [ ] MoneyGram — category: financialservice → bankorcreditunion; address: 1153 East State Street → 1153 E State St <!--k:ov:chg:overture-e549041c-42cc-4972-91cd-c2c6852a0382:address=1153 E State St|category=bank_or_credit_union-->
 
-### Businesses that may have closed or moved (16)
+### Businesses that may have closed or moved (11)
 
-- [ ] **Approve all 16 in this section** <!--all:ov:gone-->
+- [ ] **Approve all 11 in this section** <!--all:ov:gone-->
 - [ ] Trenton Nj Housing Authority — 875 N Willow St · no longer in the map data <!--k:ov:gone:overture-16df60f7-60fe-4a1d-befb-e36d2a446688-->
 - [ ] College of New Jersey — 36 S Broad St # 4700 · no longer in the map data <!--k:ov:gone:overture-d6b3da96-cfc7-42eb-a873-c7f31bce4a81-->
 - [ ] State Of New Jersey Family Division — 222 S Warren St · no longer in the map data <!--k:ov:gone:overture-92e27a0c-2f6e-4e7e-9a66-3ce89ec7b419-->
 - [ ] Superior Court Appellate Division — 25 Market St City · no longer in the map data <!--k:ov:gone:overture-042c2170-23f4-4509-a0db-02e308d0ce67-->
 - [ ] Jackson Hewitt Tax Service — 1009 N Olden Ave · no longer in the map data <!--k:ov:gone:overture-e0dfa954-1b59-47a9-b64f-20c9229e5f9b-->
-- [ ] MoneyGram — 566 South Clinton Avenue · no longer in the map data <!--k:ov:gone:overture-47cd9652-6740-42ba-b1a5-6f86a3d00153-->
-- [ ] MoneyGram — 669 Chambers Street · no longer in the map data <!--k:ov:gone:overture-b8921201-50e9-479d-ad4e-4975dc1e79b1-->
-- [ ] MoneyGram — Hamilton Avenue · no longer in the map data <!--k:ov:gone:overture-5e8c4b18-8197-42c8-b7cb-af5db73e0d37-->
-- [ ] MoneyGram — 1100 Chestnut Avenue · no longer in the map data <!--k:ov:gone:overture-a208a576-564f-4387-a1e9-d5a429d3f4e4-->
-- [ ] MoneyGram — 127 Perry Street · no longer in the map data <!--k:ov:gone:overture-b53fb1e0-3560-437f-9d12-c6dbe1218309-->
 - [ ] Department of Treasury — 50 W State St · no longer in the map data <!--k:ov:gone:overture-55f564eb-2226-49eb-b20d-bf1e63b300d9-->
 - [ ] New Jersey Department Of Treasury — 125 W State St · no longer in the map data <!--k:ov:gone:overture-86cb2657-59ea-462d-bf91-e8d5dd42ef85-->
 - [ ] Paving the Way LLC — 139 Anderson St · no longer in the map data <!--k:ov:gone:overture-b5b1ce13-96f8-4fcd-8efb-d9441d1b014b-->

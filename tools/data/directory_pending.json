@@ -826,18 +826,6 @@
 }
 },
 {
-"key": "ov:chg:overture-f60c4c2d-da48-470e-b688-141530d8200e:website=https://homcertin.com/",
-"group": "Changed details for businesses already in Atlas",
-"title": "Homcertin llc",
-"detail": "website: https://homcertinqualityroof.com/ → https://homcertin.com/",
-"record": {
-"id": "overture-f60c4c2d-da48-470e-b688-141530d8200e",
-"update": {
-"website": "https://homcertin.com/"
-}
-}
-},
-{
 "key": "ov:new:overture-5081b995-0b28-49dc-a85b-8bf36bbab2c8",
 "group": "New businesses and offices in Trenton",
 "title": "Guatenvios Broad",
@@ -1084,24 +1072,6 @@
 }
 },
 {
-"key": "ov:new:overture-8de935f0-fb87-4ca9-9e1d-8db55a9a86eb",
-"group": "New businesses and offices in Trenton",
-"title": "Kutch Funeral Home",
-"detail": "family service · 215 Grand St · (609) 393-6320",
-"record": {
-"id": "overture-8de935f0-fb87-4ca9-9e1d-8db55a9a86eb",
-"name": "Kutch Funeral Home",
-"category": "family_service",
-"address": "215 Grand St",
-"lat": 40.204816818237305,
-"lng": -74.74886703491211,
-"phone": "+16093936320",
-"website": "http://www.kutchfuneralhome.com",
-"conf": 0.6122691035270691,
-"st": "open"
-}
-},
-{
 "key": "ov:chg:overture-2d0aaf3d-2f8e-4a26-bdb5-84732f2a3302:address=105 S Olden Ave|website=https://office.jacksonhewitt.com/tax-preparation-services-locations/en/nj/trenton/105-south-olden-avenue/14400?utm_source=facebook&utm_medium=local&utm_campaign=localmaps&utm_content=14400",
 "group": "Changed details for businesses already in Atlas",
 "title": "Jackson Hewitt Tax Service",
@@ -1159,24 +1129,6 @@
 "phone": "+16099894052",
 "website": "http://signal22canteen.blogspot.com/p/donations-are-needed.html",
 "conf": 0.6388529539108276,
-"st": "open"
-}
-},
-{
-"key": "ov:new:overture-47a7b6fe-9274-467f-b24d-3f84648a678e",
-"group": "New businesses and offices in Trenton",
-"title": "Vigo",
-"detail": "financial service · 1201 Chestnut Ave, Mary Multiservices · (609) 392-0990",
-"record": {
-"id": "overture-47a7b6fe-9274-467f-b24d-3f84648a678e",
-"name": "Vigo",
-"category": "financial_service",
-"address": "1201 Chestnut Ave, Mary Multiservices",
-"lat": 40.20682907104492,
-"lng": -74.74569702148438,
-"phone": "+16093920990",
-"website": "",
-"conf": 0.85,
 "st": "open"
 }
 },
@@ -1424,19 +1376,6 @@
 "website": "",
 "conf": 0.9199122190475464,
 "st": "open"
-}
-},
-{
-"key": "ov:chg:overture-3bd8dc61-7993-492a-9a65-1375db2685c7:address=1100 Liberty St|category=bank_or_credit_union",
-"group": "Changed details for businesses already in Atlas",
-"title": "MoneyGram",
-"detail": "category: financial_service → bank_or_credit_union; address: 1100 Liberty Street → 1100 Liberty St",
-"record": {
-"id": "overture-3bd8dc61-7993-492a-9a65-1375db2685c7",
-"update": {
-"category": "bank_or_credit_union",
-"address": "1100 Liberty St"
-}
 }
 },
 {
@@ -2179,18 +2118,6 @@
 }
 },
 {
-"key": "ov:chg:overture-ae09a94f-40c5-49e3-bc9a-6f85d5a0710d:category=professional_service",
-"group": "Changed details for businesses already in Atlas",
-"title": "MBI",
-"detail": "category: legal_service → professional_service",
-"record": {
-"id": "overture-ae09a94f-40c5-49e3-bc9a-6f85d5a0710d",
-"update": {
-"category": "professional_service"
-}
-}
-},
-{
 "key": "ov:chg:overture-a84dba54-8640-46dd-a1ca-0b4eea21f6cf:category=social_or_community_service|website=http://www.shilohcdc.org/",
 "group": "Changed details for businesses already in Atlas",
 "title": "Shiloh Community Development Corporation",
@@ -2553,24 +2480,6 @@
 }
 },
 {
-"key": "ov:new:overture-8f3a5f69-e87f-4153-b508-a46e9660ed41",
-"group": "New businesses and offices in Trenton",
-"title": "Western Union",
-"detail": "financial service · 1020 Pennington Rd · (609) 771-6947",
-"record": {
-"id": "overture-8f3a5f69-e87f-4153-b508-a46e9660ed41",
-"name": "Western Union",
-"category": "financial_service",
-"address": "1020 Pennington Rd",
-"lat": 40.24092483520508,
-"lng": -74.77526473999023,
-"phone": "+16097716947",
-"website": "http://locations.westernunion.com/us/nj/ewing/53c4b822848a0ce17ecc09907ae415d1?utm_source=bing&utm_medium=distrib&utm_campaign=bing-distrib",
-"conf": 0.9199122190475464,
-"st": "open"
-}
-},
-{
 "key": "ov:new:overture-d64ed212-b7ef-4b4f-a280-a388888bcdb2",
 "group": "New businesses and offices in Trenton",
 "title": "mercer county extension office",
@@ -2724,19 +2633,6 @@
 "website": "http://www.borowskainsurance.com/",
 "conf": 0.9199122190475464,
 "st": "open"
-}
-},
-{
-"key": "ov:chg:overture-20ed25a1-6fc1-4d73-8bdd-9b40bc7ee5ab:address=918 Brunswick Ave|website=https://www.moneygram.com",
-"group": "Changed details for businesses already in Atlas",
-"title": "MoneyGram",
-"detail": "address: 918 Brunswick Avenue → 918 Brunswick Ave; website: https://www.moneygram.com/locations/us/en?utm_source=google&utm_medium=organic&utm_campaign=gbp → https://www.moneygram.com",
-"record": {
-"id": "overture-20ed25a1-6fc1-4d73-8bdd-9b40bc7ee5ab",
-"update": {
-"address": "918 Brunswick Ave",
-"website": "https://www.moneygram.com"
-}
 }
 },
 {
@@ -3215,18 +3111,6 @@
 }
 },
 {
-"key": "ov:chg:overture-4421e52c-79f3-495f-9562-6f080b1230b5:website=https://tha-nj.org",
-"group": "Changed details for businesses already in Atlas",
-"title": "Mayor Donnelly Homes",
-"detail": "website: — → https://tha-nj.org",
-"record": {
-"id": "overture-4421e52c-79f3-495f-9562-6f080b1230b5",
-"update": {
-"website": "https://tha-nj.org"
-}
-}
-},
-{
 "key": "ov:new:overture-e0be4516-2a26-457b-b0de-08b0961f68d9",
 "group": "New businesses and offices in Trenton",
 "title": "Turner Pointe Apartments",
@@ -3242,36 +3126,6 @@
 "website": "https://coniferllc.com/properties/turner-pointe/",
 "conf": 0.85,
 "st": "open"
-}
-},
-{
-"key": "ov:new:overture-e29f00e2-cf6d-48cb-988a-6584bf676619",
-"group": "New businesses and offices in Trenton",
-"title": "Campbell Funeral Chapel",
-"detail": "family service · 1225 Calhoun St · (609) 394-7641",
-"record": {
-"id": "overture-e29f00e2-cf6d-48cb-988a-6584bf676619",
-"name": "Campbell Funeral Chapel",
-"category": "family_service",
-"address": "1225 Calhoun St",
-"lat": 40.23505973815918,
-"lng": -74.76326370239258,
-"phone": "+16093947641",
-"website": "http://campbellfuneralhomes.com",
-"conf": 0.9722161889076233,
-"st": "open"
-}
-},
-{
-"key": "ov:chg:overture-3a47d287-b2a0-4b49-b741-5d82c05f11e3:address=520 Willow St",
-"group": "Changed details for businesses already in Atlas",
-"title": "Craftman Club of Lebanon",
-"detail": "address: 520 New Willow St → 520 Willow St",
-"record": {
-"id": "overture-3a47d287-b2a0-4b49-b741-5d82c05f11e3",
-"update": {
-"address": "520 Willow St"
-}
 }
 },
 {
@@ -4426,18 +4280,6 @@
 }
 },
 {
-"key": "ov:chg:overture-6deb7e08-2f95-4965-a21f-82b0ac0f2212:website=https://njn.net",
-"group": "Changed details for businesses already in Atlas",
-"title": "Foundation For New Jersey Public Broadcasting, Inc.",
-"detail": "website: — → https://njn.net",
-"record": {
-"id": "overture-6deb7e08-2f95-4965-a21f-82b0ac0f2212",
-"update": {
-"website": "https://njn.net"
-}
-}
-},
-{
 "key": "ov:chg:overture-a1c721f7-2175-4e05-92ee-0fa2cb226cb8:website=https://iamradiancerealty.com",
 "group": "Changed details for businesses already in Atlas",
 "title": "Radiance Realty & Associates",
@@ -4608,24 +4450,6 @@
 "phone": "+16093922248",
 "website": "",
 "conf": 0.77,
-"st": "open"
-}
-},
-{
-"key": "ov:new:overture-52c3d581-e202-4279-8c36-843ca0605041",
-"group": "New businesses and offices in Trenton",
-"title": "Vigo",
-"detail": "financial service · 563 S Clinton Ave, Comunicaciones Y Envios · (609) 392-2248",
-"record": {
-"id": "overture-52c3d581-e202-4279-8c36-843ca0605041",
-"name": "Vigo",
-"category": "financial_service",
-"address": "563 S Clinton Ave, Comunicaciones Y Envios",
-"lat": 40.212581634521484,
-"lng": -74.75369262695312,
-"phone": "+16093922248",
-"website": "http://locations.vigoglobal.com/?locale=en&utm_source=Bing&utm_medium=distrib&utm_campaign=bing-distrib",
-"conf": 0.85,
 "st": "open"
 }
 },
@@ -4915,20 +4739,6 @@
 }
 },
 {
-"key": "ov:chg:overture-32718f95-ec28-4f90-9924-30fbe7b24fef:address=150 Butler St|phone=+16096953151|website=https://www.moneygram.com",
-"group": "Changed details for businesses already in Atlas",
-"title": "MoneyGram",
-"detail": "address: 482 Chestnut Avenue → 150 Butler St; phone: +16099101926 → +16096953151; website: https://www.moneygram.com/locations/us/en?utm_source=google&utm_medium=organic&utm_campaign=gbp → https://www.moneygram.com",
-"record": {
-"id": "overture-32718f95-ec28-4f90-9924-30fbe7b24fef",
-"update": {
-"address": "150 Butler St",
-"phone": "+16096953151",
-"website": "https://www.moneygram.com"
-}
-}
-},
-{
 "key": "ov:chg:overture-cf70c5a0-63b3-4bb3-a8e6-ca0cd4ad7b98:category=social_or_community_service",
 "group": "Changed details for businesses already in Atlas",
 "title": "Columbus Multiservices",
@@ -5063,24 +4873,6 @@
 "phone": "+18018814624",
 "website": "",
 "conf": 0.77,
-"st": "open"
-}
-},
-{
-"key": "ov:new:overture-b142ad20-5819-4b64-b0e8-a56e0c39f803",
-"group": "New businesses and offices in Trenton",
-"title": "Western Union",
-"detail": "financial service · 800 Greenwood Ave · (609) 393-3468",
-"record": {
-"id": "overture-b142ad20-5819-4b64-b0e8-a56e0c39f803",
-"name": "Western Union",
-"category": "financial_service",
-"address": "800 Greenwood Ave",
-"lat": 40.220428466796875,
-"lng": -74.74489974975586,
-"phone": "+16093933468",
-"website": "http://locations.westernunion.com/us/nj/trenton/2e87d5aa7aaf8b51fa82a99798c895c3?utm_source=bing&utm_medium=distrib&utm_campaign=bing-distrib",
-"conf": 0.85,
 "st": "open"
 }
 },
@@ -5274,37 +5066,6 @@
 "website": "https://office.jacksonhewitt.com/tax-preparation-services-locations/en/nj/trenton/105-south-olden-avenue/14400?utm_source=facebook&utm_medium=local&utm_campaign=localmaps&utm_content=14400",
 "conf": 0.8711736798286438,
 "st": "open"
-}
-},
-{
-"key": "ov:new:overture-d980743e-64b4-468b-8f5a-85e7bfb0ad94",
-"group": "New businesses and offices in Trenton",
-"title": "Vigo",
-"detail": "financial service · 111 S Olden Ave, Worthy Creations · (347) 452-5067",
-"record": {
-"id": "overture-d980743e-64b4-468b-8f5a-85e7bfb0ad94",
-"name": "Vigo",
-"category": "financial_service",
-"address": "111 S Olden Ave, Worthy Creations",
-"lat": 40.22501564025879,
-"lng": -74.73823165893555,
-"phone": "+13474525067",
-"website": "http://locations.vigoglobal.com/?locale=en&utm_source=Bing&utm_medium=distrib&utm_campaign=bing-distrib",
-"conf": 0.9655,
-"st": "open"
-}
-},
-{
-"key": "ov:chg:overture-e549041c-42cc-4972-91cd-c2c6852a0382:address=1153 E State St|category=bank_or_credit_union",
-"group": "Changed details for businesses already in Atlas",
-"title": "MoneyGram",
-"detail": "category: financial_service → bank_or_credit_union; address: 1153 East State Street → 1153 E State St",
-"record": {
-"id": "overture-e549041c-42cc-4972-91cd-c2c6852a0382",
-"update": {
-"category": "bank_or_credit_union",
-"address": "1153 E State St"
-}
 }
 },
 {
@@ -5884,60 +5645,6 @@
 }
 },
 {
-"key": "ov:new:overture-f0fea7d8-277e-412c-b9e7-8e8d7327960d",
-"group": "New businesses and offices in Trenton",
-"title": "Batchelor Brothers Funeral Services",
-"detail": "family service · 1740 Greenwood Ave · (609) 631-4400",
-"record": {
-"id": "overture-f0fea7d8-277e-412c-b9e7-8e8d7327960d",
-"name": "Batchelor Brothers Funeral Services",
-"category": "family_service",
-"address": "1740 Greenwood Ave",
-"lat": 40.22707939147949,
-"lng": -74.73160934448242,
-"phone": "+16096314400",
-"website": "http://batchelorbrothers.com",
-"conf": 0.7603268623352051,
-"st": "open"
-}
-},
-{
-"key": "ov:new:overture-b94f12a8-6c88-48aa-bc43-205d1e2258c9",
-"group": "New businesses and offices in Trenton",
-"title": "Smith Funeral Services Llc",
-"detail": "family service · 1740 Greenwood Ave · (856) 228-6900",
-"record": {
-"id": "overture-b94f12a8-6c88-48aa-bc43-205d1e2258c9",
-"name": "Smith Funeral Services Llc",
-"category": "family_service",
-"address": "1740 Greenwood Ave",
-"lat": 40.227081298828125,
-"lng": -74.73166275024414,
-"phone": "+18562286900",
-"website": "http://smithfuneralservicesllc.com",
-"conf": 0.75,
-"st": "open"
-}
-},
-{
-"key": "ov:new:overture-7c1602c2-4a89-406f-823b-c8512a5d6990",
-"group": "New businesses and offices in Trenton",
-"title": "Saul Funeral Homes",
-"detail": "family service · 1740 Greenwood Ave · (609) 587-8221",
-"record": {
-"id": "overture-7c1602c2-4a89-406f-823b-c8512a5d6990",
-"name": "Saul Funeral Homes",
-"category": "family_service",
-"address": "1740 Greenwood Ave",
-"lat": 40.227081298828125,
-"lng": -74.73166275024414,
-"phone": "+16095878221",
-"website": "https://www.saulfuneralhomes.com",
-"conf": 0.8965000000000001,
-"st": "open"
-}
-},
-{
 "key": "ov:new:overture-fac96a65-a690-4c0c-87d5-cf2a0f066fdf",
 "group": "New businesses and offices in Trenton",
 "title": "J.P.C.",
@@ -6064,24 +5771,6 @@
 }
 },
 {
-"key": "ov:new:overture-03cf3b32-d4fc-4bc1-adf5-ffcfc99b6ef3",
-"group": "New businesses and offices in Trenton",
-"title": "Western Union",
-"detail": "financial service · 1209 Hamilton Ave · (609) 570-0383",
-"record": {
-"id": "overture-03cf3b32-d4fc-4bc1-adf5-ffcfc99b6ef3",
-"name": "Western Union",
-"category": "financial_service",
-"address": "1209 Hamilton Ave",
-"lat": 40.21983337402344,
-"lng": -74.73236846923828,
-"phone": "+16095700383",
-"website": "https://www.westernunion.com/?utm_source=bingmaps&utm_medium=pml-yext",
-"conf": 0.9655,
-"st": "open"
-}
-},
-{
 "key": "ov:new:overture-e36dce66-f925-4a54-aff7-6cea4fd5c4e8",
 "group": "New businesses and offices in Trenton",
 "title": "FRANKS CHECK CASHING",
@@ -6096,24 +5785,6 @@
 "phone": "",
 "website": "https://location.westernunion.com/us/nj/trenton/3143a2b517c7b2f7ef52293987f96da5",
 "conf": 0.93,
-"st": "open"
-}
-},
-{
-"key": "ov:new:overture-bc162439-0bf8-4aa6-9f20-8250372d62a2",
-"group": "New businesses and offices in Trenton",
-"title": "Coinstar Kiosk",
-"detail": "financial service · 1209 Hamilton Ave · (800) 928-2274",
-"record": {
-"id": "overture-bc162439-0bf8-4aa6-9f20-8250372d62a2",
-"name": "Coinstar Kiosk",
-"category": "financial_service",
-"address": "1209 Hamilton Ave",
-"lat": 40.219560623168945,
-"lng": -74.73225784301758,
-"phone": "+18009282274",
-"website": "https://www.coinstar.com/kiosk-info?KioskId=51182&?utm_source=locationlisting&utm_medium=gmb&utm_campaign=webbutton",
-"conf": 0.95,
 "st": "open"
 }
 },
@@ -6394,51 +6065,6 @@
 "detail": "1009 N Olden Ave · no longer in the map data",
 "record": {
 "id": "overture-e0dfa954-1b59-47a9-b64f-20c9229e5f9b"
-}
-},
-{
-"key": "ov:gone:overture-47cd9652-6740-42ba-b1a5-6f86a3d00153",
-"group": "Businesses that may have closed or moved",
-"title": "MoneyGram",
-"detail": "566 South Clinton Avenue · no longer in the map data",
-"record": {
-"id": "overture-47cd9652-6740-42ba-b1a5-6f86a3d00153"
-}
-},
-{
-"key": "ov:gone:overture-b8921201-50e9-479d-ad4e-4975dc1e79b1",
-"group": "Businesses that may have closed or moved",
-"title": "MoneyGram",
-"detail": "669 Chambers Street · no longer in the map data",
-"record": {
-"id": "overture-b8921201-50e9-479d-ad4e-4975dc1e79b1"
-}
-},
-{
-"key": "ov:gone:overture-5e8c4b18-8197-42c8-b7cb-af5db73e0d37",
-"group": "Businesses that may have closed or moved",
-"title": "MoneyGram",
-"detail": "Hamilton Avenue · no longer in the map data",
-"record": {
-"id": "overture-5e8c4b18-8197-42c8-b7cb-af5db73e0d37"
-}
-},
-{
-"key": "ov:gone:overture-a208a576-564f-4387-a1e9-d5a429d3f4e4",
-"group": "Businesses that may have closed or moved",
-"title": "MoneyGram",
-"detail": "1100 Chestnut Avenue · no longer in the map data",
-"record": {
-"id": "overture-a208a576-564f-4387-a1e9-d5a429d3f4e4"
-}
-},
-{
-"key": "ov:gone:overture-b53fb1e0-3560-437f-9d12-c6dbe1218309",
-"group": "Businesses that may have closed or moved",
-"title": "MoneyGram",
-"detail": "127 Perry Street · no longer in the map data",
-"record": {
-"id": "overture-b53fb1e0-3560-437f-9d12-c6dbe1218309"
 }
 },
 {
