@@ -951,6 +951,24 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  #profile{width:100%;border-left:0}
  .pmenu{left:0;right:auto}
 }
+
+/* Phone-only menu items (shown in the phone rules below) */
+.pmenu .ph-only{display:none}
+/* Phones: nothing smaller than 13px to read, 12.5px for bold tag pills */
+@media (max-width:600px){
+ small,.eyebrow,.jump button,.fact span,.fact small,.chip,.acts button,.bizfine,.gaps,.oc-k,.oc-a a,.oc-a button,.rcats>span,.shelf-h span,summary .sx-h,.lnk small,.pr-amt small,.pr-main small,.goal small,#c3Tilt,#projNewCard small,.ropt small,.rtwo label,.rsel,.rpre button,.rnote,.gopts small,.tbtn,.tq,.srctip,.dc-for,.dc-cmp,.nb-links a,.nb-td time,.nn-h time,.nb-sv small,.nb-pick small,.pa-list li small,.pa-in,.stlist button small,.tpop small,#recentList .cmore{font-size:13px!important}
+ .tag,.fchip,.badge,.pr-st,.nb-tag,#recentList .ghead,.gnum{font-size:12.5px!important}
+ /* Property page: Ask and Save up front; Share and Capture move into ••• */
+ #pShare,#pCapt{display:none}.pmenu .ph-only{display:block}
+ .pmenu{left:auto!important;right:0!important;max-width:calc(100vw - 24px)}
+ /* Program and training sheets: one clean bar (round close, icon actions) */
+ .cs-bar{align-items:center}
+ #csClose{font-size:0!important;width:40px;height:40px;padding:0!important;display:grid;place-items:center}#csClose::before{content:'×';font-size:24px;line-height:1}
+ .cs-bar .acts{flex-wrap:nowrap;gap:6px}.cs-bar .acts button{width:40px;height:40px;padding:0;justify-content:center}.cs-bar .acts button span{display:none}.cs-bar .acts svg{width:18px;height:18px}
+ /* Typing: the bottom bar steps aside so the keyboard leaves room to read */
+ body.kb #pnav{display:none}
+}
+.tag.t-biz{background:#e3f2f1;color:#0b5f5b}[data-theme=dark] .tag.t-biz{background:#123a38;color:#9fe3dc}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1004,7 +1022,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="config.js?v=2"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=135"></script>
+<script src="app.js?v=137"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

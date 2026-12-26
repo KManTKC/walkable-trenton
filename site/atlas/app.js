@@ -85,7 +85,7 @@ function itemOf(type,ref){
  if(type==='project'){const p=proj(ref);return p?{type,ref,title:p.name,sub:'Project'}:null}
  return null}
 function actHTML(type,ref,no){const k=AITEMS.push({type,ref})-1;
- return '<span class="acts" data-ix="'+k+'">'+['share','save',...(type==='program'||type==='property'?['capture']:[]),'ask'].filter(x=>!(no||[]).includes(x)).map(x=>'<button type="button" data-a="'+x+'" title="'+ALBL[x]+'">'+svg(AICON[x])+'<span>'+ALBL[x]+'</span></button>').join('')+'</span>'}
+ return '<span class="acts" data-ix="'+k+'">'+['share','save',...(type==='program'||type==='property'?['capture']:[]),'ask'].filter(x=>!(no||[]).includes(x)).map(x=>'<button type="button" data-a="'+x+'" title="'+ALBL[x]+'" aria-label="'+ALBL[x]+'">'+svg(AICON[x])+'<span>'+ALBL[x]+'</span></button>').join('')+'</span>'}
 document.addEventListener('click',e=>{const b=e.target.closest('.acts [data-a]');if(!b)return;e.stopPropagation();e.preventDefault();const it=AITEMS[+b.closest('.acts').dataset.ix];if(it)doAct(b.dataset.a,it.type,it.ref,b)},true);
 const linkFor=hash=>location.origin+location.pathname+location.search+'#'+hash;
 async function shareItem(it){if(!it)return;const url=linkFor(it.hash),title=it.title+' · Trenton Forward Atlas',text=it.title+(it.sub?' — '+it.sub:'');
@@ -168,6 +168,8 @@ function projectMentioned(t){const lo=t.toLowerCase();if(!projects.length||!/\b(
  const named=projects.filter(p=>p.name&&p.name.length>=3&&lo.includes(p.name.toLowerCase().replace(/\s*project$/,'')));if(named.length)return named.sort((a,b)=>b.name.length-a.name.length)[0];
  return /\b(my|our|this|the) (project|notebook)\b/.test(lo)?(proj(lastPid)||projects[0]):null}
 function run(text){
+ // phones: close the keyboard on send so the answer has the whole screen
+ if(PHONE()&&document.activeElement&&document.activeElement.matches('input,textarea'))document.activeElement.blur();
  // asked from inside a project (its thread, a follow-up chip, a refine): the answer stays in the project
  if(view==='project'&&!docked&&openPid&&proj(openPid)){projAsk(proj(openPid),text);return}
  stopDictation();if(!docked)show('ask');
@@ -226,7 +228,7 @@ function wireAnswer(qa,text,eff,a){
  qa.querySelectorAll('[data-cmpall]').forEach(b=>b.onclick=()=>{cmp=b.dataset.cmpall.split('|');renderTray();openCompare()});
 }
 function card(r){
- const s=Ask.size(r),tags=[Ask.has(r,BIT.listed)?'<span class="tag t-list">For sale</span>':'',Ask.isLease(r)?'<span class="tag t-list">For lease</span>':'',Ask.has(r,BIT.city)?'<span class="tag t-city">City-owned</span>':'',Ask.has(r,BIT.uez)?'<abbr class="tag t-uez" title="Urban Enterprise Zone">UEZ</abbr>':'',Ask.has(r,BIT.hist)?'<span class="tag t-hist">Historic</span>':'',Ask.has(r,BIT.flood)?'<span class="tag t-flood">Flood zone</span>':''].filter(Boolean).join(' ')+' ';
+ const s=Ask.size(r),tags=[Ask.has(r,BIT.listed)?'<span class="tag t-list">For sale</span>':'',Ask.isLease(r)?'<span class="tag t-list">For lease</span>':'',Ask.has(r,BIT.city)?'<span class="tag t-city">City-owned</span>':'',Ask.has(r,BIT.uez)?'<abbr class="tag t-uez" title="Urban Enterprise Zone">UEZ</abbr>':'',Ask.has(r,BIT.hist)?'<span class="tag t-hist">Historic</span>':'',Ask.has(r,BIT.flood)?'<span class="tag t-flood">Flood zone</span>':'',BIZBYP.has(r[F.id])?'<span class="tag t-biz">Business here</span>':''].filter(Boolean).join(' ')+' ';
  const right=r[F.ask]?'<strong>'+money(r[F.ask])+'</strong>asking':s?('<strong>'+(s.kind==='estimate'?'~':'')+s.v.toLocaleString('en-US')+' sq ft</strong>'+(s.kind==='estimate'?'estimated':'')):r[F.av]?'<strong>'+money(r[F.av])+'</strong>assessed':'';
  return '<button class="res" data-id="'+esc(r[F.id])+'"><b>'+esc(r[F.addr]||'Address not on record')+'</b><span class="num">'+right+'</span><small>'+tags+esc(Ask.typeOf(r))+(r[F.bldg]?' · '+esc(r[F.bldg]):'')+'</small></button>'
 }
@@ -667,7 +669,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(yearText(r)?' · '+yearText(r):'')+'</p>'
   +trustChips(r)+'<div class="actions"><button class="primary" id="pAskThis">Ask about this property</button><button id="pProj" aria-pressed="'+!!inProj+'">'+(inProj?'Saved · '+esc(inProj.name):'Save')+'</button><button id="pShare">Share</button><button id="pCapt">Capture</button>'
   +'<span class="pmore"><button id="pMore" class="moreb" aria-haspopup="menu" aria-expanded="false" aria-label="More actions">•••</button><div class="pmenu" id="pMenu" role="menu" hidden>'
-  +'<button role="menuitem" id="pWalk">See in 3D</button><button role="menuitem" id="pBrief">Print site brief</button><button role="menuitem" id="pCmp">'+(cmp.includes(r[F.id])?'Remove from compare':'Add to compare')+'</button>'
+  +'<button role="menuitem" class="ph-only" id="pShare2">Share</button><button role="menuitem" class="ph-only" id="pCapt2">Capture</button><button role="menuitem" id="pWalk">See in 3D</button><button role="menuitem" id="pBrief">Print site brief</button><button role="menuitem" id="pCmp">'+(cmp.includes(r[F.id])?'Remove from compare':'Add to compare')+'</button>'
   +'<a role="menuitem" href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a><button role="menuitem" id="pFix">Suggest a correction</button></div></span></div>'+dealHTML(r)
   +'<div class="psec" data-key="1"><h3>Key facts</h3><div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
@@ -692,7 +694,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  $('pbody').querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen,r));wireDeal($('pbody'));quietSources($('pbody'));if($('capAllBtn'))$('capAllBtn').onclick=()=>{closeProfile();show('capital')};
  sectionize($('pbody'));
  $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);$('pAskThis').onclick=()=>{closeProfile();if(view==='project'&&proj(openPid)){const p=proj(openPid),t=$('nbAskQ');p._focus=r[F.id];if(t){t.placeholder='Ask about '+r[F.addr]+'…';t.scrollIntoView({block:'end',behavior:'smooth'});t.focus()}return}setFocus(r)};
- $('pShare').onclick=()=>share(r);$('pCapt').onclick=e=>captureMenu(e.currentTarget,{type:'property',ref:r[F.id]});$('pProj').onclick=()=>addToProject(r);$('pFix').onclick=()=>suggest(r);
+ $('pShare').onclick=$('pShare2').onclick=()=>share(r);$('pCapt2').onclick=()=>captureMenu($('pMore'),{type:'property',ref:r[F.id]});$('pCapt').onclick=e=>captureMenu(e.currentTarget,{type:'property',ref:r[F.id]});$('pProj').onclick=()=>addToProject(r);$('pFix').onclick=()=>suggest(r);
  {const mb=$('pMore'),mm=$('pMenu');mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden))};mm.onclick=()=>{mm.hidden=true;mb.setAttribute('aria-expanded','false')};}
  $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');
  selectOnMap(r);fillBizHere(r);
@@ -1662,6 +1664,9 @@ function maybeInviteInstall(){
  b.innerHTML='<img src="icon-192.png" alt="" width="36" height="36"><div><b>Get the Atlas app</b><small>Add it to your home screen. It’s free.</small></div><button type="button" class="primary" id="instGo">Add</button><button type="button" class="ib-x" id="instNo" aria-label="Not now">×</button>';
  document.body.appendChild(b);$('instGo').onclick=installAtlas;$('instNo').onclick=()=>{store.set('atlas.instNo',Date.now());hideInstallBar()}}
 store.set('atlas.visits',(store.get('atlas.visits',0)||0)+1);
+// Phones: while typing, hide the bottom bar so the keyboard leaves room to read
+addEventListener('focusin',e=>{if(PHONE()&&e.target.matches('input[type=text],input[type=search],input:not([type]),textarea'))document.body.classList.add('kb')});
+addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea'))document.body.classList.remove('kb')},120));
 // Keep Atlas and its data on the device: repeat visits open instantly and work on a weak signal (see sw.js)
 if('serviceWorker' in navigator&&isSecureContext&&!navigator.webdriver)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 setTimeout(maybeInviteInstall,4000);
@@ -2642,6 +2647,7 @@ Ask.load().then(info=>{
  Ask.layersReady().then(()=>{try{layersChanged();if(current)openProfile(current)}catch(e){}});
  $('dataNote').textContent=info.count.toLocaleString('en-US')+' properties';
  routeHash();addEventListener('hashchange',routeHash);
+ (window.requestIdleCallback||setTimeout)(()=>loadBiz());
 }).catch(()=>{$('dataNote').textContent='Atlas data could not load. Reload to try again.'});
 function routeHash(){
  const h=decodeURIComponent(location.hash.slice(1));
