@@ -655,7 +655,7 @@ details.sx>summary::after{content:'';margin-left:auto;flex:none;width:8px;height
 .psec h3{font:600 14px Inter,sans-serif;margin:0 0 8px}
 .psec ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
 .member{margin-top:18px;border:1px dashed var(--gold);background:var(--gold-soft);border-radius:12px;padding:12px 14px;font-size:13.5px}
-@media(min-width:1280px){#profile{width:460px}}
+
 </style>
 <aside id="profile" aria-label="Property profile" aria-hidden="true">
  <div class="phead"><button id="pclose" aria-label="Close profile">✕</button><span class="eyebrow" id="pcrumb">Property profile</span></div>
@@ -956,8 +956,6 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 .pmenu .ph-only{display:none}
 /* Phones: nothing smaller than 13px to read, 12.5px for bold tag pills */
 @media (max-width:600px){
- small,.eyebrow,.jump button,.fact span,.fact small,.chip,.acts button,.bizfine,.gaps,.oc-k,.oc-a a,.oc-a button,.rcats>span,.shelf-h span,summary .sx-h,.lnk small,.pr-amt small,.pr-main small,.goal small,#c3Tilt,#projNewCard small,.ropt small,.rtwo label,.rsel,.rpre button,.rnote,.gopts small,.tbtn,.tq,.srctip,.dc-for,.dc-cmp,.nb-links a,.nb-td time,.nn-h time,.nb-sv small,.nb-pick small,.pa-list li small,.pa-in,.stlist button small,.tpop small,#recentList .cmore{font-size:13px!important}
- .tag,.fchip,.badge,.pr-st,.nb-tag,#recentList .ghead,.gnum{font-size:12.5px!important}
  /* Property page: Ask and Save up front; Share and Capture move into ••• */
  #pShare,#pCapt{display:none}.pmenu .ph-only{display:block}
  .pmenu{left:auto!important;right:0!important;max-width:calc(100vw - 24px)}
@@ -973,6 +971,22 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  #mSug{min-width:min(360px,calc(100vw - 20px))}
 }
 .tag.t-biz{background:#e3f2f1;color:#0b5f5b}[data-theme=dark] .tag.t-biz{background:#123a38;color:#9fe3dc}
+
+/* iPad and other touch screens: the same reading sizes as phones, and 44pt tap targets */
+@media (max-width:600px),(pointer:coarse){
+ small,.hint,.eyebrow,.jump button,.fact span,.fact small,.chip,.acts button,.bizfine,.gaps,.oc-k,.oc-a a,.oc-a button,.rcats>span,.shelf-h span,summary .sx-h,.lnk small,.pr-amt small,.pr-main small,.goal small,#c3Tilt,#projNewCard small,.ropt small,.rtwo label,.rsel,.rpre button,.rnote,.gopts small,.tbtn,.tq,.srctip,.dc-for,.dc-cmp,.nb-links a,.nb-td time,.nn-h time,.nb-sv small,.nb-pick small,.pa-list li small,.pa-in,.stlist button small,.tpop small,#recentList .cmore{font-size:13px!important}
+ .tag,.fchip,.badge,.pr-st,.nb-tag,#recentList .ghead,.gnum{font-size:12.5px!important}
+}
+@media (pointer:coarse) and (min-width:601px){
+ #capTopics>button,.ctopic,.captopics>button,.rcats>button,.jump>button,.seg>button,.dacts>button,#chips .chip,.crow>button,#clearRecent,.actions>button,.pmore>button,.mapbar .pill,#mSearch,.tools>button,#dockPill,.navlist>button,.ptitle>button,.capask>button,.cs-bar button,.acts button,.bizhere a,.bizall,.bc-acts a,.bc-acts button{min-height:44px}
+ .tools>button.tool,.pmore>button{min-width:44px}
+ #newProject.mini,.rpill>button,.shelf-h .lnkb,.ghd{position:relative}
+ #newProject.mini::after,.rpill>button::after,.shelf-h .lnkb::after,.ghd::after{content:'';position:absolute;inset:-10px}
+}
+/* Property panel grows with the screen; its buttons stay on one row (Share and Capture move into ••• when it's narrow) */
+#profile{container-type:inline-size}
+@media (min-width:901px){#profile{width:clamp(440px,34vw,640px)}}
+@container (max-width:519px){#pShare,#pCapt{display:none}.pmenu .ph-only{display:block}.pmenu{left:auto!important;right:0!important}}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1026,7 +1040,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="config.js?v=2"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=139"></script>
+<script src="app.js?v=141"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

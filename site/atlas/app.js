@@ -752,6 +752,15 @@ function sources(r){
  return s
 }
 $('pclose').onclick=closeProfile;
+// Esc closes whatever is on top: a menu, the program sheet, the layers panel, then the property panel
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+ if(document.querySelector('dialog[open]')||!$('briefView').hidden||!$('compareView').hidden)return;   // these have their own Esc
+ const pm=$('pMenu'),lp=$('layerPanel');
+ if(!$('menuBox').hidden){closeMenu();return}
+ if(pm&&!pm.hidden){pm.hidden=true;return}
+ if(!$('capSheet').hidden){$('csClose').click();return}
+ if(lp&&!lp.hidden){lp.hidden=true;$('mLayers').setAttribute('aria-expanded','false');return}
+ if($('profile').classList.contains('open'))closeProfile()});
 function closeProfile(){$('profile').classList.remove('open');$('profile').setAttribute('aria-hidden','true');current=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 async function share(r){
  const url=location.origin+location.pathname+location.search+'#p/'+encodeURIComponent(r[F.id]),title=r[F.addr]+' · Atlas';
