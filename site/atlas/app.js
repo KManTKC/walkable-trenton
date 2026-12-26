@@ -752,6 +752,41 @@ function sources(r){
  return s
 }
 $('pclose').onclick=closeProfile;
+// ---------- Keyboard (computers and iPad keyboards) ----------
+// / or ⌘K: search here · ↑ ↓ then Enter: move through results · Esc: close · ?: list the shortcuts
+const MAC=/Mac|iPhone|iPad/.test(navigator.platform)||IOS_UA();
+function IOS_UA(){return /iPhone|iPad|iPod/.test(navigator.userAgent)}
+const KSEARCH={ask:'q',map:'mQ',capital:'capAsk',network:'netQ',workforce:'wfQ'};
+const KLIST='#ask .res,[data-capcard],[data-train],[data-svc],#netBody .ocard,#explore .cat';
+const typingIn=t=>t&&(t.matches('input,textarea,select,[contenteditable=true]'));
+function focusSearch(){const id=KSEARCH[view]||'q';if(!KSEARCH[view])show('ask');const el=$(id);if(el){el.focus();el.select&&el.select()}}
+function moveInList(dir){
+ const root=$('profile').classList.contains('open')?$('profile'):document;
+ const items=[...root.querySelectorAll(KLIST)].filter(e=>e.offsetParent&&!e.closest('[hidden]'));if(!items.length)return false;
+ const i=items.indexOf(document.activeElement.closest&&document.activeElement.closest(KLIST));
+ const n=items[i<0?(dir>0?0:items.length-1):Math.max(0,Math.min(items.length-1,i+dir))];
+ if(!n.hasAttribute('tabindex')&&!n.matches('a,button'))n.tabIndex=0;n.focus();n.scrollIntoView({block:'nearest'});return true}
+function shortcutsHelp(){
+ const k=x=>'<kbd>'+x+'</kbd>',cmd=MAC?'⌘':'Ctrl';
+ capCur=null;document.querySelector('#capSheet .cs-bar .acts')?.remove();
+ $('csBody').innerHTML='<div class="eyebrow">Keyboard</div><h2>Shortcuts</h2><dl class="keys">'
+  +'<dt>'+k('/')+' or '+k(cmd+' K')+'</dt><dd>Search or ask, on whatever page you’re on</dd>'
+  +'<dt>'+k('↑')+' '+k('↓')+'</dt><dd>Move through results, programs or training</dd>'
+  +'<dt>'+k('Enter')+'</dt><dd>Open the one you’re on</dd>'
+  +'<dt>'+k('Esc')+'</dt><dd>Close the menu, sheet or panel on top</dd>'
+  +'<dt>'+k(cmd)+' + click</dt><dd>Open a property or program in a new tab</dd>'
+  +'<dt>'+k('?')+'</dt><dd>Show this list</dd></dl>';
+ $('capSheet').hidden=false}
+addEventListener('keydown',e=>{
+ const t=e.target;
+ if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();focusSearch();return}
+ if(typingIn(t)){if(e.key==='ArrowDown'&&t.id==='q'&&!t.value){/* let the box keep its keys */}return}
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='/'){e.preventDefault();focusSearch();return}
+ if(e.key==='?'){e.preventDefault();shortcutsHelp();return}
+ if((e.key==='ArrowDown'||e.key==='ArrowUp')&&$('menuBox').hidden){if(moveInList(e.key==='ArrowDown'?1:-1))e.preventDefault()}
+});
+
 // Esc closes whatever is on top: a menu, the program sheet, the layers panel, then the property panel
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;
  if(document.querySelector('dialog[open]')||!$('briefView').hidden||!$('compareView').hidden)return;   // these have their own Esc
@@ -1630,6 +1665,7 @@ $('plus').onclick=e=>openMenu(e.currentTarget,[
  ...CAPMENU(current?{type:'property',ref:current[F.id]}:null),
  {title:'Start a project',sub:'A notebook for a deal, corridor or client',icon:'M3 7h6l2 2h10v11H3z',run:()=>newProject()}]);
 $('me').onclick=e=>openMenu(e.currentTarget,[
+ ...(PHONE()?[]:[{title:'Keyboard shortcuts',sub:'Press ? anytime',icon:'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8',run:shortcutsHelp}]),
  ...(installable()?[{title:'Add Atlas to your home screen',sub:'Opens full screen, like an app',icon:'M12 3v12M7 10l5 5 5-5M5 21h14',run:installAtlas}]:[]),
  {title:'My organization',sub:'Claim or add your business or organization',icon:'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18',run:()=>show('org')},
  {title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
