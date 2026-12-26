@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://maps.googleapis.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f5f1;--side:#efede6;--card:#fff;--ink:#0c1630;--muted:#5b6475;--line:#e3e0d8;--gold:#d8a652;--gold-ink:#8a6420;--gold-soft:#f6ecd8;--navy:#0c1630;--ok:#2f6f4e;--blue:#2f6fb5;--coral:#c4553f;--pbg:#0c1630;--pink:#fff;color-scheme:light}
-:root[data-theme=dark]{--bg:#0e141d;--side:#151c27;--card:#161e2b;--ink:#e8edf4;--muted:#9aa6b6;--line:#273246;--gold-ink:#e3bd76;--gold-soft:#3a301c;--ok:#7cc79d;--pbg:#d8a652;--pink:#0c1630;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e141d;--side:#151c27;--card:#161e2b;--ink:#e8edf4;--muted:#9aa6b6;--line:#273246;--gold-ink:#e3bd76;--gold-soft:#3a301c;--ok:#7cc79d;--pbg:#d8a652;--pink:#0c1630;color-scheme:dark}}
+:root{--selbg:#f8f0de;--bg:#f6f5f1;--side:#efede6;--card:#fff;--ink:#0c1630;--muted:#5b6475;--line:#e3e0d8;--gold:#d8a652;--gold-ink:#8a6420;--gold-soft:#f6ecd8;--navy:#0c1630;--ok:#2f6f4e;--blue:#2f6fb5;--coral:#c4553f;--pbg:#0c1630;--pink:#fff;color-scheme:light}
+:root[data-theme=dark]{--selbg:#2b2617;--bg:#0e141d;--side:#151c27;--card:#161e2b;--ink:#e8edf4;--muted:#9aa6b6;--line:#273246;--gold-ink:#e3bd76;--gold-soft:#3a301c;--ok:#7cc79d;--pbg:#d8a652;--pink:#0c1630;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--selbg:#2b2617;--bg:#0e141d;--side:#151c27;--card:#161e2b;--ink:#e8edf4;--muted:#9aa6b6;--line:#273246;--gold-ink:#e3bd76;--gold-soft:#3a301c;--ok:#7cc79d;--pbg:#d8a652;--pink:#0c1630;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -998,7 +998,7 @@ a.res,a.prow{text-decoration:none;color:inherit}a.res:hover,a.prow:hover{text-de
  #capSheet{left:auto;width:var(--paneW);background:transparent}
  #capSheet .cs-in{width:100%;border-left:1px solid var(--line);box-shadow:-10px 0 28px #0c16301c}
  body.detail-open #capital .page,body.detail-open #network .page,body.detail-open #workforce .page{padding-right:calc(var(--paneW) + 24px)}
- .prow.sel{background:color-mix(in srgb,#d8a652 16%,var(--card));box-shadow:inset 4px 0 0 #d8a652}
+ .prow.sel{background:var(--selbg);box-shadow:inset 4px 0 0 #d8a652}
 }
 
 /* Program and training sheets: one clean bar (round close, icon actions) whenever the sheet is narrow */
