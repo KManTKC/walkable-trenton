@@ -752,6 +752,10 @@ function sources(r){
  return s
 }
 $('pclose').onclick=closeProfile;
+// Wide screens: the detail sits beside its list, so mark which row is open and make room for it
+new MutationObserver(()=>{const open=!$('capSheet').hidden;document.body.classList.toggle('detail-open',open);if(!open)document.querySelectorAll('.prow.sel').forEach(r=>r.classList.remove('sel'))}).observe($('capSheet'),{attributes:true,attributeFilter:['hidden']});
+function markRow(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;const r=e.target.closest&&e.target.closest('.prow[data-capcard],.prow[data-train],.prow[data-svc]');if(!r)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;document.querySelectorAll('.prow.sel').forEach(x=>x.classList.remove('sel'));r.classList.add('sel')}
+document.addEventListener('click',markRow,true);document.addEventListener('keydown',markRow,true);
 // Links to properties, programs and training: ⌘/Ctrl/Shift-click opens a new tab; a plain click opens it here
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-id],a[data-capcard],a[data-train],a[data-svc]');if(!a)return;
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0){e.stopImmediatePropagation();return}e.preventDefault()},true);

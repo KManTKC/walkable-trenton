@@ -959,10 +959,6 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  /* Property page: Ask and Save up front; Share and Capture move into ••• */
  #pShare,#pCapt{display:none}.pmenu .ph-only{display:block}
  .pmenu{left:auto!important;right:0!important;max-width:calc(100vw - 24px)}
- /* Program and training sheets: one clean bar (round close, icon actions) */
- .cs-bar{align-items:center}
- #csClose{font-size:0!important;width:40px;height:40px;padding:0!important;display:grid;place-items:center}#csClose::before{content:'×';font-size:24px;line-height:1}
- .cs-bar .acts{flex-wrap:nowrap;gap:6px}.cs-bar .acts button{width:40px;height:40px;padding:0;justify-content:center}.cs-bar .acts button span{display:none}.cs-bar .acts svg{width:18px;height:18px}
  /* Typing: the bottom bar steps aside so the keyboard leaves room to read */
  body.typing #pnav{display:none}
  /* Map search: while typing, the box and its suggestions take the full width */
@@ -995,6 +991,23 @@ kbd{display:inline-block;min-width:24px;text-align:center;border:1px solid var(-
 
 /* Result rows are links (new tab, copy link) but look and act like rows */
 a.res,a.prow{text-decoration:none;color:inherit}a.res:hover,a.prow:hover{text-decoration:none}
+
+/* Wide screens: a program, course or service opens beside its list, not over it */
+@media (min-width:1280px){
+ :root{--paneW:clamp(440px,34vw,600px)}
+ #capSheet{left:auto;width:var(--paneW);background:transparent}
+ #capSheet .cs-in{width:100%;border-left:1px solid var(--line);box-shadow:-10px 0 28px #0c16301c}
+ body.detail-open #capital .page,body.detail-open #network .page,body.detail-open #workforce .page{padding-right:calc(var(--paneW) + 24px)}
+ .prow.sel{background:#f8f0de;box-shadow:inset 4px 0 0 #d8a652}[data-theme=dark] .prow.sel{background:#2b2617}
+}
+
+/* Program and training sheets: one clean bar (round close, icon actions) whenever the sheet is narrow */
+#capSheet .cs-in{container-type:inline-size}
+@container (max-width:620px){
+ .cs-bar{align-items:center}
+ #csClose{font-size:0!important;width:44px;height:44px;padding:0!important;display:grid;place-items:center}#csClose::before{content:'×';font-size:24px;line-height:1}
+ .cs-bar .acts{flex-wrap:nowrap;gap:6px}.cs-bar .acts button{width:44px;height:44px;padding:0;justify-content:center}.cs-bar .acts button span{display:none}.cs-bar .acts svg{width:18px;height:18px}
+}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1048,7 +1061,7 @@ a.res,a.prow{text-decoration:none;color:inherit}a.res:hover,a.prow:hover{text-de
 <script src="config.js?v=2"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=144"></script>
+<script src="app.js?v=146"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
