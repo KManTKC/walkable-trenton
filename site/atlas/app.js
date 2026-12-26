@@ -1662,6 +1662,8 @@ function maybeInviteInstall(){
  b.innerHTML='<img src="icon-192.png" alt="" width="36" height="36"><div><b>Get the Atlas app</b><small>Add it to your home screen. It’s free.</small></div><button type="button" class="primary" id="instGo">Add</button><button type="button" class="ib-x" id="instNo" aria-label="Not now">×</button>';
  document.body.appendChild(b);$('instGo').onclick=installAtlas;$('instNo').onclick=()=>{store.set('atlas.instNo',Date.now());hideInstallBar()}}
 store.set('atlas.visits',(store.get('atlas.visits',0)||0)+1);
+// Keep Atlas and its data on the device: repeat visits open instantly and work on a weak signal (see sw.js)
+if('serviceWorker' in navigator&&isSecureContext&&!navigator.webdriver)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 setTimeout(maybeInviteInstall,4000);
 
 // ---------- projects and captures (kept on this device in the prototype) ----------
