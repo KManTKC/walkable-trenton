@@ -992,6 +992,9 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 .res:focus-visible,[data-capcard]:focus-visible,[data-train]:focus-visible,[data-svc]:focus-visible,.ocard:focus-visible,.cat:focus-visible{outline:3px solid #d8a652;outline-offset:2px}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:14px 0;font-size:15px;color:var(--ink)}.keys dt{white-space:nowrap}.keys dd{margin:0;color:var(--ink)}
 kbd{display:inline-block;min-width:24px;text-align:center;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font:600 13px Inter,sans-serif;background:var(--bg);color:var(--ink)}
+
+/* Result rows are links (new tab, copy link) but look and act like rows */
+a.res,a.prow{text-decoration:none;color:inherit}a.res:hover,a.prow:hover{text-decoration:none}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1045,7 +1048,7 @@ kbd{display:inline-block;min-width:24px;text-align:center;border:1px solid var(-
 <script src="config.js?v=2"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=143"></script>
+<script src="app.js?v=144"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

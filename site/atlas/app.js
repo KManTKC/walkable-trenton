@@ -87,7 +87,7 @@ function itemOf(type,ref){
 function actHTML(type,ref,no){const k=AITEMS.push({type,ref})-1;
  return '<span class="acts" data-ix="'+k+'">'+['share','save',...(type==='program'||type==='property'?['capture']:[]),'ask'].filter(x=>!(no||[]).includes(x)).map(x=>'<button type="button" data-a="'+x+'" title="'+ALBL[x]+'" aria-label="'+ALBL[x]+'">'+svg(AICON[x])+'<span>'+ALBL[x]+'</span></button>').join('')+'</span>'}
 document.addEventListener('click',e=>{const b=e.target.closest('.acts [data-a]');if(!b)return;e.stopPropagation();e.preventDefault();const it=AITEMS[+b.closest('.acts').dataset.ix];if(it)doAct(b.dataset.a,it.type,it.ref,b)},true);
-const linkFor=hash=>location.origin+location.pathname+location.search+'#'+hash;
+const linkFor=hash=>{try{const t=window.top.location;if(t.origin===location.origin&&t.pathname!==location.pathname)return t.origin+t.pathname+'#'+hash}catch(e){}return location.origin+location.pathname+location.search+'#'+hash};
 async function shareItem(it){if(!it)return;const url=linkFor(it.hash),title=it.title+' · Trenton Forward Atlas',text=it.title+(it.sub?' — '+it.sub:'');
  try{if(navigator.share){await navigator.share({title,text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text+'\n'+url);toast('Link copied. Paste it into a message or email.')}catch(e){toast(url)}}
@@ -230,7 +230,7 @@ function wireAnswer(qa,text,eff,a){
 function card(r){
  const s=Ask.size(r),tags=[Ask.has(r,BIT.listed)?'<span class="tag t-list">For sale</span>':'',Ask.isLease(r)?'<span class="tag t-list">For lease</span>':'',Ask.has(r,BIT.city)?'<span class="tag t-city">City-owned</span>':'',Ask.has(r,BIT.uez)?'<abbr class="tag t-uez" title="Urban Enterprise Zone">UEZ</abbr>':'',Ask.has(r,BIT.hist)?'<span class="tag t-hist">Historic</span>':'',Ask.has(r,BIT.flood)?'<span class="tag t-flood">Flood zone</span>':'',BIZBYP.has(r[F.id])?'<span class="tag t-biz">Business here</span>':''].filter(Boolean).join(' ')+' ';
  const right=r[F.ask]?'<strong>'+money(r[F.ask])+'</strong>asking':s?('<strong>'+(s.kind==='estimate'?'~':'')+s.v.toLocaleString('en-US')+' sq ft</strong>'+(s.kind==='estimate'?'estimated':'')):r[F.av]?'<strong>'+money(r[F.av])+'</strong>assessed':'';
- return '<button class="res" data-id="'+esc(r[F.id])+'"><b>'+esc(r[F.addr]||'Address not on record')+'</b><span class="num">'+right+'</span><small>'+tags+esc(Ask.typeOf(r))+(r[F.bldg]?' · '+esc(r[F.bldg]):'')+'</small></button>'
+ return '<a class="res" href="'+esc(linkFor('p/'+r[F.id]))+'" data-id="'+esc(r[F.id])+'"><b>'+esc(r[F.addr]||'Address not on record')+'</b><span class="num">'+right+'</span><small>'+tags+esc(Ask.typeOf(r))+(r[F.bldg]?' · '+esc(r[F.bldg]):'')+'</small></a>'
 }
 function answerFor(text){
  const eff=refine(text),a=scopedAsk(eff);if(!a)return {eff,a};
@@ -752,6 +752,9 @@ function sources(r){
  return s
 }
 $('pclose').onclick=closeProfile;
+// Links to properties, programs and training: ⌘/Ctrl/Shift-click opens a new tab; a plain click opens it here
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-id],a[data-capcard],a[data-train],a[data-svc]');if(!a)return;
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0){e.stopImmediatePropagation();return}e.preventDefault()},true);
 // ---------- Keyboard (computers and iPad keyboards) ----------
 // / or ⌘K: search here · ↑ ↓ then Enter: move through results · Esc: close · ?: list the shortcuts
 const MAC=/Mac|iPhone|iPad/.test(navigator.platform)||IOS_UA();
@@ -1241,11 +1244,11 @@ function capWhyLine(p){
  const who=(p.who||[]).filter(w=>w!=='any').map(w=>(CAPW[w]||w).toLowerCase()).slice(0,2).join(' and '),use=(p.uses||[]).map(u=>(CAPU[u]||'').toLowerCase()).filter(Boolean)[0];
  const where={trenton:'Trenton',county:'Mercer County',statewide:'New Jersey',national:'Nationwide',regional:'NY–NJ region'}[p.geo]||'';
  return [use?use.charAt(0).toUpperCase()+use.slice(1):'',who?'for '+who:'',where].filter(Boolean).join(' · ')}
-function progRow(p){return '<div class="prow" role="button" tabindex="0" data-capcard="'+esc(p.id)+'"><div class="pr-amt'+(p.amountMax?'':' na')+'">'+esc(capAmtShort(p))+'<small>'+esc(p.amountMax?(CAPK[p.kind]||''):p.kind==='technical_assistance'?'Advising':'Amount varies')+'</small></div>'
- +'<div class="pr-main"><b>'+esc(p.name)+'</b><small>'+esc(p.provider||'')+'</small><span class="pr-why">'+esc(capWhyLine(p))+'</span></div>'+capStatusChip(p)+'</div>'}
+function progRow(p){return '<a class="prow" href="'+esc(linkFor('prog/'+p.id))+'" data-capcard="'+esc(p.id)+'"><div class="pr-amt'+(p.amountMax?'':' na')+'">'+esc(capAmtShort(p))+'<small>'+esc(p.amountMax?(CAPK[p.kind]||''):p.kind==='technical_assistance'?'Advising':'Amount varies')+'</small></div>'
+ +'<div class="pr-main"><b>'+esc(p.name)+'</b><small>'+esc(p.provider||'')+'</small><span class="pr-why">'+esc(capWhyLine(p))+'</span></div>'+capStatusChip(p)+'</a>'}
 const progList=L=>L.length?'<div class="plist">'+L.map(progRow).join('')+'</div>':'';
 // a card opens its program (except when a button, link or checkbox inside it is used)
-document.addEventListener('click',e=>{const c=e.target.closest('[data-capcard]');if(!c||e.target.closest('button,a,label,input'))return;const reg=c.closest('.areg'),a=reg&&reg._a;openCapProgram(c.dataset.capcard,a&&a.spec&&a.spec.forProp?Ask.byId(a.spec.forProp):(focus||null))});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-capcard]'),inner=e.target.closest('button,a,label,input');if(!c||(inner&&inner!==c))return;const reg=c.closest('.areg'),a=reg&&reg._a;openCapProgram(c.dataset.capcard,a&&a.spec&&a.spec.forProp?Ask.byId(a.spec.forProp):(focus||null))});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-capcard]')){e.preventDefault();openCapProgram(e.target.dataset.capcard)}});
 
 function capSort(L,sort){return L.sort(sort==='az'?(a,b)=>a.name.localeCompare(b.name):sort==='deadline'?(a,b)=>((a.deadline&&a.availability!=='closed')?a.deadline:'9999').localeCompare((b.deadline&&b.availability!=='closed')?b.deadline:'9999')||capRank(a)-capRank(b):sort==='amount'?(a,b)=>(b.amountMax||0)-(a.amountMax||0)||capRank(a)-capRank(b):(a,b)=>capRank(a)-capRank(b)||((b.amountMax?1:0)-(a.amountMax?1:0))||a.name.localeCompare(b.name))}
@@ -2046,11 +2049,11 @@ function renderNet(){const box=$('netBody'),q=$('netQ').value.trim();let h='';
 let wfMode='seek';
 const wfCost=x=>typeof x.cost==='number'?(x.cost?'$'+x.cost.toLocaleString('en-US'):'No cost listed'):'Ask for cost';
 function trainRow(x){const F2=DIRW.fields.find(f=>f.key===x.f);
- return '<div class="prow" role="button" tabindex="0" data-train="'+esc(x.id)+'"><div class="pr-amt'+(typeof x.cost==='number'?'':' na')+'">'+esc(wfCost(x))+'<small>'+esc(x.hours?x.hours.toLocaleString('en-US')+' hours':(F2?F2.label:'Training'))+'</small></div>'
+ return '<a class="prow" href="'+esc(linkFor('train/'+x.id))+'" data-train="'+esc(x.id)+'"><div class="pr-amt'+(typeof x.cost==='number'?'':' na')+'">'+esc(wfCost(x))+'<small>'+esc(x.hours?x.hours.toLocaleString('en-US')+' hours':(F2?F2.label:'Training'))+'</small></div>'
  +'<div class="pr-main"><b>'+esc(x.n)+'</b><small>'+esc(x.prov)+(x.where?' · '+esc(x.where):'')+'</small><span class="pr-why">'+esc([x.cred?x.cred.split(';')[0]:'',x.evening?'Evening classes':'',x.spanish?'Spanish':''].filter(Boolean).join(' · '))+'</span></div>'
- +(x.expired?'<span class="pr-st s-check">Check status</span>':x.funds?'<span class="pr-st s-open">Training funds</span>':'<span></span>')+'</div>'}
-function svcRow(x){return '<div class="prow" role="button" tabindex="0" data-svc="'+esc(x.n)+'"><div class="pr-amt na">'+({seekers:'Free',employers:'For employers',youth:'Ages 16–24'}[x.who]||'')+'<small>'+esc(x.ph||'')+'</small></div>'
- +'<div class="pr-main"><b>'+esc(x.n)+'</b><small>'+esc(x.by)+'</small><span class="pr-why">'+esc(x.what.split(/(?<=\.)\s/)[0])+'</span></div><span></span></div>'}
+ +(x.expired?'<span class="pr-st s-check">Check status</span>':x.funds?'<span class="pr-st s-open">Training funds</span>':'<span></span>')+'</a>'}
+function svcRow(x){return '<a class="prow" href="'+esc(linkFor('svc/'+x.n))+'" data-svc="'+esc(x.n)+'"><div class="pr-amt na">'+({seekers:'Free',employers:'For employers',youth:'Ages 16–24'}[x.who]||'')+'<small>'+esc(x.ph||'')+'</small></div>'
+ +'<div class="pr-main"><b>'+esc(x.n)+'</b><small>'+esc(x.by)+'</small><span class="pr-why">'+esc(x.what.split(/(?<=\.)\s/)[0])+'</span></div><span></span></a>'}
 const rowList=a=>a.length?'<div class="plist">'+a.join('')+'</div>':'';
 async function openWorkforce(){$('wfBody').innerHTML='<p class="lede">Loading…</p>';await Promise.all([loadDir(),loadCapital()]);if(!DIRW){$('wfBody').innerHTML='<p class="lede">Workforce could not load. Check your connection and try again.</p>';return}
  $('wfMeta').textContent=wfMode==='seek'?'Training and job help in and around Trenton, with the cost and time up front.':'Programs that pay you to hire and train, and the people who help you do it.';
@@ -2703,6 +2706,8 @@ function routeHash(){
  else if(h.startsWith('prog/'))loadCapital().then(()=>openCapProgram(h.slice(5)));
  else if(h.startsWith('q/')){show('ask');run(h.slice(2))}
  else if(h.startsWith('c/')){const si=Ask.streetInfo(h.slice(2));if(si){show('ask');run((si.plain||si.name)+' corridor')}}
+ else if(h.startsWith('train/'))loadDir().then(()=>{show('workforce');openTrain(h.slice(6))});
+ else if(h.startsWith('svc/'))loadDir().then(()=>{show('workforce');openSvc(h.slice(4))});
  else if(['walk','map','capital','network','workforce','projects','explore'].includes(h))show(h);
 }
 }
