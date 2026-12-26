@@ -212,6 +212,7 @@ function wireAnswer(qa,text,eff,a){
  qa.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{closeProfile();setFocus(Ask.byId(b.dataset.focus))});
  qa.querySelectorAll('[data-brief]').forEach(b=>b.onclick=()=>siteBrief(Ask.byId(b.dataset.brief)));
  qa.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{plot(a);show('map')});
+ qa.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>downloadProps(String(a.title||q.textContent||'properties'),a.rows));
  qa.querySelectorAll('[data-walk]').forEach(b=>b.onclick=()=>{plot(a);goWalk(a.rows[0])});
  qa.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{if(b.dataset.scope){scope=b.dataset.scope;setScope()}run(b.dataset.ask)});
  qa.querySelectorAll('[data-saveproj]').forEach(b=>b.onclick=()=>{const p=newProject(a.title,true);nbNote(p,{title:'Plan',body:(a.steps||[]).map((x,i)=>(i+1)+'. '+x.h+(x.p?' — '+x.p:'')).join('\n')});toast('Saved as project: '+a.title)});
@@ -227,6 +228,19 @@ function wireAnswer(qa,text,eff,a){
  qa.querySelectorAll('.guide').forEach(wireGuide);
  qa.querySelectorAll('[data-cmpall]').forEach(b=>b.onclick=()=>{cmp=b.dataset.cmpall.split('|');renderTray();openCompare()});
 }
+// ---------- Download for Excel: a CSV file that opens in Excel, Numbers or Google Sheets ----------
+// Public-record fields only (no owner names). Cells that start like a formula are written as text.
+function csvDownload(name,head,rows){
+ const q=v=>{v=v==null?'':String(v);if(/^[=+@\t\r-]/.test(v)&&!/^-?\d/.test(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const text='\ufeff'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+ a.download=('Atlas - '+name).replace(/[^\w .-]+/g,' ').replace(/\s+/g,' ').trim().slice(0,90)+'.csv';
+ document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Downloaded: '+a.download)}
+const PROP_HEAD=['Address','ZIP','Block','Lot','Property ID','Type','Building','Building size (sq ft)','Size is','Assessed value','Asking price','For sale','For lease','City-owned','Urban Enterprise Zone','Historic','Flood zone','Year built','Latitude','Longitude','Atlas link'];
+function propCsvRow(r){const z=Ask.size(r),yn=b=>b?'Yes':'';
+ return [r[F.addr],r[F.zip],r[F.block],r[F.lot],r[F.id],Ask.typeOf(r),r[F.bldg],z?z.v:'',z?(z.kind==='estimate'?'Estimated':'On record'):'',r[F.av]||'',r[F.ask]||'',
+  yn(Ask.has(r,BIT.listed)),yn(Ask.isLease(r)),yn(Ask.has(r,BIT.city)),yn(Ask.has(r,BIT.uez)),yn(Ask.has(r,BIT.hist)),yn(Ask.has(r,BIT.flood)),r[F.year]||'',r[F.lat],r[F.lng],linkFor('p/'+r[F.id])]}
+const downloadProps=(name,rows)=>csvDownload(name,PROP_HEAD,rows.map(propCsvRow));
 function card(r){
  const s=Ask.size(r),tags=[Ask.has(r,BIT.listed)?'<span class="tag t-list">For sale</span>':'',Ask.isLease(r)?'<span class="tag t-list">For lease</span>':'',Ask.has(r,BIT.city)?'<span class="tag t-city">City-owned</span>':'',Ask.has(r,BIT.uez)?'<abbr class="tag t-uez" title="Urban Enterprise Zone">UEZ</abbr>':'',Ask.has(r,BIT.hist)?'<span class="tag t-hist">Historic</span>':'',Ask.has(r,BIT.flood)?'<span class="tag t-flood">Flood zone</span>':'',BIZBYP.has(r[F.id])?'<span class="tag t-biz">Business here</span>':''].filter(Boolean).join(' ')+' ';
  const right=r[F.ask]?'<strong>'+money(r[F.ask])+'</strong>asking':s?('<strong>'+(s.kind==='estimate'?'~':'')+s.v.toLocaleString('en-US')+' sq ft</strong>'+(s.kind==='estimate'?'estimated':'')):r[F.av]?'<strong>'+money(r[F.av])+'</strong>assessed':'';
@@ -264,7 +278,7 @@ function answerHTML(a,eff){
  if(a.kind==='programs')return '<p class="lead">'+a.lead+'</p><div class="results">'+a.programs.map(p=>'<div class="prog"><b>'+esc(p.n)+'</b><small>'+esc(p.by)+' · '+esc(p.ty)+'</small><div>'+esc(p.t)+'</div>'+(p.u?'<a href="'+esc(p.u)+'" target="_blank" rel="noopener">Program source ↗</a>':'')+progFresh(p)+'</div>').join('')+'</div>'+srcLine(a.sources);
  const top=a.rows.slice(0,8).map(card).join('');
  return '<p class="lead">'+a.lead+'</p>'+refineHTML(a)+(top?'<div class="results">'+top+'</div>':'')
-  +(a.total?'<div class="more"><button data-map class="primary">Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-walk>See them in 3D</button></div>':'')
+  +(a.total?'<div class="more"><button data-map class="primary">Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-walk>See them in 3D</button><button data-csv>Download for Excel</button></div>':'')
   +srcLine(a.sources,sizeQuality(a.rows,a.quality))
 }
 
@@ -695,7 +709,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  sectionize($('pbody'));
  $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);$('pAskThis').onclick=()=>{closeProfile();if(view==='project'&&proj(openPid)){const p=proj(openPid),t=$('nbAskQ');p._focus=r[F.id];if(t){t.placeholder='Ask about '+r[F.addr]+'…';t.scrollIntoView({block:'end',behavior:'smooth'});t.focus()}return}setFocus(r)};
  $('pShare').onclick=$('pShare2').onclick=()=>share(r);$('pCapt2').onclick=()=>captureMenu($('pMore'),{type:'property',ref:r[F.id]});$('pCapt').onclick=e=>captureMenu(e.currentTarget,{type:'property',ref:r[F.id]});$('pProj').onclick=()=>addToProject(r);$('pFix').onclick=()=>suggest(r);
- {const mb=$('pMore'),mm=$('pMenu');mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden))};mm.onclick=()=>{mm.hidden=true;mb.setAttribute('aria-expanded','false')};}
+ {const mb=$('pMore'),mm=$('pMenu');mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden));if(!mm.hidden)fitMenu(mm)};mm.onclick=()=>{mm.hidden=true;mb.setAttribute('aria-expanded','false')};}
  $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');
  selectOnMap(r);fillBizHere(r);
  try{history.replaceState(null,'','#p/'+encodeURIComponent(r[F.id]))}catch(e){}
@@ -803,6 +817,10 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;
  if(!$('capSheet').hidden){$('csClose').click();return}
  if(lp&&!lp.hidden){lp.hidden=true;$('mLayers').setAttribute('aria-expanded','false');return}
  if($('profile').classList.contains('open'))closeProfile()});
+// Keep the ••• menu inside the property panel, wherever the button lands (end of the row, or wrapped to a new line)
+function fitMenu(mm){const box=$('profile').getBoundingClientRect(),pad=10;mm.style.left='0px';mm.style.right='auto';
+ let r=mm.getBoundingClientRect();if(r.right>box.right-pad){mm.style.left='auto';mm.style.right='0px';r=mm.getBoundingClientRect()}
+ if(r.left<box.left+pad){mm.style.right='auto';mm.style.left=(box.left+pad-mm.parentElement.getBoundingClientRect().left)+'px'}}
 function closeProfile(){$('profile').classList.remove('open');$('profile').setAttribute('aria-hidden','true');current=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 async function share(r){
  const url=location.origin+location.pathname+location.search+'#p/'+encodeURIComponent(r[F.id]),title=r[F.addr]+' · Atlas';
@@ -877,6 +895,23 @@ function addOverlays(){
  map.addLayer({id:'sel',type:'circle',source:'sel',paint:DOT});
 }
 function inViewFn(pad=.1){const b=map.getBounds(),w=b.getWest(),e=b.getEast(),so=b.getSouth(),n=b.getNorth(),dx=(e-w)*pad,dy=(n-so)*pad;return (la,ln)=>ln>=w-dx&&ln<=e+dx&&la>=so-dy&&la<=n+dy}
+// Camera pad: ◀ ▶ turn the map, ▲ ▼ tilt it (hold to keep going); the compass in the middle shows north and resets
+function camPad(){let m=null,el=null,t=null;
+ const step={l:[-15,0],r:[15,0],u:[0,8],d:[0,-8]};
+ const move=k=>{const [b,p]=step[k];m.easeTo({bearing:m.getBearing()+b,pitch:Math.max(0,Math.min(m.getMaxPitch?m.getMaxPitch():70,m.getPitch()+p)),duration:180,easing:x=>x})};
+ const stop=()=>{clearInterval(t);t=null};
+ const arrow=d=>'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+{u:'M12 6l7 9H5z',d:'M12 18l-7-9h14z',l:'M6 12l9-7v14z',r:'M18 12l-9 7V5z'}[d]+'"/></svg>';
+ const btn=(k,label)=>'<button type="button" class="cp-'+k+'" data-k="'+k+'" aria-label="'+label+'" title="'+label+'">'+arrow(k)+'</button>';
+ return {onAdd(map){m=map;el=document.createElement('div');el.className='mapboxgl-ctrl campad';el.setAttribute('role','group');el.setAttribute('aria-label','Turn and tilt the map');
+  el.innerHTML=btn('u','Tilt up')+btn('l','Turn left')+'<button type="button" class="cp-c" aria-label="North up, look straight down" title="North up, look straight down"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3.5 9H8.5z" fill="#d94841"/><path d="M12 21l-3.5-9h7z" fill="currentColor" opacity=".55"/></svg></button>'+btn('r','Turn right')+btn('d','Tilt down');
+  el.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
+   b.addEventListener('pointerdown',e=>{e.preventDefault();move(k);stop();t=setInterval(()=>move(k),190)});
+   ['pointerup','pointerleave','pointercancel','blur'].forEach(ev=>b.addEventListener(ev,stop));
+   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();move(k)}})});
+  el.querySelector('.cp-c').onclick=()=>m.easeTo({bearing:0,pitch:0,duration:500});
+  const needle=()=>{const c=el.querySelector('.cp-c svg');if(c)c.style.transform='rotate('+(-m.getBearing())+'deg)'};
+  if(m.on){m.on('rotate',needle);m.on('pitch',needle)}return el},
+  onRemove(){stop();el&&el.remove();m=null}}}
 async function initMap(){
  if(map){setTimeout(()=>map.resize(),50);return}if(mapStarting)return;mapStarting=true;
  try{await loadMapbox()}catch(e){$('mapCount').textContent='The map could not load. Check the connection and try again.';mapStarting=false;return}
@@ -884,7 +919,7 @@ async function initMap(){
  mapDark=isDark();
  map=new mapboxgl.Map({container:'leaf',style:mapStyleUrl(),center:[-74.7640,40.2206],zoom:13,minZoom:8,maxZoom:19.5,attributionControl:false,pitchWithRotate:true,dragRotate:true,cooperativeGestures:false});
  map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
- map.addControl(new mapboxgl.NavigationControl({visualizePitch:true}),'bottom-right');
+ map.addControl(new mapboxgl.NavigationControl({showCompass:false}),'bottom-right');map.addControl(camPad(),'bottom-right');
  if(mapboxgl.GeolocateControl)map.addControl(new mapboxgl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true,showUserHeading:true,fitBoundsOptions:{maxZoom:16}}),'bottom-right');
  map.on('style.load',()=>{addOverlays();mapReady=true;drawLines()});
  map.on('click',async e=>{
@@ -1052,7 +1087,7 @@ function send(){if(!pendingGoto)return;w3({type:'atlas:goto',id:pendingGoto})}
 function placeUI(){
  const ui=$('mapUI'),inW=view==='walk',inM=view==='model',host=inW?$('walk'):inM?$('model'):$('mapwrap');
  if(ui.parentNode!==host)host.append(ui);
- $('ctl3d').hidden=!(inW||inM);$('tourCard').hidden=!(inW&&touring&&tourStop);
+ $('ctl3d').hidden=!(inW||inM);$('c3Tilt').hidden=inM;$('ctl3d').classList.toggle('attop',inM);$('tourCard').hidden=!(inW&&touring&&tourStop);
  if(!$('layerPanel').hidden)renderLayerPanel();countLine();if(inW)send3dLayers()
 }
 function countLine(){if(view==='model'){$('mapCount').innerHTML=layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · colored in the model':'3D model from building footprints · tap a building for its profile';return}if(view!=='walk')return;$('mapCount').innerHTML=touring?'<b>Site tour</b> · 25 sites that matter for Trenton’s future':layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match · nearest ones shown in 3D':'Drag to move, pinch to zoom · tap any building for its profile'}
@@ -1502,7 +1537,7 @@ async function initModel(){
   const dark=isDark();
   ml=new mapboxgl.Map({container:'ml',center:[-74.764,40.2205],zoom:14.6,pitch:55,bearing:-20,maxPitch:70,attributionControl:false,
    style:{version:8,sources:{base:{type:'raster',tiles:[NJ_EXPORT+'{bbox-epsg-3857}'],tileSize:256,minzoom:8,maxzoom:20,attribution:'Basemap: NJ Office of GIS'}},layers:[{id:'bg',type:'background',paint:{'background-color':dark?'#151b26':'#efece6'}},{id:'base',type:'raster',source:'base',paint:dark?{'raster-brightness-min':.92,'raster-brightness-max':.12,'raster-saturation':-1}:{'raster-opacity':.9}}]}});
-  ml.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');ml.addControl(new mapboxgl.NavigationControl({visualizePitch:true}),'bottom-right');
+  ml.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');ml.addControl(new mapboxgl.NavigationControl({showCompass:false}),'bottom-right');ml.addControl(camPad(),'bottom-right');
   ml.on('load',()=>{
    ml.addSource('bld',{type:'geojson',data:modelGeo(),attribution:'Buildings © OpenStreetMap contributors (ODbL) · heights: OSM or NJ tax list'});
    ml.addLayer({id:'bld',type:'fill-extrusion',source:'bld',paint:{'fill-extrusion-color':['coalesce',['get','c'],['case',['==',['get','s'],3],dark?'#3a4250':'#d9d4ca',dark?'#56607a':'#c4baa8']],'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-opacity':.92,'fill-extrusion-vertical-gradient':true}});
@@ -1671,11 +1706,18 @@ $('scope').onclick=e=>openMenu(e.currentTarget,SCOPES.map(x=>({title:x.name,sub:
 $('plus').onclick=e=>openMenu(e.currentTarget,[
  ...CAPMENU(current?{type:'property',ref:current[F.id]}:null),
  {title:'Start a project',sub:'A notebook for a deal, corridor or client',icon:'M3 7h6l2 2h10v11H3z',run:()=>newProject()}]);
+// Signed in: the Atlas app (the page around this one) says who it is; on its own (the prototype) Atlas stays a guest
+let ME=null;
+function renderMe(){const b=$('me');if(!b)return;const n=ME?(ME.name||ME.email||'Member'):'Guest';
+ b.querySelector('.avatar').textContent=(n.trim()[0]||'G').toUpperCase();b.querySelector('b').textContent=n;b.querySelector('small').textContent=ME?(ME.email||'Signed in'):'Sign in for member tools'}
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||e.data.type!=='atlas:user')return;ME=e.data.user&&e.data.user.email?{name:String(e.data.user.name||''),email:String(e.data.user.email)}:null;renderMe()});
+if(parent!==window)try{parent.postMessage({type:'atlas:who'},location.origin)}catch(e){}
 $('me').onclick=e=>openMenu(e.currentTarget,[
  ...(PHONE()?[]:[{title:'Keyboard shortcuts',sub:'Press ? anytime',icon:'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8',run:shortcutsHelp}]),
  ...(installable()?[{title:'Add Atlas to your home screen',sub:'Opens full screen, like an app',icon:'M12 3v12M7 10l5 5 5-5M5 21h14',run:installAtlas}]:[]),
  {title:'My organization',sub:'Claim or add your business or organization',icon:'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18',run:()=>show('org')},
- {title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
+ ME?{title:'Sign out',sub:ME.email||'Signed in',icon:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',run:()=>{try{parent.postMessage({type:'atlas:signout'},location.origin)}catch(e){}}}
+  :{title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
  {title:'Membership',sub:'What members get',icon:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z',run:()=>toast('Members: introductions, shared projects, documents and verified contacts.')},
  {title:'How Atlas answers',sub:'From Atlas records, with sources. No AI.',icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>{show('ask');hello.remove();const d=document.createElement('div');d.className='a';d.innerHTML='<p class="lead"><b>How Atlas answers.</b> Your question is matched to Atlas records: property type, street, size, City ownership, zones, listings, value and year built. Every number is counted from those records, sources are listed, and anything unknown is said plainly. No AI writes the answers.</p>';$('col').append(d);d.scrollIntoView({behavior:'smooth'})}},
  ...(ADMIN?[{title:'Atlas health check',sub:'Admin · run the golden questions',icon:'M22 12h-4l-3 9L9 3l-3 9H2',run:showHealth}]:[]),
@@ -1751,6 +1793,8 @@ function newProject(name,stay){const p=nbMigrate({id:'p'+Date.now().toString(36)
 if(saved.length){let p=projects.find(x=>x.name==='Saved properties');if(!p){p=nbMigrate({id:'p'+Date.now().toString(36),name:'Saved properties',notes:[],created:new Date().toLocaleDateString('en-US')});projects.push(p)}
  saved.forEach(id=>{if(!p.props.includes(id))p.props.push(id)});saved=[];store.set('atlas.saved',[]);store.set('atlas.projects',projects)}
 // put anything saveable into its section
+// Project: download its properties for Excel
+document.addEventListener('click',e=>{if(!e.target.closest('#nb [data-csv]'))return;const p=proj(openPid);if(p)downloadProps(p.name,p.props.map(Ask.byId).filter(Boolean))});
 function nbAdd(p,it){nbMigrate(p);
  if(it.type==='property'){if(!p.props.includes(it.ref))p.props.push(it.ref)}
  else if(it.type==='program'){if(!p.progs.includes(it.ref))p.progs.push(it.ref)}
@@ -1806,7 +1850,7 @@ function renderNB(){const p=proj(openPid);if(!p)return;const root=$('nb');stopDi
   +'<input id="nbTitle" class="nb-title" value="'+esc(p.name)+'" aria-label="Project name" placeholder="Untitled project">'
   +'<p class="nb-meta">Updated '+esc(new Date(p.updated||Date.now()).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' · private to you on this device</p>'
   +'<div class="nb-quick">'+qa.map(([k,l])=>'<button type="button" data-q="'+k+'">'+svg(I_NB[k])+'<span>'+l+'</span></button>').join('')+'</div>'
-  +sec('props','Properties',rows.length,props,'prop')+sec('progs','Capital and incentives',progs.length,progH,'prog')+sec('people','People and organizations',p.people.length,ppl,'person')
+  +sec('props','Properties',rows.length,props+(rows.length?'<button type="button" class="nb-csv" data-csv>Download for Excel</button>':''),'prop')+sec('progs','Capital and incentives',progs.length,progH,'prog')+sec('people','People and organizations',p.people.length,ppl,'person')
   +sec('notes','Notes',p.notes.length,notesH,'note')+savedH;
  if(keepA){root.append(oldA,oldF)}else buildAsk(p);
  wireNB(p)}
@@ -2392,6 +2436,7 @@ $('cAdd').onsubmit=e=>{e.preventDefault();const t=$('cAddQ').value.trim();if(!t)
  if(cmp.length>=4){toast('Compare holds up to 4 properties. Remove one first.');return}cmp.push(r[F.id]);renderTray();$('cAddQ').value='';openCompare()};
 $('cSave').onclick=()=>pickProject('Save these '+cmp.length+' properties to a project',p=>{let n=0;cmp.forEach(id=>{if(!p.props.includes(id)){p.props.push(id);n++}});toast(n?n+' saved to '+p.name:'Already in '+p.name)});
 $('cClose').onclick=()=>{$('compareView').hidden=true};
+$('cCsv').onclick=()=>{const t=$('cmpBody').querySelector('table');if(!t)return;const rows=[...t.rows].filter(tr=>!tr.classList.contains('grp')).map(tr=>[...tr.cells].map(c=>{const k=c.cloneNode(true);k.querySelectorAll('.cbtn').forEach(x=>x.remove());return k.innerText.replace(/\s+/g,' ').trim()}));csvDownload('Compare '+cmp.length+' properties',rows[0],rows.slice(1))};
 $('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmpBody').innerText);toast('Comparison copied')}catch(e){toast('Copy is not available here.')}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('compareView').hidden)$('compareView').hidden=true});
 
