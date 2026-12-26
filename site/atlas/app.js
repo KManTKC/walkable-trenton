@@ -1754,7 +1754,7 @@ function openIosInstall(){
 // A quiet invitation on phones, from the second visit, until it's used or dismissed (asks again after 30 days)
 function hideInstallBar(){const b=$('instBar');if(b)b.remove()}
 function maybeInviteInstall(){
- if(!PHONE()||!installable())return;
+ if(!(PHONE()||matchMedia('(pointer: coarse)').matches)||!installable())return;
  const n=(store.get('atlas.visits',0)||0);const no=store.get('atlas.instNo',0)||0;
  if(n<2||Date.now()-no<30*864e5||$('instBar'))return;
  const b=document.createElement('div');b.id='instBar';b.setAttribute('role','region');b.setAttribute('aria-label','Install Atlas');
@@ -1793,6 +1793,16 @@ function newProject(name,stay){const p=nbMigrate({id:'p'+Date.now().toString(36)
 if(saved.length){let p=projects.find(x=>x.name==='Saved properties');if(!p){p=nbMigrate({id:'p'+Date.now().toString(36),name:'Saved properties',notes:[],created:new Date().toLocaleDateString('en-US')});projects.push(p)}
  saved.forEach(id=>{if(!p.props.includes(id))p.props.push(id)});saved=[];store.set('atlas.saved',[]);store.set('atlas.projects',projects)}
 // put anything saveable into its section
+// Project: drag photos from the desktop, Files or Photos onto the notebook to save them as a dated note
+{let depth=0;const nb=()=>$('nb');const isFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+ document.addEventListener('dragenter',e=>{if(!isFiles(e)||!nb()||!nb().contains(e.target))return;depth++;nb().classList.add('dropping')});
+ document.addEventListener('dragleave',e=>{if(!isFiles(e)||!nb())return;if(--depth<=0){depth=0;nb().classList.remove('dropping')}});
+ document.addEventListener('dragover',e=>{if(isFiles(e)&&nb()&&nb().contains(e.target)){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+ document.addEventListener('drop',async e=>{if(!nb()||!nb().contains(e.target))return;e.preventDefault();depth=0;nb().classList.remove('dropping');
+  const p=proj(openPid);if(!p)return;const fs=[...(e.dataTransfer?.files||[])].filter(f=>/^image\//.test(f.type)).slice(0,6);
+  if(!fs.length){toast('Drop photos here (JPG, PNG or HEIC).');return}
+  const imgs=[];for(const f of fs){const u=await shrinkImg(f);if(u)imgs.push(u)}if(!imgs.length)return;
+  const n=nbNote(p,{title:'Photos',imgs});touch(p);nbOpen=n.id;renderNB();toast(imgs.length+' photo'+(imgs.length>1?'s':'')+' saved to '+p.name)})}
 // Project: download its properties for Excel
 document.addEventListener('click',e=>{if(!e.target.closest('#nb [data-csv]'))return;const p=proj(openPid);if(p)downloadProps(p.name,p.props.map(Ask.byId).filter(Boolean))});
 function nbAdd(p,it){nbMigrate(p);
@@ -2351,14 +2361,16 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyThem
 
 // ---------- list and map side by side on wide screens ----------
 const wideQ=matchMedia('(min-width:1100px)');
+// iPad portrait (and other mid-width screens): answers and their map together, the map as a strip on top
+const stripQ=matchMedia('(min-width:601px) and (max-width:1099px)');
 function placeMap(){
- const side=wideQ.matches&&view==='ask'&&!!plotted;
- $('ask').classList.toggle('split',side);
+ const strip=stripQ.matches&&view==='ask'&&!!plotted,side=(wideQ.matches&&view==='ask'&&!!plotted)||strip;
+ $('ask').classList.toggle('split',side);$('ask').classList.toggle('strip',strip);
  const target=side?$('mapSlot'):$('map');
  if($('mapwrap').parentNode!==target)target.append($('mapwrap'));
  if(side||view==='map'){initMap();setTimeout(()=>map&&map.resize(),60)}
 }
-wideQ.addEventListener?.('change',placeMap);addEventListener('resize',()=>{clearTimeout(placeMap.t);placeMap.t=setTimeout(placeMap,150)});
+wideQ.addEventListener?.('change',placeMap);stripQ.addEventListener?.('change',placeMap);addEventListener('resize',()=>{clearTimeout(placeMap.t);placeMap.t=setTimeout(placeMap,150)});
 
 // ---------- data confidence ----------
 function confBar(rows){

@@ -1021,6 +1021,13 @@ a.res,a.prow{text-decoration:none;color:inherit}a.res:hover,a.prow:hover{text-de
 #ctl3d[hidden],#ctl3d [hidden]{display:none!important}#ctl3d.attop{top:64px;bottom:auto}
 /* Map controls clear the floating conversation pill */
 body:has(#dockPill.has) #leaf .mapboxgl-ctrl-bottom-right{bottom:62px}
+
+/* iPad portrait: the map as a strip above the answers */
+#ask.split.strip{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(220px,32vh,380px) minmax(0,1fr) auto}
+#ask.split.strip #mapSlot{grid-column:1;grid-row:1;border-left:0;border-bottom:1px solid var(--line)}
+#ask.split.strip #thread{grid-column:1;grid-row:2}#ask.split.strip #box{grid-column:1;grid-row:3}
+#ask.split.strip .col{max-width:760px}
+#nb.dropping{outline:3px dashed #d8a652;outline-offset:-6px;border-radius:16px}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1074,7 +1081,7 @@ body:has(#dockPill.has) #leaf .mapboxgl-ctrl-bottom-right{bottom:62px}
 <script src="config.js?v=2"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=152"></script>
+<script src="app.js?v=153"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
