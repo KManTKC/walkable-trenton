@@ -966,7 +966,11 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
  #csClose{font-size:0!important;width:40px;height:40px;padding:0!important;display:grid;place-items:center}#csClose::before{content:'×';font-size:24px;line-height:1}
  .cs-bar .acts{flex-wrap:nowrap;gap:6px}.cs-bar .acts button{width:40px;height:40px;padding:0;justify-content:center}.cs-bar .acts button span{display:none}.cs-bar .acts svg{width:18px;height:18px}
  /* Typing: the bottom bar steps aside so the keyboard leaves room to read */
- body.kb #pnav{display:none}
+ body.typing #pnav{display:none}
+ /* Map search: while typing, the box and its suggestions take the full width */
+ .mapbar:has(#mSearch:focus-within)>:not(#mSearch){display:none!important}
+ .mapbar:has(#mSearch:focus-within) #mSearch{max-width:none}
+ #mSug{min-width:min(360px,calc(100vw - 20px))}
 }
 .tag.t-biz{background:#e3f2f1;color:#0b5f5b}[data-theme=dark] .tag.t-biz{background:#123a38;color:#9fe3dc}
 </style>
@@ -1022,7 +1026,7 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 <script src="config.js?v=2"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=138"></script>
+<script src="app.js?v=139"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
