@@ -1,6 +1,6 @@
 # Businesses on the map
 
-2216 shown of 2318 approved records.
+2216 shown of 2318 approved records. 1793 are linked to the property they sit on.
 
 - Food and drink: 345
 - Shops: 319

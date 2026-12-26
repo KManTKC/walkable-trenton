@@ -679,6 +679,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
   +fact('Block and lot',esc(r[F.block]||'—')+' · '+esc(r[F.lot]||'—'),esc(r[F.id]))
   +fact('Location incentives',incentives.length?esc(incentives.join(', ')):'None found',(incentives.length?'Confirm eligibility with each program':'Checked: UEZ, historic districts, flood zones')+asof('maps'),'wide')
   +'</div></div>'
+  +'<div class="psec" id="pBiz" hidden></div>'
   +marketHTML(r)
   +(Ask.histInfo(r[F.id]).length?'<div class="psec"><h3>Historic designation</h3><ul class="hl">'+histLines(r).join('')+'</ul>'+asof('hpo')+'</div>':'')
   +planningHTML(r)+capHTML(r)+neighborhoodHTML(r)+envHTML(r)+salesHTML(r)+compsHTML(r)+permitsHTML(r)
@@ -694,7 +695,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  $('pShare').onclick=()=>share(r);$('pCapt').onclick=e=>captureMenu(e.currentTarget,{type:'property',ref:r[F.id]});$('pProj').onclick=()=>addToProject(r);$('pFix').onclick=()=>suggest(r);
  {const mb=$('pMore'),mm=$('pMenu');mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden))};mm.onclick=()=>{mm.hidden=true;mb.setAttribute('aria-expanded','false')};}
  $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');
- selectOnMap(r);
+ selectOnMap(r);fillBizHere(r);
  try{history.replaceState(null,'','#p/'+encodeURIComponent(r[F.id]))}catch(e){}
 }
 // Profile sections: a jump bar and open/close sections, so a thorough card stays easy to move through.
@@ -873,7 +874,14 @@ try{const sv=JSON.parse(localStorage.getItem('atlasLayers')||'null');if(sv){laye
 // Businesses: every approved business location, drawn as its own layer (not a property filter).
 let BIZ=null,bizP=null,bizOn=false,bizG='';
 try{const sv=JSON.parse(localStorage.getItem('atlasLayers')||'null');if(sv){bizOn=!!sv.biz;bizG=sv.bizG||''}}catch(e){}
-const loadBiz=()=>bizP||(bizP=fetch('businesses.json').then(r=>r.json()).then(d=>{BIZ=d;return d}).catch(()=>{bizP=null;return null}));
+let BIZBYP=new Map();
+const loadBiz=()=>bizP||(bizP=fetch('businesses.json').then(r=>r.json()).then(d=>{BIZ=d;BIZBYP=new Map();for(const x of d.places)if(x.p){if(!BIZBYP.has(x.p))BIZBYP.set(x.p,[]);BIZBYP.get(x.p).push(x)}return d}).catch(()=>{bizP=null;return null}));
+// Businesses at a property: linked by address when the list was built (same street and house number)
+function bizHereHTML(xs){
+ return '<h3>Businesses here <small class="bizn">'+xs.length+'</small></h3><ul class="bizhere'+(xs.length>5?' clip':'')+'">'+xs.map(x=>'<li><div><b>'+esc(x.n)+'</b><small>'+esc(x.c||'')+'</small></div><span>'
+  +(x.ph?'<a href="tel:'+esc(x.ph.replace(/\D/g,''))+'" aria-label="Call '+esc(x.n)+'">Call</a>':'')+(x.w?'<a href="'+esc(x.w)+'" target="_blank" rel="noopener">Website ↗</a>':'')+'</span></li>').join('')+'</ul>'+(xs.length>5?'<button type="button" class="bizall">Show all '+xs.length+'</button>':'')
+  +'<p class="bizfine">Business listings can be out of date. Check before planning around them.</p>'}
+function fillBizHere(r){const el=$('pBiz');if(!el)return;loadBiz().then(()=>{if(current!==r||!$('pBiz'))return;const xs=BIZBYP.get(r[F.id])||[];if(xs.length){el.innerHTML=bizHereHTML(xs);el.hidden=false;const b=el.querySelector('.bizall');if(b)b.onclick=()=>{el.querySelector('.bizhere').classList.remove('clip');b.remove()}}})}
 const BIZC='#0b7a75';
 const saveLayers=()=>{try{localStorage.setItem('atlasLayers',JSON.stringify({on:[...layerOn],all:layerAll,zone:layerZone,biz:bizOn,bizG}))}catch(e){}};
 function computeLayers(){
@@ -897,7 +905,7 @@ function drawBiz(){
  if(!bizOn){setSrc('biz',[],[]);return}
  if(!BIZ){loadBiz().then(d=>{if(d){drawBiz();safely('panel',renderLayerPanel);safely('legend',layerLegend)}});return}
  const xs=bizDots();setSrc('biz',xs.map((x,i)=>pt(x.lat,x.lng,{r:4.5,fc:BIZC,sc:'#fff',sw:1.2,fo:.95},i)),xs.map(x=>()=>bizCard(x)))}
-function bizCard(x){const c=$('bizCard');if(!c)return;const r=x.a?addrSuggest(x.a)[0]:null,same=r&&ADN(r[F.addr]).split(' ').slice(0,2).join(' ')===ADN(x.a).split(' ').slice(0,2).join(' ');
+function bizCard(x){const c=$('bizCard');if(!c)return;const r=x.p?Ask.byId(x.p):null,same=!!r;
  const g=(BIZ.groups.find(y=>y.key===x.g)||{}).label||'';
  c.innerHTML='<button type="button" class="bc-x" aria-label="Close">×</button><div class="eyebrow">'+esc(x.c||g)+'</div><h3>'+esc(x.n)+'</h3>'+(x.a?'<p>'+esc(x.a)+'</p>':'')
   +'<div class="bc-acts">'+(x.ph?'<a href="tel:'+esc(x.ph.replace(/\D/g,''))+'">Call '+esc(x.ph)+'</a>':'')+(x.w?'<a href="'+esc(x.w)+'" target="_blank" rel="noopener">Website ↗</a>':'')+(same?'<button type="button" class="bc-p">See the property</button>':'')+'</div>';

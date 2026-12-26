@@ -10,6 +10,7 @@ nothing the directory review found outside Trenton, unnamed or residential; and 
 """
 import json, re, pathlib, collections
 import build_directory as bd
+import match_business as mb
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 D = ROOT / 'tools/data'; OUT = ROOT / 'site/atlas'
@@ -46,6 +47,7 @@ def map_excluded(name):
 
 def main():
     rows = json.load(open(D / 'lovable_business_locations_all.json'))['rows']
+    mb.index_props(json.load(open(OUT / 'props.json'))['rows'])
     out, drop, seen = [], collections.defaultdict(list), {}
     for r in rows:
         name = re.sub(r'&amp;?', '&', (r.get('name') or '')).strip()
@@ -61,6 +63,8 @@ def main():
                'g': group(r.get('category')), 'c': bd.NICE(r.get('category') or 'business')}
         p = bd.phone(r.get('phone'))
         if p: rec['ph'] = p
+        m = mb.match(rec)
+        if m: rec['p'] = m[1][0]
         w = (r.get('website') or '').strip()
         if w.startswith('http'): rec['w'] = w
         out.append(rec)
@@ -70,11 +74,12 @@ def main():
     json.dump({'asOf': '2026-11-28', 'note': 'Business locations from Overture Maps places (CDLA-Permissive-2.0), approved in Atlas.',
                'groups': [g for g in groups if g['n']], 'places': out}, open(OUT / 'businesses.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     with open(D / 'businesses_review.md', 'w') as f:
-        f.write(f'# Businesses on the map\n\n{len(out)} shown of {len(rows)} approved records.\n\n')
+        f.write(f'# Businesses on the map\n\n{len(out)} shown of {len(rows)} approved records. {sum(1 for x in out if "p" in x)} are linked to the property they sit on.\n\n')
         for g in groups: f.write(f"- {g['label']}: {g['n']}\n")
         for why, names in drop.items():
             f.write(f'\n## Left out: {why} ({len(names)})\n\n' + ''.join(f'- {n}\n' for n in sorted(names)))
-    print(len(out), dict(cnt), {k: len(v) for k, v in drop.items()})
+    linked = sum(1 for x in out if 'p' in x)
+    print(len(out), 'linked to a property:', linked, dict(cnt), {k: len(v) for k, v in drop.items()})
 
 if __name__ == '__main__':
     main()

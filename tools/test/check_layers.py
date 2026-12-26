@@ -14,6 +14,8 @@ try:
         pg.route('**/maps.nj.gov/**', lambda r: r.abort())
         pg.route('**/mapbox-gl.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=stub))
         pg.route('**/mapbox-gl.css', lambda r: r.fulfill(status=200, content_type='text/css', body=''))
+        # The public repo has no Mapbox key (GitHub blocks it); give the stand-in a placeholder so the map starts
+        pg.route('**/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=open(os.path.join(ROOT, 'site/atlas/config.js')).read() + "\nwindow.ATLAS_CONFIG.mapboxToken='pk.test';"))
         pg.goto('http://127.0.0.1:8099/atlas/'); pg.wait_for_timeout(4000)
         res = pg.evaluate('AtlasHealth()')
         bad += [f"{x['id']}: {x['why']}" for x in res['results'] if x['status'] == 'fail']
