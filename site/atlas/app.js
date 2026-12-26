@@ -1616,6 +1616,7 @@ $('plus').onclick=e=>openMenu(e.currentTarget,[
  ...CAPMENU(current?{type:'property',ref:current[F.id]}:null),
  {title:'Start a project',sub:'A notebook for a deal, corridor or client',icon:'M3 7h6l2 2h10v11H3z',run:()=>newProject()}]);
 $('me').onclick=e=>openMenu(e.currentTarget,[
+ ...(installable()?[{title:'Add Atlas to your home screen',sub:'Opens full screen, like an app',icon:'M12 3v12M7 10l5 5 5-5M5 21h14',run:installAtlas}]:[]),
  {title:'My organization',sub:'Claim or add your business or organization',icon:'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18',run:()=>show('org')},
  {title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
  {title:'Membership',sub:'What members get',icon:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z',run:()=>toast('Members: introductions, shared projects, documents and verified contacts.')},
@@ -1626,6 +1627,42 @@ $('me').onclick=e=>openMenu(e.currentTarget,[
  {title:'Clear this device',sub:'Saved, projects and recent questions',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(!window.confirm||confirm('Clear saved properties, projects and recent questions on this device?')){saved=[];recent=[];projects=[];store.set('atlas.saved',[]);store.set('atlas.recent',[]);store.set('atlas.projects',[]);renderLists();toast('Cleared')}}}]);
 if($('sideSearch'))$('sideSearch').oninput=renderLists;
 
+
+// ---------- Install: put Atlas on the phone's home screen ----------
+// Android Chrome hands its install offer to the page that holds Atlas (the Lovable app, or this page on its own);
+// iPhone Safari has no offer, so Atlas shows the two taps instead.
+const TOPW=(()=>{try{return window.top.document?window.top:window}catch(e){return window}})();
+const STANDALONE=()=>{try{return TOPW.matchMedia('(display-mode: standalone)').matches||TOPW.navigator.standalone===true}catch(e){return false}};
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const INAPP=/FBAN|FBAV|Instagram|Line\/|Twitter|LinkedInApp|GSA\//.test(navigator.userAgent);
+const PHONE=()=>matchMedia('(max-width: 600px)').matches||(matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<700);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();TOPW.__atlasInstall=e});
+const installOffer=()=>TOPW.__atlasInstall||null;
+function installable(){return !STANDALONE()&&!INAPP&&(!!installOffer()||IOS)}
+async function installAtlas(){
+ const ev=installOffer();
+ if(ev){try{await ev.prompt();const c=ev.userChoice?await ev.userChoice:null;TOPW.__atlasInstall=null;if(!c||c.outcome==='accepted')toast('Atlas is on your home screen.')}catch(e){}hideInstallBar();return}
+ if(IOS){hideInstallBar();openIosInstall();return}
+ toast('Open your browser menu and choose “Add to Home screen.”')
+}
+function openIosInstall(){
+ const share='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>';
+ capCur=null;document.querySelector('#capSheet .cs-bar .acts')?.remove();if($('csSave'))$('csSave').hidden=true;
+ $('csBody').innerHTML='<div class="eyebrow">Two taps</div><h2>Add Atlas to your home screen</h2>'
+  +'<ol class="inst"><li>Tap <span class="instk">'+share+' Share</span> in Safari’s toolbar.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>'
+  +'<p class="bizfine">Atlas then opens from its own icon, full screen, like any other app.</p>';
+ $('capSheet').hidden=false}
+// A quiet invitation on phones, from the second visit, until it's used or dismissed (asks again after 30 days)
+function hideInstallBar(){const b=$('instBar');if(b)b.remove()}
+function maybeInviteInstall(){
+ if(!PHONE()||!installable())return;
+ const n=(store.get('atlas.visits',0)||0);const no=store.get('atlas.instNo',0)||0;
+ if(n<2||Date.now()-no<30*864e5||$('instBar'))return;
+ const b=document.createElement('div');b.id='instBar';b.setAttribute('role','region');b.setAttribute('aria-label','Install Atlas');
+ b.innerHTML='<img src="icon-192.png" alt="" width="36" height="36"><div><b>Get the Atlas app</b><small>Add it to your home screen. It’s free.</small></div><button type="button" class="primary" id="instGo">Add</button><button type="button" class="ib-x" id="instNo" aria-label="Not now">×</button>';
+ document.body.appendChild(b);$('instGo').onclick=installAtlas;$('instNo').onclick=()=>{store.set('atlas.instNo',Date.now());hideInstallBar()}}
+store.set('atlas.visits',(store.get('atlas.visits',0)||0)+1);
+setTimeout(maybeInviteInstall,4000);
 
 // ---------- projects and captures (kept on this device in the prototype) ----------
 // ---------- Projects: a notebook with sections ----------
@@ -2602,11 +2639,14 @@ Ask.load().then(info=>{
  ready=true;Parcels.index(Ask.rows());renderExplore();setScope();drawHome();loadCapital().then(()=>{if(document.body.contains(hello))drawGoals()}).catch(()=>{});listingsReady.then(()=>{if(document.body.contains(hello))drawHome()}).catch(()=>{});
  Ask.layersReady().then(()=>{try{layersChanged();if(current)openProfile(current)}catch(e){}});
  $('dataNote').textContent=info.count.toLocaleString('en-US')+' properties';
+ routeHash();addEventListener('hashchange',routeHash);
+}).catch(()=>{$('dataNote').textContent='Atlas data could not load. Reload to try again.'});
+function routeHash(){
  const h=decodeURIComponent(location.hash.slice(1));
  if(h.startsWith('p/'))openProfile(Ask.byId(h.slice(2)));
  else if(h.startsWith('prog/'))loadCapital().then(()=>openCapProgram(h.slice(5)));
  else if(h.startsWith('q/')){show('ask');run(h.slice(2))}
  else if(h.startsWith('c/')){const si=Ask.streetInfo(h.slice(2));if(si){show('ask');run((si.plain||si.name)+' corridor')}}
- else if(h==='walk')show('walk');else if(h==='map')show('map');
-}).catch(()=>{$('dataNote').textContent='Atlas data could not load. Reload to try again.'});
+ else if(['walk','map','capital','network','workforce','projects','explore'].includes(h))show(h);
+}
 }

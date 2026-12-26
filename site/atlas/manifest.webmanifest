@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Trenton Forward Atlas",
+  "short_name": "Atlas",
+  "description": "Find property, funding, people and training in Trenton.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071328",
+  "theme_color": "#f6f5f1",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Property Explorer", "url": "./#map"},
+    {"name": "Capital", "url": "./#capital"},
+    {"name": "Projects", "url": "./#projects"}
+  ]
+}
