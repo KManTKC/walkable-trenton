@@ -13,5 +13,5 @@ class Map extends Evented{
  setStyle(){this.src={};this.lay={};setTimeout(()=>this.fire('style.load'),30)}remove(){}
 }
 class LngLatBounds{constructor(){this.n=0}extend(){this.n++;return this}}
-window.mapboxgl={Map,LngLatBounds,NavigationControl:class{},AttributionControl:class{},accessToken:''};
+window.mapboxgl={Map,LngLatBounds,NavigationControl:class{},AttributionControl:class{},GeolocateControl:class{constructor(o){window.__drawn.geo=o}},accessToken:''};
 })();

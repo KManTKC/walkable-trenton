@@ -669,7 +669,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(yearText(r)?' · '+yearText(r):'')+'</p>'
   +trustChips(r)+'<div class="actions"><button class="primary" id="pAskThis">Ask about this property</button><button id="pProj" aria-pressed="'+!!inProj+'">'+(inProj?'Saved · '+esc(inProj.name):'Save')+'</button><button id="pShare">Share</button><button id="pCapt">Capture</button>'
   +'<span class="pmore"><button id="pMore" class="moreb" aria-haspopup="menu" aria-expanded="false" aria-label="More actions">•••</button><div class="pmenu" id="pMenu" role="menu" hidden>'
-  +'<button role="menuitem" class="ph-only" id="pShare2">Share</button><button role="menuitem" class="ph-only" id="pCapt2">Capture</button><button role="menuitem" id="pWalk">See in 3D</button><button role="menuitem" id="pBrief">Print site brief</button><button role="menuitem" id="pCmp">'+(cmp.includes(r[F.id])?'Remove from compare':'Add to compare')+'</button>'
+  +'<a role="menuitem" href="'+dirUrl(r[F.lat],r[F.lng])+'" target="_blank" rel="noopener">Directions ↗</a><button role="menuitem" class="ph-only" id="pShare2">Share</button><button role="menuitem" class="ph-only" id="pCapt2">Capture</button><button role="menuitem" id="pWalk">See in 3D</button><button role="menuitem" id="pBrief">Print site brief</button><button role="menuitem" id="pCmp">'+(cmp.includes(r[F.id])?'Remove from compare':'Add to compare')+'</button>'
   +'<a role="menuitem" href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a><button role="menuitem" id="pFix">Suggest a correction</button></div></span></div>'+dealHTML(r)
   +'<div class="psec" data-key="1"><h3>Key facts</h3><div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
@@ -834,6 +834,7 @@ async function initMap(){
  map=new mapboxgl.Map({container:'leaf',style:mapStyleUrl(),center:[-74.7640,40.2206],zoom:13,minZoom:8,maxZoom:19.5,attributionControl:false,pitchWithRotate:true,dragRotate:true,cooperativeGestures:false});
  map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
  map.addControl(new mapboxgl.NavigationControl({visualizePitch:true}),'bottom-right');
+ if(mapboxgl.GeolocateControl)map.addControl(new mapboxgl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true,showUserHeading:true,fitBoundsOptions:{maxZoom:16}}),'bottom-right');
  map.on('style.load',()=>{addOverlays();mapReady=true;drawLines()});
  map.on('click',async e=>{
   const P=e.point,ids=['sel','biz','layer','res'].filter(id=>map.getLayer(id)),f=ids.length?map.queryRenderedFeatures([[P.x-10,P.y-10],[P.x+10,P.y+10]],{layers:ids})[0]:null;
@@ -907,10 +908,12 @@ function drawBiz(){
  if(!bizOn){setSrc('biz',[],[]);return}
  if(!BIZ){loadBiz().then(d=>{if(d){drawBiz();safely('panel',renderLayerPanel);safely('legend',layerLegend)}});return}
  const xs=bizDots();setSrc('biz',xs.map((x,i)=>pt(x.lat,x.lng,{r:4.5,fc:BIZC,sc:'#fff',sw:1.2,fo:.95},i)),xs.map(x=>()=>bizCard(x)))}
+// Directions open the phone's own maps app: Apple Maps on iPhone and iPad, Google Maps everywhere else
+function dirUrl(lat,lng){return IOS?'https://maps.apple.com/?daddr='+lat+','+lng:'https://www.google.com/maps/dir/?api=1&destination='+lat+','+lng}
 function bizCard(x){const c=$('bizCard');if(!c)return;const r=x.p?Ask.byId(x.p):null,same=!!r;
  const g=(BIZ.groups.find(y=>y.key===x.g)||{}).label||'';
  c.innerHTML='<button type="button" class="bc-x" aria-label="Close">×</button><div class="eyebrow">'+esc(x.c||g)+'</div><h3>'+esc(x.n)+'</h3>'+(x.a?'<p>'+esc(x.a)+'</p>':'')
-  +'<div class="bc-acts">'+(x.ph?'<a href="tel:'+esc(x.ph.replace(/\D/g,''))+'">Call '+esc(x.ph)+'</a>':'')+(x.w?'<a href="'+esc(x.w)+'" target="_blank" rel="noopener">Website ↗</a>':'')+(same?'<button type="button" class="bc-p">See the property</button>':'')+'</div>';
+  +'<div class="bc-acts">'+(x.ph?'<a href="tel:'+esc(x.ph.replace(/\D/g,''))+'">Call '+esc(x.ph)+'</a>':'')+(x.w?'<a href="'+esc(x.w)+'" target="_blank" rel="noopener">Website ↗</a>':'')+'<a href="'+dirUrl(x.lat,x.lng)+'" target="_blank" rel="noopener">Directions ↗</a>'+(same?'<button type="button" class="bc-p">See the property</button>':'')+'</div>';
  c.hidden=false;c.querySelector('.bc-x').onclick=()=>{c.hidden=true};const pb=c.querySelector('.bc-p');if(pb)pb.onclick=()=>{c.hidden=true;openProfile(r)}}
 function drawLayers(){
  safely('businesses',drawBiz);
