@@ -1,6 +1,6 @@
-Refresh run 2026-12-26T23:54Z  (run 52026864471)
+Refresh run 2026-12-27T16:03Z  (run 52133583048)
 --- historic: success
-{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
+{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
@@ -14,7 +14,7 @@ unmatched: Segal LaBate | 39-43 East State STreet | 08611 | For sale
 unmatched: Segal LaBate | 1545 Lamberton Road |  | For lease
 unmatched: Segal LaBate | 1545 Lamberton Road |  | For sale
 --- tax-list fields: success
-{"records": 27312, "matched": 25943, "withSqft": 1294, "withSale": 24954}
+{"records": 27312, "matched": 25943, "withSqft": 1294, "withSale": 24954, "withLot": 24898}
 --- sales: success
 [{"file": "Sales2020.zip", "records": 204689, "trenton": 1343, "matched": 1265}, {"file": "Sales2021.zip", "records": 244019, "trenton": 1557, "matched": 1481}, {"file": "Sales2022.zip", "records": 246261, "trenton": 1771, "matched": 1689}, {"file": "Sales2023.zip", "records": 194389, "trenton": 1606, "matched": 1524}, {"file": "Sales2024.zip", "records": 167598, "trenton": 1265, "matched": 1199}, {"file": "Sales2025.zip", "records": 171949, "trenton": 1267, "matched": 1207}, {"file": "Sales2026.zip", "records": 170664, "trenton": 1083, "matched": 1039}, {"file": "YTDSR1A2026.zip", "records": 169935, "trenton": 1083, "matched": 1039}, {"file": "YTDSR1A2027.zip", "records": 66079, "trenton": 324, "matched": 305}]
 {"properties": 7508, "sales": 9648, "usable": 2737, "withLivingSpace": 7293}
@@ -23,11 +23,12 @@ party types (seller,buyer): {"None>None": 10748}
 zoning ok 25943
 redevelopment ok 6789
 opportunity zones (current) ok 6116
+flood zones (FEMA via NJDEP) FAILED {"code": 400, "message": "Failed to execute query.", "details": []}
 census tracts ok 25983
 demographics (ACS) FAILED ACS not available: 2024: Expecting value: line 1 column 1 (char 0); 2023: Expecting value: line 1 column 1 (char 0); 2022: Expecting value: line 1 column 1 (char 0)
 contaminated sites (NJDEP KCSL) ok 136
 construction permits (NJ DCA) ok 4654
-[{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": false, "error": "ACS not available: 2024: Expecting value: line 1 column 1 (char 0); 2023: Expecting value: line 1 column 1 (char 0); 2022: Expecting value: line 1 column 1 (char 0)"}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
+[{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "flood zones (FEMA via NJDEP)", "ok": false, "error": "{\"code\": 400, \"message\": \"Failed to execute query.\", \"details\": []}"}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": false, "error": "ACS not available: 2024: Expecting value: line 1 column 1 (char 0); 2023: Expecting value: line 1 column 1 (char 0); 2022: Expecting value: line 1 column 1 (char 0)"}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
 --- footprints: success
 osm buildings 45682
 parcels 27312
