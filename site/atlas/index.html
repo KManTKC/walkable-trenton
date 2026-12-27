@@ -1061,6 +1061,8 @@ body:has(#dockPill.has) #leaf .mapboxgl-ctrl-bottom-right{bottom:62px}
  #capSheet .cs-bar{position:relative;padding-top:14px}
  #profile.dragging,#capSheet .cs-in.dragging{transition:none!important}
 }
+/* Pages scroll clear of the floating Ask Atlas pill */
+body:has(#dockPill:not([hidden])) .page{padding-bottom:96px}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1114,7 +1116,7 @@ body:has(#dockPill.has) #leaf .mapboxgl-ctrl-bottom-right{bottom:62px}
 <script src="config.js?v=2"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=158"></script>
+<script src="app.js?v=159"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
