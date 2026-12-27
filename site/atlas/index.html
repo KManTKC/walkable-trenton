@@ -1077,7 +1077,7 @@ body:has(#dockPill:not([hidden])) .page{padding-bottom:96px}
 #kbDone[hidden]{display:none!important}
 
 /* Phones: the bottom bar already has Ask, so the top-right button goes */
-@media(max-width:600px){.top button#topNew{visibility:hidden;pointer-events:none}}
+@media(max-width:600px){body:not(.on-map) .top button#topNew{visibility:hidden;pointer-events:none}}
 #side .brand{cursor:pointer}
 
 /* Phones and upright iPads: the property sheet sits under the map (map on top, record below), half height first */
@@ -1120,6 +1120,22 @@ body:has(#dockPill:not([hidden])) .page{padding-bottom:96px}
 
 /* iPhone: everything one notch larger, so it reads comfortably at arm's length */
 @media (max-width:600px){html{-webkit-text-size-adjust:110%;text-size-adjust:110%}}
+
+/* One Ask button per page: the map's own chat button is gone (the top-right button opens Atlas on the map) */
+#mChat{display:none!important}
+/* Atlas on the map: shorter chat so the map it is working stays in view */
+@media(max-width:900px){body.dock-map #dock{height:46dvh}}
+body.dock-map #dock .hello{display:none}
+.mapsteps{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:var(--card)}
+.mapsteps .ms-h{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:4px}
+.mapsteps ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.mapsteps .ms-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mapsteps .ms-acts button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;font-weight:600;font-size:13px;min-height:36px;cursor:pointer}
+
+.mapintro{padding:4px 2px 8px}.mapintro p{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.5}
+.mapintro .ms-acts{display:flex;flex-wrap:wrap;gap:6px}.mapintro .ms-acts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font-weight:600;font-size:13px;min-height:38px;cursor:pointer}
+
+@media(min-width:901px){body.dock-map #mapUI .mapbar{left:calc(min(420px,100vw - 300px) + 24px)}}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1172,7 +1188,7 @@ body:has(#dockPill:not([hidden])) .page{padding-bottom:96px}
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=61"></script>
-<script src="app.js?v=162"></script>
+<script src="app.js?v=163"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

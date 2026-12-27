@@ -21,10 +21,11 @@ function show(v){
  const prev=view;if(prev&&prev!==v)saveScroll(prev);
  if(v==='ask'||v==='project')dockClose();
  view=v;for(const id of ['ask','map','walk','model','explore','projects','project','org','capital','network','workforce'])$(id).hidden=id!==v;closeMenu();
+ if(docked){$('dockTitle').textContent=ONMAP()?'Atlas on the map':(dockTitle()||'Ask Atlas');document.body.classList.toggle('dock-map',ONMAP())}
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&(v==='walk'||v==='model'))||(b.dataset.view==='projects'&&v==='project'))));
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
- {const tn=$('topNew');if(tn){const onAsk=v==='ask';tn.setAttribute('aria-label',onAsk?'New conversation':'Back to Ask Atlas');tn.title=onAsk?'New conversation':'Ask Atlas';tn.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/>'+(onAsk?'<path d="M12 8v7M8.5 11.5h7"/>':'')+'</svg>'}}
+ {const tn=$('topNew');if(tn){const onAsk=v==='ask';tn.setAttribute('aria-label',onAsk?'New conversation':'Ask Atlas here');tn.title=onAsk?'New conversation':(v==='map'||v==='model'||v==='walk')?'Ask Atlas: it works the map for you':'Ask Atlas';document.body.classList.toggle('on-map',v==='map'||v==='model'||v==='walk');tn.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/>'+(onAsk?'<path d="M12 8v7M8.5 11.5h7"/>':'')+'</svg>'}}
  {const t=$('topTitle');if(t)t.textContent=v==='capital'?'Capital':v==='network'?'Network':v==='workforce'?'Workforce':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Property Explorer':v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas'}
  document.body.classList.toggle('on-ask',v==='ask');
  if(v==='map'||v==='ask')placeMap();
@@ -42,7 +43,7 @@ function show(v){
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
 document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>show(b.dataset.sub));
 // Top right: back to the Atlas conversation from anywhere; on the conversation itself, start a new one
-{const tn=$('topNew');if(tn)tn.onclick=()=>{if(view!=='ask'){show('ask');return}$('newq').click()}}
+{const tn=$('topNew');if(tn)tn.onclick=()=>{if(view==='ask'||view==='project'){if(view==='project'){show('ask');return}$('newq').click();return}if(docked)dockClose();else dockOpen()}}
 $('menu').onclick=()=>document.body.classList.toggle('side-open');
 // The Atlas logo sits where the menu button was: tapping it closes the menu
 document.querySelector('#side .brand')?.addEventListener('click',()=>document.body.classList.remove('side-open'));$('scrim').onclick=()=>document.body.classList.remove('side-open');
@@ -182,8 +183,9 @@ function run(text){
  if(view==='project'&&!docked&&openPid&&proj(openPid)){projAsk(proj(openPid),text);return}
  stopDictation();if(!docked)show('ask');
  if(!ready){toast('Atlas data is still loading…');return}
- hello.remove();
+ hello.remove();$('col').querySelectorAll('.mapintro').forEach(x=>x.remove());
  if(compareTurn(text))return;
+ if(docked&&ONMAP()&&mapCommand(text))return;
  // "this property" means the one whose profile is open
  if(!focus&&!progFocus&&current&&!$('profile').hidden&&/\b(this|that|the) (property|building|site|place|lot|parcel|address)\b|\b(for|on|about|of|at) (it|this|here)\b/i.test(text))setFocus(current);
  if(progFocus){if(!startsNewTopic(text)&&!/^\s*\d+\s+[a-z]/i.test(text)){if(!replaying)recordTurn({type:'ask',text});renderTurn(text,text,programAnswer(progFocus,text));return}clearFocus()}
@@ -200,7 +202,9 @@ function renderTurn(text,eff,a){
  qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a areg" data-turn="1"></div>';
  col.append(qa);const rg=qa.querySelector('.areg');rg._turn=CUR_TURN;fillRegion(rg,text,eff,a);
  requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){qa.scrollIntoView()}});
- if(a.kind==='property'||(a.kind==='reply'&&a.row))openProfile(a.row);
+ mapReport(rg,a);
+ // From the map on a phone or upright iPad, the property sheet takes the bottom of the screen: tuck the chat away so the map and record both show
+ if(a.kind==='property'||(a.kind==='reply'&&a.row)){if(docked&&ONMAP()&&SHEET())dockClose();openProfile(a.row)}
 }
 // An answer region holds one answer; Refine replaces it in place, so the conversation does not jump
 // any source label left in a view becomes the same quiet mark (tap or hover for the source)
@@ -1007,12 +1011,12 @@ async function initMap(){
  if(plotted)drawPlot();setTimeout(()=>map.resize(),50);
  Promise.all([historicReady,listingsReady]).then(()=>{if(layerOn.size||bizOn)layersChanged();else layerLegend()});
 }
-function plot(a){plotted=a;if(map)drawPlot();if(view==='ask')placeMap()}
+function plot(a){plotted=a;if(docked&&a&&a.rows&&a.rows.length&&view!=='map'&&ONMAP())show('map');if(map)drawPlot();if(view==='ask')placeMap()}
 function drawPlot(){
  const list=(plotted?.rows||[]).slice(0,3000);
  setSrc('res',list.map((r,i)=>pt(r[F.lat],r[F.lng],{r:6,fc:'#d8a652',sc:'#8a6420',sw:1.5},i)),list.map(r=>()=>openProfile(r)));
  $('mapCount').innerHTML=plotted?('<b>'+(plotted.total||list.length).toLocaleString('en-US')+'</b> '+esc(plotted.title||'results')+(plotted.total>3000?' (first 3,000 shown)':'')):'Tap any spot for its profile.';
- if(list.length&&map){const b=new mapboxgl.LngLatBounds();for(const r of list)b.extend([r[F.lng],r[F.lat]]);map.fitBounds(b,{padding:48,maxZoom:16,duration:600})}
+ if(list.length&&map){const b=new mapboxgl.LngLatBounds();for(const r of list)b.extend([r[F.lng],r[F.lat]]);map.fitBounds(b,{padding:docked&&view==='map'?dockPad():48,maxZoom:16,duration:600})}
 }
 // Map layers: switch on any mix; with "match all", only properties in every chosen layer show.
 const zcode=z=>z?String(z).split(':')[0].trim().toUpperCase():'';
@@ -2440,11 +2444,45 @@ function refreshNBSections(){renderNB()}
 // Panels that float over everything live at the page level, so nothing else can cover them
 ['capSheet','capTray'].forEach(id=>{const e=$(id);if(e)document.body.append(e)});
 const dockTitle=()=>{const c=chats.find(x=>x.id===chatId);return c?c.title:''};
-function updatePill(){const p=$('dockPill');if(!p)return;{const mc=$('mChat');if(mc)mc.hidden=!(ready&&view==='map'&&!docked)}const on=ready&&view!=='ask'&&view!=='project'&&!docked;p.hidden=!on;if(!on)return;
+function updatePill(){const p=$('dockPill');if(!p)return;{const mc=$('mChat');if(mc)mc.hidden=true}const on=ready&&view!=='ask'&&view!=='project'&&!docked;p.hidden=!on;if(!on)return;
  const t=dockTitle();$('dockPillT').textContent=t?t:'Ask Atlas';p.classList.toggle('has',!!t);p.title=t?'Back to your conversation':'Ask Atlas anything'}
-function dockOpen(){if(view==='ask')return;$('dockBody').append($('thread'),$('box'));$('dock').hidden=false;docked=true;$('dockTitle').textContent=dockTitle()||'Ask Atlas';updatePill();
+// ---------- Atlas on the map: asked from the map, Atlas works the map for you ----------
+const ONMAP=()=>view==='map'||view==='model'||view==='walk';
+const MAPWORDS={assemble:/\b(assemble|assemblage|combine|merge)\b.*\b(these|them|parcels?|lots?|sites?|properties|all)\b|\b(make|build) (a|one) site\b/i,
+ model:/\b(show|see|view|switch to|go to|open)\b[^.]*\b3d\b|\b3d (view|model)\b/i,photo:/\b(google|photo|real buildings?)\b[^.]*\b3d\b/i,
+ flat:/\b(flat|2d|street) map\b|\bback to (the )?map\b/i,sat:/\b(satellite|aerial)\b/i,clear:/\b(clear|reset) (the )?map\b/i};
+function mapTurn(text,html){const col=$('col'),qa=document.createElement('div');qa.className='turn';
+ qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div><div class="a"><div class="mapsteps">'+html+'</div></div>';col.append(qa);
+ requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})}
+const stepsHTML=(steps,acts)=>'<b class="ms-h">On the map</b><ul>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ul>'+(acts&&acts.length?'<div class="ms-acts">'+acts.join('')+'</div>':'');
+function mapCommand(text){
+ const rows=(plotted&&plotted.rows)||[];
+ if(MAPWORDS.assemble.test(text)){if(!rows.length){mapTurn(text,stepsHTML(['Nothing is on the map to combine yet. Ask for properties first, or tap Assemble and pick parcels yourself.']));return true}
+  const pick=rows.slice(0,40);Promise.all(pick.map(r=>ASM.ids.includes(r[F.id])?null:asmToggle(r))).then(()=>{asmMode(true);asmFit()});
+  mapTurn(text,stepsHTML(['Added '+pick.length+' parcel'+(pick.length===1?'':'s')+' to a site'+(rows.length>40?' (the first 40 of '+rows.length+')':''),'Zoomed to the site; totals are in the site panel','Tap parcels to add or take them out']));return true}
+ if(MAPWORDS.photo.test(text)){show('walk');mapTurn(text,stepsHTML(['Switched to Google’s photo 3D view']));return true}
+ if(MAPWORDS.model.test(text)){show('model');mapTurn(text,stepsHTML(['Switched to the 3D model'+(ASM.ids.length?'; your site is outlined in gold':'')]));return true}
+ if(MAPWORDS.flat.test(text)){show('map');mapTurn(text,stepsHTML(['Back to the flat map']));return true}
+ if(MAPWORDS.sat.test(text)){if(view!=='map')show('map');layerBase='sat';applyBase();mapTurn(text,stepsHTML(['Switched to the 2020 aerial photos']));return true}
+ if(MAPWORDS.clear.test(text)){plot(null);setSrc('res',[]);mapTurn(text,stepsHTML(['Cleared the results from the map']));return true}
+ return false}
+// After an answer asked from the map: say what Atlas did there, and offer the next map moves
+function mapReport(el,a){if(!docked||!ONMAP()||!el)return;const steps=[],acts=[];
+ if(a.kind==='props'&&a.rows&&a.rows.length){const n=a.total||a.rows.length;steps.push('Put '+n.toLocaleString('en-US')+' propert'+(n===1?'y':'ies')+' on the map'+(n>3000?' (first 3,000)':'')+' and zoomed to them','Tap any gold dot for its record');
+  if(view!=='map')steps.unshift('Switched to the flat map so the results show');
+  if(a.rows.length>=2&&a.rows.length<=40)acts.push('<button type="button" data-follow="Assemble these as one site">Assemble these as one site</button>');
+  acts.push('<button type="button" data-follow="Show them in 3D">See them in 3D</button>')}
+ else if((a.kind==='property'||a.kind==='building'||(a.kind==='reply'&&a.row))&&a.row){steps.push('Found '+esc(a.row[F.addr]||'the property')+' and outlined it on the map');try{selectOnMap(a.row)}catch(e){}}
+ if(!steps.length)return;const d=document.createElement('div');d.className='mapsteps';d.innerHTML=stepsHTML(steps,acts);el.prepend(d);
+ d.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow))}
+
+function dockPad(){const d=$('dock').getBoundingClientRect();if(SHEET()||innerWidth<=900)return {top:110,left:40,right:40,bottom:Math.round(d.height)+24};return {top:90,right:60,bottom:60,left:Math.round(d.right)+24}}
+function dockOpen(){if(view==='ask')return;$('dockBody').append($('thread'),$('box'));$('dock').hidden=false;docked=true;$('dockTitle').textContent=ONMAP()?'Atlas on the map':(dockTitle()||'Ask Atlas');document.body.classList.toggle('dock-map',ONMAP());q.placeholder=ONMAP()?'Ask Atlas to find, map or assemble…':q.placeholder;updatePill();
+ if(ONMAP()&&!$('col').querySelector('.turn')&&!$('col').querySelector('.mapintro')){const m=document.createElement('div');m.className='mapintro';
+  m.innerHTML='<p>Ask for what you need and Atlas works the map: it finds the properties, puts them on the map, zooms in, and can combine parcels into a site.</p><div class="ms-acts">'+['Vacant City-owned lots in the Opportunity Zone','Commercial buildings for sale','Vacant lots on Perry St'].map(t=>'<button type="button" data-follow="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>';
+  m.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow));$('col').append(m)}
  setTimeout(()=>{const th=$('thread');th.scrollTop=th.scrollHeight;kbFocus($('q'))},60)}
-function dockClose(){if(!docked)return;stopDictation();const a=$('ask');a.insertBefore($('thread'),$('mapSlot'));a.append($('box'));$('dock').hidden=true;docked=false;updatePill()}
+function dockClose(){if(!docked)return;stopDictation();const a=$('ask');a.insertBefore($('thread'),$('mapSlot'));a.append($('box'));$('dock').hidden=true;docked=false;document.body.classList.remove('dock-map');try{setScope()}catch(e){}updatePill()}
 $('dockPill').onclick=dockOpen;
 // the first screen is Ask: mark it the way show() would
 if(view==='ask'){document.body.classList.add('on-ask');document.querySelectorAll('#pnav [data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view==='ask')))}
@@ -2774,7 +2812,7 @@ async function healthCheck(){
 window.AtlasHealth=healthCheck;
 // what the Navigator tools (tools.js) read from the app
 window.AtlasApp={corridorCard,fundRun,fundSpecFor,capAll:()=>capAll(),loadCapital,zoneName:z=>ZNAME[z]||null,capAsOf:()=>CAP&&CAP.asOf};
-window.AtlasDebug={show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
+window.AtlasDebug={run:t=>run(t),docked:()=>docked,view:()=>view,show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
 Object.assign(window.AtlasDebug,{show:v=>show(v),project:{newProject,nbAdd,nbNote,openProject,touch},run:t=>run(t),newChat:()=>newChat(),view:()=>view});
 async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
