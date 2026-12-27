@@ -837,6 +837,15 @@ const scrollerOf=v=>{const sec=$(v);if(!sec)return null;return [sec,...sec.query
 function saveScroll(v){const el=scrollerOf(v);if(el)SCROLLS[v]=el.scrollTop}
 function restoreScroll(v){if(SCROLLS[v]==null||v==='ask')return;requestAnimationFrame(()=>{const el=scrollerOf(v);if(el)el.scrollTop=SCROLLS[v]})}
 
+// Phones: drag a sheet down by its top bar to close it
+function sheetDrag(handle,sheet,close){let y0=null,dy=0;
+ handle.addEventListener('touchstart',e=>{if(!PHONE()||e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;sheet.classList.add('dragging')},{passive:true});
+ handle.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);sheet.style.transform=dy?'translateY('+dy+'px)':''},{passive:true});
+ const end=()=>{if(y0==null)return;sheet.classList.remove('dragging');sheet.style.transform='';const far=dy>110;y0=null;dy=0;if(far)close()};
+ handle.addEventListener('touchend',end);handle.addEventListener('touchcancel',end)}
+sheetDrag(document.querySelector('#profile .phead'),$('profile'),()=>closeProfile());
+sheetDrag(document.querySelector('#capSheet .cs-bar'),document.querySelector('#capSheet .cs-in'),()=>$('csClose').click());
+
 // Esc closes whatever is on top: a menu, the program sheet, the layers panel, then the property panel
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;
  if(document.querySelector('dialog[open]')||!$('briefView').hidden||!$('compareView').hidden)return;   // these have their own Esc

@@ -949,9 +949,9 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 .pa-tbl tr:last-child td{border-bottom:0}
 .pa-note{color:var(--muted);font-size:12.5px;margin:6px 0}
 .pa-priv{color:var(--muted);font-size:12px;margin:4px 0 2px}.pa-priv b{color:var(--ink)}
-/* iPad and other mid-size screens: the property opens full width, so nothing behind it is cut off */
+/* iPad portrait: the property opens as a side panel; the map and results stay in view beside it */
 @media(max-width:900px){
- #profile{width:100%;border-left:0}
+ #profile{width:min(520px,62vw);border-left:1px solid var(--line)}
  .pmenu{left:0;right:auto}
 }
 
@@ -1049,6 +1049,18 @@ body:has(#dockPill.has) #leaf .mapboxgl-ctrl-bottom-right{bottom:62px}
  .mapbar #mLayers,.mapbar #mTour,.mapbar #mChat{width:40px;min-width:40px;padding:0;justify-content:center}
  .mapbar #mSearch{flex:1;max-width:none}
 }
+
+/* Phones: properties and programs slide up as sheets; a strip of the screen behind stays in view, drag down to close */
+@media (max-width:600px){
+ #profile{top:calc(env(safe-area-inset-top) + 40px);width:100%;border-left:0;border-radius:20px 20px 0 0;transform:translateY(104%);box-shadow:0 -10px 36px #0c163038;overflow:hidden}
+ #profile.open{transform:none;box-shadow:0 -10px 36px #0c163038,0 0 0 100vmax #0c163033}
+ #profile .phead{position:relative;padding-top:14px}
+ #profile .phead::before,#capSheet .cs-bar::before{content:'';position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+ #capSheet{align-items:flex-end}
+ #capSheet .cs-in{width:100%;height:calc(100% - env(safe-area-inset-top) - 40px);border-radius:20px 20px 0 0;overflow:hidden}
+ #capSheet .cs-bar{position:relative;padding-top:14px}
+ #profile.dragging,#capSheet .cs-in.dragging{transition:none!important}
+}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1102,7 +1114,7 @@ body:has(#dockPill.has) #leaf .mapboxgl-ctrl-bottom-right{bottom:62px}
 <script src="config.js?v=2"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=157"></script>
+<script src="app.js?v=158"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
