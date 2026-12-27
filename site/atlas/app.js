@@ -61,6 +61,7 @@ function recordTurn(t){if(replaying)return t;let c=curChat();
  if(!c){c={id:'c'+Date.now().toString(36),title:(t.text||t.label||'Conversation').slice(0,70),at:Date.now(),turns:[]};chats.unshift(c);chatId=c.id}
  c.turns.push(t);c.at=Date.now();chats=[c,...chats.filter(x=>x!==c)];saveChats();return t}
 const touchChat=()=>{if(replaying)return;const c=curChat();if(c){c.at=Date.now();saveChats()}};
+const DESK_MQ=matchMedia('(min-width:1101px) and (hover:hover) and (pointer:fine)');{const setDesk=()=>document.documentElement.classList.toggle('desk',DESK_MQ.matches);setDesk();DESK_MQ.addEventListener('change',setDesk)}
 // Only a real keyboard gets the cursor on its own: on phones and iPads the person taps the box when they want to type
 const KB_FINE=matchMedia('(hover:hover) and (pointer:fine)');function kbFocus(el){if(el&&KB_FINE.matches)try{el.focus({preventScroll:true})}catch(e){}}
 function newChat(){chatId=null;CUR_TURN=null;clearFocus();ctx.q=null;plotted=null;$('col').innerHTML='';$('col').append(hello);drawHome();show('ask');placeMap();renderLists();kbFocus($('q'))}
@@ -862,7 +863,8 @@ function restoreScroll(v){if(SCROLLS[v]==null||v==='ask')return;requestAnimation
 
 // Phones: drag a sheet down by its top bar to close it
 // Phones and upright iPads: the property opens below the map (map on top, record underneath), never beside it
-const SHEET=()=>true;   // every screen: details open under the map, not beside it
+// Touch screens (phones, iPads either way round): details open under the map. Computers keep the side panel, like Claude and ChatGPT
+const SHEET=()=>!DESK_MQ.matches;
 function sheetDrag(handle,sheet,close,half){let y0=null,dy=0;
  handle.addEventListener('touchstart',e=>{if(!SHEET()||e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;sheet.classList.add('dragging')},{passive:true});
  handle.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;const up=half&&sheet.classList.contains('half');if(!up)dy=Math.max(0,dy);

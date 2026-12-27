@@ -1075,15 +1075,14 @@ body:has(#dockPill:not([hidden])) .page{padding-bottom:96px}
 #side .brand{cursor:pointer}
 
 /* Phones and upright iPads: the property sheet sits under the map (map on top, record below), half height first */
-@media all{
- #profile{top:calc(env(safe-area-inset-top) + 40px);width:100%!important;max-width:none;border-left:0;border-radius:20px 20px 0 0;transform:translateY(104%);box-shadow:0 -10px 36px #0c163038;overflow:hidden}
- #profile.open{transform:none;box-shadow:0 -10px 36px #0c163038}
- #profile .phead{position:relative;padding-top:14px}
- #profile .phead::before{content:'';position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
- #profile.dragging{transition:none!important}
- #profile.open.half{transform:translateY(calc(100% - 56vh))}
- #profile.half .phead{cursor:pointer}
-}
+/* Phones and iPads (touch screens, either way round): details open below; computers keep the side panel */
+html:not(.desk) #profile{top:calc(env(safe-area-inset-top) + 40px);width:100%!important;max-width:none;border-left:0;border-radius:20px 20px 0 0;transform:translateY(104%);box-shadow:0 -10px 36px #0c163038;overflow:hidden}
+html:not(.desk) #profile.open{transform:none;box-shadow:0 -10px 36px #0c163038}
+html:not(.desk) #profile .phead{position:relative;padding-top:14px}
+html:not(.desk) #profile .phead::before{content:'';position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+html:not(.desk) #profile.dragging{transition:none!important}
+html:not(.desk) #profile.open.half{transform:translateY(calc(100% - 56vh))}
+html:not(.desk) #profile.half .phead{cursor:pointer}
 
 /* Site assemblage panel: a partial sheet over the map, so the parcels stay in view */
 #asmBar{position:fixed;z-index:55;left:50%;transform:translateX(-50%);bottom:16px;width:min(580px,calc(100% - 24px));max-height:52vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.3);padding:14px 16px 16px}
@@ -1132,13 +1131,18 @@ body.dock-map #dock .hello{display:none}
 @media(min-width:901px){body.dock-map #mapUI .mapbar{left:calc(min(420px,100vw - 300px) + 24px)}}
 
 /* Everywhere: details open below what you're looking at (map or list on top, details underneath), never beside it */
-#capSheet{align-items:flex-end;justify-content:stretch;background:transparent;pointer-events:none}
-#capSheet .cs-in{pointer-events:auto;width:100%;height:56vh;max-height:calc(100% - env(safe-area-inset-top) - 40px);border-radius:20px 20px 0 0;overflow:hidden;box-shadow:0 -10px 36px #0c163038;transition:height .22s ease}
-#capSheet .cs-in.full{height:calc(100% - env(safe-area-inset-top) - 40px)}
-#capSheet .cs-bar{position:relative;padding-top:14px}
-#capSheet .cs-bar::before{content:'';position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
-body.detail-open #capital .page,body.detail-open #network .page,body.detail-open #workforce .page{padding-bottom:calc(56vh + 24px)}
-@media (min-width:901px){#profile{left:268px!important}#capSheet{left:268px}}
+html:not(.desk) #capSheet{align-items:flex-end;justify-content:stretch;background:transparent;pointer-events:none}
+html:not(.desk) #capSheet .cs-in{pointer-events:auto;width:100%;height:56vh;max-height:calc(100% - env(safe-area-inset-top) - 40px);border-radius:20px 20px 0 0;overflow:hidden;box-shadow:0 -10px 36px #0c163038;transition:height .22s ease}
+html:not(.desk) #capSheet .cs-in.full{height:calc(100% - env(safe-area-inset-top) - 40px)}
+html:not(.desk) #capSheet .cs-bar{position:relative;padding-top:14px}
+html:not(.desk) #capSheet .cs-bar::before{content:'';position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+html:not(.desk) body.detail-open #capital .page,html:not(.desk) body.detail-open #network .page,html:not(.desk) body.detail-open #workforce .page{padding-bottom:calc(56vh + 24px)}
+@media (min-width:901px){html:not(.desk) #profile{left:268px!important;right:0!important;width:auto!important}html:not(.desk) #capSheet{left:268px}}
+/* Computers: a program, course or service opens beside its list, like Claude and ChatGPT */
+html.desk{--paneW:clamp(440px,34vw,600px)}
+html.desk #capSheet{left:auto;width:var(--paneW);background:transparent}
+html.desk #capSheet .cs-in{width:100%;border-left:1px solid var(--line);box-shadow:-10px 0 28px #0c16301c}
+html.desk body.detail-open #capital .page,html.desk body.detail-open #network .page,html.desk body.detail-open #workforce .page{padding-right:calc(var(--paneW) + 24px)}
 
 /* While picking parcels the site panel is a slim bar, so the map stays free to tap */
 #asmBar.slim{max-height:none;padding:10px 14px 12px}
@@ -1150,7 +1154,7 @@ body.detail-open #capital .page,body.detail-open #network .page,body.detail-open
 #asmBar:not(.slim){max-height:46vh}
 
 /* Wide screens: the property record keeps a readable width inside the full-width sheet */
-#profile .pbody>*{max-width:1040px;margin-left:auto;margin-right:auto}
+html:not(.desk) #profile .pbody>*{max-width:1040px;margin-left:auto;margin-right:auto}
 #profile .pbody{box-sizing:border-box}
 
 @media(max-width:900px){body:has(#asmBar:not([hidden])) .mapboxgl-ctrl-bottom-right,body:has(#asmBar:not([hidden])) .fake-br{bottom:150px!important}}
@@ -1206,7 +1210,7 @@ body.detail-open #capital .page,body.detail-open #network .page,body.detail-open
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=62"></script>
-<script src="app.js?v=165"></script>
+<script src="app.js?v=166"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
