@@ -99,10 +99,10 @@ def main():
                                                        pts, 'oz', lambda a: a.get('GEOID10')))
     def flood():
         # FEMA National Flood Hazard Layer, as NJDEP publishes it (FEMA's own server asks robots not to query it)
-        fs = features('https://mapsdep.nj.gov/arcgis/rest/services/Features/Hydrography/MapServer/43', 'FLD_ZONE,ZONE_SUBTY,SFHA_TF')
+        fs = features('https://mapsdep.nj.gov/arcgis/rest/services/Features/Hydrography/MapServer/43', 'FLD_ZONE,ZONE_SUBTY')
         def zone(a):
             z = (a.get('FLD_ZONE') or '').strip().upper(); sub = (a.get('ZONE_SUBTY') or '').upper()
-            if (a.get('SFHA_TF') or '').upper() == 'T' or re.match(r'^(A|AE|AH|AO|AR|A99|V|VE)$', z): return z + (' floodway' if 'FLOODWAY' in sub else '')
+            if re.match(r'^(A|AE|AH|AO|AR|A99|V|VE)$', z): return z + (' floodway' if 'FLOODWAY' in sub else '')
             if '0.2' in sub: return '0.2% (500-year)'
             return None   # minimal flood hazard is not a flood zone
         n = assign(fs, pts, 'fz', zone)
