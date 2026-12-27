@@ -10,7 +10,7 @@ class Map extends Evented{
  _rec(id,d){window.__drawn.src[id]=(d.features||[]).length;if(this.o.container==='leaf')window.__drawn.markers=window.__drawn.src.layer||0}
  getSource(id){return this.src[id]}addLayer(l){this.lay[l.id]=l}getLayer(id){return this.lay[id]}getStyle(){return {layers:[{id:'label',type:'symbol'}]}}
  queryRenderedFeatures(){return []}getBounds(){return bounds}getZoom(){return 15.5}getCenter(){return {lat:40.22,lng:-74.76}}
- fitBounds(){}flyTo(){}easeTo(o){if(o.bearing!=null)this._b=o.bearing;if(o.pitch!=null)this._p=o.pitch;window.__drawn.cam=[Math.round(this._b||0),Math.round(this._p||0)];this.fire('rotate')}jumpTo(){}resize(){}setLayoutProperty(){}setPaintProperty(){}setFilter(){}getCanvas(){return this._c}
+ fitBounds(){}flyTo(){}easeTo(o){if(o.bearing!=null)this._b=o.bearing;if(o.pitch!=null)this._p=o.pitch;window.__drawn.cam=[Math.round(this._b||0),Math.round(this._p||0)];this.fire('rotate')}jumpTo(o){if(o&&o.bearing!=null)this._b=o.bearing;if(o&&o.pitch!=null)this._p=o.pitch;window.__drawn.cam=[Math.round(this._b||0),Math.round(this._p||0)]}panBy(d){window.__drawn.pan=(window.__drawn.pan||0)+1}resize(){}setLayoutProperty(){}setPaintProperty(){}setFilter(){}getCanvas(){return this._c}
  setStyle(){this.src={};this.lay={};setTimeout(()=>this.fire('style.load'),30)}remove(){}
 }
 class LngLatBounds{constructor(){this.n=0}extend(){this.n++;return this}}

@@ -24,6 +24,7 @@ function show(v){
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&(v==='walk'||v==='model'))||(b.dataset.view==='projects'&&v==='project'))));
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
+ {const tn=$('topNew');if(tn){const onAsk=v==='ask';tn.setAttribute('aria-label',onAsk?'New conversation':'Back to Ask Atlas');tn.title=onAsk?'New conversation':'Ask Atlas';tn.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/>'+(onAsk?'<path d="M12 8v7M8.5 11.5h7"/>':'')+'</svg>'}}
  {const t=$('topTitle');if(t)t.textContent=v==='capital'?'Capital':v==='network'?'Network':v==='workforce'?'Workforce':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Property Explorer':v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas'}
  document.body.classList.toggle('on-ask',v==='ask');
  if(v==='map'||v==='ask')placeMap();
@@ -40,8 +41,11 @@ function show(v){
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
 document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>show(b.dataset.sub));
-{const tn=$('topNew');if(tn)tn.onclick=()=>$('newq').click()}
-$('menu').onclick=()=>document.body.classList.add('side-open');$('scrim').onclick=()=>document.body.classList.remove('side-open');
+// Top right: back to the Atlas conversation from anywhere; on the conversation itself, start a new one
+{const tn=$('topNew');if(tn)tn.onclick=()=>{if(view!=='ask'){show('ask');return}$('newq').click()}}
+$('menu').onclick=()=>document.body.classList.toggle('side-open');
+// The Atlas logo sits where the menu button was: tapping it closes the menu
+document.querySelector('#side .brand')?.addEventListener('click',()=>document.body.classList.remove('side-open'));$('scrim').onclick=()=>document.body.classList.remove('side-open');
 $('newq').onclick=()=>newChat();$('sideCap').onclick=e=>captureMenu(e.currentTarget,view==='project'?null:current?{type:'property',ref:current[F.id]}:null);
 
 
@@ -56,7 +60,9 @@ function recordTurn(t){if(replaying)return t;let c=curChat();
  if(!c){c={id:'c'+Date.now().toString(36),title:(t.text||t.label||'Conversation').slice(0,70),at:Date.now(),turns:[]};chats.unshift(c);chatId=c.id}
  c.turns.push(t);c.at=Date.now();chats=[c,...chats.filter(x=>x!==c)];saveChats();return t}
 const touchChat=()=>{if(replaying)return;const c=curChat();if(c){c.at=Date.now();saveChats()}};
-function newChat(){chatId=null;CUR_TURN=null;clearFocus();ctx.q=null;plotted=null;$('col').innerHTML='';$('col').append(hello);drawHome();show('ask');placeMap();renderLists();$('q').focus()}
+// Only a real keyboard gets the cursor on its own: on phones and iPads the person taps the box when they want to type
+const KB_FINE=matchMedia('(hover:hover) and (pointer:fine)');function kbFocus(el){if(el&&KB_FINE.matches)try{el.focus({preventScroll:true})}catch(e){}}
+function newChat(){chatId=null;CUR_TURN=null;clearFocus();ctx.q=null;plotted=null;$('col').innerHTML='';$('col').append(hello);drawHome();show('ask');placeMap();renderLists();kbFocus($('q'))}
 async function openChat(id){const c=chats.find(x=>x.id===id);if(!c)return;
  chatId=null;clearFocus();ctx.q=null;plotted=null;$('col').innerHTML='';show('ask');placeMap();hello.remove();chatId=c.id;replaying=true;
  try{for(const t of c.turns){CUR_TURN=t;
@@ -569,7 +575,7 @@ function refPop(){let p=$('refPop');if(!p){p=document.createElement('div');p.id=
  document.addEventListener('click',e=>{if(!p.hidden&&!p.contains(e.target))p.hidden=true});document.addEventListener('keydown',e=>{if(e.key==='Escape')p.hidden=true})}return p}
 const nf=v=>{const x=parseFloat(String(v).replace(/[$,\s]/g,'').replace(/k$/i,'e3').replace(/m$/i,'e6'));return isFinite(x)&&x>0?x:undefined};
 async function openRefine(btn,cat,spec,corr,box){
- const p=refPop(),T=[...RCATS,...FCATS].find(x=>x[0]===cat)[1],fund=!!spec.fund;
+ const p=refPop();if(!p.hidden&&p._btn===btn){p.hidden=true;return}p._btn=btn;const T=[...RCATS,...FCATS].find(x=>x[0]===cat)[1],fund=!!spec.fund;
  if(fund)await loadCapital();
  if(['area','status'].includes(cat)){p.innerHTML='<p class="quality">Loading zoning and planning layers…</p>';place(p,btn);p.hidden=false;await Ask.layersReady()}
  const chk=(name,val,label,on,sub)=>'<label class="ropt"><input type="checkbox" name="'+name+'" value="'+val+'"'+(on?' checked':'')+'><span>'+label+(sub!==undefined?'<small>'+sub+'</small>':'')+'</span></label>';
@@ -624,7 +630,7 @@ async function openRefine(btn,cat,spec,corr,box){
  p.querySelector('.rclose').onclick=()=>p.hidden=true;
  p.querySelector('.rclear').onclick=()=>{form.querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=false);form.querySelectorAll('input[type=radio][value=""],input[type=radio][value=all]').forEach(x=>x.checked=true);form.querySelectorAll('input:not([type]),input[inputmode],input[name=street]:not([disabled])').forEach(x=>x.value='');form.querySelectorAll('select').forEach(x=>x.value='');upd()};
  go.onclick=()=>{p.hidden=true;box?refineInPlace(box,read(),corr):specTurn(read(),corr)};
- upd();place(p,btn);p.hidden=false;(p.querySelector('input:not([disabled]),select')||go).focus({preventScroll:true});
+ upd();place(p,btn);p.hidden=false;{const fi=p.querySelector('input:not([disabled]),select');if(fi&&KB_FINE.matches)kbFocus(fi);else try{go.focus({preventScroll:true})}catch(e){}}
 }
 function place(p,btn){
  if(matchMedia('(max-width:600px)').matches){p.className='sheet';p.style.cssText='';return}
@@ -695,7 +701,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(yearText(r)?' · '+yearText(r):'')+'</p>'
   +trustChips(r)+'<div class="actions"><button class="primary" id="pAskThis">Ask about this property</button><button id="pProj" aria-pressed="'+!!inProj+'">'+(inProj?'Saved · '+esc(inProj.name):'Save')+'</button><button id="pShare">Share</button><button id="pCapt">Capture</button>'
   +'<span class="pmore"><button id="pMore" class="moreb" aria-haspopup="menu" aria-expanded="false" aria-label="More actions">•••</button><div class="pmenu" id="pMenu" role="menu" hidden>'
-  +'<a role="menuitem" href="'+dirUrl(r[F.lat],r[F.lng])+'" target="_blank" rel="noopener">Directions ↗</a><button role="menuitem" class="ph-only" id="pShare2">Share</button><button role="menuitem" class="ph-only" id="pCapt2">Capture</button><button role="menuitem" id="pWalk">See in 3D</button><button role="menuitem" id="pBrief">Print site brief</button><button role="menuitem" id="pCmp">'+(cmp.includes(r[F.id])?'Remove from compare':'Add to compare')+'</button>'
+  +'<a role="menuitem" href="'+dirUrl(r[F.lat],r[F.lng])+'" target="_blank" rel="noopener">Directions ↗</a><button role="menuitem" class="ph-only" id="pShare2">Share</button><button role="menuitem" class="ph-only" id="pCapt2">Capture</button><button role="menuitem" id="pWalk">See in 3D</button><button role="menuitem" id="pAsm">'+(ASM.ids.includes(r[F.id])?'Remove from site assemblage':'Assemble a site from here')+'</button><button role="menuitem" id="pBrief">Print site brief</button><button role="menuitem" id="pCmp">'+(cmp.includes(r[F.id])?'Remove from compare':'Add to compare')+'</button>'
   +'<a role="menuitem" href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a><button role="menuitem" id="pFix">Suggest a correction</button></div></span></div>'+dealHTML(r)
   +'<div class="psec" data-key="1"><h3>Key facts</h3><div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
@@ -720,10 +726,10 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  $('pbody').querySelectorAll('button.lnk[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  $('pbody').querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen,r));wireDeal($('pbody'));quietSources($('pbody'));if($('capAllBtn'))$('capAllBtn').onclick=()=>{closeProfile();show('capital')};
  sectionize($('pbody'));
- $('pWalk').onclick=()=>goWalk(r);$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);$('pAskThis').onclick=()=>{closeProfile();if(view==='project'&&proj(openPid)){const p=proj(openPid),t=$('nbAskQ');p._focus=r[F.id];if(t){t.placeholder='Ask about '+r[F.addr]+'…';t.scrollIntoView({block:'end',behavior:'smooth'});t.focus()}return}setFocus(r)};
+ $('pWalk').onclick=()=>goWalk(r);$('pAsm').onclick=()=>{const had=ASM.ids.includes(r[F.id]);asmToggle(r).then(()=>{if(!had)asmMode(true);else renderAsm()})};$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);$('pAskThis').onclick=()=>{closeProfile();if(view==='project'&&proj(openPid)){const p=proj(openPid),t=$('nbAskQ');p._focus=r[F.id];if(t){t.placeholder='Ask about '+r[F.addr]+'…';t.scrollIntoView({block:'end',behavior:'smooth'});kbFocus(t)}return}setFocus(r)};
  $('pShare').onclick=$('pShare2').onclick=()=>share(r);$('pCapt2').onclick=()=>captureMenu($('pMore'),{type:'property',ref:r[F.id]});$('pCapt').onclick=e=>captureMenu(e.currentTarget,{type:'property',ref:r[F.id]});$('pProj').onclick=()=>addToProject(r);$('pFix').onclick=()=>suggest(r);
  {const mb=$('pMore'),mm=$('pMenu');mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden));if(!mm.hidden)fitMenu(mm)};mm.onclick=()=>{mm.hidden=true;mb.setAttribute('aria-expanded','false')};}
- $('profile').classList.add('open');$('profile').setAttribute('aria-hidden','false');
+ {const pf=$('profile');if(SHEET()&&!pf.classList.contains('open'))pf.classList.add('half');if(!SHEET())pf.classList.remove('half');pf.classList.add('open')}$('profile').setAttribute('aria-hidden','false');
  selectOnMap(r);fillBizHere(r);
  try{history.replaceState(null,'','#p/'+encodeURIComponent(r[F.id]))}catch(e){}
 }
@@ -849,12 +855,20 @@ function saveScroll(v){const el=scrollerOf(v);if(el)SCROLLS[v]=el.scrollTop}
 function restoreScroll(v){if(SCROLLS[v]==null||v==='ask')return;requestAnimationFrame(()=>{const el=scrollerOf(v);if(el)el.scrollTop=SCROLLS[v]})}
 
 // Phones: drag a sheet down by its top bar to close it
-function sheetDrag(handle,sheet,close){let y0=null,dy=0;
- handle.addEventListener('touchstart',e=>{if(!PHONE()||e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;sheet.classList.add('dragging')},{passive:true});
- handle.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);sheet.style.transform=dy?'translateY('+dy+'px)':''},{passive:true});
- const end=()=>{if(y0==null)return;sheet.classList.remove('dragging');sheet.style.transform='';const far=dy>110;y0=null;dy=0;if(far)close()};
+// Phones and upright iPads: the property opens below the map (map on top, record underneath), never beside it
+const SHEET_Q='(max-width:600px),(max-width:1100px) and (orientation:portrait)';const SHEET=()=>matchMedia(SHEET_Q).matches;
+function sheetDrag(handle,sheet,close,half){let y0=null,dy=0;
+ handle.addEventListener('touchstart',e=>{if(!SHEET()||e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;sheet.classList.add('dragging')},{passive:true});
+ handle.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;const up=half&&sheet.classList.contains('half');if(!up)dy=Math.max(0,dy);
+  sheet.style.transform=dy?(up?'translateY(calc(100% - 56vh + '+dy+'px))':'translateY('+dy+'px)'):''},{passive:true});
+ const end=()=>{if(y0==null)return;sheet.classList.remove('dragging');sheet.style.transform='';const d=dy;y0=null;dy=0;
+  if(half&&sheet.classList.contains('half')){if(d<-50)sheet.classList.remove('half');else if(d>90)close();return}
+  if(half&&d>90){sheet.classList.add('half');return}if(d>110)close()};
  handle.addEventListener('touchend',end);handle.addEventListener('touchcancel',end)}
-sheetDrag(document.querySelector('#profile .phead'),$('profile'),()=>closeProfile());
+sheetDrag(document.querySelector('#profile .phead'),$('profile'),()=>closeProfile(),true);
+// Half-height property sheet: scrolling the record, or tapping its top, opens it fully
+$('pbody').addEventListener('scroll',()=>{const pf=$('profile');if(pf.classList.contains('half')&&$('pbody').scrollTop>12)pf.classList.remove('half')},{passive:true});
+document.querySelector('#profile .phead').addEventListener('click',e=>{const pf=$('profile');if(pf.classList.contains('half')&&!e.target.closest('button'))pf.classList.remove('half')});
 sheetDrag(document.querySelector('#capSheet .cs-bar'),document.querySelector('#capSheet .cs-in'),()=>$('csClose').click());
 
 // Esc closes whatever is on top: a menu, the program sheet, the layers panel, then the property panel
@@ -870,7 +884,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;
 function fitMenu(mm){const box=$('profile').getBoundingClientRect(),pad=10;mm.style.left='0px';mm.style.right='auto';
  let r=mm.getBoundingClientRect();if(r.right>box.right-pad){mm.style.left='auto';mm.style.right='0px';r=mm.getBoundingClientRect()}
  if(r.left<box.left+pad){mm.style.right='auto';mm.style.left=(box.left+pad-mm.parentElement.getBoundingClientRect().left)+'px'}}
-function closeProfile(){$('profile').classList.remove('open');$('profile').setAttribute('aria-hidden','true');current=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function closeProfile(){$('profile').classList.remove('open','half');$('profile').setAttribute('aria-hidden','true');current=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 async function share(r){
  const url=location.origin+location.pathname+location.search+'#p/'+encodeURIComponent(r[F.id]),title=r[F.addr]+' · Atlas';
  try{if(navigator.share){await navigator.share({title,url});return}}catch(e){if(e?.name==='AbortError')return}
@@ -924,7 +938,7 @@ function loadMapbox(){if(window.mapboxgl)return Promise.resolve(window.mapboxgl)
  return mbLoad||(mbLoad=(loadCssOnce(MB_CSS),loadScriptOnce([MB_JS])).then(()=>{mapboxgl.accessToken=(window.ATLAS_CONFIG||{}).mapboxToken||'';return mapboxgl}).catch(e=>{mbLoad=null;throw e}))}
 let map=null,mapReady=false,mapStarting=false,mapDark=null,plotted=null;
 // Each source keeps its features and a click handler per feature, so a style change (light/dark) can redraw everything.
-const MSRC={lines:[],res:[],layer:[],biz:[],selpoly:[],sel:[]},TAP={res:[],layer:[],biz:[]};
+const MSRC={lines:[],asm:[],res:[],layer:[],biz:[],selpoly:[],sel:[]},TAP={res:[],layer:[],biz:[]};
 const FC=f=>({type:'FeatureCollection',features:f});
 const pt=(lat,lng,props,id)=>({type:'Feature',id,geometry:{type:'Point',coordinates:[lng,lat]},properties:props});
 function setSrc(k,feats,taps){MSRC[k]=feats;if(taps)TAP[k]=taps;if(mapReady){const s=map.getSource(k);if(s)s.setData(FC(feats))}}
@@ -939,28 +953,37 @@ function addOverlays(){
  for(const k in MSRC)map.addSource(k,{type:'geojson',data:FC(MSRC[k])});
  map.addLayer({id:'lines',type:'line',source:'lines',paint:{'line-color':layerBase==='sat'?'#ffe08a':(isDark()?'#a99a7a':'#6b5a3a'),'line-width':1,'line-opacity':.85}});
  for(const k of ['res','layer','biz'])map.addLayer({id:k,type:'circle',source:k,paint:DOT});
+ map.addLayer({id:'asmfill',type:'fill',source:'asm',paint:{'fill-color':'#d8a652','fill-opacity':.38}});map.addLayer({id:'asmline',type:'line',source:'asm',paint:{'line-color':'#d8a652','line-width':2.5}});
  map.addLayer({id:'selpoly',type:'fill',source:'selpoly',paint:{'fill-color':'#d8a652','fill-opacity':.25}});
  map.addLayer({id:'selline',type:'line',source:'selpoly',paint:{'line-color':'#d8a652','line-width':3}});
  map.addLayer({id:'sel',type:'circle',source:'sel',paint:DOT});
 }
 function inViewFn(pad=.1){const b=map.getBounds(),w=b.getWest(),e=b.getEast(),so=b.getSouth(),n=b.getNorth(),dx=(e-w)*pad,dy=(n-so)*pad;return (la,ln)=>ln>=w-dx&&ln<=e+dx&&la>=so-dy&&la<=n+dy}
-// Camera pad: ◀ ▶ turn the map, ▲ ▼ tilt it (hold to keep going); the compass in the middle shows north and resets
-function camPad(){let m=null,el=null,t=null;
- const step={l:[-15,0],r:[15,0],u:[0,8],d:[0,-8]};
- const move=k=>{const [b,p]=step[k];m.easeTo({bearing:m.getBearing()+b,pitch:Math.max(0,Math.min(m.getMaxPitch?m.getMaxPitch():70,m.getPitch()+p)),duration:180,easing:x=>x})};
- const stop=()=>{clearInterval(t);t=null};
- const arrow=d=>'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+{u:'M12 6l7 9H5z',d:'M12 18l-7-9h14z',l:'M6 12l9-7v14z',r:'M18 12l-9 7V5z'}[d]+'"/></svg>';
- const btn=(k,label)=>'<button type="button" class="cp-'+k+'" data-k="'+k+'" aria-label="'+label+'" title="'+label+'">'+arrow(k)+'</button>';
- return {onAdd(map){m=map;el=document.createElement('div');el.className='mapboxgl-ctrl campad';el.setAttribute('role','group');el.setAttribute('aria-label','Turn and tilt the map');
-  el.innerHTML=btn('u','Tilt up')+btn('l','Turn left')+'<button type="button" class="cp-c" aria-label="North up, look straight down" title="North up, look straight down"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3.5 9H8.5z" fill="#d94841"/><path d="M12 21l-3.5-9h7z" fill="currentColor" opacity=".55"/></svg></button>'+btn('r','Turn right')+btn('d','Tilt down');
-  el.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
-   b.addEventListener('pointerdown',e=>{e.preventDefault();move(k);stop();t=setInterval(()=>move(k),190)});
-   ['pointerup','pointerleave','pointercancel','blur'].forEach(ev=>b.addEventListener(ev,stop));
-   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();move(k)}})});
+// Map stick: drag the thumb like a game controller. "Move" glides across the map; "Look" turns and tilts it. Tap the needle for north up.
+function camPad(){let m=null,el=null,raf=0,vx=0,vy=0,mode='move',last=0;
+ const R=30;
+ const tick=t=>{if(!m||(!vx&&!vy)){raf=0;return}const dt=Math.min(50,t-(last||t));last=t;
+  if(mode==='move')m.panBy([vx*dt*0.9,vy*dt*0.9],{duration:0,animate:false});
+  else m.jumpTo({bearing:m.getBearing()+vx*dt*0.09,pitch:Math.max(0,Math.min(m.getMaxPitch?m.getMaxPitch():70,m.getPitch()-vy*dt*0.05))});
+  raf=requestAnimationFrame(tick)};
+ return {onAdd(map){m=map;el=document.createElement('div');el.className='mapboxgl-ctrl campad';el.setAttribute('role','group');el.setAttribute('aria-label','Map stick');
+  el.innerHTML='<div class="cp-mode" aria-label="Stick mode"><button type="button" data-m="move" aria-pressed="true">Move</button><button type="button" data-m="look" aria-pressed="false">Look</button></div>'
+   +'<div class="cp-base" aria-hidden="true"><span class="cp-knob"></span></div>'
+   +'<button type="button" class="cp-c" aria-label="North up, look straight down" title="North up, look straight down"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3.5 9H8.5z" fill="#d94841"/><path d="M12 21l-3.5-9h7z" fill="currentColor" opacity=".55"/></svg></button>';
+  const base=el.querySelector('.cp-base'),knob=el.querySelector('.cp-knob');let id=null,cx=0,cy=0;
+  const set=(x,y)=>{const d=Math.hypot(x,y);if(d>R){x*=R/d;y*=R/d}knob.style.transform='translate('+x+'px,'+y+'px)';
+   const n=Math.min(1,d/R),g=n<0.12?0:Math.pow(n,0.6);vx=(x/R)*g;vy=(y/R)*g;if(!raf&&(vx||vy)){last=0;raf=requestAnimationFrame(tick)}};
+  base.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;try{base.setPointerCapture(id)}catch(_){}const b=base.getBoundingClientRect();cx=b.left+b.width/2;cy=b.top+b.height/2;base.classList.add('on');set(e.clientX-cx,e.clientY-cy)});
+  base.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;e.preventDefault();set(e.clientX-cx,e.clientY-cy)});
+  const up=e=>{if(e.pointerId!==id)return;id=null;base.classList.remove('on');knob.style.transform='';vx=vy=0};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>base.addEventListener(ev,up));
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;el.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
   el.querySelector('.cp-c').onclick=()=>m.easeTo({bearing:0,pitch:0,duration:500});
   const needle=()=>{const c=el.querySelector('.cp-c svg');if(c)c.style.transform='rotate('+(-m.getBearing())+'deg)'};
   if(m.on){m.on('rotate',needle);m.on('pitch',needle)}return el},
-  onRemove(){stop();el&&el.remove();m=null}}}
+  onRemove(){cancelAnimationFrame(raf);el&&el.remove();m=null}}}
+// Touch screens pinch to zoom, so the + and - buttons only appear with a mouse
+const zoomCtl=()=>matchMedia('(pointer:coarse)').matches?null:new mapboxgl.NavigationControl({showCompass:false});
 async function initMap(){
  if(map){setTimeout(()=>map.resize(),50);return}if(mapStarting)return;mapStarting=true;
  try{await loadMapbox()}catch(e){$('mapCount').textContent='The map could not load. Check the connection and try again.';mapStarting=false;return}
@@ -968,16 +991,16 @@ async function initMap(){
  mapDark=isDark();
  map=new mapboxgl.Map({container:'leaf',style:mapStyleUrl(),center:[-74.7640,40.2206],zoom:13,minZoom:8,maxZoom:19.5,attributionControl:false,pitchWithRotate:true,dragRotate:true,cooperativeGestures:false});
  map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
- map.addControl(new mapboxgl.NavigationControl({showCompass:false}),'bottom-right');map.addControl(camPad(),'bottom-right');
+ {const z=zoomCtl();if(z)map.addControl(z,'bottom-right')}map.addControl(camPad(),'bottom-right');
  if(mapboxgl.GeolocateControl)map.addControl(new mapboxgl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true,showUserHeading:true,fitBoundsOptions:{maxZoom:16}}),'bottom-right');
  map.on('style.load',()=>{addOverlays();mapReady=true;drawLines()});
  map.on('click',async e=>{
   const P=e.point,ids=['sel','biz','layer','res'].filter(id=>map.getLayer(id)),f=ids.length?map.queryRenderedFeatures([[P.x-10,P.y-10],[P.x+10,P.y+10]],{layers:ids})[0]:null;
-  const tap=f&&TAP[f.layer.id]&&TAP[f.layer.id][f.id];if(tap){tap();return}
+  const tap=!ASM.on&&f&&TAP[f.layer.id]&&TAP[f.layer.id][f.id];if(tap){tap();return}const pick=r=>ASM.on?asmToggle(r):openProfile(r);
   const {lat,lng}=e.lngLat;await Parcels.ensure(lat,lng);const p=Parcels.at(lat,lng),rs=Parcels.rows(p);
-  if(rs&&rs.length){openProfile(rs[0]);return}
+  if(rs&&rs.length){pick(rs[0]);return}
   let best=null,bd=35;for(const r of Ask.rows()){const d=Ask.dist(r[F.lat],r[F.lng],lat,lng);if(d<bd){bd=d;best=r}}
-  if(best)openProfile(best);else toast(p===null?'No property here (street or open space).':'Nothing on record at that spot.')
+  if(best)pick(best);else toast(p===null?'No property here (street or open space).':'Nothing on record at that spot.')
  });
  for(const id of ['res','layer','biz']){map.on('mouseenter',id,()=>{map.getCanvas().style.cursor='pointer'});map.on('mouseleave',id,()=>{map.getCanvas().style.cursor=''})}
  map.on('moveend',drawLines);
@@ -1045,10 +1068,12 @@ function drawBiz(){
  const xs=bizDots();setSrc('biz',xs.map((x,i)=>pt(x.lat,x.lng,{r:4.5,fc:BIZC,sc:'#fff',sw:1.2,fo:.95},i)),xs.map(x=>()=>bizCard(x)))}
 // Directions open the phone's own maps app: Apple Maps on iPhone and iPad, Google Maps everywhere else
 function dirUrl(lat,lng){return IOS?'https://maps.apple.com/?daddr='+lat+','+lng:'https://www.google.com/maps/dir/?api=1&destination='+lat+','+lng}
-function bizCard(x){const c=$('bizCard');if(!c)return;const r=x.p?Ask.byId(x.p):null,same=!!r;
+// A business the directory could not tie to a parcel still leads somewhere: the closest Atlas property within about 50 m, labelled as the closest
+function nearProp(lat,lng,maxM=50){let best=null,bd=maxM;const k=Math.cos(lat*Math.PI/180);for(const r of Ask.rows()){if(!r[F.lat])continue;const dy=(r[F.lat]-lat)*111320;if(dy>bd||dy<-bd)continue;const d=Math.hypot(dy,(r[F.lng]-lng)*111320*k);if(d<bd){bd=d;best=r}}return best}
+function bizCard(x){const c=$('bizCard');if(!c)return;const linked=x.p?Ask.byId(x.p):null,r=linked||(x.lat?nearProp(x.lat,x.lng):null),same=!!r;
  const g=(BIZ.groups.find(y=>y.key===x.g)||{}).label||'';
  c.innerHTML='<button type="button" class="bc-x" aria-label="Close">×</button><div class="eyebrow">'+esc(x.c||g)+'</div><h3>'+esc(x.n)+'</h3>'+(x.a?'<p>'+esc(x.a)+'</p>':'')
-  +'<div class="bc-acts">'+(x.ph?'<a href="tel:'+esc(x.ph.replace(/\D/g,''))+'">Call '+esc(x.ph)+'</a>':'')+(x.w?'<a href="'+esc(x.w)+'" target="_blank" rel="noopener">Website ↗</a>':'')+'<a href="'+dirUrl(x.lat,x.lng)+'" target="_blank" rel="noopener">Directions ↗</a>'+(same?'<button type="button" class="bc-p">See the property</button>':'')+'</div>';
+  +'<div class="bc-acts">'+(x.ph?'<a href="tel:'+esc(x.ph.replace(/\D/g,''))+'">Call '+esc(x.ph)+'</a>':'')+(x.w?'<a href="'+esc(x.w)+'" target="_blank" rel="noopener">Website ↗</a>':'')+'<a href="'+dirUrl(x.lat,x.lng)+'" target="_blank" rel="noopener">Directions ↗</a>'+(same?'<button type="button" class="bc-p">'+(linked?'See the property':'Closest property: '+esc(r[F.addr]||''))+'</button>':'')+'</div>';
  c.hidden=false;c.querySelector('.bc-x').onclick=()=>{c.hidden=true};const pb=c.querySelector('.bc-p');if(pb)pb.onclick=()=>{c.hidden=true;openProfile(r)}}
 function drawLayers(){
  safely('businesses',drawBiz);
@@ -1113,6 +1138,7 @@ function layerLegend(){
 $('legendBtn').onclick=()=>{const b=$('legendBtn'),o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));$('legendBody').hidden=o};
 const safely=(name,fn)=>{try{fn()}catch(e){console.error('Atlas layers: '+name+' failed',e)}};
 function layersChanged(){computeLayers();saveLayers();safely('panel',renderLayerPanel);safely('legend',layerLegend);safely('map',drawLayers);safely('3D photo',send3dLayers);safely('3D model',modelColors);safely('count',countLine)}
+$('mAsm').onclick=()=>asmMode();
 $('mLayers').onclick=ev=>{ev.stopPropagation();const p=$('layerPanel');p.hidden=!p.hidden;$('mLayers').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){computeLayers();renderLayerPanel()}};
 document.addEventListener('click',ev=>{const p=$('layerPanel');if(p&&!p.hidden&&!p.contains(ev.target)&&!$('mLayers').contains(ev.target)){p.hidden=true;$('mLayers').setAttribute('aria-expanded','false')}});
 window.AtlasLayers={set:(keys,all=true,zone='')=>{layerOn=new Set(keys);layerAll=all;layerZone=zone;layersChanged();return {hits:layerHits.length,counts:layerCounts}},
@@ -1123,13 +1149,18 @@ async function selectOnMap(r){
  setSrc('sel',[pt(r[F.lat],r[F.lng],{r:9,fc:'#d8a652',sc:'#0c1630',sw:3,fo:1},0)]);
  await Parcels.ensure(r[F.lat],r[F.lng]);const p=Parcels.at(r[F.lat],r[F.lng]);
  if(p&&current===r)setSrc('selpoly',[{type:'Feature',geometry:{type:'MultiPolygon',coordinates:p.polys},properties:{}}]);
- if(view==='map')map.easeTo({center:[r[F.lng],r[F.lat]],duration:500})
+ if(view==='map')map.easeTo({center:[r[F.lng],r[F.lat]],duration:500,offset:[0,SHEET()&&$('profile').classList.contains('half')?-Math.round(innerHeight*0.27):0]})
 }
 
 // ---------- walk (3D, the Walkable Trenton viewer) ----------
 // The 3D view uses the same controls as the map: Layers, legend, Tour, and the property profile. The 3D page only draws.
 let walkLoaded=false,pendingGoto=null,w3ready=false,w3view=null,touring=false,tourStop=null,TOUR=null,tilted=true;
-function initWalk(){if(walkLoaded)return;walkLoaded=true;$('wt').src='../index.html?embed=1&b=11'}
+function initWalk(){if(walkLoaded)return;walkLoaded=true;$('wt').src='../index.html?embed=1&b=11';
+ // Never a blank screen: if Google's photo view doesn't start, switch to the Atlas model and say why
+ setTimeout(()=>{if(!w3ready&&view==='walk')photoFailed('timeout')},15000)}
+let photoDown=false;
+function photoFailed(msg){if(photoDown)return;photoDown=true;walkLoaded=false;
+ if(view==='walk'){show('model');toast('Google’s photo 3D view didn’t load here, so this is the Atlas 3D model. Try Photo again later.')}}
 function goWalk(r){show('walk');if(!r)return;pendingGoto=r[F.id];send()}
 const w3=m=>{try{$('wt').contentWindow.postMessage(m,location.origin)}catch(e){}};
 function send(){if(!pendingGoto)return;w3({type:'atlas:goto',id:pendingGoto})}
@@ -1167,6 +1198,7 @@ async function renderStop(m){
 }
 addEventListener('message',e=>{
  if(e.origin!==location.origin||!e.data)return;const d=e.data;
+ if(d.type==='atlas:error'){photoFailed(d.msg);return}
  if(d.type==='atlas:ready'){w3ready=true;send();send3dLayers();if(touring)w3({type:'atlas:cmd',cmd:'tour'})}
  if(d.type==='atlas:arrived'){pendingGoto=null}
  if(d.type==='atlas:open'){const r=Ask.byId(d.id);if(r)openProfile(r);else toast('Atlas doesn’t have that property yet.')}
@@ -1189,7 +1221,7 @@ function setFocus(r,quiet){if(r&&!replaying&&!quiet)recordTurn({type:'focus',id:
  if(!r)return;focus=r;if(!docked)show('ask');try{hello.remove()}catch(e){}
  $('focusChip').hidden=false;$('focusChip').innerHTML='<span>About <b>'+esc(r[F.addr])+'</b></span><button type="button" aria-label="Stop asking about this property">×</button>';
  $('focusChip').querySelector('button').onclick=clearFocus;q.placeholder='Ask about '+r[F.addr]+'…';
- if(!quiet)propertyTurn(r,null);try{plot({kind:'props',rows:[r],total:1,title:r[F.addr]})}catch(e){}q.focus()}
+ if(!quiet)propertyTurn(r,null);try{plot({kind:'props',rows:[r],total:1,title:r[F.addr]})}catch(e){}kbFocus(q)}
 function clearFocus(){focus=null;progFocus=null;$('focusChip').hidden=true;q.placeholder='Ask about Trenton…'}
 const PINTENTS=[
  ['zoning',/zon|allowed|permitted use|can i build|redevelop|land use|planning/i,'Zoning and planning',r=>planningHTML(r)],
@@ -1568,7 +1600,7 @@ $('mSearch').onsubmit=e=>{e.preventDefault();const bs=[...mSug.querySelectorAll(
  if(!mSug.hidden&&sugAt>=0&&bs[sugAt]){bs[sugAt].dispatchEvent(new MouseEvent('mousedown'));return}
  const t=mQ.value.trim();if(!t)return;const exact=sugRows.find(r=>normA(r[F.addr])===normA(t));if(exact){goProperty(exact);return}
  if(/^\d+\s+\S/.test(t)&&sugRows.length===1){goProperty(sugRows[0]);return}searchAsk(t)};
-$('mQx').onclick=()=>{mQ.value='';$('mQx').hidden=true;mSug.hidden=true;mQ.focus()};
+$('mQx').onclick=()=>{mQ.value='';$('mQx').hidden=true;mSug.hidden=true;kbFocus(mQ)};
 
 // ---------- 3D model: Atlas's own building footprints, extruded by height (Mapbox GL, loaded on first use) ----------
 let ml=null,mlData=null,mlLoading=null;
@@ -1586,15 +1618,25 @@ async function initModel(){
   const dark=isDark();
   ml=new mapboxgl.Map({container:'ml',center:[-74.764,40.2205],zoom:14.6,pitch:55,bearing:-20,maxPitch:70,attributionControl:false,
    style:{version:8,sources:{base:{type:'raster',tiles:[NJ_EXPORT+'{bbox-epsg-3857}'],tileSize:256,minzoom:8,maxzoom:20,attribution:'Basemap: NJ Office of GIS'}},layers:[{id:'bg',type:'background',paint:{'background-color':dark?'#151b26':'#efece6'}},{id:'base',type:'raster',source:'base',paint:dark?{'raster-brightness-min':.92,'raster-brightness-max':.12,'raster-saturation':-1}:{'raster-opacity':.9}}]}});
-  ml.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');ml.addControl(new mapboxgl.NavigationControl({showCompass:false}),'bottom-right');ml.addControl(camPad(),'bottom-right');
+  ml.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');{const z=zoomCtl();if(z)ml.addControl(z,'bottom-right')}ml.addControl(camPad(),'bottom-right');
   ml.on('load',()=>{
    ml.addSource('bld',{type:'geojson',data:modelGeo(),attribution:'Buildings © OpenStreetMap contributors (ODbL) · heights: OSM or NJ tax list'});
    ml.addLayer({id:'bld',type:'fill-extrusion',source:'bld',paint:{'fill-extrusion-color':['coalesce',['get','c'],['case',['==',['get','s'],3],dark?'#3a4250':'#d9d4ca',dark?'#56607a':'#c4baa8']],'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-opacity':.92,'fill-extrusion-vertical-gradient':true}});
    ml.addLayer({id:'sel',type:'fill-extrusion',source:'bld',filter:['==',['get','a'],'__none__'],paint:{'fill-extrusion-color':'#d8a652','fill-extrusion-height':['+',['get','h'],.4],'fill-extrusion-opacity':1}});
+   ml.addSource('mparc',{type:'geojson',data:{type:'FeatureCollection',features:[]}});ml.addSource('masm',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+   const first=ml.getLayer('bld')?'bld':undefined;
+   ml.addLayer({id:'mparc',type:'line',source:'mparc',paint:{'line-color':dark?'#a99a7a':'#7a6a4a','line-width':1,'line-opacity':.8}},first);
+   ml.addLayer({id:'masmf',type:'fill',source:'masm',paint:{'fill-color':'#d8a652','fill-opacity':.45}},first);
+   ml.addLayer({id:'masml',type:'line',source:'masm',paint:{'line-color':'#d8a652','line-width':3}},first);
+   ml.addLayer({id:'asmb',type:'fill-extrusion',source:'bld',filter:['in',['get','a'],['literal',['__none__']]],paint:{'fill-extrusion-color':'#d8a652','fill-extrusion-height':['+',['get','h'],.3],'fill-extrusion-opacity':.95}});
+   ml.addLayer({id:'mmass',type:'fill-extrusion',source:'masm',layout:{visibility:'none'},paint:{'fill-extrusion-color':'#e8c27a','fill-extrusion-height':ASM.stories*3.6,'fill-extrusion-base':0,'fill-extrusion-opacity':.6}});
+   ml.on('moveend',modelParcels);modelParcels();modelAsm();
    note('');countLine();
   });
-  ml.on('click','bld',e=>{const f=e.features&&e.features[0];if(!f)return;const id=f.properties.a;ml.setFilter('sel',['==',['get','a'],id||'__none__']);
-   const r=id&&Ask.byId(id);if(r)openProfile(r);else toast('This building is not tied to an Atlas property yet.')});
+  ml.on('click','bld',e=>{const f=e.features&&e.features[0];if(!f)return;const id=f.properties.a;e.asmDone=true;
+   const r=id&&Ask.byId(id);if(ASM.on){if(r)asmToggle(r);else toast('This building is not tied to an Atlas property yet.');return}ml.setFilter('sel',['==',['get','a'],id||'__none__']);if(r)openProfile(r);else toast('This building is not tied to an Atlas property yet.')});
+  // Assembling in the model: tapping open ground picks the parcel under it
+  ml.on('click',async e=>{if(!ASM.on||e.asmDone)return;const fs=ml.queryRenderedFeatures(e.point,{layers:['bld']});if(fs.length)return;const {lat,lng}=e.lngLat;await Parcels.ensure(lat,lng);const rs=Parcels.rows(Parcels.at(lat,lng));if(rs&&rs.length)asmToggle(rs[0])});
   ml.on('mouseenter','bld',()=>ml.getCanvas().style.cursor='pointer');ml.on('mouseleave','bld',()=>ml.getCanvas().style.cursor='');
  })();
 }
@@ -1604,6 +1646,55 @@ function modelGeo(){
   const p={h,s,a};const c=a&&col.get(a);if(c)p.c=c;return {type:'Feature',properties:p,geometry:{type:'Polygon',coordinates:[ring]}}})}
 }
 function modelColors(){if(ml&&ml.getSource&&ml.getSource('bld'))ml.getSource('bld').setData(modelGeo())}
+
+// ---------- Assemblage: pick several parcels and see them as one site, on the map or in the 3D model ----------
+const ASM={on:false,ids:[],polys:new Map(),stories:5,mass:false};
+function asmMode(on){ASM.on=on===undefined?!ASM.on:on;const b=$('mAsm');if(b)b.setAttribute('aria-pressed',String(ASM.on));document.body.classList.toggle('assembling',ASM.on);
+ if(ASM.on){closeProfile();if(!ASM.ids.length)toast('Tap parcels to add them to the site. Tap one again to take it out.')}renderAsm()}
+async function asmToggle(r){if(!r)return;const id=r[F.id],i=ASM.ids.indexOf(id);
+ if(i>=0){ASM.ids.splice(i,1);ASM.polys.delete(id)}
+ else{if(ASM.ids.length>=40){toast('A site can hold up to 40 parcels.');return}ASM.ids.push(id);await Parcels.ensure(r[F.lat],r[F.lng]);const p=Parcels.at(r[F.lat],r[F.lng]);if(p)ASM.polys.set(id,p.polys)}
+ drawAsm();renderAsm()}
+function asmFeats(){return ASM.ids.filter(id=>ASM.polys.has(id)).map(id=>({type:'Feature',geometry:{type:'MultiPolygon',coordinates:ASM.polys.get(id)},properties:{a:id,h:ASM.stories*3.6}}))}
+function drawAsm(){setSrc('asm',asmFeats());modelAsm()}
+function modelAsm(){if(!ml||!ml.getSource||!ml.getSource('masm'))return;ml.getSource('masm').setData({type:'FeatureCollection',features:asmFeats()});
+ ml.setFilter('asmb',['in',['get','a'],['literal',ASM.ids.length?ASM.ids:['__none__']]]);
+ ml.setLayoutProperty('mmass','visibility',ASM.mass&&ASM.ids.length?'visible':'none');ml.setPaintProperty('mmass','fill-extrusion-height',ASM.stories*3.6)}
+function asmStats(){const rows=ASM.ids.map(Ask.byId).filter(Boolean);let ac=0,acN=0,av=0,land=0,impr=0,doc=0,lo=0,hi=0,bN=0;const zones=new Set(),inc={UEZ:0,'Opportunity Zone':0,'Flood zone':0,Historic:0},city=rows.filter(r=>Ask.has(r,BIT.city)).length,sale=rows.filter(r=>Ask.has(r,BIT.listed)).length;
+ for(const r of rows){const a=Ask.lotAcres(r[F.id]);if(a){ac+=a;acN++}av+=r[F.av]||0;land+=r[F.land]||0;impr+=r[F.impr]||0;
+  if(r[F.sqft]){doc+=r[F.sqft];lo+=r[F.sqft];hi+=r[F.sqft];bN++}else if(r[F.lo]&&r[F.hi]){lo+=r[F.lo];hi+=r[F.hi];bN++}
+  const l=Ask.layer(r[F.id])||{};const z=zcode(l.z);if(z)zones.add(z);if(Ask.has(r,BIT.uez))inc.UEZ++;if(l.oz||l.oz2)inc['Opportunity Zone']++;if(Ask.has(r,BIT.flood))inc['Flood zone']++;if(Ask.has(r,BIT.hist))inc.Historic++}
+ return {rows,ac,acN,av,land,impr,doc,lo,hi,bN,zones:[...zones],inc,city,sale}}
+function renderAsm(){let b=$('asmBar');if(!b){b=document.createElement('section');b.id='asmBar';b.setAttribute('aria-label','Site assemblage');document.body.append(b)}
+ b.hidden=!ASM.on&&!ASM.ids.length;if(b.hidden)return;const s=asmStats(),n=s.rows.length,f=x=>x.toLocaleString('en-US');
+ const land=s.acN?(s.ac<0.1?s.ac.toFixed(3):s.ac.toFixed(2))+' acres · about '+f(Math.round(s.ac*43560))+' sq ft'+(s.acN<n?' <small>('+s.acN+' of '+n+' on the parcel map)</small>':''):'Not on record';
+ const bld=s.bN?(s.lo===s.hi?f(s.lo)+' sq ft':f(s.lo)+'–'+f(s.hi)+' sq ft')+(s.doc&&s.lo!==s.hi?' <small>(part documented, part estimated)</small>':s.doc?' <small>(documented)</small>':' <small>(estimated)</small>'):'No buildings on record';
+ const incs=Object.entries(s.inc).filter(([,v])=>v).map(([k,v])=>k+(v<n?' ('+v+')':'')).join(', ')||'None found';
+ b.innerHTML='<div class="asm-h"><b>'+(n?'Site of '+n+' parcel'+(n===1?'':'s'):'Assemble a site')+'</b><span>'+(ASM.on?'Tap parcels to add or remove':'Paused · tap Add parcels to keep going')+'</span>'
+  +'<button type="button" class="asm-x" aria-label="Close the site">✕</button></div>'
+  +(n?'<div class="asm-g"><div><small>Land</small><b>'+land+'</b></div><div><small>Assessed value</small><b>'+money(s.av)+'</b><small>Land '+money(s.land)+' · buildings '+money(s.impr)+'</small></div>'
+   +'<div><small>Building area</small><b>'+bld+'</b></div><div><small>Zoning</small><b>'+(s.zones.length?esc(s.zones.join(', ')):'Not loaded yet')+'</b></div>'
+   +'<div><small>Incentive areas</small><b>'+esc(incs)+'</b></div><div><small>Ownership</small><b>'+(s.city?s.city+' City-owned · ':'')+(n-s.city)+' other'+(s.sale?' · '+s.sale+' for sale':'')+'</b></div></div>'
+   +'<div class="asm-chips">'+s.rows.map(r=>'<span><button type="button" class="asm-open" data-id="'+esc(r[F.id])+'">'+esc(r[F.addr]||r[F.id])+'</button><button type="button" class="asm-rm" data-id="'+esc(r[F.id])+'" aria-label="Remove '+esc(r[F.addr]||'')+'">×</button></span>').join('')+'</div>'
+   +'<div class="asm-mass"><button type="button" id="asmMass" aria-pressed="'+ASM.mass+'">Show a building on the site</button><span class="asm-st"><button type="button" data-d="-1" aria-label="Fewer stories">−</button><b>'+ASM.stories+' stories</b><button type="button" data-d="1" aria-label="More stories">+</button></span><small>A simple massing sketch in the 3D model, not a zoning check</small></div>'
+   +'<div class="asm-acts"><button type="button" id="asmMode">'+(ASM.on?'Done adding':'Add parcels')+'</button><button type="button" id="asmSave" class="pri">Save to a project</button><button type="button" id="asmCsv">Download CSV</button><button type="button" id="asmClear">Clear</button></div>'
+  :'<p class="asm-empty">Tap two or more parcels next to each other to see them as one site: total land, value, buildings, zoning and incentives. In the 3D model you can also see a building on the combined site.</p>');
+ b.querySelector('.asm-x').onclick=()=>{ASM.ids=[];ASM.polys.clear();ASM.mass=false;drawAsm();asmMode(false)};
+ b.querySelectorAll('.asm-rm').forEach(x=>x.onclick=()=>asmToggle(Ask.byId(x.dataset.id)));
+ b.querySelectorAll('.asm-open').forEach(x=>x.onclick=()=>{const r=Ask.byId(x.dataset.id);if(r){asmMode(false);openProfile(r)}});
+ const m=$('asmMode');if(m)m.onclick=()=>asmMode();
+ const cl=$('asmClear');if(cl)cl.onclick=()=>{ASM.ids=[];ASM.polys.clear();drawAsm();renderAsm()};
+ const cs=$('asmCsv');if(cs)cs.onclick=()=>downloadProps('Atlas site assemblage',s.rows);
+ const sv=$('asmSave');if(sv)sv.onclick=()=>pickProject('Save this '+n+'-parcel site to a project',p=>{s.rows.forEach(r=>{if(!p.props.includes(r[F.id]))p.props.push(r[F.id])});
+  nbNote(p,{title:'Site assemblage: '+n+' parcels',body:s.rows.map(r=>r[F.addr]).join('\n')+'\n\nLand: '+b.querySelector('.asm-g b').textContent+'\nAssessed value: '+money(s.av)});toast('Saved the site to '+p.name)});
+ const ms=$('asmMass');if(ms)ms.onclick=()=>{ASM.mass=!ASM.mass;if(ASM.mass&&view!=='model'){show('model');setTimeout(()=>{asmFit();modelAsm()},400)}else{modelAsm();if(ASM.mass)asmFit()}renderAsm()};
+ b.querySelectorAll('.asm-st [data-d]').forEach(x=>x.onclick=()=>{ASM.stories=Math.max(1,Math.min(40,ASM.stories+(+x.dataset.d)));drawAsm();renderAsm()})}
+function asmFit(){const fs=asmFeats();if(!fs.length)return;let w=180,s=90,e=-180,n=-90;for(const f of fs)for(const [x,y] of f.geometry.coordinates.flat(2)){if(x<w)w=x;if(x>e)e=x;if(y<s)s=y;if(y>n)n=y}
+ const m=view==='model'?ml:map;if(m&&m.fitBounds)try{m.fitBounds([[w,s],[e,n]],{padding:{top:90,bottom:Math.round(innerHeight*0.45),left:40,right:40},maxZoom:18.5,pitch:view==='model'?55:m.getPitch(),duration:700})}catch(_){}}
+// Parcel outlines in the 3D model, near the camera
+let mparcAt='';async function modelParcels(){if(!ml||!ml.getSource||!ml.getSource('mparc'))return;if(ml.getZoom()<15){ml.getSource('mparc').setData({type:'FeatureCollection',features:[]});mparcAt='';return}
+ const c=ml.getCenter(),k=c.lat.toFixed(4)+','+c.lng.toFixed(4);if(k===mparcAt)return;mparcAt=k;await Parcels.ensure(c.lat,c.lng);if(mparcAt!==k)return;
+ ml.getSource('mparc').setData({type:'FeatureCollection',features:Parcels.near(c.lat,c.lng,600).map(p=>({type:'Feature',geometry:{type:'MultiPolygon',coordinates:p.polys},properties:{}}))})}
 
 // ---------- scopes (what Atlas covers) ----------
 const SCOPES=[
@@ -1742,16 +1833,18 @@ function renderExplore(){
 document.querySelectorAll('[data-view="explore"]').forEach(b=>b.addEventListener('click',renderExplore));
 
 // ---------- menus ----------
+// Tapping the button that opened a menu closes it (the same button opens and closes, everywhere)
+let menuAnchor=null,menuShutAt=0,menuShutBy=null;
 function openMenu(anchor,items){
- const m=$('menuBox');m.innerHTML=items.map((it,i)=>'<button data-i="'+i+'"'+(it.sel?' class="sel"':'')+'>'+(it.icon?svg(it.icon):'')+'<span><b>'+esc(it.title)+'</b>'+(it.sub?'<small>'+esc(it.sub)+'</small>':'')+'</span></button>').join('');
+ const m=$('menuBox');if(menuShutBy===anchor&&Date.now()-menuShutAt<700){menuShutBy=null;return}if(!m.hidden&&menuAnchor===anchor){closeMenu();return}menuAnchor=anchor;m.innerHTML=items.map((it,i)=>'<button data-i="'+i+'"'+(it.sel?' class="sel"':'')+'>'+(it.icon?svg(it.icon):'')+'<span><b>'+esc(it.title)+'</b>'+(it.sub?'<small>'+esc(it.sub)+'</small>':'')+'</span></button>').join('');
  m.hidden=false;const r=anchor.getBoundingClientRect(),mh=m.offsetHeight,mw=m.offsetWidth;
  m.style.left=Math.max(8,Math.min(r.left,innerWidth-mw-8))+'px';m.style.top=(r.top-mh-8>8?r.top-mh-8:r.bottom+8)+'px';
  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{closeMenu();items[+b.dataset.i].run()});
  setTimeout(()=>addEventListener('pointerdown',outside,{once:true}),0)
 }
-function outside(e){if(!$('menuBox').contains(e.target))closeMenu();else addEventListener('pointerdown',outside,{once:true})}
-function closeMenu(){$('menuBox').hidden=true}
-$('scope').onclick=e=>openMenu(e.currentTarget,SCOPES.map(x=>({title:x.name,sub:x.ready?x.desc:'Connects with the Atlas app',icon:x.icon,sel:x.id===scope,run:()=>{scope=x.id;setScope();q.focus()}})));
+function outside(e){if(!$('menuBox').contains(e.target)){if(menuAnchor&&menuAnchor.contains(e.target)){menuShutBy=menuAnchor;menuShutAt=Date.now()}closeMenu()}else addEventListener('pointerdown',outside,{once:true})}
+function closeMenu(){$('menuBox').hidden=true;menuAnchor=null}
+$('scope').onclick=e=>openMenu(e.currentTarget,SCOPES.map(x=>({title:x.name,sub:x.ready?x.desc:'Connects with the Atlas app',icon:x.icon,sel:x.id===scope,run:()=>{scope=x.id;setScope();kbFocus(q)}})));
 $('plus').onclick=e=>openMenu(e.currentTarget,[
  ...CAPMENU(current?{type:'property',ref:current[F.id]}:null),
  {title:'Start a project',sub:'A notebook for a deal, corridor or client',icon:'M3 7h6l2 2h10v11H3z',run:()=>newProject()}]);
@@ -1813,6 +1906,17 @@ store.set('atlas.visits',(store.get('atlas.visits',0)||0)+1);
 // Phones: while typing, hide the bottom bar so the keyboard leaves room to read
 addEventListener('focusin',e=>{if(PHONE()&&e.target.matches('input[type=text],input[type=search],input:not([type]),textarea'))document.body.classList.add('typing')});
 addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea'))document.body.classList.remove('typing')},120));
+// Touch screens: an obvious way to put the keyboard away, sitting just above it
+const COARSE=matchMedia('(pointer:coarse)');
+(()=>{const btn=document.createElement('button');btn.type='button';btn.id='kbDone';btn.hidden=true;btn.setAttribute('aria-label','Hide keyboard');
+ btn.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M7 12h10M9 19l3 2 3-2"/></svg><span>Done</span>';
+ document.body.append(btn);const vv=window.visualViewport;
+ const place=()=>{if(btn.hidden||!vv)return;const gap=Math.max(0,innerHeight-(vv.offsetTop+vv.height));btn.style.bottom=(gap+10)+'px'};
+ const isText=t=>t&&t.matches&&t.matches('input[type=text],input[type=search],input[type=email],input:not([type]),textarea,[contenteditable=true]');
+ addEventListener('focusin',e=>{if(COARSE.matches&&isText(e.target)){btn.hidden=false;place();setTimeout(place,350)}});
+ addEventListener('focusout',()=>setTimeout(()=>{if(!isText(document.activeElement))btn.hidden=true},150));
+ if(vv){vv.addEventListener('resize',place);vv.addEventListener('scroll',place)}
+ btn.addEventListener('pointerdown',e=>e.preventDefault());btn.onclick=()=>{const a=document.activeElement;if(a&&a.blur)a.blur();btn.hidden=true}})();
 // Keep Atlas and its data on the device: repeat visits open instantly and work on a weak signal (see sw.js)
 if('serviceWorker' in navigator&&isSecureContext&&!navigator.webdriver)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 setTimeout(maybeInviteInstall,4000);
@@ -1880,7 +1984,7 @@ const I_NB={note:'M4 20h4L20 8l-4-4L4 16v4z',photo:'M4 7h3l2-3h6l2 3h3v13H4zM12 
 function openProject(id,o){o=o||{};const p=proj(id);if(!p)return;nbMigrate(p);if(openPid!==id){nbFilter=null;nbOpen=null;delete p._focus}openPid=id;lastPid=id;store.set('atlas.lastProject',id);
  if(o.note)nbOpen=o.note;show('project');renderNB();
  if(o.rename){const t=$('nbTitle');t.focus();t.select()}
- if(o.note)setTimeout(()=>{const e=document.querySelector('[data-nid="'+o.note+'"]');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});(e.querySelector('.ne-title')||e).focus()}},80)}
+ if(o.note)setTimeout(()=>{const e=document.querySelector('[data-nid="'+o.note+'"]');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});kbFocus(e.querySelector('.ne-title')||e)}},80)}
 function renderNB(){const p=proj(openPid);if(!p)return;const root=$('nb');stopDictation();
  const oldA=$('nbAskSec'),oldF=$('nbAskForm'),keepA=oldA&&oldA.dataset.pid===p.id;if(keepA){oldA.remove();oldF.remove()}
  const qa=[['note','Note'],['photo','Photo'],['card','Scan card'],['prop','Property'],['prog','Program'],['person','Person']];
@@ -1984,7 +2088,7 @@ async function nbPicker(p,k){if(k==='prog')await loadCapital();
   return (w.length?P.filter(x=>{const s=(x.name+' '+x.provider+' '+(x.summary||'')).toLowerCase();return w.every(y=>s.includes(y))}):P.filter(x=>['trenton','county'].includes(x.geo))).slice(0,8).map(x=>({ref:x.id,title:x.name,sub:x.provider+' · '+capWhen(x).replace(/<[^>]+>/g,'')}))};
  const draw=()=>{const L=list($('nbPickQ').value);$('nbPickList').innerHTML=L.length?L.map(x=>'<li><button type="button" data-ref="'+esc(x.ref)+'"><b>'+esc(x.title)+'</b><small>'+esc(x.sub||'')+'</small></button></li>').join(''):'<li class="nb-empty">'+($('nbPickQ').value.trim()?'Nothing matched. Try fewer words.':(k==='prop'?'Type a street number and name.':''))+'</li>';
   $('nbPickList').querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>{nbAdd(p,{type:k==='prop'?'property':'program',ref:b.dataset.ref});touch(p);d.close();renderNB();toast(b.querySelector('b').textContent+' added')})};
- let t;$('nbPickQ').oninput=()=>{clearTimeout(t);t=setTimeout(draw,180)};draw();d.showModal();setTimeout(()=>$('nbPickQ').focus(),30)}
+ let t;$('nbPickQ').oninput=()=>{clearTimeout(t);t=setTimeout(draw,180)};draw();d.showModal();setTimeout(()=>kbFocus($('nbPickQ')),30)}
 // Address suggestions as you type: "226", "226 w", "226 West St" all narrow the list
 const ADN=s=>s.toLowerCase().replace(/[.,#]/g,' ').replace(/\bwest\b/g,'w').replace(/\beast\b/g,'e').replace(/\bnorth\b/g,'n').replace(/\bsouth\b/g,'s').replace(/\bstreet\b/g,'st').replace(/\bavenue\b/g,'ave').replace(/\broad\b/g,'rd').replace(/\bboulevard\b/g,'blvd').replace(/\bplace\b/g,'pl').replace(/\bdrive\b/g,'dr').replace(/\blane\b/g,'ln').replace(/\b(trenton|nj|new jersey|086\d\d)\b/g,' ').replace(/\s+/g,' ').trim();
 let ADDR_IX=null;
@@ -2335,7 +2439,7 @@ const dockTitle=()=>{const c=chats.find(x=>x.id===chatId);return c?c.title:''};
 function updatePill(){const p=$('dockPill');if(!p)return;{const mc=$('mChat');if(mc)mc.hidden=!(ready&&view==='map'&&!docked)}const on=ready&&view!=='ask'&&view!=='project'&&!docked;p.hidden=!on;if(!on)return;
  const t=dockTitle();$('dockPillT').textContent=t?t:'Ask Atlas';p.classList.toggle('has',!!t);p.title=t?'Back to your conversation':'Ask Atlas anything'}
 function dockOpen(){if(view==='ask')return;$('dockBody').append($('thread'),$('box'));$('dock').hidden=false;docked=true;$('dockTitle').textContent=dockTitle()||'Ask Atlas';updatePill();
- setTimeout(()=>{const th=$('thread');th.scrollTop=th.scrollHeight;try{$('q').focus({preventScroll:true})}catch(e){}},60)}
+ setTimeout(()=>{const th=$('thread');th.scrollTop=th.scrollHeight;kbFocus($('q'))},60)}
 function dockClose(){if(!docked)return;stopDictation();const a=$('ask');a.insertBefore($('thread'),$('mapSlot'));a.append($('box'));$('dock').hidden=true;docked=false;updatePill()}
 $('dockPill').onclick=dockOpen;
 // the first screen is Ask: mark it the way show() would
@@ -2347,7 +2451,7 @@ $('mChat').onclick=e=>{e.stopPropagation();dockOpen()};
 if(phoneQ.matches){const lb=$('legendBtn');if(lb&&lb.getAttribute('aria-expanded')!=='false')lb.click()}
 // a shorter search hint on narrow screens
 if(matchMedia('(max-width:600px)').matches&&$('capAsk'))$('capAsk').placeholder='Search programs';$('dockMin').onclick=dockClose;$('dockFull').onclick=()=>show('ask');
-$('dockNew').onclick=()=>{chatId=null;CUR_TURN=null;clearFocus();ctx.q=null;$('col').innerHTML='';$('col').append(hello);drawHome();renderLists();$('dockTitle').textContent='Ask Atlas';$('q').focus()};
+$('dockNew').onclick=()=>{chatId=null;CUR_TURN=null;clearFocus();ctx.q=null;$('col').innerHTML='';$('col').append(hello);drawHome();renderLists();$('dockTitle').textContent='Ask Atlas';kbFocus($('q'))};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&docked&&!document.querySelector('dialog[open]'))dockClose()});
 
 // ---------- Capture: one menu everywhere ----------
@@ -2378,7 +2482,7 @@ function projSummary(p){const L=[p.name,''];const rows=p.props.map(Ask.byId).fil
 async function shareProject(p){if(!p)return;const text=projSummary(p);
  try{if(navigator.share){await navigator.share({title:p.name+' · Trenton Forward Atlas',text});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text);toast('Project summary copied. Paste it into a message or email. Team sharing arrives with member accounts.')}catch(e){toast('Couldn’t copy on this device.')}}
-function askProject(p){if(!p)return;if(view==='project'&&openPid===p.id){const t=$('nbAskQ');t.scrollIntoView({block:'end',behavior:'smooth'});t.focus();return}openProject(p.id);setTimeout(()=>$('nbAskQ')?.focus(),100);return;const rows=p.props.map(Ask.byId).filter(Boolean);show('ask');
+function askProject(p){if(!p)return;if(view==='project'&&openPid===p.id){const t=$('nbAskQ');t.scrollIntoView({block:'end',behavior:'smooth'});kbFocus(t);return}openProject(p.id);setTimeout(()=>kbFocus($('nbAskQ')),100);return;const rows=p.props.map(Ask.byId).filter(Boolean);show('ask');
  if(rows.length>=2&&rows.length<=4){newChat();run('compare '+rows.map(r=>r[F.addr]).join(' and '))}else if(rows.length===1){newChat();setFocus(rows[0])}else{newChat();toast('Add properties to this project to ask about them.')}}
 function quickNote(r){capture('note',r?{type:'property',ref:r[F.id]}:null)}
 
@@ -2666,7 +2770,7 @@ async function healthCheck(){
 window.AtlasHealth=healthCheck;
 // what the Navigator tools (tools.js) read from the app
 window.AtlasApp={corridorCard,fundRun,fundSpecFor,capAll:()=>capAll(),loadCapital,zoneName:z=>ZNAME[z]||null,capAsOf:()=>CAP&&CAP.asOf};
-window.AtlasDebug={compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
+window.AtlasDebug={show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
 Object.assign(window.AtlasDebug,{show:v=>show(v),project:{newProject,nbAdd,nbNote,openProject,touch},run:t=>run(t),newChat:()=>newChat(),view:()=>view});
 async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();

@@ -9,12 +9,13 @@ const $=id=>document.getElementById(id), sites={
 };
 let Shape3D=null,mark=null,markPin='',groundMode="RELATIVE_TO_GROUND",map, points=[], attempted=false, timer, ready=false, low=false, moving=false;
 function say(t,error=false){$('status').textContent=t;$('status').classList.toggle('error',error);}
-function setupError(t){$('setupStatus').textContent=t;$('setupStatus').classList.add('error');$('load').textContent='Reload to try again';$('load').disabled=false;$('load').type='button';$('load').onclick=()=>location.reload();}
-function mapError(t){exitWalk();clearTimeout(timer);say(t,true);ready=false;for(const id of ['fly','street','location','left','right','forward','backward','up','down'])$(id).disabled=true;}
+function tellAtlas(t){try{if(typeof EMBED!=='undefined'&&EMBED)parent.postMessage({type:'atlas:error',msg:String(t).slice(0,160)},location.origin)}catch(e){}}
+function setupError(t){tellAtlas(t);$('setupStatus').textContent=t;$('setupStatus').classList.add('error');$('load').textContent='Reload to try again';$('load').disabled=false;$('load').type='button';$('load').onclick=()=>location.reload();}
+function mapError(t){tellAtlas(t);exitWalk();clearTimeout(timer);say(t,true);ready=false;for(const id of ['fly','street','location','left','right','forward','backward','up','down'])$(id).disabled=true;}
 function loadScript(key){
  return new Promise((resolve,reject)=>{
   let timeout=setTimeout(()=>reject(new Error('Map SDK timed out')),24000);
-  window.gm_authFailure=()=>{clearTimeout(timeout);reject(new Error('Google rejected the key'));if(map)mapError('Google rejected the key. Disconnect and check the demo key.');};
+  window.gm_authFailure=()=>{clearTimeout(timeout);tellAtlas('Google rejected the key');reject(new Error('Google rejected the key'));if(map)mapError('Google rejected the key. Disconnect and check the demo key.');};
   window.atlasGoogleReady=()=>{clearTimeout(timeout);resolve();};
   const script=document.createElement('script');
   script.async=true;script.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&v=weekly&loading=async&callback=atlasGoogleReady';
