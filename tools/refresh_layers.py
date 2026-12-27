@@ -97,6 +97,21 @@ def main():
                                          pts, 'rd', lambda a: [(a.get('Area_Name') or '').strip(), (a.get('LandUse') or '').strip()] if (a.get('Area_Name') or '').strip() else None))
     step('opportunity zones (current)', lambda: assign(features('https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/Opportunity_Zones/FeatureServer/13', 'GEOID10', "STATE='34' AND COUNTY='021'", box=False),
                                                        pts, 'oz', lambda a: a.get('GEOID10')))
+    def flood():
+        # FEMA National Flood Hazard Layer, as NJDEP publishes it (FEMA's own server asks robots not to query it)
+        fs = features('https://mapsdep.nj.gov/arcgis/rest/services/Features/Hydrography/MapServer/43', 'FLD_ZONE,ZONE_SUBTY,SFHA_TF')
+        def zone(a):
+            z = (a.get('FLD_ZONE') or '').strip().upper(); sub = (a.get('ZONE_SUBTY') or '').upper()
+            if (a.get('SFHA_TF') or '').upper() == 'T' or re.match(r'^(A|AE|AH|AO|AR|A99|V|VE)$', z): return z + (' floodway' if 'FLOODWAY' in sub else '')
+            if '0.2' in sub: return '0.2% (500-year)'
+            return None   # minimal flood hazard is not a flood zone
+        n = assign(fs, pts, 'fz', zone)
+        json.dump({'asOf': datetime.date.today().isoformat(), 'source': 'FEMA National Flood Hazard Layer via NJDEP',
+                   'sourceUrl': 'https://mapsdep.nj.gov/arcgis/rest/services/Features/Hydrography/MapServer/43',
+                   'byId': {pid: rec['fz'] for pid, x, y, rec in pts if rec.get('fz')}},
+                  open(os.path.join(os.path.dirname(OUT), 'flood.json'), 'w'), separators=(',', ':'))
+        return n
+    step('flood zones (FEMA via NJDEP)', flood)
     tr_layer = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/0'
     step('census tracts', lambda: assign(features(tr_layer, 'GEOID,NAME', "STATE='34' AND COUNTY='021'", box=False), pts, 't', lambda a: a.get('GEOID')))
     for pid, x, y, rec in pts:

@@ -238,10 +238,10 @@ function csvDownload(name,head,rows){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
  a.download=('Atlas - '+name).replace(/[^\w .-]+/g,' ').replace(/\s+/g,' ').trim().slice(0,90)+'.csv';
  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Downloaded: '+a.download)}
-const PROP_HEAD=['Address','ZIP','Block','Lot','Property ID','Type','Building','Building size (sq ft)','Size is','Assessed value','Asking price','For sale','For lease','City-owned','Urban Enterprise Zone','Historic','Flood zone','Year built','Latitude','Longitude','Atlas link'];
+const PROP_HEAD=['Address','ZIP','Block','Lot','Property ID','Type','Building','Building size (sq ft)','Size is','Lot size (acres)','Assessed value','Asking price','For sale','For lease','City-owned','Urban Enterprise Zone','Historic','Flood zone','Year built','Latitude','Longitude','Atlas link'];
 function propCsvRow(r){const z=Ask.size(r),yn=b=>b?'Yes':'';
- return [r[F.addr],r[F.zip],r[F.block],r[F.lot],r[F.id],Ask.typeOf(r),r[F.bldg],z?z.v:'',z?(z.kind==='estimate'?'Estimated':'On record'):'',r[F.av]||'',r[F.ask]||'',
-  yn(Ask.has(r,BIT.listed)),yn(Ask.isLease(r)),yn(Ask.has(r,BIT.city)),yn(Ask.has(r,BIT.uez)),yn(Ask.has(r,BIT.hist)),yn(Ask.has(r,BIT.flood)),r[F.year]||'',r[F.lat],r[F.lng],linkFor('p/'+r[F.id])]}
+ return [r[F.addr],r[F.zip],r[F.block],r[F.lot],r[F.id],Ask.typeOf(r),r[F.bldg],z?z.v:'',z?(z.kind==='estimate'?'Estimated':'On record'):'',Ask.lotAcres(r[F.id])||'',r[F.av]||'',r[F.ask]||'',
+  yn(Ask.has(r,BIT.listed)),yn(Ask.isLease(r)),yn(Ask.has(r,BIT.city)),yn(Ask.has(r,BIT.uez)),yn(Ask.has(r,BIT.hist)),(Ask.floodZone(r[F.id])||yn(Ask.has(r,BIT.flood))),r[F.year]||'',r[F.lat],r[F.lng],linkFor('p/'+r[F.id])]}
 const downloadProps=(name,rows)=>csvDownload(name,PROP_HEAD,rows.map(propCsvRow));
 function card(r){
  const s=Ask.size(r),tags=[Ask.has(r,BIT.listed)?'<span class="tag t-list">For sale</span>':'',Ask.isLease(r)?'<span class="tag t-list">For lease</span>':'',Ask.has(r,BIT.city)?'<span class="tag t-city">City-owned</span>':'',Ask.has(r,BIT.uez)?'<abbr class="tag t-uez" title="Urban Enterprise Zone">UEZ</abbr>':'',Ask.has(r,BIT.hist)?'<span class="tag t-hist">Historic</span>':'',Ask.has(r,BIT.flood)?'<span class="tag t-flood">Flood zone</span>':'',BIZBYP.has(r[F.id])?'<span class="tag t-biz">Business here</span>':''].filter(Boolean).join(' ')+' ';
@@ -656,12 +656,12 @@ function siteBrief(r){
  if(!r)return;
  const s=Ask.size(r),tax=Ask.tax(r),type=Ask.typeOf(r),today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
  const owner=Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(type)?'Public owner':'Private owner (name not shown)';
- const inc=[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)?'Historic district':'',Ask.has(r,BIT.flood)?'Flood zone':''].filter(Boolean);
+ const inc=[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)?'Historic district':'',Ask.has(r,BIT.flood)?'Flood zone'+(Ask.floodZone(r[F.id])?' '+Ask.floodZone(r[F.id]):''):''].filter(Boolean);
  const sizeTxt=r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft (documented, '+Ask_srcName(r[F.src])+')':(r[F.lo]&&r[F.hi])?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft (Atlas estimate)':'Not on record';
  const bldg=r[F.bldg]&&r[F.bldg]!=='No building on record'?r[F.bldg].toLowerCase():'';
  const summary=(Ask.isVacant(r)?'A '+(r[F.bldg]==='No building on record'?'parcel with no building on record':'vacant parcel'):'A '+(bldg?bldg+' ':'')+type.toLowerCase()+' building'+(r[F.sqft]?' of '+r[F.sqft].toLocaleString('en-US')+' sq ft':(r[F.lo]&&r[F.hi])?' of an estimated '+r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft':''))
   +(r[F.av]?', assessed at '+money(r[F.av]):'')+(inc.length?', in the '+inc.join(' and the ').replace('Urban Enterprise Zone','Urban Enterprise Zone'):'')+'. '+(Ask.has(r,BIT.city)?'Owned by the City of Trenton.':owner==='Public owner'?'Publicly owned.':'Privately owned.')+(r[F.ask]?' Listed for sale at '+money(r[F.ask])+'.':'');
- const rowsT=[['Property type',type],['Building',r[F.bldg]||'Not described in the tax list'],['Year built',yearText(r,true)],['Building size',sizeTxt],['Last recorded sale',(t=>t?t.v+' · '+t.n:'Not on record')(saleText(r))],['Block and lot',(r[F.block]||'—')+' · '+(r[F.lot]||'—')],['Assessed value',money(r[F.av])+(r[F.land]!=null?' (land '+money(r[F.land])+', building '+money(r[F.impr])+')':'')],['Estimated annual tax',tax?money(tax)+' ('+rateNote().replace(' × assessment','')+')':Ask.exempt(r)?'Tax-exempt class':'—'],['Ownership',owner],['Location incentives',inc.length?inc.join(', '):'None found (checked UEZ, historic districts, flood zones)'],...(r[F.ask]?[['Asking price',money(r[F.ask])+' (reported listing)']]:[])];
+ const rowsT=[['Property type',type],['Building',r[F.bldg]||'Not described in the tax list'],['Year built',yearText(r,true)],['Building size',sizeTxt],['Last recorded sale',(t=>t?t.v+' · '+t.n:'Not on record')(saleText(r))],['Lot size',lotTxt(r)],['Block and lot',(r[F.block]||'—')+' · '+(r[F.lot]||'—')],['Assessed value',money(r[F.av])+(r[F.land]!=null?' (land '+money(r[F.land])+', building '+money(r[F.impr])+')':'')],['Estimated annual tax',tax?money(tax)+' ('+rateNote().replace(' × assessment','')+')':Ask.exempt(r)?'Tax-exempt class':'—'],['Ownership',owner],['Location incentives',inc.length?inc.join(', '):'None found (checked UEZ, historic districts, flood zones)'],...(r[F.ask]?[['Asking price',money(r[F.ask])+' (reported listing)']]:[])];
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
  $('briefDoc').innerHTML='<div class="aerial" id="bAerial" style="margin:0 0 16px;border-radius:10px;height:240px"></div><header class="bh"><img src="logo.png" alt="" width="44" height="44"><div><b>Site brief</b><small>Prepared '+esc(today)+' with Trenton Forward Atlas</small></div></header>'
   +'<h1>'+esc(r[F.addr]||'Address not on record')+'</h1><p class="bsum">'+esc(summary)+'</p>'
@@ -688,7 +688,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  const owner=Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(type)?'Public owner':'Private owner';
  const sizeVal=r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft<span class="badge b-ver">DOCUMENTED</span>':(r[F.lo]&&r[F.hi])?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft<span class="badge b-est">ESTIMATE</span>':'Not on record<span class="badge b-unk">UNKNOWN</span>';
  const sizeNote=r[F.sqft]?''+(Ask.sizeNote(r[F.id])?.state==='living'?'Living space reported with the '+fmtD(Ask.sizeNote(r[F.id]).date)+' sale':Ask.sizeNote(r[F.id])?.state==='updated'?'Updated from '+Ask.sizeNote(r[F.id]).from.toLocaleString('en-US')+' sq ft to the current tax list':''):(Ask.sizeNote(r[F.id])?.state==='not-building'?'No building is described here. The records show an area of '+Ask.sizeNote(r[F.id]).area.toLocaleString('en-US')+' sq ft, which is most likely land, so Atlas does not use it as floor area.':r[F.lo]?'Atlas estimate from building code and lot; verify before relying on it.':'No documented building size yet.');
- const incentives=[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)?'Historic district':'',Ask.has(r,BIT.flood)?'Flood zone':''].filter(Boolean);
+ const incentives=[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)?'Historic district':'',Ask.has(r,BIT.flood)?'Flood zone'+(Ask.floodZone(r[F.id])?' '+Ask.floodZone(r[F.id]):''):''].filter(Boolean);
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
  $('pcrumb').textContent=type;
  $('pbody').innerHTML='<div class="aerial" id="pAerial"></div><div class="eyebrow">'+esc(type)+(Ask.has(r,BIT.listed)?' · FOR SALE':'')+'</div><h2>'+esc(r[F.addr]||'Address not on record')+'</h2>'
@@ -700,10 +700,11 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
   +'<div class="psec" data-key="1"><h3>Key facts</h3><div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
   +fact('Building size',sizeVal,sizeNote+asof(r[F.sqft]?(r[F.src]===1?'sr1a':'tax'):r[F.lo]?'est':null),'wide')
+  +fact('Lot size',lotTxt(r),Ask.lotAcres(r[F.id])?'NJ parcel map'+asof('tax'):'Not on the parcel map')
   +fact('Assessed value',money(r[F.av]),(r[F.land]!=null?'Land '+money(r[F.land])+' · building '+money(r[F.impr]):'')+asof('tax'))
   +saleFact(r)
   +fact('Estimated tax',tax?money(tax)+'/yr':Ask.exempt(r)?'Exempt':'—',(tax?rateNote()+asof('rate'):Ask.exempt(r)?'Tax-exempt class'+asof('tax'):''))
-  +fact('Ownership',owner,(Ask.has(r,BIT.city)?'Atlas City-ownership records':'Owner names are not shown')+asof(Ask.has(r,BIT.city)?'city':'tax'))
+  +fact('Ownership',owner,(Ask.has(r,BIT.city)?(Ask.cityFrom(r[F.id])==='list'?'City list of City-owned properties, Nov 6, 2025 (ownership may have changed since)':'Atlas City-ownership records'+asof('city')):'Owner names are not shown'+asof('tax')))
   +fact('Block and lot',esc(r[F.block]||'—')+' · '+esc(r[F.lot]||'—'),esc(r[F.id]))
   +fact('Location incentives',incentives.length?esc(incentives.join(', ')):'None found',(incentives.length?'Confirm eligibility with each program':'Checked: UEZ, historic districts, flood zones')+asof('maps'),'wide')
   +'</div></div>'
@@ -2752,6 +2753,7 @@ function disagreeHTML(r){const it=REV.filter(x=>x.id===r[F.id]);if(!it.length)re
 // ---------- last recorded sale (NJ tax list via the State's parcels layer) ----------
 function saleText(r){const s=Ask.sale(r[F.id]);if(!s)return null;const d=new Date(s.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
  return s.price>100?{v:money(s.price),n:d}:s.price>0?{v:'Nominal transfer',n:d+' · recorded at '+money(s.price)+' (not a market sale)'}:{v:'Price not recorded',n:'Deed recorded '+d}}
+function lotTxt(r){const a=Ask.lotAcres(r[F.id]);if(!a)return 'Not on record';const sf=Math.round(a*43560);return (a<0.1?a.toFixed(3):a.toFixed(2))+' acres · about '+sf.toLocaleString('en-US')+' sq ft of land'}
 function saleFact(r){const t=saleText(r);return t?fact('Last recorded sale',t.v,esc(t.n)+'<button type="button" class="srcdot f-ok" data-tip="NJ tax list (deed record)" aria-label="Source: NJ tax list (deed record)"></button>'):''}
 
 const PT={B:'business',G:'government',I:'individual',E:'estate, trust or sheriff'};

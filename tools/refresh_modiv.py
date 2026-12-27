@@ -13,7 +13,7 @@ BASE = 'https://maps.nj.gov/arcgis/rest/services/Framework/Cadastral/MapServer/0
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROPS = os.path.join(ROOT, 'site/atlas/props.json')
 OUT = os.path.join(ROOT, 'site/atlas/modiv.json')
-FIELDS = 'PAMS_PIN,PROP_LOC,PROP_CLASS,BLDG_DESC,YR_CONSTR,SALE_PRICE,DEED_DATE,SALES_CODE,LAND_VAL,IMPRVT_VAL,NET_VALUE,LAST_YR_TX'
+FIELDS = 'PAMS_PIN,PROP_LOC,PROP_CLASS,BLDG_DESC,YR_CONSTR,SALE_PRICE,DEED_DATE,SALES_CODE,LAND_VAL,IMPRVT_VAL,NET_VALUE,LAST_YR_TX,CALC_ACRE'
 UA = {'User-Agent': 'TrentonForwardAtlas/1.0 (data refresh)'}
 
 def fetch():
@@ -61,14 +61,15 @@ def main():
         e = {'desc': (a.get('BLDG_DESC') or '').strip() or None, 'sqft': (None if (re.fullmatch(r'\s*[\d,]+\s*S\.?\s*F\.?\s*', a.get('BLDG_DESC') or '', re.I) and not (a.get('IMPRVT_VAL') or 0)) else sqft(a.get('BLDG_DESC'))),  # a bare area on a lot with no improvements is land
              'year': a.get('YR_CONSTR') or None, 'cls': (a.get('PROP_CLASS') or '').strip() or None,
              'sale': a.get('SALE_PRICE') or None, 'saleDate': deed(a.get('DEED_DATE')), 'saleCode': (a.get('SALES_CODE') or '').strip() or None,
-             'land': a.get('LAND_VAL'), 'impr': a.get('IMPRVT_VAL'), 'net': a.get('NET_VALUE'), 'lastTax': a.get('LAST_YR_TX')}
+             'land': a.get('LAND_VAL'), 'impr': a.get('IMPRVT_VAL'), 'net': a.get('NET_VALUE'), 'lastTax': a.get('LAST_YR_TX'),
+             'acres': (round(a['CALC_ACRE'], 3) if isinstance(a.get('CALC_ACRE'), (int, float)) and a['CALC_ACRE'] > 0 else None)}  # lot area from the State's parcel map; never a building size
         byId[pid] = {k: v for k, v in e.items() if v not in (None, '', 0)}
     out = {'asOf': datetime.date.today().isoformat(), 'source': 'NJ Office of GIS, Parcels and MOD-IV Composite (owner names redacted by the State)',
            'byId': byId, 'counts': {'records': len(recs), 'matched': len(byId), 'withSqft': sum(1 for v in byId.values() if v.get('sqft')),
-                                     'withSale': sum(1 for v in byId.values() if v.get('saleDate'))}}
+                                     'withSale': sum(1 for v in byId.values() if v.get('saleDate')), 'withLot': sum(1 for v in byId.values() if v.get('acres'))}}
     json.dump(out, open(OUT, 'w'), separators=(',', ':'))
-    lite = {k: [v.get('sqft') or 0, v.get('saleDate') or '', v.get('sale') or 0] for k, v in byId.items() if v.get('sqft') or v.get('saleDate')}
-    json.dump({'asOf': out['asOf'], 'source': out['source'], 'fields': ['sqftFromDescription', 'lastSaleDate', 'lastSalePrice'], 'byId': lite},
+    lite = {k: [v.get('sqft') or 0, v.get('saleDate') or '', v.get('sale') or 0, v.get('acres') or 0] for k, v in byId.items() if v.get('sqft') or v.get('saleDate') or v.get('acres')}
+    json.dump({'asOf': out['asOf'], 'source': out['source'], 'fields': ['sqftFromDescription', 'lastSaleDate', 'lastSalePrice', 'lotAcres'], 'byId': lite},
               open(os.path.join(ROOT, 'site/atlas/taxlist.json'), 'w'), separators=(',', ':'))
     print(json.dumps(out['counts']))
 
