@@ -1,6 +1,6 @@
-Refresh run 2026-12-27T16:03Z  (run 52133583048)
+Refresh run 2026-12-27T16:18Z  (run 52135564547)
 --- historic: success
-{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
+{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
@@ -23,12 +23,12 @@ party types (seller,buyer): {"None>None": 10748}
 zoning ok 25943
 redevelopment ok 6789
 opportunity zones (current) ok 6116
-flood zones (FEMA via NJDEP) FAILED {"code": 400, "message": "Failed to execute query.", "details": []}
+flood zones (FEMA via NJDEP) ok 1028
 census tracts ok 25983
 demographics (ACS) FAILED ACS not available: 2024: Expecting value: line 1 column 1 (char 0); 2023: Expecting value: line 1 column 1 (char 0); 2022: Expecting value: line 1 column 1 (char 0)
 contaminated sites (NJDEP KCSL) ok 136
 construction permits (NJ DCA) ok 4654
-[{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "flood zones (FEMA via NJDEP)", "ok": false, "error": "{\"code\": 400, \"message\": \"Failed to execute query.\", \"details\": []}"}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": false, "error": "ACS not available: 2024: Expecting value: line 1 column 1 (char 0); 2023: Expecting value: line 1 column 1 (char 0); 2022: Expecting value: line 1 column 1 (char 0)"}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
+[{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "flood zones (FEMA via NJDEP)", "ok": true, "matched": 1028}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": false, "error": "ACS not available: 2024: Expecting value: line 1 column 1 (char 0); 2023: Expecting value: line 1 column 1 (char 0); 2022: Expecting value: line 1 column 1 (char 0)"}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
 --- footprints: success
 osm buildings 45682
 parcels 27312
