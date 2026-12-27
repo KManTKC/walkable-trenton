@@ -1041,6 +1041,14 @@ body:has(#dockPill.has) #leaf .mapboxgl-ctrl-bottom-right{bottom:62px}
 @keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes sheetIn{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
 @media (max-width:600px){@keyframes sheetIn{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}}
+
+/* A narrow map (beside answers on iPad): Layers and Tour become round icons so the search box has room */
+#mapwrap{container-type:inline-size}
+@container (max-width:620px){
+ .mapbar #mLayers span,.mapbar #mTour span,.mapbar #mChat span{display:none}
+ .mapbar #mLayers,.mapbar #mTour,.mapbar #mChat{width:40px;min-width:40px;padding:0;justify-content:center}
+ .mapbar #mSearch{flex:1;max-width:none}
+}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1094,7 +1102,7 @@ body:has(#dockPill.has) #leaf .mapboxgl-ctrl-bottom-right{bottom:62px}
 <script src="config.js?v=2"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=156"></script>
+<script src="app.js?v=157"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
