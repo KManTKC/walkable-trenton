@@ -995,14 +995,8 @@ kbd{display:inline-block;min-width:24px;text-align:center;border:1px solid var(-
 /* Result rows are links (new tab, copy link) but look and act like rows */
 a.res,a.prow{text-decoration:none;color:inherit}a.res:hover,a.prow:hover{text-decoration:none}
 
-/* Wide screens: a program, course or service opens beside its list, not over it */
-@media (min-width:1280px){
- :root{--paneW:clamp(440px,34vw,600px)}
- #capSheet{left:auto;width:var(--paneW);background:transparent}
- #capSheet .cs-in{width:100%;border-left:1px solid var(--line);box-shadow:-10px 0 28px #0c16301c}
- body.detail-open #capital .page,body.detail-open #network .page,body.detail-open #workforce .page{padding-right:calc(var(--paneW) + 24px)}
- .prow.sel{background:var(--selbg);box-shadow:inset 4px 0 0 #d8a652}
-}
+/* Selected program row */
+.prow.sel{background:var(--selbg);box-shadow:inset 4px 0 0 #d8a652}
 
 /* Program and training sheets: one clean bar (round close, icon actions) whenever the sheet is narrow */
 #capSheet .cs-in{container-type:inline-size}
@@ -1081,7 +1075,7 @@ body:has(#dockPill:not([hidden])) .page{padding-bottom:96px}
 #side .brand{cursor:pointer}
 
 /* Phones and upright iPads: the property sheet sits under the map (map on top, record below), half height first */
-@media (max-width:600px),(max-width:1100px) and (orientation:portrait){
+@media all{
  #profile{top:calc(env(safe-area-inset-top) + 40px);width:100%!important;max-width:none;border-left:0;border-radius:20px 20px 0 0;transform:translateY(104%);box-shadow:0 -10px 36px #0c163038;overflow:hidden}
  #profile.open{transform:none;box-shadow:0 -10px 36px #0c163038}
  #profile .phead{position:relative;padding-top:14px}
@@ -1136,6 +1130,30 @@ body.dock-map #dock .hello{display:none}
 .mapintro .ms-acts{display:flex;flex-wrap:wrap;gap:6px}.mapintro .ms-acts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font-weight:600;font-size:13px;min-height:38px;cursor:pointer}
 
 @media(min-width:901px){body.dock-map #mapUI .mapbar{left:calc(min(420px,100vw - 300px) + 24px)}}
+
+/* Everywhere: details open below what you're looking at (map or list on top, details underneath), never beside it */
+#capSheet{align-items:flex-end;justify-content:stretch;background:transparent;pointer-events:none}
+#capSheet .cs-in{pointer-events:auto;width:100%;height:56vh;max-height:calc(100% - env(safe-area-inset-top) - 40px);border-radius:20px 20px 0 0;overflow:hidden;box-shadow:0 -10px 36px #0c163038;transition:height .22s ease}
+#capSheet .cs-in.full{height:calc(100% - env(safe-area-inset-top) - 40px)}
+#capSheet .cs-bar{position:relative;padding-top:14px}
+#capSheet .cs-bar::before{content:'';position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+body.detail-open #capital .page,body.detail-open #network .page,body.detail-open #workforce .page{padding-bottom:calc(56vh + 24px)}
+@media (min-width:901px){#profile{left:268px!important}#capSheet{left:268px}}
+
+/* While picking parcels the site panel is a slim bar, so the map stays free to tap */
+#asmBar.slim{max-height:none;padding:10px 14px 12px}
+#asmBar .asm-h{cursor:pointer}
+#asmBar .asm-mini{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+#asmBar .asm-mini span{flex:1;min-width:140px;font-size:14px;font-weight:600}
+#asmBar .asm-mini button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 13px;font-weight:600;font-size:13px;min-height:38px;cursor:pointer}
+#asmBar .asm-mini .asm-done{background:var(--gold);border-color:var(--gold);color:#0c1630}
+#asmBar:not(.slim){max-height:46vh}
+
+/* Wide screens: the property record keeps a readable width inside the full-width sheet */
+#profile .pbody>*{max-width:1040px;margin-left:auto;margin-right:auto}
+#profile .pbody{box-sizing:border-box}
+
+@media(max-width:900px){body:has(#asmBar:not([hidden])) .mapboxgl-ctrl-bottom-right,body:has(#asmBar:not([hidden])) .fake-br{bottom:150px!important}}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1188,7 +1206,7 @@ body.dock-map #dock .hello{display:none}
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=62"></script>
-<script src="app.js?v=164"></script>
+<script src="app.js?v=165"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

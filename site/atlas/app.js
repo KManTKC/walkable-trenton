@@ -693,7 +693,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('briefView').hidden)$('br
 // ---------- profile ----------
 function fact(label,value,note,cls=''){return '<div class="fact '+cls+'"><span>'+label+'</span><b>'+value+'</b>'+(note?'<small>'+note+'</small>':'')+'</div>'}
 function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
- if(!r)return;current=r;
+ if(!r)return;
+ // While assembling a site, picking a property adds it to the site instead of opening its record
+ if(ASM.on){asmToggle(r);return}current=r;
  const s=Ask.size(r),tax=Ask.tax(r),type=Ask.typeOf(r),inProj=projects.find(p=>p.props.includes(r[F.id]));
  const owner=Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(type)?'Public owner':'Private owner';
  const sizeVal=r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft<span class="badge b-ver">DOCUMENTED</span>':(r[F.lo]&&r[F.hi])?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft<span class="badge b-est">ESTIMATE</span>':'Not on record<span class="badge b-unk">UNKNOWN</span>';
@@ -860,7 +862,7 @@ function restoreScroll(v){if(SCROLLS[v]==null||v==='ask')return;requestAnimation
 
 // Phones: drag a sheet down by its top bar to close it
 // Phones and upright iPads: the property opens below the map (map on top, record underneath), never beside it
-const SHEET_Q='(max-width:600px),(max-width:1100px) and (orientation:portrait)';const SHEET=()=>matchMedia(SHEET_Q).matches;
+const SHEET=()=>true;   // every screen: details open under the map, not beside it
 function sheetDrag(handle,sheet,close,half){let y0=null,dy=0;
  handle.addEventListener('touchstart',e=>{if(!SHEET()||e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;sheet.classList.add('dragging')},{passive:true});
  handle.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;const up=half&&sheet.classList.contains('half');if(!up)dy=Math.max(0,dy);
@@ -874,6 +876,9 @@ sheetDrag(document.querySelector('#profile .phead'),$('profile'),()=>closeProfil
 $('pbody').addEventListener('scroll',()=>{const pf=$('profile');if(pf.classList.contains('half')&&$('pbody').scrollTop>12)pf.classList.remove('half')},{passive:true});
 document.querySelector('#profile .phead').addEventListener('click',e=>{const pf=$('profile');if(pf.classList.contains('half')&&!e.target.closest('button'))pf.classList.remove('half')});
 sheetDrag(document.querySelector('#capSheet .cs-bar'),document.querySelector('#capSheet .cs-in'),()=>$('csClose').click());
+{const ci=document.querySelector('#capSheet .cs-in');new MutationObserver(()=>{if($('capSheet').hidden)ci.classList.remove('full')}).observe($('capSheet'),{attributes:true,attributeFilter:['hidden']});
+ ci.addEventListener('scroll',e=>{if(e.target!==ci&&e.target.scrollTop>12)ci.classList.add('full')},{capture:true,passive:true});
+ document.querySelector('#capSheet .cs-bar').addEventListener('click',e=>{if(!e.target.closest('button,a'))ci.classList.toggle('full')})}
 
 // Esc closes whatever is on top: a menu, the program sheet, the layers panel, then the property panel
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;
@@ -1654,8 +1659,8 @@ function modelGeo(){
 function modelColors(){if(ml&&ml.getSource&&ml.getSource('bld'))ml.getSource('bld').setData(modelGeo())}
 
 // ---------- Assemblage: pick several parcels and see them as one site, on the map or in the 3D model ----------
-const ASM={on:false,ids:[],polys:new Map(),stories:5,mass:false};
-function asmMode(on){ASM.on=on===undefined?!ASM.on:on;const b=$('mAsm');if(b)b.setAttribute('aria-pressed',String(ASM.on));document.body.classList.toggle('assembling',ASM.on);
+const ASM={on:false,ids:[],polys:new Map(),stories:5,mass:false,open:false};
+function asmMode(on){ASM.on=on===undefined?!ASM.on:on;ASM.open=!ASM.on;const b=$('mAsm');if(b)b.setAttribute('aria-pressed',String(ASM.on));document.body.classList.toggle('assembling',ASM.on);
  if(ASM.on){closeProfile();if(!ASM.ids.length)toast('Tap parcels to add them to the site. Tap one again to take it out.')}renderAsm()}
 async function asmToggle(r){if(!r)return;const id=r[F.id],i=ASM.ids.indexOf(id);
  if(i>=0){ASM.ids.splice(i,1);ASM.polys.delete(id)}
@@ -1672,19 +1677,22 @@ function asmStats(){const rows=ASM.ids.map(Ask.byId).filter(Boolean);let ac=0,ac
   const l=Ask.layer(r[F.id])||{};const z=zcode(l.z);if(z)zones.add(z);if(Ask.has(r,BIT.uez))inc.UEZ++;if(l.oz||l.oz2)inc['Opportunity Zone']++;if(Ask.has(r,BIT.flood))inc['Flood zone']++;if(Ask.has(r,BIT.hist))inc.Historic++}
  return {rows,ac,acN,av,land,impr,doc,lo,hi,bN,zones:[...zones],inc,city,sale}}
 function renderAsm(){let b=$('asmBar');if(!b){b=document.createElement('section');b.id='asmBar';b.setAttribute('aria-label','Site assemblage');document.body.append(b)}
- b.hidden=!ASM.on&&!ASM.ids.length;if(b.hidden)return;const s=asmStats(),n=s.rows.length,f=x=>x.toLocaleString('en-US');
+ b.hidden=!ASM.on&&!ASM.ids.length;if(b.hidden)return;const s=asmStats(),n=s.rows.length,f=x=>x.toLocaleString('en-US');b.classList.toggle('slim',!ASM.open);
  const land=s.acN?(s.ac<0.1?s.ac.toFixed(3):s.ac.toFixed(2))+' acres · about '+f(Math.round(s.ac*43560))+' sq ft'+(s.acN<n?' <small>('+s.acN+' of '+n+' on the parcel map)</small>':''):'Not on record';
  const bld=s.bN?(s.lo===s.hi?f(s.lo)+' sq ft':f(s.lo)+'–'+f(s.hi)+' sq ft')+(s.doc&&s.lo!==s.hi?' <small>(part documented, part estimated)</small>':s.doc?' <small>(documented)</small>':' <small>(estimated)</small>'):'No buildings on record';
  const incs=Object.entries(s.inc).filter(([,v])=>v).map(([k,v])=>k+(v<n?' ('+v+')':'')).join(', ')||'None found';
  b.innerHTML='<div class="asm-h"><b>'+(n?'Site of '+n+' parcel'+(n===1?'':'s'):'Assemble a site')+'</b><span>'+(ASM.on?'Tap parcels to add or remove':'Paused · tap Add parcels to keep going')+'</span>'
   +'<button type="button" class="asm-x" aria-label="Close the site">✕</button></div>'
-  +(n?'<div class="asm-g"><div><small>Land</small><b>'+land+'</b></div><div><small>Assessed value</small><b>'+money(s.av)+'</b><small>Land '+money(s.land)+' · buildings '+money(s.impr)+'</small></div>'
+  +(!ASM.open?'<div class="asm-mini"><span>'+(n?(s.acN?(s.ac<0.1?s.ac.toFixed(3):s.ac.toFixed(2))+' acres · ':'')+money(s.av)+' assessed':'Tap parcels on the map')+'</span>'+(n?'<button type="button" class="asm-more">Details</button>':'')+'<button type="button" class="asm-done">'+(ASM.on?'Done':'Add parcels')+'</button></div>':'')
+  +(!ASM.open?'':n?'<div class="asm-g"><div><small>Land</small><b>'+land+'</b></div><div><small>Assessed value</small><b>'+money(s.av)+'</b><small>Land '+money(s.land)+' · buildings '+money(s.impr)+'</small></div>'
    +'<div><small>Building area</small><b>'+bld+'</b></div><div><small>Zoning</small><b>'+(s.zones.length?esc(s.zones.join(', ')):'Not loaded yet')+'</b></div>'
    +'<div><small>Incentive areas</small><b>'+esc(incs)+'</b></div><div><small>Ownership</small><b>'+(s.city?s.city+' City-owned · ':'')+(n-s.city)+' other'+(s.sale?' · '+s.sale+' for sale':'')+'</b></div></div>'
    +'<div class="asm-chips">'+s.rows.map(r=>'<span><button type="button" class="asm-open" data-id="'+esc(r[F.id])+'">'+esc(r[F.addr]||r[F.id])+'</button><button type="button" class="asm-rm" data-id="'+esc(r[F.id])+'" aria-label="Remove '+esc(r[F.addr]||'')+'">×</button></span>').join('')+'</div>'
    +'<div class="asm-mass"><button type="button" id="asmMass" aria-pressed="'+ASM.mass+'">Show a building on the site</button><span class="asm-st"><button type="button" data-d="-1" aria-label="Fewer stories">−</button><b>'+ASM.stories+' stories</b><button type="button" data-d="1" aria-label="More stories">+</button></span><small>A simple massing sketch in the 3D model, not a zoning check</small></div>'
    +'<div class="asm-acts"><button type="button" id="asmMode">'+(ASM.on?'Done adding':'Add parcels')+'</button><button type="button" id="asmSave" class="pri">Save to a project</button><button type="button" id="asmCsv">Download CSV</button><button type="button" id="asmClear">Clear</button></div>'
   :'<p class="asm-empty">Tap two or more parcels next to each other to see them as one site: total land, value, buildings, zoning and incentives. In the 3D model you can also see a building on the combined site.</p>');
+ {const mo=b.querySelector('.asm-more');if(mo)mo.onclick=()=>{ASM.open=true;renderAsm()};const dn=b.querySelector('.asm-done');if(dn)dn.onclick=()=>asmMode();
+  const hd=b.querySelector('.asm-h');hd.onclick=e=>{if(e.target.closest('button'))return;if(n){ASM.open=!ASM.open;renderAsm()}}}
  b.querySelector('.asm-x').onclick=()=>{ASM.ids=[];ASM.polys.clear();ASM.mass=false;drawAsm();asmMode(false)};
  b.querySelectorAll('.asm-rm').forEach(x=>x.onclick=()=>asmToggle(Ask.byId(x.dataset.id)));
  b.querySelectorAll('.asm-open').forEach(x=>x.onclick=()=>{const r=Ask.byId(x.dataset.id);if(r){asmMode(false);openProfile(r)}});
