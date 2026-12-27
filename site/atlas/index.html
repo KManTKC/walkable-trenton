@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://maps.googleapis.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <style>
+/* Hidden means hidden: no layout rule (grid, flex) may bring back something the app has put away */
+[hidden]{display:none!important}
+
 :root{--selbg:#f8f0de;--bg:#f6f5f1;--side:#efede6;--card:#fff;--ink:#0c1630;--muted:#5b6475;--line:#e3e0d8;--gold:#d8a652;--gold-ink:#8a6420;--gold-soft:#f6ecd8;--navy:#0c1630;--ok:#2f6f4e;--blue:#2f6fb5;--coral:#c4553f;--pbg:#0c1630;--pink:#fff;color-scheme:light}
 :root[data-theme=dark]{--selbg:#2b2617;--bg:#0e141d;--side:#151c27;--card:#161e2b;--ink:#e8edf4;--muted:#9aa6b6;--line:#273246;--gold-ink:#e3bd76;--gold-soft:#3a301c;--ok:#7cc79d;--pbg:#d8a652;--pink:#0c1630;color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--selbg:#2b2617;--bg:#0e141d;--side:#151c27;--card:#161e2b;--ink:#e8edf4;--muted:#9aa6b6;--line:#273246;--gold-ink:#e3bd76;--gold-soft:#3a301c;--ok:#7cc79d;--pbg:#d8a652;--pink:#0c1630;color-scheme:dark}}
@@ -616,7 +619,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 <section class="view" id="org" hidden><div class="page"><div class="col" style="max-width:820px" id="orgBody"></div></div></section>
 <section class="view" id="projects" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><h1 style="margin:0;flex:1">Projects</h1><button id="projNewBtn" type="button">+ New project</button></div>
- <p class="lede">A notebook for each deal, corridor or client: properties, capital, people and notes in one place. Private to you on this device in the prototype.</p>
+ <p class="lede">A notebook for each deal, corridor or client: properties, capital, people and notes in one place. Private to you.</p>
  <div class="grid" id="projGrid"></div></div></div></section>
 <section class="view" id="project" hidden><div class="page"><div class="col nb" id="nb"></div></div></section>
 <section class="view" id="model" hidden><div id="ml"></div><div id="mlNote" hidden></div></section>
@@ -1018,7 +1021,7 @@ a.res,a.prow{text-decoration:none;color:inherit}a.res:hover,a.prow:hover{text-de
 .campad .cp-u{grid-area:1/2}.campad .cp-l{grid-area:2/1}.campad .cp-c{grid-area:2/2;background:var(--bg)}.campad .cp-r{grid-area:2/3}.campad .cp-d{grid-area:3/2}
 .campad .cp-c svg{transition:transform .15s}
 @media (max-width:600px){.campad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px)}.campad button{width:34px;height:34px}}
-#ctl3d[hidden],#ctl3d [hidden]{display:none!important}#ctl3d.attop{top:64px;bottom:auto}
+#ctl3d.attop{top:64px;bottom:auto}
 /* Map controls clear the floating conversation pill */
 body:has(#dockPill.has) #leaf .mapboxgl-ctrl-bottom-right{bottom:62px}
 
@@ -1028,6 +1031,16 @@ body:has(#dockPill.has) #leaf .mapboxgl-ctrl-bottom-right{bottom:62px}
 #ask.split.strip #thread{grid-column:1;grid-row:2}#ask.split.strip #box{grid-column:1;grid-row:3}
 #ask.split.strip .col{max-width:760px}
 #nb.dropping{outline:3px dashed #d8a652;outline-offset:-6px;border-radius:16px}
+
+/* Moving between sections and opening sheets: quick, quiet motion (none if the person prefers reduced motion) */
+@media (prefers-reduced-motion:no-preference){
+ #ask:not([hidden]),#map:not([hidden]),#capital:not([hidden]),#network:not([hidden]),#workforce:not([hidden]),#projects:not([hidden]),#project:not([hidden]),#explore:not([hidden]),#org:not([hidden]),#model:not([hidden]){animation:viewIn .2s ease-out}
+ #capSheet:not([hidden]) .cs-in{animation:sheetIn .24s cubic-bezier(.2,.8,.2,1)}
+ #layerPanel:not([hidden]){animation:viewIn .18s ease-out}
+}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sheetIn{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+@media (max-width:600px){@keyframes sheetIn{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1055,7 +1068,7 @@ body:has(#dockPill.has) #leaf .mapboxgl-ctrl-bottom-right{bottom:62px}
  <label class="field"><span>Anything we should know</span><textarea id="helpNote" rows="3" placeholder="Your timeline, budget or what you’ve tried so far"></textarea></label>
  <label class="field"><span>Email for a reply</span><input type="email" id="helpEmail" placeholder="you@example.org" autocomplete="email"></label>
  <label class="check"><input type="checkbox" id="helpTrack" checked> <span>Track this as a next step in a project</span></label>
- <p class="rnote" id="helpNoteProto">Prototype: requests are saved on this device. In Atlas they go to Trenton Forward’s team, who reply within two business days.</p>
+ <p class="rnote" id="helpNoteProto" hidden></p>
  <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" id="helpSend" value="send">Send request</button></div></form></dialog>
 <button type="button" id="dockPill" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span id="dockPillT">Ask Atlas</span></button>
 <aside id="dock" hidden aria-label="Conversation"><div class="dock-h"><b id="dockTitle">Ask Atlas</b><span style="flex:1"></span>
@@ -1081,7 +1094,7 @@ body:has(#dockPill.has) #leaf .mapboxgl-ctrl-bottom-right{bottom:62px}
 <script src="config.js?v=2"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=153"></script>
+<script src="app.js?v=156"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

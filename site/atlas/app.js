@@ -18,6 +18,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 // ---------- views ----------
 function show(v){
+ const prev=view;if(prev&&prev!==v)saveScroll(prev);
  if(v==='ask'||v==='project')dockClose();
  view=v;for(const id of ['ask','map','walk','model','explore','projects','project','org','capital','network','workforce'])$(id).hidden=id!==v;closeMenu();
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&(v==='walk'||v==='model'))||(b.dataset.view==='projects'&&v==='project'))));
@@ -35,6 +36,7 @@ function show(v){
  if(v==='explore'&&ready)renderExplore();
  if(v==='network')openNetwork();if(v==='workforce')openWorkforce();
  placeUI();
+ try{placeMap()}catch(e){}restoreScroll(v);if(prev!==v)histView(prev,v);
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
 document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>show(b.dataset.sub));
@@ -355,7 +357,7 @@ $('helpForm').onsubmit=e=>{const v=e.submitter&&e.submitter.value;if(v!=='send')
  const req={need,label:LBL[need],note:$('helpNote').value.trim(),email:$('helpEmail').value.trim(),prop:c.prop?c.prop[F.id]:'',addr:c.prop?c.prop[F.addr]:'',prog:c.prog?c.prog.id:'',progName:c.prog?c.prog.name:'',when:new Date().toISOString()};
  const L=store.get('atlas.requests',[]);L.unshift(req);store.set('atlas.requests',L.slice(0,50));
  if($('helpTrack').checked)trackStep({text:'Asked Trenton Forward: '+LBL[need].toLowerCase()+(req.progName?' · '+req.progName:''),next:'Wait for Trenton Forward’s reply',prop:c.prop,due:new Date(Date.now()+3*864e5).toISOString().slice(0,10),kind:'Follow-up'});
- else toast('Request saved. Trenton Forward will reply by email.')};
+ else toast('Request saved.')};
 // add a dated next step to a project (picked or new), tied to the property if there is one
 function trackStep(o){pickProject('Track this next step in a project',p=>{if(o.prop&&!p.props.includes(o.prop[F.id]))p.props.push(o.prop[F.id]);
  nbNote(p,{title:o.text,body:o.next?'Next: '+o.next:'',due:o.due||todayISO(),tags:o.prop?[tagOf('property',o.prop[F.id])]:[]});
@@ -807,6 +809,33 @@ addEventListener('keydown',e=>{
  if(e.key==='?'){e.preventDefault();shortcutsHelp();return}
  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&$('menuBox').hidden){if(moveInList(e.key==='ArrowDown'?1:-1))e.preventDefault()}
 });
+
+// ---------- Back gesture and Back button: close what's on top, like an app ----------
+// Opening a property, a program, the layers panel, a project or another section adds a step to the history,
+// so the phone's Back (Android button, iPhone edge swipe, browser Back) closes it instead of leaving Atlas.
+const HIST=[];let histQuiet=0,histPopping=false;
+function histPush(k){HIST.push(k);try{history.pushState({atlas:k},'',location.href)}catch(e){}}
+function histDone(k){if(histPopping)return;const i=HIST.lastIndexOf(k);if(i<0)return;
+ if(i===HIST.length-1){HIST.pop();histQuiet++;try{history.back()}catch(e){histQuiet--}}else HIST.splice(i,1)}
+function histView(prev,v){if(histPopping||!prev)return;
+ if(v==='project'&&prev==='projects'){histPush('project');return}
+ if(prev==='project'&&v==='projects'){histDone('project');return}
+ if(prev==='ask'&&v!=='ask')histPush('view');else if(v==='ask')histDone('view')}
+let lastPop=0;
+const cleanHash=()=>{if(!$('profile').classList.contains('open')&&/^#p\//.test(location.hash))try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}};
+addEventListener('popstate',()=>{lastPop=Date.now();setTimeout(cleanHash,0);if(histQuiet){histQuiet--;return}const k=HIST.pop();if(!k)return;histPopping=true;
+ try{if(k==='profile')closeProfile();else if(k==='sheet')$('csClose').click();else if(k==='layers'){$('layerPanel').hidden=true;$('mLayers').setAttribute('aria-expanded','false')}
+  else if(k==='project')show('projects');else if(k==='view')show('ask')}finally{histPopping=false}});
+// watch the panels open and close, whichever button did it
+{const watch=(el,isOpen,k)=>{let was=isOpen();new MutationObserver(()=>{const now=isOpen();if(now===was)return;was=now;if(now){if(!histPopping)histPush(k)}else histDone(k)}).observe(el,{attributes:true,attributeFilter:['class','hidden']})};
+ watch($('profile'),()=>$('profile').classList.contains('open'),'profile');
+ watch($('capSheet'),()=>!$('capSheet').hidden,'sheet');
+ if($('layerPanel'))watch($('layerPanel'),()=>!$('layerPanel').hidden,'layers')}
+// Keep your place: each section remembers how far down you were
+const SCROLLS={};
+const scrollerOf=v=>{const sec=$(v);if(!sec)return null;return [sec,...sec.querySelectorAll('.page,#thread,.nb-scroll')].find(e=>e.scrollHeight>e.clientHeight+4)||sec.querySelector('.page')||sec};
+function saveScroll(v){const el=scrollerOf(v);if(el)SCROLLS[v]=el.scrollTop}
+function restoreScroll(v){if(SCROLLS[v]==null||v==='ask')return;requestAnimationFrame(()=>{const el=scrollerOf(v);if(el)el.scrollTop=SCROLLS[v]})}
 
 // Esc closes whatever is on top: a menu, the program sheet, the layers panel, then the property panel
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;
@@ -1467,7 +1496,7 @@ function orgProfile(B){
   +'<span class="badge2">'+e(org.status)+'</span></div><div class="orgacts"><button class="pri" id="oEdit" type="button">Edit profile</button><button id="oShare" type="button">Share</button><button id="oDrop" type="button">Withdraw</button></div></div>'
   +'<nav class="otabs">'+tabs.map(([k,t])=>'<button type="button" data-ot="'+k+'" aria-pressed="'+(orgTab===k)+'">'+t+'</button>').join('')+'</nav></div>'+body
   +(orgTab==='about'?'<div class="orgcard"><h3>Programs you offer</h3>'+(partnerProgs.length?partnerProgs.map(p=>'<div class="orgloc"><b>'+e(p.name)+'<small style="display:block;color:var(--muted);font-weight:500">'+e(CAPK[p.kind]||p.kind)+' · '+e(p.status)+' · submitted '+e(fmtD(p.submitted))+'</small></b><button type="button" data-pp="'+e(p.id)+'">View</button></div>').join(''):'<p class="orgdir">Grants, loans or services you offer can be listed in Capital and incentives after Trenton Forward reviews them.</p>')+'<div class="orgacts"><button type="button" id="oAddProg">+ Add a program</button></div></div>':'')
-  +'<p class="orgdir">'+(org.status==='Pending verification'?'Pending: Trenton Forward checks that you represent '+e(org.name)+' (work email, website or a document). Nothing is public until then. ':'')+'In this prototype the profile is kept on this device only.</p>';
+  +'<p class="orgdir">'+(org.status==='Pending verification'?'Pending: Trenton Forward checks that you represent '+e(org.name)+' (work email, website or a document). Nothing is public until then. ':'')+'</p>';
  B.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{orgTab=b.dataset.ot;orgProfile(B)});
  B.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.open)));
  B.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{const r=Ask.byId(b.dataset.map);show('map');goProperty(r)});
@@ -1719,7 +1748,7 @@ $('me').onclick=e=>openMenu(e.currentTarget,[
  ME?{title:'Sign out',sub:ME.email||'Signed in',icon:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',run:()=>{try{parent.postMessage({type:'atlas:signout'},location.origin)}catch(e){}}}
   :{title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
  {title:'Membership',sub:'What members get',icon:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z',run:()=>toast('Members: introductions, shared projects, documents and verified contacts.')},
- {title:'How Atlas answers',sub:'From Atlas records, with sources. No AI.',icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>{show('ask');hello.remove();const d=document.createElement('div');d.className='a';d.innerHTML='<p class="lead"><b>How Atlas answers.</b> Your question is matched to Atlas records: property type, street, size, City ownership, zones, listings, value and year built. Every number is counted from those records, sources are listed, and anything unknown is said plainly. No AI writes the answers.</p>';$('col').append(d);d.scrollIntoView({behavior:'smooth'})}},
+ {title:'How Atlas answers',sub:'With sources, and plain about what it doesn’t know',icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>{show('ask');hello.remove();const d=document.createElement('div');d.className='a';d.innerHTML='<p class="lead"><b>How Atlas answers.</b> Atlas reads your question for what you’re after: the kind of property, the street or area, size, City ownership, incentive zones, listings, value and year built. Every number is counted from public records, every answer lists its sources, and anything unknown is said plainly.</p>';$('col').append(d);d.scrollIntoView({behavior:'smooth'})}},
  ...(ADMIN?[{title:'Atlas health check',sub:'Admin · run the golden questions',icon:'M22 12h-4l-3 9L9 3l-3 9H2',run:showHealth}]:[]),
  {title:'Data controls',sub:'Help improve Atlas · your contributions',icon:'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z',run:dataControls},
  {title:'Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme],sub:'Tap to switch light, dark or automatic',icon:'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',run:()=>{theme=({auto:'light',light:'dark',dark:'auto'})[theme];store.set('atlas.theme',theme);applyTheme();toast('Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme])}},
@@ -1858,7 +1887,7 @@ function renderNB(){const p=proj(openPid);if(!p)return;const root=$('nb');stopDi
  const savedH=p.saved.length?sec('saved','Saved from Atlas',p.saved.length,'<div class="nb-saved">'+p.saved.map((x,i)=>'<div class="nb-sv"><button type="button" class="lnkb" data-again="'+i+'">'+esc(x.title)+'</button>'+(x.sub?'<small>'+esc(x.sub.slice(0,160))+'</small>':'')+'<button type="button" class="nb-x" data-rm="saved|'+i+'" aria-label="Remove">×</button></div>').join('')+'</div>'):'';
  root.innerHTML='<div class="nb-head"><button type="button" class="nb-back" id="nbBack">‹ Projects</button><div class="nb-hacts">'+actHTML('project',p.id,['save'])+'<button type="button" class="nb-more" id="nbMore" aria-label="More">•••</button></div></div>'
   +'<input id="nbTitle" class="nb-title" value="'+esc(p.name)+'" aria-label="Project name" placeholder="Untitled project">'
-  +'<p class="nb-meta">Updated '+esc(new Date(p.updated||Date.now()).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' · private to you on this device</p>'
+  +'<p class="nb-meta">Updated '+esc(new Date(p.updated||Date.now()).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' · private to you</p>'
   +'<div class="nb-quick">'+qa.map(([k,l])=>'<button type="button" data-q="'+k+'">'+svg(I_NB[k])+'<span>'+l+'</span></button>').join('')+'</div>'
   +sec('props','Properties',rows.length,props+(rows.length?'<button type="button" class="nb-csv" data-csv>Download for Excel</button>':''),'prop')+sec('progs','Capital and incentives',progs.length,progH,'prog')+sec('people','People and organizations',p.people.length,ppl,'person')
   +sec('notes','Notes',p.notes.length,notesH,'note')+savedH;
@@ -2258,7 +2287,7 @@ async function projAnswer(p,text){const pn=(p.name||'').toLowerCase().trim(),t=(
 async function projAsk(p,text,silent,host){text=(text||'').trim();if(!text)return;stopDictation();
  p.thread=p.thread||[];if(!silent&&!host){p.thread.push({q:text,at:Date.now()});p.thread=p.thread.slice(-15);touch(p)}
  const box=host||$('nbThread');if(!box)return;if(!host)$('nbAskChips')?.remove();
- const item=document.createElement('div');item.className='pa-turn';item.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(host?'<p class="pa-priv">From your project <b>'+esc(p.name)+'</b> · private, on this device only</p>':'')+'<div class="a pa-a"><p class="pa-lead">…</p></div>';box.append(item);
+ const item=document.createElement('div');item.className='pa-turn';item.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(host?'<p class="pa-priv">From your project <b>'+esc(p.name)+'</b> · private to you</p>':'')+'<div class="a pa-a"><p class="pa-lead">…</p></div>';box.append(item);
  let res;try{res=await projAnswer(p,text)}catch(e){res={html:'<p class="pa-lead">Something went wrong answering that. Try asking another way.</p>',tags:[]}}
  const el=item.querySelector('.pa-a');
  if(res.prop){el.innerHTML='';const qa=propertyTurn(res.prop,text,el);qa.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>projAsk(p,b.dataset.pq.replace(/^Key facts$/,'key facts')+' of '+res.prop[F.addr],false,host));el.insertAdjacentHTML('beforeend','<div class="pa-foot"><button type="button" data-tonote>Add to notes</button><button type="button" data-full>Open as a conversation</button></div>')}
@@ -2476,20 +2505,20 @@ function suggest(r,opt={}){
 }
 function dataControls(){
  $('dcShare').checked=!!consent.improve;$('dcQuestions').checked=!!consent.credit;
- $('dcCounts').textContent=feedback.length+' answer rating'+(feedback.length===1?'':'s')+' · '+contrib.length+' suggestion'+(contrib.length===1?'':'s')+' · '+unanswered.length+' unanswered question'+(unanswered.length===1?'':'s')+' logged on this device';
+ $('dcCounts').textContent=feedback.length+' answer rating'+(feedback.length===1?'':'s')+' · '+contrib.length+' suggestion'+(contrib.length===1?'':'s')+' · '+unanswered.length+' unanswered question'+(unanswered.length===1?'':'s')+' saved';
  $('dcList').innerHTML=contrib.length?contrib.map(c=>'<li><b>'+esc(c.addr||c.question||'General')+'</b> · '+esc(c.label)+': '+esc(c.value)+'<small>'+esc(c.when)+' · '+esc(c.status)+(c.source?' · source given':'')+'</small></li>').join(''):'<li class="empty2">No suggestions yet. Use “Suggest a fact” on any property, or “Teach Atlas” when Atlas can’t answer.</li>';
  $('dcDlg').onclose=()=>{consent.improve=$('dcShare').checked;consent.credit=$('dcQuestions').checked;consent.asked=true;store.set('atlas.consent',consent);if(!consent.improve){unanswered=[];store.set('atlas.unanswered',[])}};
  $('dcDlg').showModal()
 }
 $('dcCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({suggestions:contrib,ratings:feedback,unanswered},null,2));toast('Your contributions copied')}catch(e){toast('Copy is not available here.')}};
-$('dcDelete').onclick=()=>{contrib=[];unanswered=[];feedback=[];store.set('atlas.contrib',[]);store.set('atlas.unanswered',[]);store.set('atlas.feedback',[]);$('dcDlg').close();toast('Your contributions on this device were deleted')};
+$('dcDelete').onclick=()=>{contrib=[];unanswered=[];feedback=[];store.set('atlas.contrib',[]);store.set('atlas.unanswered',[]);store.set('atlas.feedback',[]);$('dcDlg').close();toast('Your contributions were deleted')};
 
 // ---------- freshness: every fact says where it came from and when ----------
 // asOf is the date of the information; maxDays is how old it may get before Atlas marks it "may be out of date".
 // A null asOf means the date was never recorded: Atlas says so instead of guessing.
 const TODAY=new Date();
 const SOURCES={
- atlas:{name:'Trenton Forward Atlas records',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:45},
+ atlas:{name:'Trenton Forward Atlas',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:45},
  tax:{name:'NJ MOD-IV tax list (assessment, class, building, year built)',asOf:'2026-01-01',label:'2026 tax year',maxDays:540},
  rate:{name:'Trenton general tax rate (5.890 per $100)',asOf:'2025-01-01',label:'2025 tax year',maxDays:365,stale:'a newer rate may apply'},
  sr1a:{name:'NJ SR1A sale record (documented building size)',asOf:'2026-12-22',label:'via Atlas, Dec 22, 2026',maxDays:540,note:'Sale date not in this export'},
@@ -2758,7 +2787,7 @@ Ask.load().then(info=>{
  ready=true;Parcels.index(Ask.rows());renderExplore();setScope();drawHome();loadCapital().then(()=>{if(document.body.contains(hello))drawGoals()}).catch(()=>{});listingsReady.then(()=>{if(document.body.contains(hello))drawHome()}).catch(()=>{});
  Ask.layersReady().then(()=>{try{layersChanged();if(current)openProfile(current)}catch(e){}});
  $('dataNote').textContent=info.count.toLocaleString('en-US')+' properties';
- routeHash();addEventListener('hashchange',routeHash);
+ routeHash();addEventListener('hashchange',()=>{if(Date.now()-lastPop<250)return;routeHash()});   // a Back step's leftover address doesn't reopen anything
  (window.requestIdleCallback||setTimeout)(()=>loadBiz());
 }).catch(()=>{$('dataNote').textContent='Atlas data could not load. Reload to try again.'});
 function routeHash(){
