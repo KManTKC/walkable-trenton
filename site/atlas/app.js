@@ -351,13 +351,23 @@ let helpCtx={};
 function askHelp(ctx){helpCtx=ctx||{};const bits=[];if(ctx.prop)bits.push('<b>'+esc(ctx.prop[F.addr])+'</b>');if(ctx.prog)bits.push('<b>'+esc(ctx.prog.name)+'</b> ('+esc(ctx.prog.provider)+')');
  $('helpAbout').innerHTML=(bits.length?'About '+bits.join(' and ')+'. ':'')+'Trenton Forward connects you with the people who can move it forward: program staff, lenders, brokers and City offices.';
  const f=$('helpForm');f.reset();$('helpTrack').checked=true;if(ctx.need){const r=f.querySelector('input[value="'+ctx.need+'"]');if(r)r.checked=true}
+ const to=(window.ATLAS_CONFIG||{}).helpEmail||'';$('helpWhere').innerHTML=to?'Opens your email with this request filled in, addressed to <b>'+esc(to)+'</b>. Trenton Forward replies to the address you send from.':'';$('helpSend').textContent=to?'Write the email':'Save request';
  $('helpDlg').showModal()}
 $('helpForm').onsubmit=e=>{const v=e.submitter&&e.submitter.value;if(v!=='send')return;
  const need=new FormData($('helpForm')).get('need'),c=helpCtx,LBL={'intro-program':'Introduction to program staff',application:'Help with an application',lender:'A lender, investor or partner',property:'Property information or contact',other:'Something else'};
- const req={need,label:LBL[need],note:$('helpNote').value.trim(),email:$('helpEmail').value.trim(),prop:c.prop?c.prop[F.id]:'',addr:c.prop?c.prop[F.addr]:'',prog:c.prog?c.prog.id:'',progName:c.prog?c.prog.name:'',when:new Date().toISOString()};
+ const req={need,label:LBL[need],note:$('helpNote').value.trim(),prop:c.prop?c.prop[F.id]:'',addr:c.prop?c.prop[F.addr]:'',prog:c.prog?c.prog.id:'',progName:c.prog?c.prog.name:'',when:new Date().toISOString()};
  const L=store.get('atlas.requests',[]);L.unshift(req);store.set('atlas.requests',L.slice(0,50));
+ // Send it: the person's own email app opens with everything filled in, addressed to Trenton Forward
+ const to=(window.ATLAS_CONFIG||{}).helpEmail;
+ if(to){const lines=['What I need: '+req.label];
+  if(req.addr)lines.push('Property: '+req.addr+' ('+linkFor('p/'+req.prop)+')');
+  if(req.progName)lines.push('Program: '+req.progName+' ('+linkFor('prog/'+req.prog)+')');
+  if(req.note)lines.push('','More about it:',req.note);
+  lines.push('','Sent from Trenton Forward Atlas');
+  const subj='Atlas request: '+req.label+(req.addr?' · '+req.addr:req.progName?' · '+req.progName:'');
+  const a=document.createElement('a');a.href='mailto:'+to+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(lines.join('\n'));a.target='_top';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
  if($('helpTrack').checked)trackStep({text:'Asked Trenton Forward: '+LBL[need].toLowerCase()+(req.progName?' · '+req.progName:''),next:'Wait for Trenton Forward’s reply',prop:c.prop,due:new Date(Date.now()+3*864e5).toISOString().slice(0,10),kind:'Follow-up'});
- else toast('Request saved.')};
+ else toast(to?'Your email is opening with the request. Press Send there.':'Request saved.')};
 // add a dated next step to a project (picked or new), tied to the property if there is one
 function trackStep(o){pickProject('Track this next step in a project',p=>{if(o.prop&&!p.props.includes(o.prop[F.id]))p.props.push(o.prop[F.id]);
  nbNote(p,{title:o.text,body:o.next?'Next: '+o.next:'',due:o.due||todayISO(),tags:o.prop?[tagOf('property',o.prop[F.id])]:[]});

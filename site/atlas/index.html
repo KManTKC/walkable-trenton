@@ -1088,9 +1088,8 @@ body:has(#dockPill:not([hidden])) .page{padding-bottom:96px}
   <label class="ropt"><input type="radio" name="need" value="property"><span>Information about the property or a contact for it</span></label>
   <label class="ropt"><input type="radio" name="need" value="other"><span>Something else</span></label></fieldset>
  <label class="field"><span>Anything we should know</span><textarea id="helpNote" rows="3" placeholder="Your timeline, budget or what you’ve tried so far"></textarea></label>
- <label class="field"><span>Email for a reply</span><input type="email" id="helpEmail" placeholder="you@example.org" autocomplete="email"></label>
  <label class="check"><input type="checkbox" id="helpTrack" checked> <span>Track this as a next step in a project</span></label>
- <p class="rnote" id="helpNoteProto" hidden></p>
+ <p class="rnote" id="helpWhere"></p>
  <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" id="helpSend" value="send">Send request</button></div></form></dialog>
 <button type="button" id="dockPill" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span id="dockPillT">Ask Atlas</span></button>
 <aside id="dock" hidden aria-label="Conversation"><div class="dock-h"><b id="dockTitle">Ask Atlas</b><span style="flex:1"></span>
@@ -1113,10 +1112,10 @@ body:has(#dockPill:not([hidden])) .page{padding-bottom:96px}
  <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Save</button></div></form></dialog>
 </div>
 
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=59"></script>
-<script src="app.js?v=159"></script>
+<script src="app.js?v=160"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
