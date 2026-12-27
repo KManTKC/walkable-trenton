@@ -1105,10 +1105,12 @@ function applyBase(){
  try{localStorage.setItem('atlasBase',JSON.stringify({base:layerBase,lines:parcelLines}))}catch(e){}
 }
 const LGROUPS=[['On the market',['sale','lease']],['Land and ownership',['city','vacant']],['Planning',['oz','redev','zone']],['Activity',['permit','sold']],['Environment and heritage',['kcs','hist']]];
+// Planning layers arrive a moment after the rest (a larger file): until then their counts say Loading, not 0
+const NEEDS_LY=new Set(['oz','redev','zone','kcs','permit']);
 function renderLayerPanel(){
  const p=$('layerPanel');if(!p)return;p.onclick=e=>e.stopPropagation();
  const zones=[...new Set(Ask.rows().map(r=>zcode(Ask.layer(r[F.id]).z)).filter(Boolean))].sort();
- const tile=x=>'<button type="button" class="lp-t" data-k="'+x.k+'" aria-pressed="'+layerOn.has(x.k)+'" style="color:'+x.color+'"><i style="background:'+x.color+'"></i><span style="color:var(--ink)">'+esc(x.label)+'<small>'+(layerCounts[x.k]||0).toLocaleString('en-US')+'</small></span></button>';
+ const tile=x=>'<button type="button" class="lp-t" data-k="'+x.k+'" aria-pressed="'+layerOn.has(x.k)+'" style="color:'+x.color+'"><i style="background:'+x.color+'"></i><span style="color:var(--ink)">'+esc(x.label)+'<small>'+(!Ask.layers()&&NEEDS_LY.has(x.k)?(Ask.layersFailed()?'Couldn’t load':'Loading…'):(layerCounts[x.k]||0).toLocaleString('en-US'))+'</small></span></button>';
  const by=Object.fromEntries(LAYERS.map(x=>[x.k,x]));
  const in3d=view==='walk'||view==='model',flat=view==='map'||view==='ask';
  p.innerHTML='<h5>View</h5><div class="lp-g three"><button type="button" class="lp-t" data-base="map" aria-pressed="'+(flat&&layerBase==='map')+'"><span>Map<small>Streets</small></span></button><button type="button" class="lp-t" data-base="sat" aria-pressed="'+(flat&&layerBase==='sat')+'"><span>Satellite<small>2020 aerial photos</small></span></button><button type="button" class="lp-t" data-base="3dany" aria-pressed="'+in3d+'"><span>3D<small>Buildings in 3D</small></span></button></div>'
