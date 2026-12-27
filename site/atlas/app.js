@@ -1852,12 +1852,16 @@ $('plus').onclick=e=>openMenu(e.currentTarget,[
 let ME=null;
 function renderMe(){const b=$('me');if(!b)return;const n=ME?(ME.name||ME.email||'Member'):'Guest';
  b.querySelector('.avatar').textContent=(n.trim()[0]||'G').toUpperCase();b.querySelector('b').textContent=n;b.querySelector('small').textContent=ME?(ME.email||'Signed in'):'Sign in for member tools'}
-addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||e.data.type!=='atlas:user')return;ME=e.data.user&&e.data.user.email?{name:String(e.data.user.name||''),email:String(e.data.user.email)}:null;renderMe()});
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||e.data.type!=='atlas:user')return;ME=e.data.user&&e.data.user.email?{name:String(e.data.user.name||''),email:String(e.data.user.email),admin:!!e.data.user.admin,steward:!!e.data.user.steward}:null;renderMe()});
+// Account, organization and admin open as a panel beside Atlas, drawn by the Atlas app around this page
+const INAPP_SHELL=parent!==window;function openPanel(which){if(!INAPP_SHELL){if(which==='org')show('org');else toast('Sign in to the Atlas app to manage your account.');return}try{parent.postMessage({type:'atlas:panel',panel:which},location.origin)}catch(e){}}
 if(parent!==window)try{parent.postMessage({type:'atlas:who'},location.origin)}catch(e){}
 $('me').onclick=e=>openMenu(e.currentTarget,[
  ...(PHONE()?[]:[{title:'Keyboard shortcuts',sub:'Press ? anytime',icon:'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8',run:shortcutsHelp}]),
  ...(installable()?[{title:'Add Atlas to your home screen',sub:'Opens full screen, like an app',icon:'M12 3v12M7 10l5 5 5-5M5 21h14',run:installAtlas}]:[]),
- {title:'My organization',sub:'Claim or add your business or organization',icon:'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18',run:()=>show('org')},
+ ...(ME?[{title:'Account',sub:'Your profile, membership and settings',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',run:()=>openPanel('account')}]:[]),
+ {title:'My organization',sub:INAPP_SHELL&&ME?'Your organization and team':'Claim or add your business or organization',icon:'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18',run:()=>openPanel('org')},
+ ...(ME&&(ME.admin||ME.steward)?[{title:ME.admin?'Admin':'Data review',sub:'Review changes, sources, members and usage',icon:'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',run:()=>openPanel('admin')}]:[]),
  ME?{title:'Sign out',sub:ME.email||'Signed in',icon:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',run:()=>{try{parent.postMessage({type:'atlas:signout'},location.origin)}catch(e){}}}
   :{title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
  {title:'Membership',sub:'What members get',icon:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z',run:()=>toast('Members: introductions, shared projects, documents and verified contacts.')},
@@ -2917,6 +2921,7 @@ Ask.load().then(info=>{
 }).catch(()=>{$('dataNote').textContent='Atlas data could not load. Reload to try again.'});
 function routeHash(){
  const h=decodeURIComponent(location.hash.slice(1));
+ if(h==='account'||h==='admin'||h==='org'){openPanel(h);return}
  if(h.startsWith('p/'))openProfile(Ask.byId(h.slice(2)));
  else if(h.startsWith('prog/'))loadCapital().then(()=>openCapProgram(h.slice(5)));
  else if(h.startsWith('q/')){show('ask');run(h.slice(2))}
