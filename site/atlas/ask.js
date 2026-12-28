@@ -4,7 +4,7 @@
 const Ask=(()=>{
  const F={id:0,addr:1,block:2,lot:3,lat:4,lng:5,zip:6,type:7,av:8,year:9,bldg:10,stories:11,sqft:12,src:13,lo:14,hi:15,flags:16,ask:17,land:18,impr:19};
  const BIT={city:1,uez:2,hist:4,flood:8,listed:16};
- let layersTried=false,layersReady=Promise.resolve(null),SW=new Map(),RY=null,RSRC='';let D=null,rows=[],types=[],programs=[],addrIndex=[];const yearNote={},sales={},sizeNote={},hist={},lotAc={},floodZone={},cityFrom={};let floodAsOf=null,cityList=null;let taxAsOf=null,salesAsOf=null,LY=null;
+ let layersTried=false,layersReady=Promise.resolve(null),SW=new Map(),RY=null,RSRC='';let D=null,rows=[],types=[],programs=[],addrIndex=[];const yearNote={},sales={},sizeNote={},hist={},lotAc={},floodZone={},cityFrom={},reviewed={};let floodAsOf=null,cityList=null,reviewedAsOf=null;let taxAsOf=null,salesAsOf=null,LY=null;
  const EXEMPT=/^(Public property|Public school property|Other school property|Church and charitable property|Other exempt property|Cemeteries and graveyards)$/;
  const ABBR={street:'st',avenue:'ave',av:'ave',boulevard:'blvd',road:'rd',place:'pl',drive:'dr',lane:'ln',court:'ct',terrace:'ter',parkway:'pkwy',north:'n',south:'s',east:'e',west:'w',martin:'mrtn',luther:'luther'};
  const norm=s=>(s||'').toLowerCase().replace(/[.,#']/g,' ').replace(/\s+/g,' ').trim().split(' ').map(w=>ABBR[w]||w).join(' ');
@@ -12,7 +12,9 @@ const Ask=(()=>{
 
  async function load(){
   const day=new Date().toISOString().slice(0,10),opt=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
-  const [p,g,tl,sl,fl,cl]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json?v=2').then(r=>r.json()).catch(()=>[]),fetch('taxlist.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('sales.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null),opt('flood.json?'+day),opt('citylist.json?'+day)]);
+  const [p,g,tl,sl,fl,cl,rv]=await Promise.all([fetch('props.json').then(r=>r.json()),fetch('programs.json?v=2').then(r=>r.json()).catch(()=>[]),fetch('taxlist.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('sales.json?'+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():null).catch(()=>null),opt('flood.json?'+day),opt('citylist.json?'+day),
+    // Facts a Trenton Forward reviewer approved in Admin (only inside the Atlas app, which serves this file)
+    location.pathname.startsWith('/site/')?opt('/api/public/atlas-reviewed.json?'+Math.floor(Date.now()/6e5)):null]);
   D=p;rows=p.rows;types=p.types;programs=g;
   // Map layers (zoning, redevelopment, permits…) are the largest file: Atlas answers without them, and they arrive in the background
   // one retry on a weak connection, so a dropped download doesn't leave zoning and planning empty
@@ -26,6 +28,16 @@ const Ask=(()=>{
   if(fl&&fl.byId){floodAsOf=fl.asOf;rows.forEach(r=>{const z=fl.byId[r[F.id]];if(z){floodZone[r[F.id]]=z;if(!/^0\.2/.test(z))r[F.flags]|=BIT.flood}})}
   // The City's own list of City-owned properties: reviewed matches the tax list does not show as City-owned
   if(cl&&cl.ids){cityList=cl;const S=new Set(cl.ids);rows.forEach(r=>{if(S.has(r[F.id])&&!(r[F.flags]&BIT.city)){r[F.flags]|=BIT.city;cityFrom[r[F.id]]='list'}})}
+  // Reviewed facts: approved by Trenton Forward in Admin. They fill gaps and, for the fields a reviewer approved, take precedence
+  if(rv&&rv.facts){reviewedAsOf=rv.asOf||null;const byId=new Map(rows.map(r=>[r[F.id],r]));
+   for(const [id,f] of Object.entries(rv.facts)){const r=byId.get(id);if(!r||!f)continue;const got=[];
+    const sq=f.squareFootage&&+f.squareFootage.value;if(sq>0){if(r[F.sqft]!==sq)sizeNote[id]={state:'reviewed',from:r[F.sqft]||null};r[F.sqft]=sq;r[F.src]=3;got.push('building size')}
+    const yb=f.yearBuilt&&+f.yearBuilt.value;if(yb>1700&&yb<=new Date().getFullYear()){r[F.year]=yb;got.push('year built')}
+    const ac=f.lotAcres&&+f.lotAcres.value;if(ac>0){lotAc[id]=ac;got.push('lot size')}
+    const bd=f.buildingDescription&&f.buildingDescription.value;if(bd&&typeof bd==='string'){r[F.bldg]=bd;got.push('building description')}
+    if(f.cityOwned&&f.cityOwned.value===true&&!(r[F.flags]&BIT.city)){r[F.flags]|=BIT.city;cityFrom[id]='reviewed';got.push('City ownership')}
+    const se=f.sizeEstimate;if(se&&se.low>0&&se.high>=se.low&&!r[F.sqft]){r[F.lo]=Math.round(se.low);r[F.hi]=Math.round(se.high);got.push('size estimate')}
+    if(got.length)reviewed[id]={fields:got,at:Object.values(f).map(x=>x&&x.reviewedAt).filter(Boolean).sort().pop()||null}}}
   // No building described means no building size: a bare "9228 SF" on an empty lot is land area, or a building that is gone.
   // The number stays on record as an area note, never as floor area (Blueprint: parcel area is not gross building area).
   rows.forEach(r=>{if(r[F.sqft]&&/^No building/i.test(r[F.bldg]||'')){sizeNote[r[F.id]]={state:'not-building',area:r[F.sqft],from:r[F.src]};r[F.sqft]=null;r[F.src]=0;r[F.lo]=null;r[F.hi]=null}});
@@ -461,5 +473,5 @@ const Ask=(()=>{
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  function byId(id){return rows.find(r=>r[F.id]===id)}
  const needsLayers=t=>{if(LY||layersTried)return false;const f=understand(t);return !!(f.oz||f.zone||f.redev||f.kcs||f.permitFrom)};
- return {sameAddress,findAddress,looseAddress,fixStreet,specOf,runSpec,countSpec,pillsOf,dropPill,USE,OWN,SORTS,zoneList,landmarks:()=>Object.entries(LAND).map(([n,v])=>({name:n,lat:v[0],lng:v[1],r:v[2]})),zips:()=>[...new Set(rows.map(r=>r[F.zip]).filter(z=>/^086/.test(z)))].sort(),streetMatch,streetInfo:k=>STREETS.find(x=>x.key===k)||null,streets:()=>STREETS,streetKey:id=>SK.get(id)||'',findStreets,layersReady:()=>layersReady,layersFailed:()=>layersTried&&!LY,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],lotAcres:id=>lotAc[id]||null,floodZone:id=>floodZone[id]||null,floodAsOf:()=>floodAsOf,cityFrom:id=>cityFrom[id]||null,cityList:()=>cityList,load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
+ return {sameAddress,findAddress,looseAddress,fixStreet,specOf,runSpec,countSpec,pillsOf,dropPill,USE,OWN,SORTS,zoneList,landmarks:()=>Object.entries(LAND).map(([n,v])=>({name:n,lat:v[0],lng:v[1],r:v[2]})),zips:()=>[...new Set(rows.map(r=>r[F.zip]).filter(z=>/^086/.test(z)))].sort(),streetMatch,streetInfo:k=>STREETS.find(x=>x.key===k)||null,streets:()=>STREETS,streetKey:id=>SK.get(id)||'',findStreets,layersReady:()=>layersReady,layersFailed:()=>layersTried&&!LY,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],lotAcres:id=>lotAc[id]||null,floodZone:id=>floodZone[id]||null,floodAsOf:()=>floodAsOf,cityFrom:id=>cityFrom[id]||null,cityList:()=>cityList,reviewed:id=>reviewed[id]||null,reviewedAsOf:()=>reviewedAsOf,load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();

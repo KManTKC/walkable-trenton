@@ -717,7 +717,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
   +fact('Assessed value',money(r[F.av]),(r[F.land]!=null?'Land '+money(r[F.land])+' · building '+money(r[F.impr]):'')+asof('tax'))
   +saleFact(r)
   +fact('Estimated tax',tax?money(tax)+'/yr':Ask.exempt(r)?'Exempt':'—',(tax?rateNote()+asof('rate'):Ask.exempt(r)?'Tax-exempt class'+asof('tax'):''))
-  +fact('Ownership',owner,(Ask.has(r,BIT.city)?(Ask.cityFrom(r[F.id])==='list'?'City list of City-owned properties, Nov 6, 2025 (ownership may have changed since)':'Atlas City-ownership records'+asof('city')):'Owner names are not shown'+asof('tax')))
+  +fact('Ownership',owner,(Ask.has(r,BIT.city)?(Ask.cityFrom(r[F.id])==='reviewed'?'Reviewed by Trenton Forward':Ask.cityFrom(r[F.id])==='list'?'City list of City-owned properties, Nov 6, 2025 (ownership may have changed since)':'Atlas City-ownership records'+asof('city')):'Owner names are not shown'+asof('tax')))
   +fact('Block and lot',esc(r[F.block]||'—')+' · '+esc(r[F.lot]||'—'),esc(r[F.id]))
   +fact('Location incentives',incentives.length?esc(incentives.join(', ')):'None found',(incentives.length?'Confirm eligibility with each program':'Checked: UEZ, historic districts, flood zones')+asof('maps'),'wide')
   +'</div></div>'
@@ -770,7 +770,7 @@ function sectionize(body){
  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const i=items.findIndex(x=>x[1]===e.target);bar.querySelectorAll('[data-j]').forEach(b=>{const on=+b.dataset.j===i;b.classList.toggle('on',on);if(on)bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})})}})},{root:body,rootMargin:'-20% 0px -70% 0px'});
  items.forEach(x=>io.observe(x[1]))
 }
-const Ask_srcName=i=>['Atlas record','NJ SR1A sale record','NJ MOD-IV 2026 tax list'][i]||'Atlas record';
+const Ask_srcName=i=>['Atlas record','NJ SR1A sale record','NJ MOD-IV 2026 tax list','reviewed by Trenton Forward'][i]||'Atlas record';
 function nextSteps(r){
  const t=Ask.typeOf(r),out=[];
  if(Ask.has(r,BIT.city))out.push('Ask the City about disposition, current use and any redevelopment plans.');
@@ -2589,7 +2589,8 @@ function confBar(rows){
 function trustChips(r){const g=[];
  if(!r[F.sqft])g.push(r[F.lo]?'size estimated':'size not on record');if(!r[F.av])g.push('no assessment');
  if(Ask.yearNote(r[F.id])?.state==='unconfirmed')g.push('year not confirmed');else if(!r[F.year])g.push('year built not on record');
- return g.length?'<p class="gaps">Not everything is on record: '+g.join(' · ')+'.</p>':''}
+ const rv=Ask.reviewed(r[F.id]);const rvTxt=rv?'<p class="gaps rvd">Reviewed by Trenton Forward: '+esc(rv.fields.join(', '))+(rv.at?' · '+esc(String(rv.at).slice(0,10)):'')+'</p>':'';
+ return rvTxt+(g.length?'<p class="gaps">Not everything is on record: '+g.join(' · ')+'.</p>':'')}
 
 // ---------- aerial photo header (NJ 2020 orthophotos, public tiles from NJ Office of GIS) ----------
 async function aerial(box,r){
@@ -2768,7 +2769,7 @@ const checks={
  onState:r=>/\bstate\b/i.test(r[F.addr]),onBroad:r=>/\bbroad\b/i.test(r[F.addr]),onHamilton:r=>/\bhamilton\b/i.test(r[F.addr]),
  zip08608:r=>String(r[F.zip]).startsWith('08608'),before1900:r=>r[F.year]>0&&r[F.year]<1900,
  lease:r=>Ask.isLease(r),register:r=>Ask.isRegister(r),yearUnconfirmed:r=>Ask.yearNote(r[F.id])?.state==='unconfirmed',yearCorrected:r=>Ask.yearNote(r[F.id])?.state==='corrected',local:r=>Ask.isLocal(r),
- sizeIs24595:r=>r[F.sqft]===24595,sizeDocumented:r=>r[F.sqft]>0&&(r[F.src]===1||r[F.src]===2),sold2022:r=>(Ask.sale(r[F.id])||{}).date==='2022-09-23'&&(Ask.sale(r[F.id])||{}).price===460000,
+ sizeIs24595:r=>r[F.sqft]===24595,sizeDocumented:r=>r[F.sqft]>0&&(r[F.src]>=1),sold2022:r=>(Ask.sale(r[F.id])||{}).date==='2022-09-23'&&(Ask.sale(r[F.id])||{}).price===460000,
  sold2024:r=>Ask.history(r[F.id]).some(x=>x[0]>='2024-01-01'&&(x[2]||x[1]>100))||((Ask.sale(r[F.id])||{}).date||'')>='2024',
  oz:r=>{const l=Ask.layer(r[F.id]);return !!(l.oz||l.oz2)},zonedDT:r=>(Ask.layer(r[F.id]).z||'').toUpperCase().startsWith('DT'),redev:r=>!!Ask.layer(r[F.id]).rd,kcs:r=>!!(Ask.layer(r[F.id]).ks||[]).length,
  noOwnerNames:r=>r.length===20&&!r.some(v=>typeof v==='string'&&/\b(LLC|INC|CORP|TRUST|ESTATE)\b/.test(v)&&v!==r[F.addr]&&v!==r[F.bldg])
