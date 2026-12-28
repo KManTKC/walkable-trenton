@@ -1,0 +1,36 @@
+# Ask Atlas with Claude, end to end against a scripted stand-in for the Atlas app
+import os,sys,json,subprocess,socket,time,atexit
+ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
+def up():
+  s=socket.socket()
+  try:s.connect(('127.0.0.1',8098));s.close();return
+  except Exception:pass
+  p=subprocess.Popen(['python3','-m','http.server','8098'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);atexit.register(p.terminate);time.sleep(1)
+up()
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+  b=p.chromium.launch();pg=b.new_page(viewport={'width':1280,'height':850});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+  pg.route('**/api.mapbox.com/**',lambda r:r.abort())
+  pg.goto('http://127.0.0.1:8098/tools/test/ai_harness.html');f=None
+  for _ in range(60):
+    f=next((x for x in pg.frames if 'site/atlas' in x.url),None)
+    if f:break
+    time.sleep(.5)
+  f.wait_for_function("typeof Ask!=='undefined'&&Ask.rows().length>0",timeout=30000);pg.wait_for_timeout(1500)
+  r={}
+  f.evaluate("AtlasDebug.run('vacant lots on Perry St')");pg.wait_for_timeout(2500)
+  r['answer']=f.evaluate("(document.querySelector('.aiwrap .aiout')||{}).innerHTML||''")[:160]
+  r['table']=f.evaluate("!!document.querySelector('.aiwrap table')");r['link_safe']=f.evaluate("[...document.querySelectorAll('.aiwrap a')].every(a=>a.href.startsWith('https://')&&a.rel==='noopener')")
+  r['actions']=f.evaluate("[...document.querySelectorAll('.aiact button')].length")
+  f.evaluate("AtlasDebug.run('and the property details for 147 Perry St property')");pg.wait_for_timeout(2500)
+  c=pg.evaluate("window.calls");r['calls']=len(c);r['followup_has_history']=any('Results shown' in json.dumps(x['messages']) for x in c[-2:])
+  r['saved_turns']=f.evaluate("JSON.parse(localStorage.getItem('atlas.chats'))[0].turns.map(t=>t.type)")
+  n=len(c);cid=f.evaluate("JSON.parse(localStorage.getItem('atlas.chats'))[0].id")
+  f.evaluate(f"AtlasDebug.openChat('{cid}')");pg.wait_for_timeout(1500)
+  r['replay_no_new_calls']=len(pg.evaluate("window.calls"))==n;r['replay_answers']=f.evaluate("document.querySelectorAll('.aiwrap .aiout p, .aiwrap .aiout li').length>0")
+  pg.evaluate("window.delay=3000");f.evaluate("AtlasDebug.run('vacant lots on Perry St again')");pg.wait_for_timeout(300)
+  r['stop_shown']=f.evaluate("document.getElementById('send').getAttribute('aria-label')");f.click('#send');pg.wait_for_timeout(3500)
+  r['stopped']=f.evaluate("[...document.querySelectorAll('.aiwrap')].pop().innerText.includes('Stopped')");r['send_back']=f.evaluate("document.getElementById('send').getAttribute('aria-label')")
+  r['errs']=errs;print(json.dumps(r,indent=1))
+  ok=r['table'] and r['link_safe'] and r['actions']>=4 and r['followup_has_history'] and r['replay_no_new_calls'] and r['replay_answers'] and r['stop_shown']=='Stop' and r['stopped'] and r['send_back']=='Ask' and not errs
+  print('AI CHAT OK' if ok else 'AI CHAT FAILED');b.close()

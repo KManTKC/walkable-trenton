@@ -1172,6 +1172,27 @@ html:not(.desk) #profile .pbody>*{max-width:1040px;margin-left:auto;margin-right
 .aiwrap .aithink{color:var(--muted)}
 .aiwrap .ms-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .aiwrap .ms-acts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font-weight:600;font-size:13px;min-height:38px;cursor:pointer}
+
+.aihide{opacity:0;transform:translateY(4px)}
+.aiwrap .aiout>*{transition:opacity .25s ease,transform .25s ease}
+.aiwrap .aisteps.folded{display:none}
+.aiwrap .aiout ol{margin:0 0 10px;padding-left:22px;line-height:1.55}
+.aiwrap .aiout code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-size:.92em}
+.aiwrap .aiout a{color:var(--gold-ink);text-decoration:underline}
+.aitbl{overflow-x:auto;margin:0 0 12px;border:1px solid var(--line);border-radius:10px}
+.aitbl table{border-collapse:collapse;width:100%;font-size:13.5px}
+.aitbl th,.aitbl td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.aitbl th{background:var(--card);font-weight:700}
+.aitbl tr:last-child td{border-bottom:0}
+.aiact{display:flex;gap:2px;margin-top:8px;opacity:.8}
+.aiact button{width:34px;height:34px;border-radius:8px;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.aiact button:hover,.aiact button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+@media (pointer:coarse){.aiact button{width:44px;height:44px}}
+.turn .q,.pa-turn .q{position:relative}
+.qedit{position:absolute;left:-36px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:8px;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .15s}
+.turn .q:hover .qedit,.pa-turn .q:hover .qedit,.qedit:focus{opacity:1}
+@media (pointer:coarse){.qedit{display:none}}
+body.ai-busy #send{background:var(--ink);color:var(--card)}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1224,7 +1245,7 @@ html:not(.desk) #profile .pbody>*{max-width:1040px;margin-left:auto;margin-right
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=64"></script>
-<script src="app.js?v=172"></script>
+<script src="app.js?v=173"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

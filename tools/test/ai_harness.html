@@ -2,11 +2,13 @@
 <iframe id="f" src="../../site/atlas/index.html"></iframe>
 <script>
 // Stands in for the Atlas app: answers Atlas's Claude requests with a scripted conversation
-const f=document.getElementById('f');window.calls=[];
+const f=document.getElementById('f');window.calls=[];window.delay=60;
 addEventListener('message',e=>{const d=e.data||{};
  if(d.type==='atlas:claude:ping')f.contentWindow.postMessage({type:'atlas:claude:ready',ready:true},location.origin);
- if(d.type==='atlas:claude'){window.calls.push(d.payload);const n=d.payload.messages.filter(m=>m.role==='assistant').length;
-  const data=n===0?{stop_reason:'tool_use',content:[{type:'text',text:'Let me look.'},{type:'tool_use',id:'t1',name:'atlas_search',input:{question:'vacant lots on Perry St'}}]}
-   :{stop_reason:'end_turn',content:[{type:'text',text:'I found **vacant lots** on Perry St:\n- one\n- two'}]};
-  setTimeout(()=>f.contentWindow.postMessage({type:'atlas:claude:result',id:d.id,ok:true,data},location.origin),50)}});
+ if(d.type==='atlas:claude'){window.calls.push(d.payload);const m=d.payload.messages,last=m[m.length-1];
+  const fresh=typeof last.content==='string';let data;
+  if(fresh&&/perry/i.test(last.content))data={stop_reason:'tool_use',content:[{type:'text',text:'Let me look.'},{type:'tool_use',id:'t'+m.length,name:'atlas_search',input:{question:'vacant lots on Perry St'}}]};
+  else if(fresh&&/property/i.test(last.content))data={stop_reason:'tool_use',content:[{type:'tool_use',id:'t'+m.length,name:'property_details',input:{address:'147 Perry St'}}]};
+  else data={stop_reason:'end_turn',content:[{type:'text',text:'## Result\nI found **vacant lots** on Perry St:\n1. one\n2. two\n\n| Address | Acres |\n|---|---|\n| 147 Perry St | 0.05 |\n\nSee [the City](https://www.trentonnj.org).'}]};
+  setTimeout(()=>f.contentWindow.postMessage({type:'atlas:claude:result',id:d.id,ok:true,data},location.origin),window.delay)}});
 </script>

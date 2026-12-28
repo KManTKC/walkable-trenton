@@ -68,6 +68,7 @@ function newChat(){chatId=null;CUR_TURN=null;clearFocus();ctx.q=null;plotted=nul
 async function openChat(id){const c=chats.find(x=>x.id===id);if(!c)return;
  chatId=null;clearFocus();ctx.q=null;plotted=null;$('col').innerHTML='';show('ask');placeMap();hello.remove();chatId=c.id;replaying=true;
  try{for(const t of c.turns){CUR_TURN=t;
+  if(t.type==='ai'){await aiTurn(t.q,{saved:t});continue}
   if(t.type==='ask')await runReplay(t.text);
   else if(t.type==='focus'){const r=Ask.byId(t.id);if(r)setFocus(r)}
   else if(t.type==='program'){await loadCapital();startProgram(t.id)}
@@ -171,7 +172,7 @@ $('chips').onclick=e=>{const b=e.target.closest('.chip');if(b)run(b.textContent.
 const q=$('q');
 q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,140)+'px';$('send').disabled=!q.value.trim()};
 q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('box').requestSubmit()}};
-$('box').onsubmit=e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value='';q.oninput();run(t)};
+$('box').onsubmit=e=>{e.preventDefault();if(AI.busy)return;const t=q.value.trim();if(!t)return;q.value='';q.oninput();run(t)};
 
 // which project a main-conversation question is about: it has to say "project", then the name picks one
 function projectMentioned(t){const lo=t.toLowerCase();if(!projects.length||!/\b(project|notebook)s?\b/.test(lo))return null;
@@ -187,13 +188,14 @@ function run(text){
  hello.remove();$('col').querySelectorAll('.mapintro').forEach(x=>x.remove());
  if(compareTurn(text))return;
  if(docked&&ONMAP()&&mapCommand(text))return;
+ if(AI.ready&&!AI.busy&&!replaying&&!aiSkip){if(!focus&&!progFocus&&current&&$('profile').classList.contains('open')&&/\b(this|that|the) (property|building|site|place|lot|parcel|address)\b|\b(it|here)\b/i.test(text))setFocus(current,true);
+  lastQ=text;aiTurn(text).then(ok=>{if(!ok){aiSkip=true;try{recordTurn({type:'ask',text});run(text)}finally{aiSkip=false}}});return}
  // "this property" means the one whose profile is open
  if(!focus&&!progFocus&&current&&!$('profile').hidden&&/\b(this|that|the) (property|building|site|place|lot|parcel|address)\b|\b(for|on|about|of|at) (it|this|here)\b/i.test(text))setFocus(current);
  if(progFocus){if(!startsNewTopic(text)&&!/^\s*\d+\s+[a-z]/i.test(text)){if(!replaying)recordTurn({type:'ask',text});renderTurn(text,text,programAnswer(progFocus,text));return}clearFocus()}
  if(focus){if(!startsNewTopic(text)){if(!replaying)recordTurn({type:'ask',text});propertyTurn(focus,text);return}clearFocus()}
  {const pj=!focus&&!progFocus&&projectMentioned(text);if(pj){if(!replaying)recordTurn({type:'ask',text});projAsk(pj,text,false,$('col'));return}}
  if(!focus&&!progFocus&&(DIRQ_NET.test(text)||DIRQ_WF.test(text)||scope==='network'||scope==='workforce')){if(!DIRN||!CAP){Promise.all([loadDir(),loadCapital()]).then(()=>run(text));return}const d=dirAnswer(text);if(d){lastQ=text;if(!replaying)recordTurn({type:'ask',text});dirTurn(text,d);return}}
- if(AI.ready&&!AI.busy&&!replaying&&!aiSkip){lastQ=text;recordTurn({type:'ask',text});aiTurn(text).then(ok=>{if(!ok){aiSkip=true;try{run(text)}finally{aiSkip=false}}});return}
  if(Ask.needsLayers(text)){toast('Loading zoning and planning layers…');Ask.layersReady().then(()=>run(text));return}
  lastQ=text;CUR_TURN=recordTurn(CUR_TURN&&replaying?CUR_TURN:{type:'ask',text});const {eff,a}=answerFor(text);if(!a)return;lastAnswer=a;
  renderTurn(text,eff,a);
@@ -1930,6 +1932,7 @@ const AI_TOOLS=[
  {name:'atlas_search',description:'Search Atlas: properties (by type, street, zoning, size, price, for sale, City-owned, vacant, incentive zones, flood, historic), capital and funding programs, workforce and training, and the business/service network. Ask one plain question per call, e.g. "vacant City-owned lots on Perry St" or "grants to fix up a storefront". Returns counts, the top results and sources.',input_schema:{type:'object',properties:{question:{type:'string'}},required:['question']}},
  {name:'property_details',description:'Full public record for one property: by Atlas id (e.g. NJP-111139012) or street address in Trenton. Includes size, lot, values, zoning, redevelopment area, incentive zones, flood, historic, last sale, businesses there.',input_schema:{type:'object',properties:{id:{type:'string'},address:{type:'string'}}}},
  {name:'neighborhood',description:'Census figures for the tract around a property compared with Trenton (population, income, rent, home value, homeownership, vacancy, poverty, unemployment).',input_schema:{type:'object',properties:{id:{type:'string'}},required:['id']}},
+ {name:'program_details',description:'Full details of one funding, incentive, training or service program by its id from atlas_search: who it is for, amounts, deadlines or status, how to apply, contact and link.',input_schema:{type:'object',properties:{id:{type:'string'}},required:['id']}},
  {name:'show_on_map',description:'Show properties on the Atlas map for the person (use after finding them). Up to 3,000 ids.',input_schema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}},title:{type:'string'}},required:['ids']}},
  {name:'assemble_site',description:'Combine several parcels into one development site and return the combined land, value, buildings, zoning and incentive areas. Up to 40 ids.',input_schema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}}},required:['ids']}}];
 async function aiTool(name,inp,log){inp=inp||{};try{
@@ -1940,43 +1943,110 @@ async function aiTool(name,inp,log){inp=inp||{};try{
   log('Reading the record'+(r?' for '+r[F.addr]:''));if(!r)return {result:'not found',note:'No Trenton property matches that id or address in Atlas.'};await Ask.layersReady();AI.lastRows=[r];return propFacts(r)}
  if(name==='neighborhood'){const r=Ask.byId(String(inp.id||''));log('Looking up the neighborhood');if(!r)return {result:'not found'};await Ask.layersReady();
   const l=Ask.layer(r[F.id]),LY=Ask.layers();if(!l||!l.t||!LY||!LY.tracts||!LY.tracts[l.t])return {result:'no Census figures for this property yet'};return {tract:l.t,tract_figures:LY.tracts[l.t],trenton:LY.city||null,source:'US Census Bureau American Community Survey 5-year'+(LY.acsYear?' '+LY.acsYear:'')}}
+ if(name==='program_details'){if(!CAP)await loadCapital();if(!DIRN)await loadDir().catch(()=>{});const id=String(inp.id||'');const p=capAll().find(x=>x.id===id)||(typeof dirById==='function'?dirById(id):null);log('Reading the program'+(p&&p.name?': '+p.name:''));
+  if(!p)return {result:'not found'};const o={};for(const [k,v] of Object.entries(p)){if(v==null||k.startsWith('_'))continue;o[k]=typeof v==='string'?plain(v).slice(0,1200):v}return o}
  if(name==='show_on_map'){const rows=(inp.ids||[]).slice(0,3000).map(i=>Ask.byId(String(i))).filter(Boolean);log('Putting '+rows.length+' on the map');
   if(rows.length){plot({kind:'props',rows,total:rows.length,title:String(inp.title||'From Atlas').slice(0,80)});AI.lastRows=rows}return {shown:rows.length}}
  if(name==='assemble_site'){const rows=(inp.ids||[]).slice(0,40).map(i=>Ask.byId(String(i))).filter(Boolean);log('Combining '+rows.length+' parcels into a site');
   for(const r of rows)if(!ASM.ids.includes(r[F.id]))await asmToggle(r);renderAsm();const s=asmStats();
   return {parcels:s.rows.length,land_acres:s.acN?+s.ac.toFixed(3):null,land_known_for:s.acN,assessed_total:s.av,land_value:s.land,building_value:s.impr,building_sqft_low:s.lo||null,building_sqft_high:s.hi||null,zoning:s.zones,incentive_areas:s.inc,city_owned:s.city,for_sale:s.sale}}
  return {error:'unknown tool'}}catch(e){logProblem('aitool',e&&e.message,name);return {error:'that lookup failed'}}}
-// markdown-lite for Claude's words: paragraphs, bullets, **bold**
-function aiHTML(t){const lines=esc(String(t||'')).split(/\n/);let h='',ul=false;
- for(let ln of lines){ln=ln.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');const m=ln.match(/^\s*[-•*]\s+(.*)/);
-  if(m){if(!ul){h+='<ul>';ul=true}h+='<li>'+m[1]+'</li>';continue}if(ul){h+='</ul>';ul=false}
-  if(/^\s*#{1,4}\s+/.test(ln))h+='<h4>'+ln.replace(/^\s*#{1,4}\s+/,'')+'</h4>';else if(ln.trim())h+='<p>'+ln+'</p>'}
- if(ul)h+='</ul>';return h}
-async function aiTurn(text){
- const col=$('col'),qa=document.createElement('div');qa.className='turn';
- qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div><div class="a aiwrap"><ol class="aisteps" aria-label="What Atlas is doing"></ol><div class="aiout"><p class="aithink">Thinking…</p></div></div>';
- col.append(qa);requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});
- const steps=qa.querySelector('.aisteps'),out=qa.querySelector('.aiout');const log=s=>{const li=document.createElement('li');li.textContent=s;steps.append(li)};
- const ctxBits=['Screen: '+view];if(current&&$('profile').classList.contains('open'))ctxBits.push('Open property: '+current[F.addr]+' ('+current[F.id]+')');if(ASM.ids.length)ctxBits.push('Site being assembled: '+ASM.ids.length+' parcels');
- const msgs=[...AI.hist.slice(-12),{role:'user',content:text}];AI.lastRows=null;AI.busy=true;
- try{for(let turn=0;turn<6;turn++){
-   const r=await aiCall({messages:msgs,tools:AI_TOOLS,context:ctxBits.join(' · ')});
+// markdown for Claude's words: headings, paragraphs, bullet and numbered lists, tables, bold, italics, code, safe links
+function aiHTML(t){const L=String(t||'').replace(/\r/g,'').split('\n');let h='',list=null,i=0;
+ const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g,'$1<i>$2</i>')
+  .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,(m,a,u)=>'<a href="'+u.replace(/"/g,'%22')+'" target="_blank" rel="noopener">'+a+'</a>');
+ const close=()=>{if(list){h+='</'+list+'>';list=null}};
+ while(i<L.length){const ln=L[i];
+  if(/^\s*\|.*\|\s*$/.test(ln)&&i+1<L.length&&/^\s*\|?\s*:?-{2,}/.test(L[i+1])){close();const row=s=>s.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+   const head=row(ln);i+=2;let body='';while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i])){body+='<tr>'+row(L[i]).map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>';i++}
+   h+='<div class="aitbl"><table><thead><tr>'+head.map(c=>'<th>'+inl(c)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';continue}
+  let m;
+  if((m=ln.match(/^\s*[-•*]\s+(.*)/))){if(list!=='ul'){close();h+='<ul>';list='ul'}h+='<li>'+inl(m[1])+'</li>'}
+  else if((m=ln.match(/^\s*\d+[.)]\s+(.*)/))){if(list!=='ol'){close();h+='<ol>';list='ol'}h+='<li>'+inl(m[1])+'</li>'}
+  else if((m=ln.match(/^\s*#{1,4}\s+(.*)/))){close();h+='<h4>'+inl(m[1])+'</h4>'}
+  else if(ln.trim()){close();h+='<p>'+inl(ln)+'</p>'}else close();
+  i++}
+ close();return h}
+// Show an answer: progressive reveal like Claude's typing (instant on replay or for people who prefer less motion)
+function aiReveal(out,html,instant){out.innerHTML=html;if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
+ const kids=[...out.children];kids.forEach(k=>k.classList.add('aihide'));return new Promise(res=>{let n=0;const step=()=>{if(n>=kids.length)return res();kids[n++].classList.remove('aihide');setTimeout(step,Math.min(90,700/kids.length))};step()})}
+// The answer card for one Claude turn: steps, the answer, result buttons, and the message actions
+async function aiPaint(wrap,rec,opts){opts=opts||{};const steps=wrap.querySelector('.aisteps'),out=wrap.querySelector('.aiout');
+ steps.innerHTML=(rec.steps||[]).map(s=>'<li>'+esc(s)+'</li>').join('');steps.classList.add('done');if(rec.steps&&rec.steps.length&&opts.replay)steps.classList.add('folded');
+ await aiReveal(out,aiHTML(rec.text)||'<p>Atlas didn’t find anything to say about that.</p>',opts.replay);
+ const rows=(rec.ids||[]).map(i=>Ask.byId(i)).filter(Boolean);const acts=document.createElement('div');acts.className='ms-acts';
+ if(rows.length>1)acts.innerHTML='<button type="button" data-a="map">Show '+rows.length.toLocaleString('en-US')+' on the map</button><button type="button" data-a="csv">Download for Excel</button>'+(opts.project?'<button type="button" data-a="addall">Add all to '+esc(opts.project.name)+'</button>':'');
+ else if(rows.length===1)acts.innerHTML='<button type="button" data-a="open">Open '+esc(rows[0][F.addr])+'</button>'+(opts.project&&!opts.project.props.includes(rows[0][F.id])?'<button type="button" data-a="addall">Add to '+esc(opts.project.name)+'</button>':'');
+ if(acts.innerHTML)out.append(acts);
+ acts.querySelector('[data-a=map]')?.addEventListener('click',()=>{show('map');plot({kind:'props',rows,total:rows.length,title:rec.q.slice(0,80)})});
+ acts.querySelector('[data-a=csv]')?.addEventListener('click',()=>downloadProps('Atlas '+rec.q.slice(0,40),rows));
+ acts.querySelector('[data-a=open]')?.addEventListener('click',()=>openProfile(rows[0]));
+ acts.querySelector('[data-a=addall]')?.addEventListener('click',e=>{const p=opts.project;rows.forEach(r=>{if(!p.props.includes(r[F.id]))nbAdd(p,{type:'property',ref:r[F.id]})});touch(p);e.target.replaceWith(Object.assign(document.createElement('span'),{className:'pa-in',textContent:'Added'}));try{refreshNBSections()}catch(_){}});
+ // message actions, as in Claude: copy, try again, helpful or not
+ const bar=document.createElement('div');bar.className='aiact';
+ bar.innerHTML='<button type="button" data-m="copy" title="Copy" aria-label="Copy answer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>'
+  +'<button type="button" data-m="retry" title="Try again" aria-label="Try again"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button>'
+  +'<button type="button" data-m="up" title="Helpful" aria-label="Helpful"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7"/></svg></button>'
+  +'<button type="button" data-m="down" title="Not helpful" aria-label="Not helpful"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(180deg)"><path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7"/></svg></button>';
+ out.append(bar);
+ bar.querySelector('[data-m=copy]').onclick=()=>{const t=rec.text||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied')).catch(()=>toast('Couldn’t copy on this device'))};
+ bar.querySelector('[data-m=retry]').onclick=()=>{if(opts.retry)opts.retry()};
+ const fb=v=>{const L=store.get('atlas.aifeedback',[]);L.unshift({at:Date.now(),q:rec.q.slice(0,200),v});store.set('atlas.aifeedback',L.slice(0,200));bar.querySelectorAll('[data-m=up],[data-m=down]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===v)));toast(v==='up'?'Thanks':'Thanks — Atlas will learn from this')};
+ bar.querySelector('[data-m=up]').onclick=()=>fb('up');bar.querySelector('[data-m=down]').onclick=()=>fb('down')}
+// what Claude should know about where the person is (the screen, the open record, the project)
+function aiContext(project){const b=['Screen: '+({ask:'Ask Atlas',map:'Property Explorer map',model:'3D model',walk:'Google 3D photos',capital:'Capital',network:'Network',workforce:'Workforce',projects:'Projects',project:'a project',explore:'Browse'})[view]||view];
+ if(current&&$('profile').classList.contains('open'))b.push('Property open on screen: '+current[F.addr]+' (id '+current[F.id]+')');
+ if(focus)b.push('The person is asking about: '+focus[F.addr]+' (id '+focus[F.id]+')');
+ if(progFocus)b.push('The person is asking about the program: '+(progFocus.name||progFocus.id));
+ if(ASM.ids.length)b.push('Site being assembled: '+ASM.ids.length+' parcels ('+ASM.ids.slice(0,10).join(', ')+')');
+ if(plotted&&plotted.rows&&plotted.rows.length&&ONMAP())b.push('On the map now: '+plotted.rows.length+' results ("'+String(plotted.title||'').slice(0,60)+'")');
+ if(project){b.push('Project "'+project.name+'"'+(project.desc||project.goal?' — about: '+String(project.desc||project.goal).slice(0,200):''));const ps=project.props.slice(0,25).map(i=>{const r=Ask.byId(i);return r?r[F.addr]+' ('+i+')':i});if(ps.length)b.push('Project properties: '+ps.join('; '));
+  const notes=(project.notes||[]).slice(0,6).map(n=>(n.title||'')+': '+String(n.body||'').slice(0,160)+(n.due&&!n.done?' (due '+n.due+')':''));if(notes.length)b.push('Project notes: '+notes.join(' | '));
+  const pg=(project.progs||[]).slice(0,8);if(pg.length)b.push('Project funding programs (ids): '+pg.join(', '));const ppl=(project.people||[]).slice(0,8).map(x=>x.name||x).filter(Boolean);if(ppl.length)b.push('Project people: '+ppl.join(', '))}
+ return b.join('\n').slice(0,1990)}
+// conversation memory for Claude, rebuilt from what's saved (text only, plus the result ids so "those" works)
+function aiHistFrom(turns){const h=[];for(const t of turns||[]){if(t.type==='ai'&&t.text){h.push({role:'user',content:t.q},{role:'assistant',content:t.text.slice(0,3500)+(t.ids&&t.ids.length?'\n[Results shown: '+t.ids.slice(0,40).join(', ')+(t.ids.length>40?' …':'')+']':'')})}}return h.slice(-12)}
+// One question to Claude. Returns false if Claude can't answer, so Atlas's standard search answers instead.
+async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
+ const qa=document.createElement('div');qa.className=opts.project?'pa-turn':'turn';
+ qa.innerHTML='<div class="q"><span>'+esc(text)+'</span><button type="button" class="qedit" title="Edit" aria-label="Edit this question"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>'
+  +(opts.project&&opts.host?'<p class="pa-priv">From your project <b>'+esc(opts.project.name)+'</b> · private to you</p>':'')
+  +'<div class="a aiwrap"><ol class="aisteps" aria-label="What Atlas did"></ol><div class="aiout" aria-live="polite"><p class="aithink">Thinking…</p></div></div>';
+ if(opts.replace)opts.replace.replaceWith(qa);else host.append(qa);
+ qa.querySelector('.qedit').onclick=()=>{const box=opts.project?$('nbAskQ'):q;if(box){box.value=text;box.dispatchEvent(new Event('input'));box.focus()}};
+ const wrap=qa.querySelector('.aiwrap'),steps=qa.querySelector('.aisteps');
+ const retry=()=>{aiTurn(text,Object.assign({},opts,{replace:qa,saved:null}))};
+ if(opts.saved){await aiPaint(wrap,opts.saved,{replay:true,project:opts.project,retry});return true}
+ requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});
+ const stepLog=[];const log=s=>{stepLog.push(s);const li=document.createElement('li');li.textContent=s;steps.append(li)};
+ const hist=opts.project?aiHistFrom((opts.project.thread||[]).filter(t=>t.text).map(t=>({type:'ai',q:t.q,text:t.text,ids:t.ids}))):aiHistFrom((curChat()||{}).turns);
+ const msgs=[...hist,{role:'user',content:text}];AI.lastRows=null;AI.busy=true;AI.stop=false;setBusy(true);
+ try{for(let turn=0;turn<7;turn++){
+   const r=await aiCall({messages:msgs,tools:AI_TOOLS,context:aiContext(opts.project)});
+   if(AI.stop)throw Object.assign(new Error('stopped'),{code:'stopped'});
    if(!r.ok)throw Object.assign(new Error(r.error||'unavailable'),{code:r.error});
    const blocks=(r.data&&r.data.content)||[];msgs.push({role:'assistant',content:blocks});
    const uses=blocks.filter(b=>b.type==='tool_use');
-   if(!uses.length||r.data.stop_reason!=='tool_use'){const txt=blocks.filter(b=>b.type==='text').map(b=>b.text).join('\n');
-    out.innerHTML=aiHTML(txt)||'<p>Atlas didn’t find anything to say about that.</p>';
-    if(AI.lastRows&&AI.lastRows.length>1){const b=document.createElement('div');b.className='ms-acts';b.innerHTML='<button type="button" class="aimap">Show '+AI.lastRows.length.toLocaleString('en-US')+' on the map</button><button type="button" class="aicsv">Download for Excel</button>';out.append(b);
-     const rows=AI.lastRows;b.querySelector('.aimap').onclick=()=>{show('map');plot({kind:'props',rows,total:rows.length,title:text.slice(0,80)})};b.querySelector('.aicsv').onclick=()=>downloadProps('Atlas '+text.slice(0,40),rows)}
-    else if(AI.lastRows&&AI.lastRows.length===1){const r1=AI.lastRows[0];const b=document.createElement('div');b.className='ms-acts';b.innerHTML='<button type="button">Open '+esc(r1[F.addr])+'</button>';b.firstChild.onclick=()=>openProfile(r1);out.append(b)}
-    AI.hist.push({role:'user',content:text},{role:'assistant',content:txt.slice(0,4000)});AI.hist=AI.hist.slice(-12);
-    steps.classList.add('done');return true}
-   const results=[];for(const u of uses){const res=await aiTool(u.name,u.input,log);results.push({type:'tool_result',tool_use_id:u.id,content:JSON.stringify(res).slice(0,24000)})}
+   if(!uses.length||r.data.stop_reason!=='tool_use'){
+    const txt=blocks.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    const ids=(AI.lastRows||[]).map(x=>x[F.id]).slice(0,3000);
+    const rec={type:'ai',q:text,text:txt,ids,steps:stepLog,at:Date.now()};
+    if(opts.project){const p=opts.project;p.thread=p.thread||[];p.thread.push({q:text,text:txt,ids:ids.slice(0,500),steps:stepLog,at:Date.now()});p.thread=p.thread.slice(-15);touch(p)}
+    else if(!replaying){const c=curChat();if(opts.replace&&c){const k=c.turns.map(t=>t.q===text&&t.type==='ai').lastIndexOf(true);if(k>=0)c.turns[k]=rec;else c.turns.push(rec);saveChats()}else recordTurn(Object.assign({text},rec))}
+    // working from the map: Claude's results go straight onto it
+    if(ONMAP()&&!opts.project){const rows=AI.lastRows||[];if(rows.length>1&&!(plotted&&plotted.rows===rows))plot({kind:'props',rows,total:rows.length,title:text.slice(0,80)});else if(rows.length===1)try{selectOnMap(rows[0])}catch(e){}}
+    await aiPaint(wrap,rec,{project:opts.project,retry});return true}
+   const results=[];for(const u of uses){if(AI.stop)break;const res=await aiTool(u.name,u.input,log);results.push({type:'tool_result',tool_use_id:u.id,content:JSON.stringify(res).slice(0,24000)})}
+   if(AI.stop)throw Object.assign(new Error('stopped'),{code:'stopped'});
    msgs.push({role:'user',content:results})}
   throw new Error('too many steps')}
- catch(e){qa.remove();if(e.code==='limit')toast('Atlas’s AI has reached this month’s limit, so this answer uses Atlas’s standard search.');else if(e.code==='rate')toast('Lots of questions at once. Using Atlas’s standard search for this one.');
-  else if(e.code==='not_configured'){AI.ready=false}logProblem('ai',e.message,'turn');return false}
- finally{AI.busy=false}}
+ catch(e){if(e.code==='stopped'){wrap.querySelector('.aiout').innerHTML='<p class="aithink">Stopped.</p>';steps.classList.add('done');return true}
+  qa.remove();if(e.code==='limit')toast('Atlas’s AI has reached this month’s limit, so this answer uses Atlas’s standard search.');else if(e.code==='rate')toast('Lots of questions at once. Using Atlas’s standard search for this one.');
+  else if(e.code==='not_configured')AI.ready=false;logProblem('ai',e.message,'turn');return false}
+ finally{AI.busy=false;setBusy(false)}}
+// while Atlas is answering, the send button becomes Stop, as in Claude
+function setBusy(on){document.body.classList.toggle('ai-busy',on);for(const b of [$('send'),document.querySelector('#nbAskForm .nb-send')]){const id=b&&b.id;if(!b)continue;if(on){b.dataset.was=b.innerHTML;b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>';b.setAttribute('aria-label','Stop');b.disabled=false;b.type='button';b.onclick=e=>{e.preventDefault();AI.stop=true}}
+  else if(b.dataset.was){b.innerHTML=b.dataset.was;delete b.dataset.was;b.setAttribute('aria-label','Ask');b.type='submit';b.onclick=null;if(id==='send')q.oninput&&q.oninput()}}}
 
 // ---------- Install: put Atlas on the phone's home screen ----------
 // Android Chrome hands its install offer to the page that holds Atlas (the Lovable app, or this page on its own);
@@ -2131,7 +2201,7 @@ function buildAsk(p){const root=$('nb');
   +'<form class="nb-ask" id="nbAskForm"><textarea id="nbAskQ" rows="1" placeholder="Ask about '+esc(p.name)+'…" aria-label="Ask about this project"></textarea>'+micBtn('#nbAskQ')+'<button class="nb-send" aria-label="Ask"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>');
  const f=$('nbAskForm'),ta=$('nbAskQ'),grow=()=>{ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight)+'px'};
  ta.addEventListener('input',grow);ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}};
- f.onsubmit=e=>{e.preventDefault();const t=ta.value;ta.value='';grow();projAsk(proj(openPid),t)};
+ f.onsubmit=e=>{e.preventDefault();if(AI.busy)return;const t=ta.value;ta.value='';grow();projAsk(proj(openPid),t)};
  $('nbAskSec').querySelectorAll('[data-pchip]').forEach(b=>b.onclick=()=>projAsk(p,b.textContent));
  (async()=>{for(const x of (p.thread||[]))await projAsk(p,x.q,true)})()}
 function noteCard(n){const fl=(n.body||'').split('\n')[0].slice(0,80),ttl=n.title||fl||(n.imgs.length?'Photo':'Untitled note'),bd=n.title?n.body:(n.body||'').split('\n').slice(1).join('\n').trim();const tg=n.tags.map(g=>'<span class="nb-tag t-'+g.t+'">'+esc(g.label||'')+'</span>').join('');
@@ -2518,6 +2588,8 @@ async function projAnswer(p,text){const pn=(p.name||'').toLowerCase().trim(),t=(
  let a=scopedAsk(q2);const fhtml=projFoundHTML(p,found,'In this project');if(a&&a.kind==='none'&&fhtml)a=null;if(!a){out.html=fhtml?'<p class="pa-lead">Here’s what this project has on that.</p>'+fhtml:'<p class="pa-lead">I don’t have an answer for that yet. Try asking about a property, a program, a person or a note in this project.</p>';return out}
  out.a=a;out.q2=q2;out.html=(fhtml?fhtml+'<h4>Across Trenton</h4>':'')+answerHTML(a,q2);if(r)out.tags=[tagOf('property',r[F.id])];return out}
 async function projAsk(p,text,silent,host){text=(text||'').trim();if(!text)return;stopDictation();
+ if(silent&&!host){const saved=(p.thread||[]).slice().reverse().find(t=>t.q===text&&t.text);if(saved){const box=$('nbThread');if(box){$('nbAskChips')?.remove();await aiTurn(text,{project:p,host:box,saved:{q:text,text:saved.text,ids:saved.ids,steps:saved.steps}})}return}}
+ if(!silent&&AI.ready&&!AI.busy){const box=host||$('nbThread');if(box){if(!host)$('nbAskChips')?.remove();const ok=await aiTurn(text,{project:p,host:box});if(ok)return}}
  p.thread=p.thread||[];if(!silent&&!host){p.thread.push({q:text,at:Date.now()});p.thread=p.thread.slice(-15);touch(p)}
  const box=host||$('nbThread');if(!box)return;if(!host)$('nbAskChips')?.remove();
  const item=document.createElement('div');item.className='pa-turn';item.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(host?'<p class="pa-priv">From your project <b>'+esc(p.name)+'</b> · private to you</p>':'')+'<div class="a pa-a"><p class="pa-lead">…</p></div>';box.append(item);
@@ -2914,7 +2986,7 @@ async function healthCheck(){
 window.AtlasHealth=healthCheck;
 // what the Navigator tools (tools.js) read from the app
 window.AtlasApp={corridorCard,fundRun,fundSpecFor,capAll:()=>capAll(),loadCapital,zoneName:z=>ZNAME[z]||null,capAsOf:()=>CAP&&CAP.asOf};
-window.AtlasDebug={run:t=>run(t),docked:()=>docked,view:()=>view,show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
+window.AtlasDebug={openChat:id=>openChat(id),run:t=>run(t),docked:()=>docked,view:()=>view,show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
 Object.assign(window.AtlasDebug,{show:v=>show(v),project:{newProject,nbAdd,nbNote,openProject,touch},run:t=>run(t),newChat:()=>newChat(),view:()=>view});
 async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
