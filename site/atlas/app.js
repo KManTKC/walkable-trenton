@@ -925,7 +925,7 @@ function renderLists(){
   +(term?'':'<li><button class="clearall" id="clearRecent">Clear all conversations</button></li>'):'<li class="empty">'+(term?'No matching conversations.':'Your conversations appear here.')+'</li>';
  $('recentList').querySelectorAll('[data-cmenu]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=chats.find(x=>x.id===b.dataset.cmenu);if(!c)return;
   openMenu(b,[{title:'Rename',sub:'Give this conversation a clearer name',icon:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',run:()=>{const n=prompt('Rename conversation',c.title);if(n&&n.trim()){c.title=n.trim().slice(0,80);saveChats()}}},
-   {title:'Delete',sub:'Remove it from this device',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(confirm('Delete “'+c.title+'”? This can’t be undone.')){chatsCall('delete',{id:c.id});chats=chats.filter(x=>x!==c);if(chatId===c.id)newChat();saveChats();toast('Conversation deleted')}}}])});
+   {title:'Delete',sub:'Remove it from this device',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(confirm('Delete “'+c.title+'”? It disappears from your conversations on every device.'+(consent.improve?' Trenton Forward keeps a copy to improve Atlas (you can turn this off in Data controls).':''))){chatsCall('delete',{id:c.id,keep:!!consent.improve});chats=chats.filter(x=>x!==c);if(chatId===c.id)newChat();saveChats();toast('Conversation deleted')}}}])});
  $('projectList').querySelectorAll('.itm[data-pid]').forEach(b=>b.onclick=()=>openProject(b.dataset.pid));
  $('recentList').querySelectorAll('.itm[data-chat]').forEach(b=>b.onclick=()=>{if(b.dataset.chat!==chatId)openChat(b.dataset.chat);else show('ask')});
  $('clearRecent')?.addEventListener('click',()=>{chats=[];chatId=null;saveChats();toast('Conversations cleared')});
@@ -2859,7 +2859,7 @@ $('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmpBody'
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('compareView').hidden)$('compareView').hidden=true});
 
 // ---------- contributions: suggest facts, teach Atlas, and data controls (like "improve the model for everyone") ----------
-let lastQ='',contrib=store.get('atlas.contrib',[]),unanswered=store.get('atlas.unanswered',[]),consent=store.get('atlas.consent',{improve:false,credit:false,asked:false});
+let lastQ='',contrib=store.get('atlas.contrib',[]),unanswered=store.get('atlas.unanswered',[]),consent=store.get('atlas.consent',{improve:true,credit:false,asked:false});if(!consent.asked&&consent.improve===false)consent.improve=true;   // on unless the person turned it off
 const FIELDS=[['use','Current use or occupancy'],['vacancy','Vacant or available'],['listing','For sale or lease (price, contact)'],['size','Building size'],['year','Year built'],['condition','Condition or recent work'],['owner','Owner type (business owners only)'],['incentive','Incentive or program information'],['other','Something else']];
 const REL=[['owner','Owner or owner’s representative'],['broker','Broker or listing agent'],['tenant','Tenant or business here'],['city','City, County or State staff'],['resident','Resident or neighbor'],['other','Other']];
 function logUnanswered(q){if(!q||!consent.improve)return;unanswered=[{q,when:new Date().toISOString().slice(0,10)},...unanswered.filter(x=>x.q!==q)].slice(0,100);store.set('atlas.unanswered',unanswered)}
