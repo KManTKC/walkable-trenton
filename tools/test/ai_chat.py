@@ -39,6 +39,10 @@ with sync_playwright() as p:
   r['stop_shown']=f.evaluate("document.getElementById('send').getAttribute('aria-label')");f.click('#send');pg.wait_for_timeout(3500)
   r['stopped']=f.evaluate("[...document.querySelectorAll('.aiwrap')].pop().innerText.includes('Stopped')");r['send_back']=f.evaluate("document.getElementById('send').getAttribute('aria-label')")
   r['sync_ops']=pg.evaluate('window.chatOps||[]')
+  r['proj_pulled']=f.evaluate("!!JSON.parse(localStorage.getItem('atlas.projects')||'[]').find(p=>p.id==='premote')")
+  f.evaluate("AtlasDebug.newProject&&0");f.evaluate("(()=>{const p=JSON.parse(localStorage.getItem('atlas.projects'));return p.length})()")
+  f.evaluate("window.dispatchEvent(new ErrorEvent('error',{message:'Test problem from harness',filename:'x.js',lineno:1}))");pg.wait_for_timeout(11500)
+  r['proj_ops']=pg.evaluate("(window.projOps||[]).map(d=>d.op)");r['problems_sent']=pg.evaluate("(window.probOps||[]).flat().some(i=>i.message==='Test problem from harness')")
   r['errs']=errs;print(json.dumps(r,indent=1))
-  ok=r['caret_mid_stream'] and r['web_sources'].startswith('1 web source') and r['web_step'] and 'save' in r['sync_ops'] and r['table'] and r['link_safe'] and r['actions']>=4 and r['followup_has_history'] and r['replay_no_new_calls'] and r['replay_answers'] and r['stop_shown']=='Stop' and r['stopped'] and r['send_back']=='Ask' and not errs
+  ok=r['caret_mid_stream'] and r['web_sources'].startswith('1 web source') and r['web_step'] and 'save' in r['sync_ops'] and r['proj_pulled'] and 'list' in r['proj_ops'] and r['problems_sent'] and r['table'] and r['link_safe'] and r['actions']>=4 and r['followup_has_history'] and r['replay_no_new_calls'] and r['replay_answers'] and r['stop_shown']=='Stop' and r['stopped'] and r['send_back']=='Ask' and not errs
   print('AI CHAT OK' if ok else 'AI CHAT FAILED');b.close()
