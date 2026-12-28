@@ -176,8 +176,9 @@
     "every": [
      "listed"
     ],
-    "min": 20
-   }
+    "min": 8
+   },
+   "note": "Live broker listings only (weekly); count moves with the market"
   },
   {
    "id": "Landmark is not a property type",

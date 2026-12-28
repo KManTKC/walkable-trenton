@@ -90,7 +90,10 @@ async function load(){
  let LM=new Map();
  function setListings(L){
   LM=new Map();const idx=new Map(rows.map(r=>[r[F.id],r]));
-  (L.listings||[]).forEach(l=>{if(!l.id)return;(LM.get(l.id)||LM.set(l.id,[]).get(l.id)).push(l);const r=idx.get(l.id);if(r&&l.active&&/^(For sale|Business for sale)$/.test(l.status))r[F.flags]|=BIT.listed});
+  // The weekly broker check is the one source of truth for what's on the market: an older "for sale" mark from the
+  // first build is cleared unless a broker still lists the property this week
+  if((L.listings||[]).length)rows.forEach(r=>{if(r[F.flags]&BIT.listed){r[F.flags]&=~BIT.listed;r[F.ask]=null}});
+  (L.listings||[]).forEach(l=>{if(!l.id)return;(LM.get(l.id)||LM.set(l.id,[]).get(l.id)).push(l);const r=idx.get(l.id);if(r&&l.active&&/^(For sale|Business for sale)$/.test(l.status)){r[F.flags]|=BIT.listed;if(l.price>0)r[F.ask]=l.price}});
   return LM.size
  }
  const listingsFor=id=>LM.get(id)||[];
