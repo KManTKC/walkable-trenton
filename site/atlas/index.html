@@ -451,7 +451,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 
 .resrow{display:flex;gap:6px;align-items:stretch}.resrow>.res{flex:1;min-width:0}.askit{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:52px;border:1px solid var(--line);background:var(--card);border-radius:12px;color:var(--ink);font-weight:700;font-size:11.5px}.askit:hover{border-color:var(--gold);background:var(--gold-soft)}
 #focusChip{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 6px 6px 12px;border-radius:999px;background:var(--gold-soft);border:1px solid var(--gold);font-size:13px;width:max-content;max-width:100%}#focusChip[hidden]{display:none}#focusChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#focusChip button{border:0;background:transparent;font-size:18px;line-height:1;color:var(--ink);width:26px;height:26px}
-.pconv{border:1px solid var(--line);border-left:4px solid #d8a652;border-radius:14px;padding:12px 14px;background:var(--card)}.pconv-h{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.pconv-h b{font-size:16px}.ptag{align-self:flex-start;font-size:11.5px;font-weight:700;background:var(--gold-soft);border-radius:999px;padding:2px 10px}
+.pconv{border:0;border-radius:14px;padding:12px 14px;background:var(--card)}.pconv-h{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.pconv-h b{font-size:16px}.ptag{align-self:flex-start;font-size:11.5px;font-weight:700;background:var(--gold-soft);border-radius:999px;padding:2px 10px}
 .pconv .psec{margin:10px 0 0}.pconv .psec h3{font-size:14px}.pin small{display:block;color:var(--muted)}.pchips{margin-top:12px}.pchips .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-weight:600;font-size:12.5px;color:var(--ink)}
 .pacts2{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.pacts2 button,.nacts button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font-weight:600;font-size:12.5px;color:var(--ink)}.pacts2 button{border:0;background:transparent;padding:4px 8px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}.nacts{display:flex;gap:6px;flex-wrap:wrap}.nacts .pri{background:var(--pbg);color:var(--pink);border-color:var(--pbg)}
 blockquote.note{margin:0 0 8px;padding:8px 12px;border-left:3px solid var(--gold);background:var(--gold-soft);border-radius:8px}
@@ -1203,6 +1203,15 @@ body.ai-busy #send{background:var(--ink);color:var(--card)}
 #attachRow .att img{width:100%;height:100%;object-fit:cover}
 #attachRow .att button{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:0;background:#0c1630cc;color:#fff;font-size:15px;line-height:1;cursor:pointer}
 .q .qimgs{display:flex;gap:6px;margin-bottom:6px}.q .qimgs img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+
+/* Calmer answers: Claude-style, no bars or boxes around the words */
+.aisum{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.aisum summary{cursor:pointer;min-height:30px;display:inline-flex;align-items:center;gap:6px;list-style:none}
+.aisum summary::-webkit-details-marker{display:none}
+.aisum summary::after{content:'›';font-size:16px;transition:transform .15s}.aisum[open] summary::after{transform:rotate(90deg)}
+.aisum ol{margin:4px 0 6px;padding-left:20px;line-height:1.6}
+.aiwrap{border:0!important;padding-left:0!important;background:none!important;box-shadow:none!important}
+.aiwrap .aiout{font-size:15px}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1255,7 +1264,7 @@ body.ai-busy #send{background:var(--ink);color:var(--card)}
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=64"></script>
-<script src="app.js?v=175"></script>
+<script src="app.js?v=176"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

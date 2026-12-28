@@ -25,7 +25,7 @@ with sync_playwright() as p:
     if f.evaluate("!!document.querySelector('.aicaret')"):r['caret_mid_stream']=True;break
   pg.wait_for_timeout(3000)
   r['web_sources']=f.evaluate("(document.querySelector('.aiweb summary')||{}).innerText||''")
-  r['web_step']=f.evaluate("[...document.querySelectorAll('.aisteps li')].some(li=>li.textContent.includes('Searching the web'))")
+  r['web_step']=f.evaluate("[...document.querySelectorAll('.aisteps li, .aisum li')].some(li=>li.textContent.includes('Searching the web'))")
   r['answer']=f.evaluate("(document.querySelector('.aiwrap .aiout')||{}).innerHTML||''")[:160]
   r['table']=f.evaluate("!!document.querySelector('.aiwrap table')");r['link_safe']=f.evaluate("[...document.querySelectorAll('.aiwrap a')].every(a=>a.href.startsWith('https://')&&a.rel==='noopener')")
   r['actions']=f.evaluate("[...document.querySelectorAll('.aiact button')].length")

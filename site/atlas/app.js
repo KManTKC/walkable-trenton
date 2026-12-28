@@ -1916,7 +1916,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent|
  else if(d.type==='atlas:claude:result'){const w=AI.wait.get(d.id);AI.live.delete(d.id);if(w){AI.wait.delete(d.id);w(d)}}
  else if(d.type==='atlas:claude:delta'||d.type==='atlas:claude:tool'){const l=AI.live.get(d.id);if(l)try{d.type==='atlas:claude:delta'?l.delta(String(d.text||'')):l.tool(d)}catch(e){}}
  else if(d.type==='atlas:chats:result'){const w=AI.wait.get(d.reqId);if(w){AI.wait.delete(d.reqId);w(d)}}});
-if(INAPP_SHELL)setTimeout(()=>aiPost({type:'atlas:claude:ping'}),600);
+if(INAPP_SHELL){let tries=0;const ping=()=>{if(AI.ready||tries++>8)return;aiPost({type:'atlas:claude:ping'});setTimeout(ping,2500)};setTimeout(ping,600)}
 // one request to Claude; with handlers, the words arrive as Claude writes them
 function aiCall(payload,live){return new Promise(res=>{const id='c'+(++AI.seq);let t;const arm=()=>{clearTimeout(t);t=setTimeout(()=>{AI.wait.delete(id);AI.live.delete(id);res({ok:false,error:"unavailable"})},live?125000:50000)};arm();
  AI.wait.set(id,d=>{clearTimeout(t);res(d)});if(live)AI.live.set(id,{delta:x=>{arm();live.delta(x)},tool:x=>{arm();live.tool(x)}});
@@ -1965,8 +1965,9 @@ function aiHTML(t){const L=String(t||'').replace(/\r/g,'').split('\n');let h='',
   .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,(m,a,u)=>'<a href="'+u.replace(/"/g,'%22')+'" target="_blank" rel="noopener">'+a+'</a>');
  const close=()=>{if(list){h+='</'+list+'>';list=null}};
  while(i<L.length){const ln=L[i];
-  if(/^\s*\|.*\|\s*$/.test(ln)&&i+1<L.length&&/^\s*\|?\s*:?-{2,}/.test(L[i+1])){close();const row=s=>s.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
-   const head=row(ln);i+=2;let body='';while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i])){body+='<tr>'+row(L[i]).map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>';i++}
+  const nxt=k=>{while(k<L.length&&!L[k].trim())k++;return k};const isRow=x=>/^\s*\|.*\|\s*$/.test(x||'');const isSep=x=>/^\s*\|?\s*:?-{2,}[-:| ]*$/.test(x||'');
+  if(isRow(ln)&&isSep(L[nxt(i+1)])){close();const row=s=>s.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+   const head=row(ln);i=nxt(i+1)+1;let body='';for(let k=nxt(i);k<L.length&&isRow(L[k]);k=nxt(i)){if(!isSep(L[k]))body+='<tr>'+row(L[k]).map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>';i=k+1}
    h+='<div class="aitbl"><table><thead><tr>'+head.map(c=>'<th>'+inl(c)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';continue}
   let m;
   if((m=ln.match(/^\s*[-•*]\s+(.*)/))){if(list!=='ul'){close();h+='<ul>';list='ul'}h+='<li>'+inl(m[1])+'</li>'}
@@ -1980,7 +1981,9 @@ function aiReveal(out,html,instant){out.innerHTML=html;if(instant||matchMedia('(
  const kids=[...out.children];kids.forEach(k=>k.classList.add('aihide'));return new Promise(res=>{let n=0;const step=()=>{if(n>=kids.length)return res();kids[n++].classList.remove('aihide');setTimeout(step,Math.min(90,700/kids.length))};step()})}
 // The answer card for one Claude turn: steps, the answer, result buttons, and the message actions
 async function aiPaint(wrap,rec,opts){opts=opts||{};const steps=wrap.querySelector('.aisteps'),out=wrap.querySelector('.aiout');
- steps.innerHTML=(rec.steps||[]).map(s=>'<li>'+esc(s)+'</li>').join('');steps.classList.add('done');if(rec.steps&&rec.steps.length&&opts.replay)steps.classList.add('folded');
+ const st=rec.steps||[];steps.innerHTML='';steps.classList.add('done');
+ if(st.length){const n=st.filter(x=>/^(Reading|Searching|Searched|Looking|Putting|Combining)/.test(x)).length||st.length;const d=document.createElement('details');d.className='aisum';
+  d.innerHTML='<summary>'+(st.some(x=>/web/i.test(x))?'Searched Atlas and the web':'Looked through Atlas')+' · '+n+' step'+(n===1?'':'s')+'</summary><ol>'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';steps.replaceWith(d)}
  await aiReveal(out,aiHTML(rec.text)||'<p>Atlas didn’t find anything to say about that.</p>',opts.replay||opts.instant);
  if(rec.web&&rec.web.length){const w=document.createElement('details');w.className='aiweb';w.innerHTML='<summary>'+rec.web.length+' web source'+(rec.web.length===1?'':'s')+'</summary><ol>'+rec.web.map(x=>'<li><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a> <small>'+esc((x.url.split('/')[2]||'').replace(/^www\./,''))+'</small></li>').join('')+'</ol>';out.append(w)}
  const rows=(rec.ids||[]).map(i=>Ask.byId(i)).filter(Boolean);const acts=document.createElement('div');acts.className='ms-acts';
@@ -2060,7 +2063,7 @@ async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
   throw new Error('too many steps')}
  catch(e){if(e.code==='stopped'){wrap.querySelector('.aiout').innerHTML='<p class="aithink">Stopped.</p>';steps.classList.add('done');return true}
   qa.remove();if(e.code==='limit')toast('Atlas’s AI has reached this month’s limit, so this answer uses Atlas’s standard search.');else if(e.code==='rate')toast('Lots of questions at once. Using Atlas’s standard search for this one.');
-  else if(e.code==='not_configured')AI.ready=false;logProblem('ai',e.message,'turn');return false}
+  else if(e.code==='not_configured')AI.ready=false;else toast('Atlas’s AI didn’t answer in time, so this uses Atlas’s standard search.');logProblem('ai',e.message,'turn');return false}
  finally{AI.busy=false;setBusy(false)}}
 // Photos in a question: shrunk on the device (longest side 1600px) and sent with the question only; never saved
 function renderAttach(){const row=$('attachRow');if(!row)return;row.hidden=!AI.imgs.length;
