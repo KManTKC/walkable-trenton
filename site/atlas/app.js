@@ -1872,20 +1872,31 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent|
 // Account, organization and admin open as a panel beside Atlas, drawn by the Atlas app around this page
 const INAPP_SHELL=parent!==window;function openPanel(which){if(!INAPP_SHELL){if(which==='org')show('org');else toast('Sign in to the Atlas app to manage your account.');return}try{parent.postMessage({type:'atlas:panel',panel:which},location.origin)}catch(e){}}
 if(parent!==window)try{parent.postMessage({type:'atlas:who'},location.origin)}catch(e){}
-$('me').onclick=e=>openMenu(e.currentTarget,[
- ...(PHONE()?[]:[{title:'Keyboard shortcuts',sub:'Press ? anytime',icon:'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8',run:shortcutsHelp}]),
- ...(installable()?[{title:'Add Atlas to your home screen',sub:'Opens full screen, like an app',icon:'M12 3v12M7 10l5 5 5-5M5 21h14',run:installAtlas}]:[]),
- ...(ME?[{title:'Account',sub:'Your profile, membership and settings',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0',run:()=>openPanel('account')}]:[]),
- {title:'My organization',sub:INAPP_SHELL&&ME?'Your organization and team':'Claim or add your business or organization',icon:'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18',run:()=>openPanel('org')},
- ...(ME&&(ME.admin||ME.steward)?[{title:ME.admin?'Admin':'Data review',sub:'Review changes, sources, members and usage',icon:'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',run:()=>openPanel('admin')}]:[]),
- ME?{title:'Sign out',sub:ME.email||'Signed in',icon:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',run:()=>{try{parent.postMessage({type:'atlas:signout'},location.origin)}catch(e){}}}
-  :{title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')},
- {title:'Membership',sub:'What members get',icon:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z',run:()=>toast('Members: introductions, shared projects, documents and verified contacts.')},
- {title:'How Atlas answers',sub:'With sources, and plain about what it doesn’t know',icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>{show('ask');hello.remove();const d=document.createElement('div');d.className='a';d.innerHTML='<p class="lead"><b>How Atlas answers.</b> Atlas reads your question for what you’re after: the kind of property, the street or area, size, City ownership, incentive zones, listings, value and year built. Every number is counted from public records, every answer lists its sources, and anything unknown is said plainly.</p>';$('col').append(d);d.scrollIntoView({behavior:'smooth'})}},
- ...(ADMIN?[{title:'Atlas health check',sub:'Admin · run the golden questions',icon:'M22 12h-4l-3 9L9 3l-3 9H2',run:showHealth}]:[]),
- {title:'Data controls',sub:'Help improve Atlas · your contributions',icon:'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z',run:dataControls},
- {title:'Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme],sub:'Tap to switch light, dark or automatic',icon:'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',run:()=>{theme=({auto:'light',light:'dark',dark:'auto'})[theme];store.set('atlas.theme',theme);applyTheme();toast('Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme])}},
- {title:'Clear this device',sub:'Saved, projects and recent questions',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(!window.confirm||confirm('Clear saved properties, projects and recent questions on this device?')){saved=[];recent=[];projects=[];store.set('atlas.saved',[]);store.set('atlas.recent',[]);store.set('atlas.projects',[]);renderLists();toast('Cleared')}}}]);
+// Your name opens a short menu, as in Claude or ChatGPT: Settings, Admin, Help, Sign out
+function clearDevice(){if(!window.confirm||confirm('Clear saved properties, projects and recent questions on this device?')){saved=[];recent=[];projects=[];store.set('atlas.saved',[]);store.set('atlas.recent',[]);store.set('atlas.projects',[]);renderLists();toast('Cleared')}}
+function setThemeTo(t){if(!['auto','light','dark'].includes(t))return;theme=t;store.set('atlas.theme',theme);applyTheme()}
+function helpMenu(anchor){const items=[
+ ...(KB_FINE.matches?[{title:'Keyboard shortcuts',sub:'Press ? anytime',icon:'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8',run:()=>shortcutsHelp()}]:[]),
+ ...(installable()?[{title:'Add Atlas to your home screen',sub:'Opens full screen, like an app',icon:'M12 3v12M7 10l5 5 5-5M5 21h14',run:()=>installAtlas()}]:[]),
+ {title:'Ask Trenton Forward',sub:'Questions, ideas or something that looks wrong',icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>askHelp({})},
+ ...(ADMIN?[{title:'Atlas health check',sub:'Run the standard questions',icon:'M22 12h-4l-3 9L9 3l-3 9H2',run:showHealth}]:[])];
+ setTimeout(()=>openMenu(anchor,items),0)}
+const GEAR='M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z';
+$('me').onclick=e=>{const a=e.currentTarget;openMenu(a,INAPP_SHELL&&ME?[
+ {title:'Settings',sub:'Profile, organization, appearance and privacy',icon:GEAR,run:()=>openPanel('settings')},
+ ...(ME.admin||ME.steward?[{title:ME.admin?'Admin':'Data review',sub:'Review, sources and people',icon:'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',run:()=>openPanel('admin')}]:[]),
+ {title:'Help',sub:'Shortcuts, install, ask Trenton Forward',icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>helpMenu(a)},
+ {title:'Sign out',sub:ME.email||'Signed in',icon:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',run:()=>{try{parent.postMessage({type:'atlas:signout'},location.origin)}catch(e){}}}]
+ :[ // outside the Atlas app (the public prototype): the few local settings
+ {title:'Help',sub:'Shortcuts, install, ask Trenton Forward',icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>helpMenu(a)},
+ {title:'Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme],sub:'Tap to switch light, dark or automatic',icon:'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',run:()=>{setThemeTo(({auto:'light',light:'dark',dark:'auto'})[theme]);toast('Appearance: '+({auto:'Automatic',light:'Light',dark:'Dark'})[theme])}},
+ {title:'Data controls',sub:'Help improve Atlas · your contributions',icon:'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z',run:()=>dataControls()},
+ {title:'Clear this device',sub:'Saved, projects and recent questions',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:clearDevice},
+ {title:'Sign in',sub:'Member tools connect in the Atlas app',icon:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',run:()=>toast('Member sign-in connects when this moves into Atlas.')}])};
+// The Settings panel in the Atlas app changes these on Atlas's behalf
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data)return;const d=e.data;
+ if(d.type==='atlas:theme')setThemeTo(d.theme);
+ else if(d.type==='atlas:open'){if(d.what==='data-controls')dataControls();else if(d.what==='clear-device')clearDevice()}});
 if($('sideSearch'))$('sideSearch').oninput=renderLists;
 
 
