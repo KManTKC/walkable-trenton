@@ -1918,7 +1918,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent|
  else if(d.type==='atlas:chats:result'){const w=AI.wait.get(d.reqId);if(w){AI.wait.delete(d.reqId);w(d)}}});
 if(INAPP_SHELL)setTimeout(()=>aiPost({type:'atlas:claude:ping'}),600);
 // one request to Claude; with handlers, the words arrive as Claude writes them
-function aiCall(payload,live){return new Promise(res=>{const id='c'+(++AI.seq);let t;const arm=()=>{clearTimeout(t);t=setTimeout(()=>{AI.wait.delete(id);AI.live.delete(id);res({ok:false,error:'unavailable'})},live?90000:50000)};arm();
+function aiCall(payload,live){return new Promise(res=>{const id='c'+(++AI.seq);let t;const arm=()=>{clearTimeout(t);t=setTimeout(()=>{AI.wait.delete(id);AI.live.delete(id);res({ok:false,error:"unavailable"})},live?125000:50000)};arm();
  AI.wait.set(id,d=>{clearTimeout(t);res(d)});if(live)AI.live.set(id,{delta:x=>{arm();live.delta(x)},tool:x=>{arm();live.tool(x)}});
  if(!aiPost({type:'atlas:claude',id,payload,stream:!!live})){clearTimeout(t);AI.wait.delete(id);AI.live.delete(id);res({ok:false,error:'unavailable'})}})}
 // conversations saved to the account, so they follow the person to any device
