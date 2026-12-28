@@ -1214,7 +1214,7 @@ addEventListener('message',e=>{
  if(d.type==='atlas:error'){photoFailed(d.msg);return}
  if(d.type==='atlas:ready'){w3ready=true;send();send3dLayers();if(touring)w3({type:'atlas:cmd',cmd:'tour'})}
  if(d.type==='atlas:arrived'){pendingGoto=null}
- if(d.type==='atlas:open'){const r=Ask.byId(d.id);if(r)openProfile(r);else toast('Atlas doesn’t have that property yet.')}
+ if(d.type==='atlas:open'&&d.id){const r=Ask.byId(d.id);if(r)openProfile(r);else toast('Atlas doesn’t have that property yet.')}
  if(d.type==='atlas:view'){w3view=d;send3dLayers()}
  if(d.type==='atlas:stop'&&touring)renderStop(d);
  if(d.type==='atlas:toast')toast(d.text);
