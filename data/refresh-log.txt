@@ -1,6 +1,6 @@
-Refresh run 2026-12-27T18:18Z  (run 52149979793)
+Refresh run 2026-12-28T07:46Z  (run 52248451951)
 --- historic: success
-{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
+{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
@@ -30,7 +30,7 @@ contaminated sites (NJDEP KCSL) ok 136
 construction permits (NJ DCA) ok 4654
 [{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "flood zones (FEMA via NJDEP)", "ok": true, "matched": 1028}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": true, "matched": 84}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
 --- footprints: success
-osm buildings 45682
+osm buildings 45714
 parcels 27312
 {"buildings": 22687, "linkedToAtlas": 22258, "byHeightSource": [1, 12, 21035, 1639]}
 --- capital: success
