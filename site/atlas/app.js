@@ -2981,7 +2981,13 @@ Ask.load().then(info=>{
  $('dataNote').textContent=info.count.toLocaleString('en-US')+' properties';
  routeHash();addEventListener('hashchange',()=>{if(Date.now()-lastPop<250)return;routeHash()});   // a Back step's leftover address doesn't reopen anything
  (window.requestIdleCallback||setTimeout)(()=>loadBiz());
-}).catch(()=>{$('dataNote').textContent='Atlas data could not load. Reload to try again.'});
+}).catch(e=>{logProblem('boot',e&&e.message,'load');
+ // Never a dead screen: try once more on its own, then offer a clear retry
+ let tried=false;try{tried=sessionStorage.getItem('atlas.retried')==='1';sessionStorage.setItem('atlas.retried','1')}catch(_){}
+ if(!tried){$('dataNote').textContent='Reconnecting…';setTimeout(()=>location.reload(),2500);return}
+ const n=$('dataNote');n.innerHTML='Atlas couldn’t load its data. Check your connection. <button type="button" class="pill" id="bootRetry">Try again</button>';
+ $('bootRetry').onclick=()=>{try{sessionStorage.removeItem('atlas.retried')}catch(_){}location.reload()}});
+try{setTimeout(()=>sessionStorage.removeItem('atlas.retried'),15000)}catch(_){}
 function routeHash(){
  const h=decodeURIComponent(location.hash.slice(1));
  if(h==='account'||h==='admin'||h==='org'){openPanel(h);return}

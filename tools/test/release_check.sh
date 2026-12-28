@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Release gate: every Atlas update runs this before it is pushed. Nothing ships if a step fails.
+set -u
+cd "$(dirname "$0")"
+mkdir -p out
+fail=0
+step(){ echo "== $1"; shift; if ! "$@" > out/last.log 2>&1; then echo "   FAILED (see tools/test/out/last.log)"; fail=1; fi; }
+for f in ../../site/atlas/app.js ../../site/atlas/ask.js ../../site/atlas/tools.js; do
+  step "parses: $(basename $f)" node -e "new Function(require('fs').readFileSync('$f','utf8'))"
+done
+step "golden questions (asktest)" bash -c "python3 asktest.py | tee /dev/stderr | grep -q '^health \[[0-9]*, 0, 0\]'"
+step "no light-on-light text (contrast)" bash -c "python3 contrast.py | grep -q 'TOTAL 0'"
+step "phone layout has no errors" bash -c "python3 phone.py | grep -q '^errors \[\]'"
+step "map layers draw" bash -c "python3 check_layers.py | grep -qv FAIL"
+step "phone / iPad / desktop flows" bash -c "python3 ux_devices.py | grep -q '\"errs\": \[\]'"
+step "Atlas works the map" bash -c "python3 map_drive.py | grep -q '\"errs\": \[\]'"
+[ $fail = 0 ] && echo "ALL CHECKS PASSED" || { echo "RELEASE BLOCKED"; exit 1; }
