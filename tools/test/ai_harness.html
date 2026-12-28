@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>AI harness</title><style>html,body,iframe{margin:0;width:100%;height:100%;border:0}</style>
+<iframe id="f" src="../../site/atlas/index.html"></iframe>
+<script>
+// Stands in for the Atlas app: answers Atlas's Claude requests with a scripted conversation
+const f=document.getElementById('f');window.calls=[];
+addEventListener('message',e=>{const d=e.data||{};
+ if(d.type==='atlas:claude:ping')f.contentWindow.postMessage({type:'atlas:claude:ready',ready:true},location.origin);
+ if(d.type==='atlas:claude'){window.calls.push(d.payload);const n=d.payload.messages.filter(m=>m.role==='assistant').length;
+  const data=n===0?{stop_reason:'tool_use',content:[{type:'text',text:'Let me look.'},{type:'tool_use',id:'t1',name:'atlas_search',input:{question:'vacant lots on Perry St'}}]}
+   :{stop_reason:'end_turn',content:[{type:'text',text:'I found **vacant lots** on Perry St:\n- one\n- two'}]};
+  setTimeout(()=>f.contentWindow.postMessage({type:'atlas:claude:result',id:d.id,ok:true,data},location.origin),50)}});
+</script>

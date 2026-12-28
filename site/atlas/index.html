@@ -1160,6 +1160,18 @@ html:not(.desk) #profile .pbody>*{max-width:1040px;margin-left:auto;margin-right
 @media(max-width:900px){body:has(#asmBar:not([hidden])) .mapboxgl-ctrl-bottom-right,body:has(#asmBar:not([hidden])) .fake-br{bottom:150px!important}}
 
 .gaps.rvd{color:var(--ok,#5fb98a)}
+
+/* Claude answers: the steps Atlas took, then the answer */
+.aiwrap .aisteps{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:4px}
+.aiwrap .aisteps li{font-size:13px;color:var(--muted);padding-left:18px;position:relative}
+.aiwrap .aisteps li::before{content:'';position:absolute;left:2px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.aiwrap .aisteps:not(.done) li:last-child::before{animation:aipulse 1s infinite}
+@keyframes aipulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.aiwrap .aisteps li::before{animation:none!important}}
+.aiwrap .aiout p{margin:0 0 10px;line-height:1.55}.aiwrap .aiout ul{margin:0 0 10px;padding-left:20px;line-height:1.55}.aiwrap .aiout h4{margin:12px 0 6px;font-size:15px}
+.aiwrap .aithink{color:var(--muted)}
+.aiwrap .ms-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.aiwrap .ms-acts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font-weight:600;font-size:13px;min-height:38px;cursor:pointer}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1212,7 +1224,7 @@ html:not(.desk) #profile .pbody>*{max-width:1040px;margin-left:auto;margin-right
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=64"></script>
-<script src="app.js?v=171"></script>
+<script src="app.js?v=172"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

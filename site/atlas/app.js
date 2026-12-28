@@ -193,6 +193,7 @@ function run(text){
  if(focus){if(!startsNewTopic(text)){if(!replaying)recordTurn({type:'ask',text});propertyTurn(focus,text);return}clearFocus()}
  {const pj=!focus&&!progFocus&&projectMentioned(text);if(pj){if(!replaying)recordTurn({type:'ask',text});projAsk(pj,text,false,$('col'));return}}
  if(!focus&&!progFocus&&(DIRQ_NET.test(text)||DIRQ_WF.test(text)||scope==='network'||scope==='workforce')){if(!DIRN||!CAP){Promise.all([loadDir(),loadCapital()]).then(()=>run(text));return}const d=dirAnswer(text);if(d){lastQ=text;if(!replaying)recordTurn({type:'ask',text});dirTurn(text,d);return}}
+ if(AI.ready&&!AI.busy&&!replaying&&!aiSkip){lastQ=text;recordTurn({type:'ask',text});aiTurn(text).then(ok=>{if(!ok){aiSkip=true;try{run(text)}finally{aiSkip=false}}});return}
  if(Ask.needsLayers(text)){toast('Loading zoning and planning layers…');Ask.layersReady().then(()=>run(text));return}
  lastQ=text;CUR_TURN=recordTurn(CUR_TURN&&replaying?CUR_TURN:{type:'ask',text});const {eff,a}=answerFor(text);if(!a)return;lastAnswer=a;
  renderTurn(text,eff,a);
@@ -1899,6 +1900,83 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent|
  else if(d.type==='atlas:open'){if(d.what==='data-controls')dataControls();else if(d.what==='clear-device')clearDevice()}});
 if($('sideSearch'))$('sideSearch').oninput=renderLists;
 
+
+
+// ---------- Claude in Ask Atlas: Claude plans and writes; Atlas's own tools fetch every fact, on this device ----------
+// Claude never sees anything Atlas doesn't hold, and every fact it states comes back from one of these tools.
+let aiSkip=false;const AI={ready:false,busy:false,hist:[],seq:0,wait:new Map()};
+const plain=h=>String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#39;|&rsquo;/g,"'").replace(/&quot;/g,'"').replace(/[ \t]+/g,' ').replace(/\n\s+/g,'\n').trim();
+function aiPost(msg){try{parent.postMessage(msg,location.origin);return true}catch(e){return false}}
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data)return;const d=e.data;
+ if(d.type==='atlas:claude:ready'){AI.ready=!!d.ready;document.body.classList.toggle('ai-on',AI.ready)}
+ else if(d.type==='atlas:claude:result'){const w=AI.wait.get(d.id);if(w){AI.wait.delete(d.id);w(d)}}});
+if(INAPP_SHELL)setTimeout(()=>aiPost({type:'atlas:claude:ping'}),600);
+function aiCall(payload){return new Promise(res=>{const id='c'+(++AI.seq);const t=setTimeout(()=>{AI.wait.delete(id);res({ok:false,error:'unavailable'})},50000);
+ AI.wait.set(id,d=>{clearTimeout(t);res(d)});if(!aiPost({type:'atlas:claude',id,payload})){clearTimeout(t);AI.wait.delete(id);res({ok:false,error:'unavailable'})}})}
+// a property, as plain facts (no owner names: Atlas does not hold homeowner names)
+function propFacts(r){if(!r)return null;const l=Ask.layer(r[F.id])||{},z=Ask.size(r),ac=Ask.lotAcres(r[F.id]),fz=Ask.floodZone(r[F.id]),st=saleText(r),sale=st?plain(st.v+' · '+st.n):null;
+ return {id:r[F.id],address:r[F.addr],block:r[F.block],lot:r[F.lot],type:Ask.typeOf(r),building:r[F.bldg]||null,year_built:r[F.year]||null,stories:r[F.stories]||null,
+  building_sqft:z?(z.kind==='estimate'?{estimate:z.v,note:'Atlas estimate, not documented'}:z.v):null,lot_acres:ac||null,assessed:r[F.av]||null,land_value:r[F.land]||null,building_value:r[F.impr]||null,
+  asking_price:r[F.ask]||null,for_sale:Ask.has(r,BIT.listed),city_owned:Ask.has(r,BIT.city),urban_enterprise_zone:Ask.has(r,BIT.uez),historic:Ask.has(r,BIT.hist),flood_zone:fz||(Ask.has(r,BIT.flood)?'yes':null),
+  zoning:l.z||null,redevelopment_area:l.rd||null,opportunity_zone:!!(l.oz||l.oz2),contaminated_site:!!l.k,last_sale:sale||null,reviewed_by_trenton_forward:Ask.reviewed(r[F.id])?.fields||null,
+  businesses_here:(BIZBYP.get(r[F.id])||[]).slice(0,5).map(b=>b.n||b.name).filter(Boolean)}}
+function answerFacts(a){if(!a)return {result:'nothing'};const o={kind:a.kind,summary:plain(a.lead||a.title||'').slice(0,600)};
+ if(a.rows){o.total=a.total||a.rows.length;o.properties=a.rows.slice(0,15).map(r=>{const f=propFacts(r);return {id:f.id,address:f.address,type:f.type,zoning:f.zoning,building_sqft:f.building_sqft,lot_acres:f.lot_acres,assessed:f.assessed,asking_price:f.asking_price,for_sale:f.for_sale,city_owned:f.city_owned}})}
+ if(a.programs){o.total=a.total||a.programs.length;o.programs=a.programs.slice(0,10).map(p=>({id:p.id,name:p.name,provider:p.provider||p.org,amount:plain(capGet(p)),status:p.availability,who:p.who,link:p.url||p.link||null}))}
+ if(a.row)o.property=propFacts(a.row);
+ if(a.kind==='dir'&&a.html)o.text=plain(a.html).slice(0,2500);
+ if(a.items)o.examples=a.items;if(a.sources)o.sources=a.sources.map(plain);return o}
+const AI_TOOLS=[
+ {name:'atlas_search',description:'Search Atlas: properties (by type, street, zoning, size, price, for sale, City-owned, vacant, incentive zones, flood, historic), capital and funding programs, workforce and training, and the business/service network. Ask one plain question per call, e.g. "vacant City-owned lots on Perry St" or "grants to fix up a storefront". Returns counts, the top results and sources.',input_schema:{type:'object',properties:{question:{type:'string'}},required:['question']}},
+ {name:'property_details',description:'Full public record for one property: by Atlas id (e.g. NJP-111139012) or street address in Trenton. Includes size, lot, values, zoning, redevelopment area, incentive zones, flood, historic, last sale, businesses there.',input_schema:{type:'object',properties:{id:{type:'string'},address:{type:'string'}}}},
+ {name:'neighborhood',description:'Census figures for the tract around a property compared with Trenton (population, income, rent, home value, homeownership, vacancy, poverty, unemployment).',input_schema:{type:'object',properties:{id:{type:'string'}},required:['id']}},
+ {name:'show_on_map',description:'Show properties on the Atlas map for the person (use after finding them). Up to 3,000 ids.',input_schema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}},title:{type:'string'}},required:['ids']}},
+ {name:'assemble_site',description:'Combine several parcels into one development site and return the combined land, value, buildings, zoning and incentive areas. Up to 40 ids.',input_schema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}}},required:['ids']}}];
+async function aiTool(name,inp,log){inp=inp||{};try{
+ if(name==='atlas_search'){const q=String(inp.question||'').slice(0,300);log('Searching Atlas: '+q);
+  if(Ask.needsLayers(q))await Ask.layersReady();if((DIRQ_NET.test(q)||DIRQ_WF.test(q))&&(!DIRN||!CAP))await Promise.all([loadDir(),loadCapital()]);if(/fund|grant|loan|capital|incentive|tax credit|abatement|financ/i.test(q)&&!CAP)await loadCapital();
+  const a=scopedAsk(refine(q));if(a&&a.rows&&a.rows.length)AI.lastRows=a.rows;return answerFacts(a)}
+ if(name==='property_details'){let r=inp.id?Ask.byId(String(inp.id)):null;if(!r&&inp.address){const h=Ask.findAddress(String(inp.address));r=h&&h[0]}
+  log('Reading the record'+(r?' for '+r[F.addr]:''));if(!r)return {result:'not found',note:'No Trenton property matches that id or address in Atlas.'};await Ask.layersReady();AI.lastRows=[r];return propFacts(r)}
+ if(name==='neighborhood'){const r=Ask.byId(String(inp.id||''));log('Looking up the neighborhood');if(!r)return {result:'not found'};await Ask.layersReady();
+  const l=Ask.layer(r[F.id]),LY=Ask.layers();if(!l||!l.t||!LY||!LY.tracts||!LY.tracts[l.t])return {result:'no Census figures for this property yet'};return {tract:l.t,tract_figures:LY.tracts[l.t],trenton:LY.city||null,source:'US Census Bureau American Community Survey 5-year'+(LY.acsYear?' '+LY.acsYear:'')}}
+ if(name==='show_on_map'){const rows=(inp.ids||[]).slice(0,3000).map(i=>Ask.byId(String(i))).filter(Boolean);log('Putting '+rows.length+' on the map');
+  if(rows.length){plot({kind:'props',rows,total:rows.length,title:String(inp.title||'From Atlas').slice(0,80)});AI.lastRows=rows}return {shown:rows.length}}
+ if(name==='assemble_site'){const rows=(inp.ids||[]).slice(0,40).map(i=>Ask.byId(String(i))).filter(Boolean);log('Combining '+rows.length+' parcels into a site');
+  for(const r of rows)if(!ASM.ids.includes(r[F.id]))await asmToggle(r);renderAsm();const s=asmStats();
+  return {parcels:s.rows.length,land_acres:s.acN?+s.ac.toFixed(3):null,land_known_for:s.acN,assessed_total:s.av,land_value:s.land,building_value:s.impr,building_sqft_low:s.lo||null,building_sqft_high:s.hi||null,zoning:s.zones,incentive_areas:s.inc,city_owned:s.city,for_sale:s.sale}}
+ return {error:'unknown tool'}}catch(e){logProblem('aitool',e&&e.message,name);return {error:'that lookup failed'}}}
+// markdown-lite for Claude's words: paragraphs, bullets, **bold**
+function aiHTML(t){const lines=esc(String(t||'')).split(/\n/);let h='',ul=false;
+ for(let ln of lines){ln=ln.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');const m=ln.match(/^\s*[-•*]\s+(.*)/);
+  if(m){if(!ul){h+='<ul>';ul=true}h+='<li>'+m[1]+'</li>';continue}if(ul){h+='</ul>';ul=false}
+  if(/^\s*#{1,4}\s+/.test(ln))h+='<h4>'+ln.replace(/^\s*#{1,4}\s+/,'')+'</h4>';else if(ln.trim())h+='<p>'+ln+'</p>'}
+ if(ul)h+='</ul>';return h}
+async function aiTurn(text){
+ const col=$('col'),qa=document.createElement('div');qa.className='turn';
+ qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div><div class="a aiwrap"><ol class="aisteps" aria-label="What Atlas is doing"></ol><div class="aiout"><p class="aithink">Thinking…</p></div></div>';
+ col.append(qa);requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});
+ const steps=qa.querySelector('.aisteps'),out=qa.querySelector('.aiout');const log=s=>{const li=document.createElement('li');li.textContent=s;steps.append(li)};
+ const ctxBits=['Screen: '+view];if(current&&$('profile').classList.contains('open'))ctxBits.push('Open property: '+current[F.addr]+' ('+current[F.id]+')');if(ASM.ids.length)ctxBits.push('Site being assembled: '+ASM.ids.length+' parcels');
+ const msgs=[...AI.hist.slice(-12),{role:'user',content:text}];AI.lastRows=null;AI.busy=true;
+ try{for(let turn=0;turn<6;turn++){
+   const r=await aiCall({messages:msgs,tools:AI_TOOLS,context:ctxBits.join(' · ')});
+   if(!r.ok)throw Object.assign(new Error(r.error||'unavailable'),{code:r.error});
+   const blocks=(r.data&&r.data.content)||[];msgs.push({role:'assistant',content:blocks});
+   const uses=blocks.filter(b=>b.type==='tool_use');
+   if(!uses.length||r.data.stop_reason!=='tool_use'){const txt=blocks.filter(b=>b.type==='text').map(b=>b.text).join('\n');
+    out.innerHTML=aiHTML(txt)||'<p>Atlas didn’t find anything to say about that.</p>';
+    if(AI.lastRows&&AI.lastRows.length>1){const b=document.createElement('div');b.className='ms-acts';b.innerHTML='<button type="button" class="aimap">Show '+AI.lastRows.length.toLocaleString('en-US')+' on the map</button><button type="button" class="aicsv">Download for Excel</button>';out.append(b);
+     const rows=AI.lastRows;b.querySelector('.aimap').onclick=()=>{show('map');plot({kind:'props',rows,total:rows.length,title:text.slice(0,80)})};b.querySelector('.aicsv').onclick=()=>downloadProps('Atlas '+text.slice(0,40),rows)}
+    else if(AI.lastRows&&AI.lastRows.length===1){const r1=AI.lastRows[0];const b=document.createElement('div');b.className='ms-acts';b.innerHTML='<button type="button">Open '+esc(r1[F.addr])+'</button>';b.firstChild.onclick=()=>openProfile(r1);out.append(b)}
+    AI.hist.push({role:'user',content:text},{role:'assistant',content:txt.slice(0,4000)});AI.hist=AI.hist.slice(-12);
+    steps.classList.add('done');return true}
+   const results=[];for(const u of uses){const res=await aiTool(u.name,u.input,log);results.push({type:'tool_result',tool_use_id:u.id,content:JSON.stringify(res).slice(0,24000)})}
+   msgs.push({role:'user',content:results})}
+  throw new Error('too many steps')}
+ catch(e){qa.remove();if(e.code==='limit')toast('Atlas’s AI has reached this month’s limit, so this answer uses Atlas’s standard search.');else if(e.code==='rate')toast('Lots of questions at once. Using Atlas’s standard search for this one.');
+  else if(e.code==='not_configured'){AI.ready=false}logProblem('ai',e.message,'turn');return false}
+ finally{AI.busy=false}}
 
 // ---------- Install: put Atlas on the phone's home screen ----------
 // Android Chrome hands its install offer to the page that holds Atlas (the Lovable app, or this page on its own);
