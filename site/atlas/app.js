@@ -2966,6 +2966,7 @@ renderLists();
 Ask.load().then(info=>{
  ready=true;Parcels.index(Ask.rows());renderExplore();setScope();drawHome();loadCapital().then(()=>{if(document.body.contains(hello))drawGoals()}).catch(()=>{});listingsReady.then(()=>{if(document.body.contains(hello))drawHome()}).catch(()=>{});
  Ask.layersReady().then(()=>{try{layersChanged();if(current)openProfile(current)}catch(e){}});
+ Ask.reviewedReady().then(n=>{if(!n)return;try{layersChanged();if(current&&$('profile').classList.contains('open'))openProfile(current);modelColors()}catch(e){}});
  $('dataNote').textContent=info.count.toLocaleString('en-US')+' properties';
  routeHash();addEventListener('hashchange',()=>{if(Date.now()-lastPop<250)return;routeHash()});   // a Back step's leftover address doesn't reopen anything
  (window.requestIdleCallback||setTimeout)(()=>loadBiz());
