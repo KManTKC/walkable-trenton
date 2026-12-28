@@ -1193,6 +1193,16 @@ html:not(.desk) #profile .pbody>*{max-width:1040px;margin-left:auto;margin-right
 .turn .q:hover .qedit,.pa-turn .q:hover .qedit,.qedit:focus{opacity:1}
 @media (pointer:coarse){.qedit{display:none}}
 body.ai-busy #send{background:var(--ink);color:var(--card)}
+
+.aicaret{display:inline-block;width:8px;height:15px;margin-left:2px;vertical-align:-2px;background:var(--gold);border-radius:2px;animation:aipulse 1s infinite}
+@media (prefers-reduced-motion:reduce){.aicaret{animation:none}}
+.aiweb{margin:4px 0 6px;font-size:13px}.aiweb summary{cursor:pointer;color:var(--muted);font-weight:600;min-height:32px;display:flex;align-items:center}
+.aiweb ol{margin:6px 0 0;padding-left:20px;line-height:1.6}.aiweb small{color:var(--muted)}
+#attachRow{display:flex;gap:8px;padding:8px 10px 0;flex-wrap:wrap}#attachRow[hidden]{display:none}
+#attachRow .att{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+#attachRow .att img{width:100%;height:100%;object-fit:cover}
+#attachRow .att button{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:0;background:#0c1630cc;color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.q .qimgs{display:flex;gap:6px;margin-bottom:6px}.q .qimgs img{width:72px;height:72px;object-fit:cover;border-radius:10px}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1245,7 +1255,7 @@ body.ai-busy #send{background:var(--ink);color:var(--card)}
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=64"></script>
-<script src="app.js?v=173"></script>
+<script src="app.js?v=174"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>

@@ -4,11 +4,18 @@
 // Stands in for the Atlas app: answers Atlas's Claude requests with a scripted conversation
 const f=document.getElementById('f');window.calls=[];window.delay=60;
 addEventListener('message',e=>{const d=e.data||{};
- if(d.type==='atlas:claude:ping')f.contentWindow.postMessage({type:'atlas:claude:ready',ready:true},location.origin);
+ if(d.type==='atlas:claude:ping'){f.contentWindow.postMessage({type:'atlas:claude:ready',ready:true},location.origin);f.contentWindow.postMessage({type:'atlas:user',user:{name:'Test',email:'t@example.org'}},location.origin)}
  if(d.type==='atlas:claude'){window.calls.push(d.payload);const m=d.payload.messages,last=m[m.length-1];
   const fresh=typeof last.content==='string';let data;
   if(fresh&&/perry/i.test(last.content))data={stop_reason:'tool_use',content:[{type:'text',text:'Let me look.'},{type:'tool_use',id:'t'+m.length,name:'atlas_search',input:{question:'vacant lots on Perry St'}}]};
   else if(fresh&&/property/i.test(last.content))data={stop_reason:'tool_use',content:[{type:'tool_use',id:'t'+m.length,name:'property_details',input:{address:'147 Perry St'}}]};
   else data={stop_reason:'end_turn',content:[{type:'text',text:'## Result\nI found **vacant lots** on Perry St:\n1. one\n2. two\n\n| Address | Acres |\n|---|---|\n| 147 Perry St | 0.05 |\n\nSee [the City](https://www.trentonnj.org).'}]};
-  setTimeout(()=>f.contentWindow.postMessage({type:'atlas:claude:result',id:d.id,ok:true,data},location.origin),window.delay)}});
+  const send=()=>f.contentWindow.postMessage({type:'atlas:claude:result',id:d.id,ok:true,data},location.origin);
+  if(d.stream&&data.stop_reason==='end_turn'){window.streams=(window.streams||0)+1;
+   data.content.push({type:'text',text:' (see source)',citations:[{type:'web_search_result_location',url:'https://www.trentonnj.org/news',title:'City of Trenton news',cited_text:'x'}]});
+   f.contentWindow.postMessage({type:'atlas:claude:tool',id:d.id,name:'web_search',query:'Trenton redevelopment news'},location.origin);
+   const full=data.content.map(b=>b.text||'').join('');let i=0;const tick=()=>{if(i>=full.length){setTimeout(send,window.delay);return}f.contentWindow.postMessage({type:'atlas:claude:delta',id:d.id,text:full.slice(i,i+40)},location.origin);i+=40;setTimeout(tick,40)};setTimeout(tick,window.delay)}
+  else setTimeout(send,window.delay)}
+ if(d.type==='atlas:chats'){window.chatOps=(window.chatOps||[]);window.chatOps.push(d.op);const data=d.op==='list'?[]:null;f.contentWindow.postMessage({type:'atlas:chats:result',reqId:d.reqId,ok:true,data},location.origin)}
+});
 </script>

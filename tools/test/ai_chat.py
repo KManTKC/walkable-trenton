@@ -18,7 +18,14 @@ with sync_playwright() as p:
     time.sleep(.5)
   f.wait_for_function("typeof Ask!=='undefined'&&Ask.rows().length>0",timeout=30000);pg.wait_for_timeout(1500)
   r={}
-  f.evaluate("AtlasDebug.run('vacant lots on Perry St')");pg.wait_for_timeout(2500)
+  f.evaluate("AtlasDebug.run('vacant lots on Perry St')")
+  r['caret_mid_stream']=False
+  for _ in range(40):
+    pg.wait_for_timeout(100)
+    if f.evaluate("!!document.querySelector('.aicaret')"):r['caret_mid_stream']=True;break
+  pg.wait_for_timeout(3000)
+  r['web_sources']=f.evaluate("(document.querySelector('.aiweb summary')||{}).innerText||''")
+  r['web_step']=f.evaluate("[...document.querySelectorAll('.aisteps li')].some(li=>li.textContent.includes('Searching the web'))")
   r['answer']=f.evaluate("(document.querySelector('.aiwrap .aiout')||{}).innerHTML||''")[:160]
   r['table']=f.evaluate("!!document.querySelector('.aiwrap table')");r['link_safe']=f.evaluate("[...document.querySelectorAll('.aiwrap a')].every(a=>a.href.startsWith('https://')&&a.rel==='noopener')")
   r['actions']=f.evaluate("[...document.querySelectorAll('.aiact button')].length")
@@ -31,6 +38,7 @@ with sync_playwright() as p:
   pg.evaluate("window.delay=3000");f.evaluate("AtlasDebug.run('vacant lots on Perry St again')");pg.wait_for_timeout(300)
   r['stop_shown']=f.evaluate("document.getElementById('send').getAttribute('aria-label')");f.click('#send');pg.wait_for_timeout(3500)
   r['stopped']=f.evaluate("[...document.querySelectorAll('.aiwrap')].pop().innerText.includes('Stopped')");r['send_back']=f.evaluate("document.getElementById('send').getAttribute('aria-label')")
+  r['sync_ops']=pg.evaluate('window.chatOps||[]')
   r['errs']=errs;print(json.dumps(r,indent=1))
-  ok=r['table'] and r['link_safe'] and r['actions']>=4 and r['followup_has_history'] and r['replay_no_new_calls'] and r['replay_answers'] and r['stop_shown']=='Stop' and r['stopped'] and r['send_back']=='Ask' and not errs
+  ok=r['caret_mid_stream'] and r['web_sources'].startswith('1 web source') and r['web_step'] and 'save' in r['sync_ops'] and r['table'] and r['link_safe'] and r['actions']>=4 and r['followup_has_history'] and r['replay_no_new_calls'] and r['replay_answers'] and r['stop_shown']=='Stop' and r['stopped'] and r['send_back']=='Ask' and not errs
   print('AI CHAT OK' if ok else 'AI CHAT FAILED');b.close()

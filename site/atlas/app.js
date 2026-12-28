@@ -55,7 +55,7 @@ $('newq').onclick=()=>newChat();$('sideCap').onclick=e=>captureMenu(e.currentTar
 // A conversation stores what was asked and chosen (questions, guided answers, refinements), not the answers:
 // reopening it replays them against the current records, so answers are always current.
 let chats=store.get('atlas.chats',[]),chatId=null,replaying=false,CUR_TURN=null;
-const saveChats=()=>{store.set('atlas.chats',chats.slice(0,40));renderLists()};
+const saveChats=()=>{store.set('atlas.chats',chats.slice(0,40));renderLists();try{queueChatSync()}catch(e){}};
 const curChat=()=>chats.find(c=>c.id===chatId);
 function recordTurn(t){if(replaying)return t;let c=curChat();
  if(!c){c={id:'c'+Date.now().toString(36),title:(t.text||t.label||'Conversation').slice(0,70),at:Date.now(),turns:[]};chats.unshift(c);chatId=c.id}
@@ -172,7 +172,7 @@ $('chips').onclick=e=>{const b=e.target.closest('.chip');if(b)run(b.textContent.
 const q=$('q');
 q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,140)+'px';$('send').disabled=!q.value.trim()};
 q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('box').requestSubmit()}};
-$('box').onsubmit=e=>{e.preventDefault();if(AI.busy)return;const t=q.value.trim();if(!t)return;q.value='';q.oninput();run(t)};
+$('box').onsubmit=e=>{e.preventDefault();if(AI.busy)return;let t=q.value.trim();if(!t&&AI.imgs.length&&AI.ready)t='What can you tell me about this?';if(!t)return;q.value='';q.oninput();run(t)};
 
 // which project a main-conversation question is about: it has to say "project", then the name picks one
 function projectMentioned(t){const lo=t.toLowerCase();if(!projects.length||!/\b(project|notebook)s?\b/.test(lo))return null;
@@ -925,7 +925,7 @@ function renderLists(){
   +(term?'':'<li><button class="clearall" id="clearRecent">Clear all conversations</button></li>'):'<li class="empty">'+(term?'No matching conversations.':'Your conversations appear here.')+'</li>';
  $('recentList').querySelectorAll('[data-cmenu]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=chats.find(x=>x.id===b.dataset.cmenu);if(!c)return;
   openMenu(b,[{title:'Rename',sub:'Give this conversation a clearer name',icon:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',run:()=>{const n=prompt('Rename conversation',c.title);if(n&&n.trim()){c.title=n.trim().slice(0,80);saveChats()}}},
-   {title:'Delete',sub:'Remove it from this device',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(confirm('Delete “'+c.title+'”? This can’t be undone.')){chats=chats.filter(x=>x!==c);if(chatId===c.id)newChat();saveChats();toast('Conversation deleted')}}}])});
+   {title:'Delete',sub:'Remove it from this device',icon:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',run:()=>{if(confirm('Delete “'+c.title+'”? This can’t be undone.')){chatsCall('delete',{id:c.id});chats=chats.filter(x=>x!==c);if(chatId===c.id)newChat();saveChats();toast('Conversation deleted')}}}])});
  $('projectList').querySelectorAll('.itm[data-pid]').forEach(b=>b.onclick=()=>openProject(b.dataset.pid));
  $('recentList').querySelectorAll('.itm[data-chat]').forEach(b=>b.onclick=()=>{if(b.dataset.chat!==chatId)openChat(b.dataset.chat);else show('ask')});
  $('clearRecent')?.addEventListener('click',()=>{chats=[];chatId=null;saveChats();toast('Conversations cleared')});
@@ -1865,13 +1865,15 @@ function outside(e){if(!$('menuBox').contains(e.target)){if(menuAnchor&&menuAnch
 function closeMenu(){$('menuBox').hidden=true;menuAnchor=null}
 $('scope').onclick=e=>openMenu(e.currentTarget,SCOPES.map(x=>({title:x.name,sub:x.ready?x.desc:'Connects with the Atlas app',icon:x.icon,sel:x.id===scope,run:()=>{scope=x.id;setScope();kbFocus(q)}})));
 $('plus').onclick=e=>openMenu(e.currentTarget,[
+ ...(AI.ready?[{title:'Add a photo to your question',sub:'Atlas looks at it with your question (up to 3)',icon:'M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',run:pickQuestionPhoto},
+  {title:'Search the web: '+(AI.web?'On':'Off'),sub:AI.web?'Atlas can look online when its records don’t cover it':'Atlas uses only its own records',icon:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',run:()=>{AI.web=!AI.web;store.set('atlas.web',AI.web);toast('Web search '+(AI.web?'on':'off'))}}]:[]),
  ...CAPMENU(current?{type:'property',ref:current[F.id]}:null),
  {title:'Start a project',sub:'A notebook for a deal, corridor or client',icon:'M3 7h6l2 2h10v11H3z',run:()=>newProject()}]);
 // Signed in: the Atlas app (the page around this one) says who it is; on its own (the prototype) Atlas stays a guest
 let ME=null;
 function renderMe(){const b=$('me');if(!b)return;const n=ME?(ME.name||ME.email||'Member'):'Guest';
  b.querySelector('.avatar').textContent=(n.trim()[0]||'G').toUpperCase();b.querySelector('b').textContent=n;b.querySelector('small').textContent=ME?(ME.email||'Signed in'):'Sign in for member tools'}
-addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||e.data.type!=='atlas:user')return;ME=e.data.user&&e.data.user.email?{name:String(e.data.user.name||''),email:String(e.data.user.email),admin:!!e.data.user.admin,steward:!!e.data.user.steward}:null;renderMe()});
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||e.data.type!=='atlas:user')return;setTimeout(()=>{try{pullChats()}catch(_){}},800);ME=e.data.user&&e.data.user.email?{name:String(e.data.user.name||''),email:String(e.data.user.email),admin:!!e.data.user.admin,steward:!!e.data.user.steward}:null;renderMe()});
 // Account, organization and admin open as a panel beside Atlas, drawn by the Atlas app around this page
 const INAPP_SHELL=parent!==window;function openPanel(which){if(!INAPP_SHELL){if(which==='org')show('org');else toast('Sign in to the Atlas app to manage your account.');return}try{parent.postMessage({type:'atlas:panel',panel:which},location.origin)}catch(e){}}
 if(parent!==window)try{parent.postMessage({type:'atlas:who'},location.origin)}catch(e){}
@@ -1906,15 +1908,21 @@ if($('sideSearch'))$('sideSearch').oninput=renderLists;
 
 // ---------- Claude in Ask Atlas: Claude plans and writes; Atlas's own tools fetch every fact, on this device ----------
 // Claude never sees anything Atlas doesn't hold, and every fact it states comes back from one of these tools.
-let aiSkip=false;const AI={ready:false,busy:false,hist:[],seq:0,wait:new Map()};
+let aiSkip=false;const AI={ready:false,busy:false,hist:[],seq:0,wait:new Map(),live:new Map(),web:store.get('atlas.web',true)!==false,imgs:[]};
 const plain=h=>String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#39;|&rsquo;/g,"'").replace(/&quot;/g,'"').replace(/[ \t]+/g,' ').replace(/\n\s+/g,'\n').trim();
 function aiPost(msg){try{parent.postMessage(msg,location.origin);return true}catch(e){return false}}
 addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data)return;const d=e.data;
  if(d.type==='atlas:claude:ready'){AI.ready=!!d.ready;document.body.classList.toggle('ai-on',AI.ready)}
- else if(d.type==='atlas:claude:result'){const w=AI.wait.get(d.id);if(w){AI.wait.delete(d.id);w(d)}}});
+ else if(d.type==='atlas:claude:result'){const w=AI.wait.get(d.id);AI.live.delete(d.id);if(w){AI.wait.delete(d.id);w(d)}}
+ else if(d.type==='atlas:claude:delta'||d.type==='atlas:claude:tool'){const l=AI.live.get(d.id);if(l)try{d.type==='atlas:claude:delta'?l.delta(String(d.text||'')):l.tool(d)}catch(e){}}
+ else if(d.type==='atlas:chats:result'){const w=AI.wait.get(d.reqId);if(w){AI.wait.delete(d.reqId);w(d)}}});
 if(INAPP_SHELL)setTimeout(()=>aiPost({type:'atlas:claude:ping'}),600);
-function aiCall(payload){return new Promise(res=>{const id='c'+(++AI.seq);const t=setTimeout(()=>{AI.wait.delete(id);res({ok:false,error:'unavailable'})},50000);
- AI.wait.set(id,d=>{clearTimeout(t);res(d)});if(!aiPost({type:'atlas:claude',id,payload})){clearTimeout(t);AI.wait.delete(id);res({ok:false,error:'unavailable'})}})}
+// one request to Claude; with handlers, the words arrive as Claude writes them
+function aiCall(payload,live){return new Promise(res=>{const id='c'+(++AI.seq);let t;const arm=()=>{clearTimeout(t);t=setTimeout(()=>{AI.wait.delete(id);AI.live.delete(id);res({ok:false,error:'unavailable'})},live?90000:50000)};arm();
+ AI.wait.set(id,d=>{clearTimeout(t);res(d)});if(live)AI.live.set(id,{delta:x=>{arm();live.delta(x)},tool:x=>{arm();live.tool(x)}});
+ if(!aiPost({type:'atlas:claude',id,payload,stream:!!live})){clearTimeout(t);AI.wait.delete(id);AI.live.delete(id);res({ok:false,error:'unavailable'})}})}
+// conversations saved to the account, so they follow the person to any device
+function chatsCall(op,extra){return new Promise(res=>{if(!INAPP_SHELL||!ME)return res({ok:false});const reqId='s'+(++AI.seq);const t=setTimeout(()=>{AI.wait.delete(reqId);res({ok:false})},15000);AI.wait.set(reqId,d=>{clearTimeout(t);res(d)});if(!aiPost(Object.assign({type:'atlas:chats',op,reqId},extra||{}))){clearTimeout(t);AI.wait.delete(reqId);res({ok:false})}})}
 // a property, as plain facts (no owner names: Atlas does not hold homeowner names)
 function propFacts(r){if(!r)return null;const l=Ask.layer(r[F.id])||{},z=Ask.size(r),ac=Ask.lotAcres(r[F.id]),fz=Ask.floodZone(r[F.id]),st=saleText(r),sale=st?plain(st.v+' · '+st.n):null;
  return {id:r[F.id],address:r[F.addr],block:r[F.block],lot:r[F.lot],type:Ask.typeOf(r),building:r[F.bldg]||null,year_built:r[F.year]||null,stories:r[F.stories]||null,
@@ -1973,7 +1981,8 @@ function aiReveal(out,html,instant){out.innerHTML=html;if(instant||matchMedia('(
 // The answer card for one Claude turn: steps, the answer, result buttons, and the message actions
 async function aiPaint(wrap,rec,opts){opts=opts||{};const steps=wrap.querySelector('.aisteps'),out=wrap.querySelector('.aiout');
  steps.innerHTML=(rec.steps||[]).map(s=>'<li>'+esc(s)+'</li>').join('');steps.classList.add('done');if(rec.steps&&rec.steps.length&&opts.replay)steps.classList.add('folded');
- await aiReveal(out,aiHTML(rec.text)||'<p>Atlas didn’t find anything to say about that.</p>',opts.replay);
+ await aiReveal(out,aiHTML(rec.text)||'<p>Atlas didn’t find anything to say about that.</p>',opts.replay||opts.instant);
+ if(rec.web&&rec.web.length){const w=document.createElement('details');w.className='aiweb';w.innerHTML='<summary>'+rec.web.length+' web source'+(rec.web.length===1?'':'s')+'</summary><ol>'+rec.web.map(x=>'<li><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a> <small>'+esc((x.url.split('/')[2]||'').replace(/^www\./,''))+'</small></li>').join('')+'</ol>';out.append(w)}
  const rows=(rec.ids||[]).map(i=>Ask.byId(i)).filter(Boolean);const acts=document.createElement('div');acts.className='ms-acts';
  if(rows.length>1)acts.innerHTML='<button type="button" data-a="map">Show '+rows.length.toLocaleString('en-US')+' on the map</button><button type="button" data-a="csv">Download for Excel</button>'+(opts.project?'<button type="button" data-a="addall">Add all to '+esc(opts.project.name)+'</button>':'');
  else if(rows.length===1)acts.innerHTML='<button type="button" data-a="open">Open '+esc(rows[0][F.addr])+'</button>'+(opts.project&&!opts.project.props.includes(rows[0][F.id])?'<button type="button" data-a="addall">Add to '+esc(opts.project.name)+'</button>':'');
@@ -2005,7 +2014,7 @@ function aiContext(project){const b=['Screen: '+({ask:'Ask Atlas',map:'Property 
   const pg=(project.progs||[]).slice(0,8);if(pg.length)b.push('Project funding programs (ids): '+pg.join(', '));const ppl=(project.people||[]).slice(0,8).map(x=>x.name||x).filter(Boolean);if(ppl.length)b.push('Project people: '+ppl.join(', '))}
  return b.join('\n').slice(0,1990)}
 // conversation memory for Claude, rebuilt from what's saved (text only, plus the result ids so "those" works)
-function aiHistFrom(turns){const h=[];for(const t of turns||[]){if(t.type==='ai'&&t.text){h.push({role:'user',content:t.q},{role:'assistant',content:t.text.slice(0,3500)+(t.ids&&t.ids.length?'\n[Results shown: '+t.ids.slice(0,40).join(', ')+(t.ids.length>40?' …':'')+']':'')})}}return h.slice(-12)}
+function aiHistFrom(turns){const h=[];for(const t of turns||[]){if(t.type==='ai'&&t.text){h.push({role:'user',content:t.q+(t.imgs?' [with '+t.imgs+' photo'+(t.imgs>1?'s':'')+']':'')},{role:'assistant',content:t.text.slice(0,3500)+(t.ids&&t.ids.length?'\n[Results shown: '+t.ids.slice(0,40).join(', ')+(t.ids.length>40?' …':'')+']':'')})}}return h.slice(-12)}
 // One question to Claude. Returns false if Claude can't answer, so Atlas's standard search answers instead.
 async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
  const qa=document.createElement('div');qa.className=opts.project?'pa-turn':'turn';
@@ -2020,22 +2029,31 @@ async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
  requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});
  const stepLog=[];const log=s=>{stepLog.push(s);const li=document.createElement('li');li.textContent=s;steps.append(li)};
  const hist=opts.project?aiHistFrom((opts.project.thread||[]).filter(t=>t.text).map(t=>({type:'ai',q:t.q,text:t.text,ids:t.ids}))):aiHistFrom((curChat()||{}).turns);
- const msgs=[...hist,{role:'user',content:text}];AI.lastRows=null;AI.busy=true;AI.stop=false;setBusy(true);
+ const imgs=opts.saved?[]:AI.imgs.splice(0);renderAttach();
+ const first=imgs.length?[...imgs.map(m=>({type:'image',source:{type:'base64',media_type:m.type,data:m.data}})),{type:'text',text}]:text;
+ if(imgs.length)qa.querySelector('.q').insertAdjacentHTML('afterbegin','<span class="qimgs">'+imgs.map(m=>'<img alt="Photo you added" src="data:'+m.type+';base64,'+m.data+'">').join('')+'</span>');
+ const msgs=[...hist,{role:'user',content:first}];AI.lastRows=null;AI.busy=true;AI.stop=false;setBusy(true);const cites=new Map();let streamed=false;
  try{for(let turn=0;turn<7;turn++){
-   const r=await aiCall({messages:msgs,tools:AI_TOOLS,context:aiContext(opts.project)});
+   const out=wrap.querySelector('.aiout');let acc='',paintT=0;
+   const paint=()=>{paintT=0;out.innerHTML=aiHTML(acc)+'<span class="aicaret" aria-hidden="true"></span>'};
+   const r=await aiCall({messages:msgs,tools:AI_TOOLS,context:aiContext(opts.project),web:AI.web},{delta:x=>{if(AI.stop)return;acc+=x;streamed=true;if(!paintT)paintT=setTimeout(paint,60)},tool:d=>{if(d.name==='web_search')log('Searching the web'+(d.query?': '+d.query:''));}});
+   clearTimeout(paintT);
    if(AI.stop)throw Object.assign(new Error('stopped'),{code:'stopped'});
    if(!r.ok)throw Object.assign(new Error(r.error||'unavailable'),{code:r.error});
    const blocks=(r.data&&r.data.content)||[];msgs.push({role:'assistant',content:blocks});
    const uses=blocks.filter(b=>b.type==='tool_use');
    if(!uses.length||r.data.stop_reason!=='tool_use'){
-    const txt=blocks.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    for(const b of blocks)if(b.type==='text'&&b.citations)for(const c of b.citations)if(c.url&&/^https:\/\//.test(c.url)&&!cites.has(c.url))cites.set(c.url,c.title||c.url);
+    for(const b of blocks)if(b.type==='server_tool_use'&&b.name==='web_search'&&b.input&&b.input.query&&!stepLog.some(x=>x.includes(b.input.query)))log('Searched the web: '+b.input.query);
+    const txt=blocks.filter(b=>b.type==='text').map(b=>b.text).join('').trim();
     const ids=(AI.lastRows||[]).map(x=>x[F.id]).slice(0,3000);
-    const rec={type:'ai',q:text,text:txt,ids,steps:stepLog,at:Date.now()};
+    const rec={type:'ai',q:text,text:txt,ids,steps:stepLog,web:[...cites].slice(0,12).map(([url,title])=>({url,title:String(title).slice(0,140)})),imgs:imgs.length||undefined,at:Date.now()};
     if(opts.project){const p=opts.project;p.thread=p.thread||[];p.thread.push({q:text,text:txt,ids:ids.slice(0,500),steps:stepLog,at:Date.now()});p.thread=p.thread.slice(-15);touch(p)}
     else if(!replaying){const c=curChat();if(opts.replace&&c){const k=c.turns.map(t=>t.q===text&&t.type==='ai').lastIndexOf(true);if(k>=0)c.turns[k]=rec;else c.turns.push(rec);saveChats()}else recordTurn(Object.assign({text},rec))}
     // working from the map: Claude's results go straight onto it
     if(ONMAP()&&!opts.project){const rows=AI.lastRows||[];if(rows.length>1&&!(plotted&&plotted.rows===rows))plot({kind:'props',rows,total:rows.length,title:text.slice(0,80)});else if(rows.length===1)try{selectOnMap(rows[0])}catch(e){}}
-    await aiPaint(wrap,rec,{project:opts.project,retry});return true}
+    await aiPaint(wrap,rec,{project:opts.project,retry,instant:streamed});return true}
+   {const pre=blocks.filter(b=>b.type==='text').map(b=>b.text).join('').trim();if(pre&&pre.length<240)log(pre);wrap.querySelector('.aiout').innerHTML='<p class="aithink">Working…</p>'}
    const results=[];for(const u of uses){if(AI.stop)break;const res=await aiTool(u.name,u.input,log);results.push({type:'tool_result',tool_use_id:u.id,content:JSON.stringify(res).slice(0,24000)})}
    if(AI.stop)throw Object.assign(new Error('stopped'),{code:'stopped'});
    msgs.push({role:'user',content:results})}
@@ -2044,6 +2062,25 @@ async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
   qa.remove();if(e.code==='limit')toast('Atlas’s AI has reached this month’s limit, so this answer uses Atlas’s standard search.');else if(e.code==='rate')toast('Lots of questions at once. Using Atlas’s standard search for this one.');
   else if(e.code==='not_configured')AI.ready=false;logProblem('ai',e.message,'turn');return false}
  finally{AI.busy=false;setBusy(false)}}
+// Photos in a question: shrunk on the device (longest side 1600px) and sent with the question only; never saved
+function renderAttach(){const row=$('attachRow');if(!row)return;row.hidden=!AI.imgs.length;
+ row.innerHTML=AI.imgs.map((m,i)=>'<span class="att"><img alt="Photo to send" src="data:'+m.type+';base64,'+m.data+'"><button type="button" data-rm="'+i+'" aria-label="Remove photo">×</button></span>').join('');
+ row.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{AI.imgs.splice(+b.dataset.rm,1);renderAttach();q.oninput&&q.oninput()});
+ const sb=$('send');if(sb&&AI.imgs.length&&!AI.busy)sb.disabled=false}
+function pickQuestionPhoto(){if(AI.imgs.length>=3){toast('Up to 3 photos per question');return}const f=document.createElement('input');f.type='file';f.accept='image/*';f.multiple=true;
+ f.onchange=async()=>{for(const file of [...f.files].slice(0,3-AI.imgs.length)){try{AI.imgs.push(await shrinkPhoto(file))}catch(e){toast('That photo couldn’t be added')}}renderAttach()};f.click()}
+function shrinkPhoto(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);let q2=0.82,d=c.toDataURL('image/jpeg',q2);while(d.length>1.9e6&&q2>0.4){q2-=0.12;d=c.toDataURL('image/jpeg',q2)}res({type:'image/jpeg',data:d.split(',')[1]})};img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
+// Conversations follow the person: pull the account's list on sign-in, push each conversation after it changes
+let syncT=0,syncing=false;
+async function pullChats(){if(!INAPP_SHELL||!ME||syncing)return;syncing=true;try{const r=await chatsCall('list');if(!r.ok||!Array.isArray(r.data))return;let changed=false;
+  for(const m of r.data){const local=chats.find(c=>c.id===m.id);const rt=Date.parse(m.updated_at)||0;if(local&&(local.at||0)>=rt)continue;const g=await chatsCall('get',{id:m.id});if(!g.ok||!g.data)continue;
+   const c={id:g.data.id,title:g.data.title||'Conversation',at:Date.parse(g.data.updated_at)||Date.now(),turns:Array.isArray(g.data.turns)?g.data.turns:[]};chats=[c,...chats.filter(x=>x.id!==c.id)];changed=true}
+  // conversations only on this device go up to the account
+  const remote=new Set(r.data.map(m=>m.id));for(const c of chats.filter(c=>!remote.has(c.id)).slice(0,20))pushChat(c);
+  if(changed){chats.sort((a,b)=>(b.at||0)-(a.at||0));store.set('atlas.chats',chats.slice(0,40));renderLists()}}finally{syncing=false}}
+function pushChat(c){if(!c||!INAPP_SHELL||!ME)return;const turns=JSON.parse(JSON.stringify(c.turns||[]));chatsCall('save',{id:c.id,title:String(c.title||'Conversation').slice(0,120),turns,updated_at:new Date(c.at||Date.now()).toISOString()})}
+function queueChatSync(){clearTimeout(syncT);syncT=setTimeout(()=>{const c=curChat();if(c)pushChat(c)},1500)}
 // while Atlas is answering, the send button becomes Stop, as in Claude
 function setBusy(on){document.body.classList.toggle('ai-busy',on);for(const b of [$('send'),document.querySelector('#nbAskForm .nb-send')]){const id=b&&b.id;if(!b)continue;if(on){b.dataset.was=b.innerHTML;b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>';b.setAttribute('aria-label','Stop');b.disabled=false;b.type='button';b.onclick=e=>{e.preventDefault();AI.stop=true}}
   else if(b.dataset.was){b.innerHTML=b.dataset.was;delete b.dataset.was;b.setAttribute('aria-label','Ask');b.type='submit';b.onclick=null;if(id==='send')q.oninput&&q.oninput()}}}
