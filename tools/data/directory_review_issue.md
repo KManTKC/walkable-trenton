@@ -1,6 +1,6 @@
 Atlas checked its sources for Network and Workforce. **Nothing below is published until you check its box.** Checked items go live in the Atlas within a few minutes; the Lovable app picks them up at its next daily sync and shows them after you publish there.
 
-Sources: NJ training list version `e947603` · Overture Maps release `2026-12-16.0` · checked 2026-12-25
+Sources: NJ training list version `e947603` · Overture Maps release `2026-12-16.0` · checked 2026-12-29
 
 ### New training programs the state approved (12)
 
