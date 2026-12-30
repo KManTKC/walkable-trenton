@@ -2053,14 +2053,14 @@ async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
  requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});
  const stepLog=[];const log=s=>{stepLog.push(s);const li=document.createElement('li');li.textContent=s;steps.append(li)};
  const hist=opts.project?aiHistFrom((opts.project.thread||[]).filter(t=>t.text).map(t=>({type:'ai',q:t.q,text:t.text,ids:t.ids}))):aiHistFrom((curChat()||{}).turns);
- const imgs=opts.saved?[]:AI.imgs.splice(0);renderAttach();
+ const imgs=opts.saved?[]:AI.imgs.splice(0);renderAttach();const turn='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const first=imgs.length?[...imgs.map(m=>({type:'image',source:{type:'base64',media_type:m.type,data:m.data}})),{type:'text',text}]:text;
  if(imgs.length)qa.querySelector('.q').insertAdjacentHTML('afterbegin','<span class="qimgs">'+imgs.map(m=>'<img alt="Photo you added" src="data:'+m.type+';base64,'+m.data+'">').join('')+'</span>');
  const msgs=[...hist,{role:'user',content:first}];AI.lastRows=null;AI.busy=true;AI.stop=false;setBusy(true);const cites=new Map();let streamed=false;
  try{for(let turn=0;turn<7;turn++){
    const out=wrap.querySelector('.aiout');let acc='',paintT=0;
    const paint=()=>{paintT=0;out.innerHTML=aiHTML(acc)+'<span class="aicaret" aria-hidden="true"></span>'};
-   const r=await aiCall({messages:msgs,tools:AI_TOOLS,context:aiContext(opts.project),web:AI.web},{delta:x=>{if(AI.stop)return;acc+=x;streamed=true;if(!paintT)paintT=setTimeout(paint,60)},tool:d=>{if(d.name==='web_search')log('Searching the web'+(d.query?': '+d.query:''));}});
+   const r=await aiCall({messages:msgs,tools:AI_TOOLS,context:aiContext(opts.project),web:AI.web,turn},{delta:x=>{if(AI.stop)return;acc+=x;streamed=true;if(!paintT)paintT=setTimeout(paint,60)},tool:d=>{if(d.name==='web_search')log('Searching the web'+(d.query?': '+d.query:''));}});
    clearTimeout(paintT);
    if(AI.stop)throw Object.assign(new Error('stopped'),{code:'stopped'});
    if(!r.ok)throw Object.assign(new Error(r.error||'unavailable'),{code:r.error});
@@ -2083,7 +2083,7 @@ async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
    msgs.push({role:'user',content:results})}
   throw new Error('too many steps')}
  catch(e){if(e.code==='stopped'){wrap.querySelector('.aiout').innerHTML='<p class="aithink">Stopped.</p>';steps.classList.add('done');return true}
-  qa.remove();if(e.code==='limit')toast('Atlas’s AI has reached this month’s limit, so this answer uses Atlas’s standard search.');else if(e.code==='rate')toast('Lots of questions at once. Using Atlas’s standard search for this one.');
+  qa.remove();if(e.code==='allowance')toast('You’ve used this month’s Ask Atlas questions, so this answer uses Atlas’s standard search.');else if(e.code==='limit')toast('Atlas’s AI has reached this month’s limit, so this answer uses Atlas’s standard search.');else if(e.code==='rate')toast('Lots of questions at once. Using Atlas’s standard search for this one.');
   else if(e.code==='not_configured')AI.ready=false;else toast('Atlas’s AI didn’t answer in time, so this uses Atlas’s standard search.');logProblem('ai',e.message,'turn');return false}
  finally{AI.busy=false;setBusy(false)}}
 // Photos in a question: shrunk on the device (longest side 1600px) and sent with the question only; never saved
