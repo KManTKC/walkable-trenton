@@ -1,4 +1,4 @@
-Refresh run 2026-12-30T22:10Z  (run 52849286106)
+Refresh run 2026-12-30T22:59Z  (run 52856715369)
 --- historic: success
 {"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
 statuses (districts): [None]
