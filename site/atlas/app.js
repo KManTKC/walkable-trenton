@@ -2065,7 +2065,7 @@ async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
  const first=imgs.length?[...imgs.map(m=>({type:'image',source:{type:'base64',media_type:m.type,data:m.data}})),{type:'text',text}]:text;
  if(imgs.length)qa.querySelector('.q').insertAdjacentHTML('afterbegin','<span class="qimgs">'+imgs.map(m=>'<img alt="Photo you added" src="data:'+m.type+';base64,'+m.data+'">').join('')+'</span>');
  const msgs=[...hist,{role:'user',content:first}];AI.lastRows=null;AI.busy=true;AI.stop=false;setBusy(true);const cites=new Map();let streamed=false;
- try{for(let turn=0;turn<7;turn++){
+ try{for(let step=0;step<7;step++){
    const out=wrap.querySelector('.aiout');let acc='',paintT=0;
    const paint=()=>{paintT=0;out.innerHTML=aiHTML(acc)+'<span class="aicaret" aria-hidden="true"></span>'};
    const r=await aiCall({messages:msgs,tools:AI_TOOLS,context:aiContext(opts.project),web:AI.web,turn},{delta:x=>{if(AI.stop)return;acc+=x;streamed=true;if(!paintT)paintT=setTimeout(paint,60)},tool:d=>{if(d.name==='web_search')log('Searching the web'+(d.query?': '+d.query:''));}});

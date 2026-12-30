@@ -46,6 +46,21 @@ with sync_playwright() as p:
   f.evaluate("window.dispatchEvent(new ErrorEvent('error',{message:'Test problem from harness',filename:'x.js',lineno:1}))");pg.wait_for_timeout(11500)
   f.evaluate("AtlasDebug.syncProjects()");pg.wait_for_timeout(1500)
   r['photo_ops']=pg.evaluate('window.photoOps||[]');r['proj_ops']=pg.evaluate("(window.projOps||[]).map(d=>d.op)");r['problems_sent']=pg.evaluate("(window.probOps||[]).flat().some(i=>i.message==='Test problem from harness')")
+  # every question must pass the server's own rules (src/lib/atlas-claude.ts claudeTurnSchema)
+  import re as _re
+  def _valid(pl):
+    if set(pl)-{'messages','tools','context','web','turn'}:return 'extra keys'
+    if 'turn' in pl and not (isinstance(pl['turn'],str) and _re.match(r'^[A-Za-z0-9_.:-]{1,80}$',pl['turn'])):return 'turn %r'%pl['turn']
+    if not isinstance(pl.get('context',''),str) or len(pl.get('context',''))>2000:return 'context'
+    if not isinstance(pl.get('web',False),bool):return 'web'
+    if not 1<=len(pl['messages'])<=40 or len(pl.get('tools',[]))>24:return 'counts'
+    for t in pl.get('tools',[]):
+      if set(t)-{'name','description','input_schema'} or not _re.match(r'^[a-z_]{2,40}$',t['name']) or len(t.get('description',''))>600 or t['input_schema'].get('type')!='object':return 'tool '+t['name']
+    for m in pl['messages']:
+      if set(m)-{'role','content'} or m['role'] not in ('user','assistant') or not m['content']:return 'message'
+    return ''
+  bad=[x for x in (_valid(c) for c in pg.evaluate('window.calls')) if x]
+  r['server_rules']=bad[:3] or 'all pass'
   r['errs']=errs;print(json.dumps(r,indent=1))
-  ok=r['caret_mid_stream'] and r['web_sources'].startswith('1 web source') and r['web_step'] and 'save' in r['sync_ops'] and r['proj_pulled'] and r['photo_loaded'] and any(o.startswith('put:') for o in r['photo_ops']) and 'save' in r['proj_ops'] and 'list' in r['proj_ops'] and r['problems_sent'] and r['table'] and r['link_safe'] and r['actions']>=4 and r['followup_has_history'] and r['replay_no_new_calls'] and r['replay_answers'] and r['stop_shown']=='Stop' and r['stopped'] and r['send_back']=='Ask' and not errs
+  ok=r['server_rules']=='all pass' and r['caret_mid_stream'] and r['web_sources'].startswith('1 web source') and r['web_step'] and 'save' in r['sync_ops'] and r['proj_pulled'] and r['photo_loaded'] and any(o.startswith('put:') for o in r['photo_ops']) and 'save' in r['proj_ops'] and 'list' in r['proj_ops'] and r['problems_sent'] and r['table'] and r['link_safe'] and r['actions']>=4 and r['followup_has_history'] and r['replay_no_new_calls'] and r['replay_answers'] and r['stop_shown']=='Stop' and r['stopped'] and r['send_back']=='Ask' and not errs
   print('AI CHAT OK' if ok else 'AI CHAT FAILED');b.close()
