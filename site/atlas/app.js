@@ -617,7 +617,7 @@ async function openRefine(btn,cat,spec,corr,box){
   body=[['listed','For sale',{listed:true}],['lease','For lease',{lease:true}],['notListed','Not for sale',{notListed:true}],['sold','Sold in the last 12 months',{soldFrom:yr}],['permits','Building permits in the last 2 years',{permitFrom:pm}],['hist','Historic',{hist:true}],['kcs','Known contaminated site',{kcs:true}],['flood','In a flood zone',{flood:true}],['noFlood','Outside flood zones',{noFlood:true}]]
    .map(([k,l,add])=>chk('st',k,l,Object.keys(add).every(x=>spec[x]),cnt({...spec,...add}))).join('');p.dataset.yr=yr;p.dataset.pm=pm}
  if(cat==='area'){const Z=Ask.zoneList(),zips=Ask.zips(),LM=Ask.landmarks().filter((x,i,a)=>a.findIndex(y=>y.lat===x.lat&&y.lng===x.lng)===i);
-  body=chk('ar','uez','Urban Enterprise Zone',spec.uez,cnt({...spec,uez:true}))+chk('ar','oz','Opportunity Zone',spec.oz,cnt({...spec,oz:true}))+chk('ar','redev','Redevelopment area',spec.redev,cnt({...spec,redev:true}))
+  body=chk('ar','uez','Urban Enterprise Zone',spec.uez,cnt({...spec,uez:true}))+chk('ar','oz','Opportunity Zone',spec.oz,cnt({...spec,oz:true}))+(spec.oz?'<div class="rsub">'+rad('ozl','','Either list',spec.oz===true,cnt({...spec,oz:true}))+rad('ozl','2027','2027 list','2027'===spec.oz,cnt({...spec,oz:'2027'}))+rad('ozl','2018','2018 list','2018'===spec.oz,cnt({...spec,oz:'2018'}))+'<p class="rnote">The 2027 list takes effect January 1, 2027. The 2018 list ends December 31, 2028.</p></div>':'')+chk('ar','redev','Redevelopment area',spec.redev,cnt({...spec,redev:true}))
    +'<label class="rsel"><span>Street</span><input name="street" list="rstreets" placeholder="Any street" value="'+esc(spec.streetName||'')+'"'+(corr?' disabled':'')+'><datalist id="rstreets">'+Ask.streets().slice(0,471).map(x=>'<option value="'+esc(x.name)+'">').join('')+'</datalist></label>'
    +'<label class="rsel"><span>Zoning</span><select name="zone"><option value="">Any zoning</option>'+Z.map(z=>'<option value="'+esc(z.code)+'"'+(spec.zone===z.code?' selected':'')+'>'+esc(z.code)+' · '+esc(z.name)+'</option>').join('')+'</select></label>'
    +'<label class="rsel"><span>ZIP code</span><select name="zip"><option value="">Any ZIP</option>'+zips.map(z=>'<option'+(spec.zip===z?' selected':'')+'>'+z+'</option>').join('')+'</select></label>'
@@ -639,7 +639,7 @@ async function openRefine(btn,cat,spec,corr,box){
   if(cat==='status'){const on=fd.getAll('st');['listed','lease','notListed','hist','kcs','flood','noFlood'].forEach(k=>{if(on.includes(k))t[k]=true;else delete t[k]});
    if(on.includes('sold'))t.soldFrom=p.dataset.yr,delete t.soldTo;else if(spec.soldFrom===p.dataset.yr)delete t.soldFrom;
    if(on.includes('permits'))t.permitFrom=p.dataset.pm;else if(spec.permitFrom===p.dataset.pm)delete t.permitFrom}
-  if(cat==='area'){const on=fd.getAll('ar');['uez','oz','redev'].forEach(k=>{if(on.includes(k))t[k]=true;else delete t[k]});
+  if(cat==='area'){const on=fd.getAll('ar');['uez','oz','redev'].forEach(k=>{if(on.includes(k))t[k]=true;else delete t[k]});if(t.oz){const w=fd.get('ozl');if(w==='2027'||w==='2018')t.oz=w}
    const z=fd.get('zone');if(z)t.zone=z;else delete t.zone;const zp=fd.get('zip');if(zp)t.zip=zp;else delete t.zip;
    const nr=fd.get('near');if(nr){const l=Ask.landmarks().find(x=>x.name===nr);t.near={lat:l.lat,lng:l.lng,r:l.r,name:l.name}}else delete t.near;
    if(!corr){const st=(fd.get('street')||'').trim();delete t.street;delete t.streetKey;delete t.streetName;if(st){const f=Ask.findStreets(st)[0];if(f){t.streetKey=f.key;t.streetName=f.name}}}}
@@ -1052,7 +1052,8 @@ const LAYERS=[
  {k:'lease',label:'For lease',color:'#db2777',note:'Broker sites',t:r=>Ask.isLease(r)},
  {k:'city',label:'City-owned',color:'#2f6fb5',note:'Tax list',t:r=>Ask.has(r,BIT.city)},
  {k:'vacant',label:'Vacant land',color:'#9a3d2f',note:'No building on record',t:r=>Ask.isVacant(r)},
- {k:'oz',label:'Opportunity Zone',color:'#15803d',note:'Current or 2026 nominated',t:r=>{const l=Ask.layer(r[F.id]);return !!(l.oz||l.oz2)}},
+ {k:'oz',label:'Opportunity Zone · 2027 list',color:'#15803d',note:'Takes effect Jan 1, 2027',t:r=>!!Ask.layer(r[F.id]).oz2},
+ {k:'oz18',label:'Opportunity Zone · 2018 list',color:'#65a30d',note:'Ends Dec 31, 2028',t:r=>!!Ask.layer(r[F.id]).oz},
  {k:'redev',label:'Redevelopment area',color:'#7c3aed',note:'City redevelopment plans',t:r=>!!Ask.layer(r[F.id]).rd},
  {k:'zone',label:'Zoning district',color:'#0e7490',note:'2023 zoning map',t:r=>{const z=zcode(Ask.layer(r[F.id]).z);return !!z&&(!layerZone||z===layerZone)}},
  {k:'kcs',label:'Contaminated site',color:'#a16207',note:'NJDEP list, on the property',t:r=>{const l=Ask.layer(r[F.id]);return !!(l.ks&&l.ks.length)}},
@@ -1130,9 +1131,9 @@ function applyBase(){
  drawLines();
  try{localStorage.setItem('atlasBase',JSON.stringify({base:layerBase,lines:parcelLines}))}catch(e){}
 }
-const LGROUPS=[['On the market',['sale','lease']],['Land and ownership',['city','vacant']],['Planning',['oz','redev','zone']],['Activity',['permit','sold']],['Environment and heritage',['kcs','hist']]];
+const LGROUPS=[['On the market',['sale','lease']],['Land and ownership',['city','vacant']],['Planning',['oz','oz18','redev','zone']],['Activity',['permit','sold']],['Environment and heritage',['kcs','hist']]];
 // Planning layers arrive a moment after the rest (a larger file): until then their counts say Loading, not 0
-const NEEDS_LY=new Set(['oz','redev','zone','kcs','permit']);
+const NEEDS_LY=new Set(['oz','oz18','redev','zone','kcs','permit']);
 function renderLayerPanel(){
  const p=$('layerPanel');if(!p)return;p.onclick=e=>e.stopPropagation();
  const zones=[...new Set(Ask.rows().map(r=>zcode(Ask.layer(r[F.id]).z)).filter(Boolean))].sort();
@@ -1567,7 +1568,7 @@ function orgEnrich(){
  const rows=(org.locs||[]).map(Ask.byId).filter(Boolean),out={facts:[],activity:[]};
  rows.forEach(r=>{const l=Ask.layer(r[F.id]),z=zcode(l.z);
   if(z)out.facts.push([r[F.addr],'Zoning '+z+(ZNAME[z]?' · '+ZNAME[z]:'')]);
-  if(l.oz||l.oz2)out.facts.push([r[F.addr],l.oz?'In an Opportunity Zone':'In a 2027 nominated Opportunity Zone']);
+  if(l.oz||l.oz2)out.facts.push([r[F.addr],l.oz&&l.oz2?'In an Opportunity Zone (2018 and 2027 lists)':l.oz2?'In an Opportunity Zone (2027 list)':'In an Opportunity Zone (2018 list only, ends 2028)']);
   if(Ask.has(r,BIT.uez))out.facts.push([r[F.addr],'In the Urban Enterprise Zone']);
   if(l.rd)out.facts.push([r[F.addr],'Redevelopment area: '+l.rd[0]]);
   if(Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r))out.facts.push([r[F.addr],'Historic property']);
@@ -2923,7 +2924,7 @@ function openCompare(){
   +line('On the market',r=>{const l=liveL(r);return l.length?l.map(x=>esc(x.status)+(x.price?' · '+(x.priceText&&/month/.test(x.priceText)?esc(x.priceText):money(x.price)):'')+'<small>'+esc(x.src)+'</small>').join(''):r[F.ask]?money(r[F.ask])+' asking':'Not listed'})
   +grp('Planning and incentives')+line('Zoning',zone)
   +line('Redevelopment area',r=>L(r).rd?esc(L(r).rd[0])+(L(r).rd[1]?'<small>'+esc(L(r).rd[1])+'</small>':''):'No')
-  +line('Opportunity Zone',r=>L(r).oz?'Yes (current)':L(r).oz2?'Nominated for 2027':'No')
+  +line('Opportunity Zone',r=>{const x=L(r);return x.oz&&x.oz2?'2018 and 2027 lists':x.oz2?'2027 list':x.oz?'2018 list only':'No'})
   +line('Other incentives',r=>[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)?'Historic':''].filter(Boolean).join(', ')||'None found')
   +grp('Site')+line('Ownership',r=>Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(Ask.typeOf(r))?'Public owner':'Private owner')
   +line('Flood zone',r=>Ask.has(r,BIT.flood)?'Yes':'No')
@@ -3056,7 +3057,7 @@ const checks={
  lease:r=>Ask.isLease(r),register:r=>Ask.isRegister(r),yearUnconfirmed:r=>Ask.yearNote(r[F.id])?.state==='unconfirmed',yearCorrected:r=>Ask.yearNote(r[F.id])?.state==='corrected',local:r=>Ask.isLocal(r),
  sizeIs24595:r=>r[F.sqft]===24595,sizeDocumented:r=>r[F.sqft]>0&&(r[F.src]>=1),sold2022:r=>(Ask.sale(r[F.id])||{}).date==='2022-09-23'&&(Ask.sale(r[F.id])||{}).price===460000,
  sold2024:r=>Ask.history(r[F.id]).some(x=>x[0]>='2024-01-01'&&(x[2]||x[1]>100))||((Ask.sale(r[F.id])||{}).date||'')>='2024',
- oz:r=>{const l=Ask.layer(r[F.id]);return !!(l.oz||l.oz2)},zonedDT:r=>(Ask.layer(r[F.id]).z||'').toUpperCase().startsWith('DT'),redev:r=>!!Ask.layer(r[F.id]).rd,kcs:r=>!!(Ask.layer(r[F.id]).ks||[]).length,
+ oz:r=>{const l=Ask.layer(r[F.id]);return !!(l.oz||l.oz2)},oz27:r=>!!Ask.layer(r[F.id]).oz2,oz18:r=>!!Ask.layer(r[F.id]).oz,zonedDT:r=>(Ask.layer(r[F.id]).z||'').toUpperCase().startsWith('DT'),redev:r=>!!Ask.layer(r[F.id]).rd,kcs:r=>!!(Ask.layer(r[F.id]).ks||[]).length,
  noOwnerNames:r=>r.length===20&&!r.some(v=>typeof v==='string'&&/\b(LLC|INC|CORP|TRUST|ESTATE)\b/.test(v)&&v!==r[F.addr]&&v!==r[F.bldg])
 };
 async function healthCheck(){
@@ -3309,7 +3310,7 @@ function planningHTML(r){
  const rows=[];
  if(l.z)rows.push(['Zoning district',zname(l.z),'2023 Land Development Ordinance map · confirm with the City Zoning Officer']);
  if(l.rd)rows.push(['Redevelopment area',l.rd[0]+(l.rd[1]?' · land use '+l.rd[1]:''),'A redevelopment plan’s rules take precedence over the underlying zoning']);
- if(l.oz||l.oz2)rows.push(['Opportunity Zone',l.oz&&l.oz2?'Current zone, and nominated for 2027':l.oz?'Current zone (2018 designation)':'Nominated for the 2027 round (pending federal approval)','Federal capital-gains incentive for investments through a Qualified Opportunity Fund']);
+ if(l.oz||l.oz2)rows.push(['Opportunity Zone',l.oz&&l.oz2?'On both the 2018 and 2027 lists':l.oz2?'On the 2027 list (new from January 1, 2027)':'On the 2018 list only (it ends December 31, 2028)','Federal capital-gains incentive for investments through a Qualified Opportunity Fund. Being in a zone is not the same as qualifying; check with a tax adviser.']);
  return '<div class="psec"><h3>Zoning and planning</h3><ul class="hl">'+rows.map(x=>'<li><b>'+esc(x[0])+': '+esc(x[1])+'</b><small>'+esc(x[2])+'</small></li>').join('')+'</ul></div>'
 }
 function neighborhoodHTML(r){

@@ -144,7 +144,8 @@ async function load(){
    else if((m=t.match(/\bsold in (\d{4})\b/))){f.soldFrom=m[1]+'-01-01';f.soldTo=m[1]+'-12-31';f.quals.push('sold in '+m[1])}
    else if(/\b(recently sold|sold recently|sold (in )?(the )?(last|past) (year|12 months))\b/.test(t)){const d=new Date(Date.now()-365*864e5).toISOString().slice(0,10);f.soldFrom=d;f.quals.push('sold in the last 12 months')}}
   {let m;
-   if(/\bopportunity zones?\b|\b(oz|qoz)\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.oz=true;f.quals.push('in an Opportunity Zone (current or 2026 nominated)')}
+   if(/\bopportunity zones?\b|\b(oz|qoz)\b/.test(t)&&!PROGRAM_WORDS.test(t)){const y27=/\b(2027|new|newly)\b/.test(t),y18=/\b(2018|old|original|expir\w*|ending)\b/.test(t);
+    f.oz=y27&&!y18?'2027':y18&&!y27?'2018':true;f.quals.push(f.oz==='2027'?'in an Opportunity Zone on the 2027 list':f.oz==='2018'?'in an Opportunity Zone on the 2018 list':'in an Opportunity Zone (2018 or 2027 list)')}
    if((m=t.match(/\bzon(?:ed|ing)\s+(?:for\s+|as\s+)?([a-z\- ]{2,30}?)(?=\s+(?:on|in|near|with|over|under|and|that|for)\b|$)/))){const z=ZONES.find(([k])=>m[1].trim().startsWith(k));if(z){f.zone=z[1];f.quals.push('zoned '+m[1].trim())}}
    if(/\bredevelopment (area|zone|plan)s?\b|\bin (a )?redevelopment\b/.test(t)){f.redev=true;f.quals.push('in a redevelopment area')}
    if(/\b(known )?contaminated\b|\bcontamination\b/.test(t)&&!PROGRAM_WORDS.test(t)){f.kcs=true;f.quals.push('with a known contaminated site on the property (NJDEP)')}
@@ -214,7 +215,7 @@ async function load(){
   if(f.hist&&!has(r,BIT.hist))return false;
   if(f.soldFrom&&!soldBetween(r,f.soldFrom,f.soldTo))return false;
   if(f.oz||f.zone||f.redev||f.kcs||f.permitFrom){const l=L(r[F.id]);
-   if(f.oz&&!(l.oz||l.oz2))return false;
+   if(f.oz===true&&!(l.oz||l.oz2))return false;if(f.oz==='2027'&&!l.oz2)return false;if(f.oz==='2018'&&!l.oz)return false;
    if(f.zone&&!(l.z||'').toUpperCase().startsWith(f.zone))return false;
    if(f.redev&&!l.rd)return false;
    if(f.kcs&&!(l.ks&&l.ks.length))return false;
@@ -380,7 +381,7 @@ async function load(){
   if(s.permitFrom)P.push(['permits','permits since '+s.permitFrom.slice(0,4)]);
   if(s.hist)P.push(['hist','historic']);if(s.register)P.push(['register','on the National or NJ Register']);if(s.localHist)P.push(['localHist','local historic district']);if(s.indiv)P.push(['indiv','individually listed historic']);
   if(s.kcs)P.push(['kcs','known contaminated site']);if(s.flood)P.push(['flood','in a flood zone']);if(s.noFlood)P.push(['noFlood','outside flood zones']);
-  if(s.uez)P.push(['uez','Urban Enterprise Zone']);if(s.oz)P.push(['oz','Opportunity Zone']);if(s.redev)P.push(['redev','redevelopment area']);
+  if(s.uez)P.push(['uez','Urban Enterprise Zone']);if(s.oz)P.push(['oz',s.oz==='2027'?'Opportunity Zone (2027 list)':s.oz==='2018'?'Opportunity Zone (2018 list)':'Opportunity Zone']);if(s.redev)P.push(['redev','redevelopment area']);
   if(s.zone)P.push(['zone','zoned '+s.zone]);if(s.zip)P.push(['zip','ZIP '+s.zip]);
   if(s.sort)P.push(['sort','sorted by '+SORTS[s.sort]]);
   return P}

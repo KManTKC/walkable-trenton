@@ -21,7 +21,7 @@ const AtlasTools=(()=>{
    ownership:ownerOf(r),owner_names_shown:false,
    market:{listings:lst.map(x=>({status:x.status,price:x.price||null,price_text:x.priceText||null,broker:x.src,url:x.url})),asking_price:num(r[F.ask])||null,
     last_sale:sale?{date:sale.date,price:sale.price,market_sale:sale.price>100}:null,sales_source:SRC.sales},
-   planning:{zoning:z?{code:z,name:AtlasApp.zoneName(z)}:null,redevelopment_area:L.rd?L.rd[0]:null,opportunity_zone:!!L.oz,opportunity_zone_2027_nominated:!!L.oz2,
+   planning:{zoning:z?{code:z,name:AtlasApp.zoneName(z)}:null,redevelopment_area:L.rd?L.rd[0]:null,opportunity_zone:!!(L.oz||L.oz2),opportunity_zone_2018_list:!!L.oz,opportunity_zone_2027_list:!!L.oz2,
     urban_enterprise_zone:Ask.has(r,BIT.uez),historic:!!(Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)),flood_zone:Ask.has(r,BIT.flood),
     contaminated_site_on_property:(L.ks||[]).length>0,contaminated_sites_nearby:L.kn||0,permits_since_2020:L.pc||0,latest_permit:L.pm&&L.pm[0]?L.pm[0][0]:null,
     layers_loaded:!!Ask.layers()},

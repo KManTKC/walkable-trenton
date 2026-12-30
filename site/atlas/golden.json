@@ -786,6 +786,34 @@
     "min": 300,
     "max": 420
    }
+  },
+  {
+   "id": "Opportunity Zone: the 2027 list",
+   "steps": [
+    "properties in the new 2027 opportunity zones"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "oz27"
+    ],
+    "min": 1
+   }
+  },
+  {
+   "id": "Opportunity Zone: the 2018 list",
+   "steps": [
+    "properties in the original 2018 opportunity zones"
+   ],
+   "scope": "properties",
+   "expect": {
+    "kind": "props",
+    "every": [
+     "oz18"
+    ],
+    "min": 1
+   }
   }
  ]
 }

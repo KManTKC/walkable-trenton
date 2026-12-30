@@ -5,7 +5,7 @@ Zoning          Trenton 2023 Land Development Ordinance districts (MAP_CLASS), m
                 services3.arcgis.com/mx9aZ2XW5KF811jv .../Trenton_Proposed_Zoning/FeatureServer/0
 Redevelopment   Trenton redevelopment areas with land-use designations (Area_Name, LandUse)
                 services.arcgis.com/4Ko8f1mCWFLyY4NV .../Trenton_Redevelopment_Areas_(with_Land_Use_Designations)/FeatureServer/0
-Opportunity     Current Qualified Opportunity Zones (HUD, 2010 tracts) and 2026 nominated OZ 2.0 tracts (NJ DCA list, 2020 tracts)
+Opportunity     2018 Qualified Opportunity Zones (HUD, 2010 tracts; end Dec 31, 2028) and the 2027 list (NJ DCA nominations, all designated by Treasury Nov 2026; 2020 tracts; effective Jan 1, 2027)
 Tracts          2020 census tracts (TIGERweb) + ACS 5-year demographics (api.census.gov)
 Contamination   NJDEP Known Contaminated Sites List (updated daily). Site names are kept only for businesses/agencies, never people.
 Permits         NJ DCA construction permits reported by Trenton (data.nj.gov w9se-dmra), by block and lot
@@ -18,7 +18,7 @@ PROPS = os.path.join(ROOT, 'site/atlas/props.json')
 OUT = os.path.join(ROOT, 'site/atlas/layers.json')
 UA = {'User-Agent': 'TrentonForwardAtlas/1.0 (data refresh)'}
 BOX = '-74.82,40.18,-74.70,40.26'
-OZ2_NOMINATED = {'34021000100', '34021000800', '34021000900', '34021001000', '34021001101', '34021001700', '34021002100'}  # NJ DCA "2026 Nominated Opportunity Zones"
+OZ2_NOMINATED = {'34021000100', '34021000800', '34021000900', '34021001000', '34021001101', '34021001700', '34021002100'}  # 2027 list: NJ DCA nominations, all designated by Treasury (Nov 2026), effective Jan 1, 2027
 LOG = []
 
 def get(url, tries=4):

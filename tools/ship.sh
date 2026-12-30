@@ -5,6 +5,8 @@ set -e
 msg="${1:?Say what changed}"
 root="$(cd "$(dirname "$0")/.." && pwd)"; lov="${ATLAS_LOVABLE_REPO:-/home/claude/atlas-momentum-workspace}"
 cd "$root"
+# every script gets a version taken from its own contents, so a changed file can never be served from an old copy
+for f in app.js ask.js tools.js i18n.js; do h=$(sha1sum "site/atlas/$f" | cut -c1-8); sed -i -E "s#($f)\?v=[0-9a-z]+#\1?v=$h#" site/atlas/index.html; done
 bash tools/test/release_check.sh || { echo "NOT SHIPPED: fix the failing check first."; exit 1; }
 git checkout -- tools/test/*.png 2>/dev/null || true; rm -f ph_*.png tools/test/ph_3browse.png
 git add site/atlas tools && git commit -qm "$msg" || true
