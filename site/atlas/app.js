@@ -1936,7 +1936,9 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent|
  else if(d.type==='atlas:claude:result'){const w=AI.wait.get(d.id);AI.live.delete(d.id);if(w){AI.wait.delete(d.id);w(d)}}
  else if(d.type==='atlas:claude:delta'||d.type==='atlas:claude:tool'){const l=AI.live.get(d.id);if(l)try{d.type==='atlas:claude:delta'?l.delta(String(d.text||'')):l.tool(d)}catch(e){}}
  else if(d.type==='atlas:chats:result'||d.type==='atlas:projects:result'||d.type==='atlas:problems:result'||d.type==='atlas:photos:result'){const w=AI.wait.get(d.reqId);if(w){AI.wait.delete(d.reqId);w(d)}}});
-if(INAPP_SHELL){let tries=0;const ping=()=>{if(AI.ready||tries++>8)return;aiPost({type:'atlas:claude:ping'});setTimeout(ping,2500)};setTimeout(ping,600)}
+if(INAPP_SHELL){let tries=0;const ping=()=>{if(AI.ready||tries++>8)return;aiPost({type:'atlas:claude:ping'});setTimeout(ping,2500)};setTimeout(ping,600)
+ // whenever the app says who is signed in, check again: Atlas Navigator must never stay off because sign-in was slow
+ addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data&&e.data.type==='atlas:user'&&e.data.user&&!AI.ready)aiPost({type:'atlas:claude:ping'})})}
 // one request to Claude; with handlers, the words arrive as Claude writes them
 function aiCall(payload,live){return new Promise(res=>{const id='c'+(++AI.seq);let t;const arm=()=>{clearTimeout(t);t=setTimeout(()=>{AI.wait.delete(id);AI.live.delete(id);res({ok:false,error:"unavailable"})},live?125000:50000)};arm();
  AI.wait.set(id,d=>{clearTimeout(t);res(d)});if(live)AI.live.set(id,{delta:x=>{arm();live.delta(x)},tool:x=>{arm();live.tool(x)}});
