@@ -174,7 +174,11 @@ function homeSuggestions(){const mine=[],fresh=[];const I=interests();
 // suggestion chips: the question stays in English for the engine; the label is shown in the person's language
 function TQ(q){if(ATLANG.get()==='en')return q;const P=[[/^Vacant City-owned lots on (.+)$/,'Vacant City-owned lots on {}'],[/^What’s for sale on (.+)\?$/,'What’s for sale on {}?'],[/^(.+) corridor$/,'{} corridor'],[/^Vacant lots on (.+)$/,'Vacant lots on {}'],[/^What’s at (.+)\?$/,'What’s at {}?']];
  const d=T(q);if(d!==q)return d;for(const [re,k] of P){const m=q.match(re);if(m){const t=T(k);if(t!==k)return t.replace('{}',m[1])}}return q}
-function drawHome(){if(!ready)return;drawGoals();const {mine,fresh}=homeSuggestions(),c=chats[0];
+// chips show instantly (last visit's, or a safe default set), then refresh in spare time: checking that each one has results takes real work
+const CHIP_DEFAULT={mine:[],fresh:['Office buildings over 10,000 sq ft','Commercial space near the train station','Funding to start a business','Historic buildings for sale']};let chipTimer=0;
+function drawHome(){if(!ready)return;drawGoals();const cached=store.get('atlas.chips',null);paintHome(cached&&cached.fresh?cached:CHIP_DEFAULT);
+ clearTimeout(chipTimer);chipTimer=setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{if(!document.body.contains(hello))return;try{const h=homeSuggestions();store.set('atlas.chips',h);paintHome(h)}catch(e){}},{timeout:3000}),400)}
+function paintHome({mine,fresh}){const c=chats[0];
  $('chips').innerHTML=mine.map(q=>'<button class="chip mine" type="button" data-q="'+esc(q)+'" title="'+esc(T('Based on what you’ve been looking at'))+'"><span class="cdot"></span>'+esc(TQ(q))+'</button>').join('')+fresh.map(q=>'<button class="chip" type="button" data-q="'+esc(q)+'">'+esc(TQ(q))+'</button>').join('');
  let cont=$('contLine');if(!cont){cont=document.createElement('div');cont.id='contLine';$('chips').before(cont)}
  cont.innerHTML=c?'<button type="button" class="cont" data-chat="'+esc(c.id)+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>'+esc(T('Pick up where you left off'))+': <b>'+esc(c.title)+'</b></button>':'';
@@ -1076,14 +1080,23 @@ function bizHereHTML(xs){
 function fillBizHere(r){const el=$('pBiz');if(!el)return;loadBiz().then(()=>{if(current!==r||!$('pBiz'))return;const xs=BIZBYP.get(r[F.id])||[];if(xs.length){el.innerHTML=bizHereHTML(xs);el.hidden=false;const b=el.querySelector('.bizall');if(b)b.onclick=()=>{el.querySelector('.bizhere').classList.remove('clip');b.remove()}}})}
 const BIZC='#0b7a75';
 const saveLayers=()=>{try{localStorage.setItem('atlasLayers',JSON.stringify({on:[...layerOn],all:layerAll,zone:layerZone,biz:bizOn,bizG}))}catch(e){}};
+// Which layers each property is in: worked out once per data update and kept, so toggling a layer is instant.
+// Zoning is the exception (it depends on the district picked), so it is checked live.
+let LM=null;
+function layerMasks(){const LYo=Ask.layers(),key=Ask.rows().length+'|'+Ask.dv()+'|'+(LYo?'L':'-')+'|'+yrsAgo(2);if(LM&&LM.key===key)return LM;
+ const rs=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id])&&r[F.lat]),fixed=LAYERS.filter(x=>x.k!=='zone'),bit={};fixed.forEach((x,i)=>bit[x.k]=1<<i);
+ const masks=new Uint32Array(rs.length),counts={};for(const x of LAYERS)counts[x.k]=0;
+ for(let i=0;i<rs.length;i++){let m=0;for(const x of fixed){if(x.t(rs[i])){m|=bit[x.k];counts[x.k]++}}masks[i]=m}
+ return LM={key,rs,masks,counts,bit}}
 function computeLayers(){
- const on=LAYERS.filter(x=>layerOn.has(x.k));layerHits=[];layerCounts={};layerN={all:0,any:0,by:{}};
- const rs=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id])&&r[F.lat]);
- for(const x of LAYERS)layerCounts[x.k]=0;
- for(const r of rs){let first=null,n=0;
-  for(const x of LAYERS){if(!x.t(r))continue;layerCounts[x.k]++;if(layerOn.has(x.k)){n++;if(!first)first=x}}
+ const on=LAYERS.filter(x=>layerOn.has(x.k));layerHits=[];layerN={all:0,any:0,by:{}};
+ const M=layerMasks(),zoneL=LAYERS.find(x=>x.k==='zone');let onMask=0;for(const x of on)if(M.bit[x.k])onMask|=M.bit[x.k];
+ const zoneOn=layerOn.has('zone');layerCounts={...M.counts,zone:0};
+ for(let i=0;i<M.rs.length;i++){const r=M.rs[i],z=zoneL&&zoneL.t(r);if(z)layerCounts.zone++;
+  let m=M.masks[i]&onMask,n=0;while(m){m&=m-1;n++}if(zoneOn&&z)n++;
   if(on.length&&n===on.length)layerN.all++;if(n>0){layerN.any++;layerN.by[n]=(layerN.by[n]||0)+1}
-  if(on.length&&(layerAll?n===on.length:n>0))layerHits.push([r,on.length>1&&layerAll?BOTH:first,n])}
+  if(on.length&&(layerAll?n===on.length:n>0)){let first=null;for(const x of LAYERS){if(!layerOn.has(x.k))continue;if(x.k==='zone'?z:(M.masks[i]&M.bit[x.k])){first=x;break}}
+   layerHits.push([r,on.length>1&&layerAll?BOTH:first,n])}}
 }
 // Which layer dots to draw on the flat map: pure logic (no map library), so the health check can test it.
 function layerDots(inView){
@@ -1877,7 +1890,7 @@ function renderExplore(){
   {name:'Capital',icon:I.cap,desc:'Grants, loans, tax credits and free help, with deadlines.',st:CAP?n(capAll().length)+' '+T('programs')+' · '+n(openNow)+' '+T('open now'):T('Funding programs'),run:()=>show('capital')},
   {name:'Network',icon:I.net,desc:'Lenders, brokers, architects, City offices and other people who can help.',st:DIRN?n(DIRN.places.length)+' '+T('businesses and offices'):T('Who can help'),run:()=>show('network'),member:true},
   {name:'Workforce',icon:I.work,desc:'Training near Trenton, and help hiring and training staff.',st:DIRW?n(DIRW.programs.length)+' '+T('training programs'):T('Training and hiring'),run:()=>show('workforce')},
-  {name:'Corridors',icon:I.bar,desc:'Any street, or one side of it: vacancy, City ownership, mix of uses and value.',st:n(Ask.streets().length)+' '+T('streets and sides'),run:openCorridors},
+  {name:'Corridors',icon:I.bar,desc:'Any street, or one side of it: vacancy, City ownership, mix of uses and value.',st:(Ask.streetCount()!=null?n(Ask.streetCount())+' '+T('streets and sides'):T('Every street')),run:openCorridors},
   {name:'Site tour',icon:I.tour,desc:'25 sites that matter for Trenton’s future, in 3D.',st:'25 '+T('sites'),run:()=>startTour()},
   {name:'Projects',icon:I.fold,desc:'Everything you save: properties, notes, photos, next steps and deadlines.',st:projects.length?n(projects.length)+' project'+(projects.length===1?'':'s'):T('Start one'),run:()=>show('projects'),member:true},
  ];
@@ -3339,9 +3352,12 @@ function permitsHTML(r){
 
 // ---------- start ----------
 renderLists();
+// spare-time work: runs after the screen is drawn and between taps, so Atlas never freezes while it gets ready
+const idle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:2000}):setTimeout(f,50));
 Ask.load().then(info=>{
- ready=true;Parcels.index(Ask.rows());renderExplore();setScope();drawHome();loadCapital().then(()=>{if(document.body.contains(hello))drawGoals()}).catch(()=>{});listingsReady.then(()=>{if(document.body.contains(hello))drawHome()}).catch(()=>{});
- Ask.layersReady().then(()=>{try{layersChanged();if(current)openProfile(current)}catch(e){}});
+ ready=true;Parcels.index(Ask.rows());renderExplore();setScope();drawHome();loadCapital().then(()=>{if(document.body.contains(hello))drawGoals()}).catch(()=>{});listingsReady.then(()=>idle(()=>{if(document.body.contains(hello))drawHome()})).catch(()=>{});
+ Ask.layersReady().then(()=>idle(()=>{try{layersChanged();if(current)openProfile(current)}catch(e){}}));
+ idle(()=>Ask.warm().then(()=>{if(view==='explore')renderExplore()}));
  Ask.reviewedReady().then(n=>{if(!n)return;try{layersChanged();if(current&&$('profile').classList.contains('open'))openProfile(current);modelColors()}catch(e){}});
  $('dataNote').textContent=info.count.toLocaleString('en-US')+' properties';
  routeHash();addEventListener('hashchange',()=>{if(Date.now()-lastPop<250)return;routeHash()});   // a Back step's leftover address doesn't reopen anything

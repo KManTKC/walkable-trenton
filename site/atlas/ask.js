@@ -50,8 +50,7 @@ async function load(){
   // Every recorded sale since 2020 (state SR1A files) and living space from those sales
   if(sl&&sl.byId){salesAsOf=sl.asOf;Object.assign(hist,sl.byId);const LS=(sl.livingSpace||{}).byId||{};
    rows.forEach(r=>{const l=LS[r[F.id]];if(l&&l[0]>=300&&!r[F.sqft]){r[F.sqft]=l[0];r[F.src]=1;sizeNote[r[F.id]]={state:'living',date:l[2]}}})}
-  addrIndex=rows.map(r=>{const n=norm(r[F.addr]),m=n.match(/^(\d+)(?:[a-z])?(?:-(\d+))?\s+(.*)$/);return m?{lo:+m[1],hi:+(m[2]||m[1]),street:m[3]}:{lo:NaN,hi:NaN,street:n}});
-  buildStreets();SW=new Map();addrIndex.forEach(a=>a.street.split(' ').forEach(w=>{if(w.length>1&&!/^\d/.test(w))SW.set(w,(SW.get(w)||0)+1)}));
+  IDXR=null;
   return {count:rows.length,asOf:p.asOf}
  }
  const typeOf=r=>types[r[F.type]]||'Unknown';
@@ -60,7 +59,7 @@ async function load(){
  // byId: atlasId -> ['d3','p17'] pointing at districts / individual property records. Statuses come straight from NJDEP.
  let H=null,HM=new Map();
  const designated=x=>!/^IDENTIFIED/.test(x.s||'')||!!x.loc;
- function setHistoric(h){
+ function setHistoric(h){DV++;
   // accept both the short schema and NJDEP's long field names
   const norm=x=>x.s!==undefined?x:{n:(x.NAME||'').trim(),s:x.STATUS||'',nr:x.NRDATE,sr:x.SRDATE,doe:x.DOEDATE,shpo:x.SHPODATE,loc:x.LOCALDATE,hd:x.HD_NAME,c:x.n};
   h={...h,districts:(h.districts||[]).map(norm),properties:(h.properties||[]).map(norm)};
@@ -88,7 +87,7 @@ async function load(){
  }
  // ---------- broker listings (collected weekly from brokers' own pages) ----------
  let LM=new Map();
- function setListings(L){
+ function setListings(L){DV++;
   LM=new Map();const idx=new Map(rows.map(r=>[r[F.id],r]));
   // The weekly broker check is the one source of truth for what's on the market: an older "for sale" mark from the
   // first build is cleared unless a broker still lists the property this week
@@ -196,7 +195,7 @@ async function load(){
   const n=norm(q),m=n.match(/^(\d+)(?:[a-z])?(?:-(\d+))?\s+(.*)$/);if(!m)return [];
   const num=+m[1],st=m[3].split(' ').filter(w=>w&&w!=='trenton'&&w!=='nj');
   const out=[];
-  addrIndex.forEach((a,i)=>{if(!(num>=a.lo&&num<=a.hi))return;const words=a.street.split(' ');if(st.every(w=>words.includes(w)))out.push([a.lo===num?0:1,i])});
+  ix();addrIndex.forEach((a,i)=>{if(!(num>=a.lo&&num<=a.hi))return;const words=a.street.split(' ');if(st.every(w=>words.includes(w)))out.push([a.lo===num?0:1,i])});
   out.sort((x,y)=>x[0]-y[0]);
   // one exact number match beats ranges that merely include the number (155 N Broad St, not 152-162 N Broad St)
   const exact=out.filter(x=>x[0]===0&&!/^TFP-/.test(rows[x[1]][F.id]));
@@ -238,7 +237,7 @@ async function load(){
   if(f.zip&&r[F.zip]!==f.zip)return false;
   if(f.near&&dist(r[F.lat],r[F.lng],f.near.lat,f.near.lng)>f.near.r)return false;
   if(f.streetKey){if(!streetMatch(r[F.id],f.streetKey))return false}
-  else if(f.street){const i=rows.indexOf(r);const words=(addrIndex[i]||{street:''}).street;if(!(' '+words+' ').includes(' '+f.street+' '))return false}
+  else if(f.street){ix();const i=RIDX.get(r);const words=(addrIndex[i]||{street:''}).street;if(!(' '+words+' ').includes(' '+f.street+' '))return false}
   return true
  }
  function order(list,f){
@@ -264,10 +263,10 @@ async function load(){
  function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
   for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
  // the closest real street word for a word Atlas does not know ("brod" -> "broad"); null if none is close or the word is already real
- function fixWord(w){if(!w||SW.has(w)||w.length<4||/^\d/.test(w))return null;const lim=w.length<=5?1:2;let best=null,bd=9,bn=0;
+ function fixWord(w){ix();if(!w||SW.has(w)||w.length<4||/^\d/.test(w))return null;const lim=w.length<=5?1:2;let best=null,bd=9,bn=0;
   for(const [k,n] of SW){if(k.length<3)continue;const d=lev(w,k);if(d<bd||(d===bd&&n>bn)){best=k;bd=d;bn=n}}return bd<=lim?best:null}
  function fixStreet(st){const ws=st.split(' ');let changed=false;const out=ws.map(w=>{const x=fixWord(w);if(x){changed=true;return x}return w});return changed?out.join(' '):null}
- const streetKnown=st=>addrIndex.some(a=>(' '+a.street+' ').includes(' '+st+' '));
+ const streetKnown=st=>(ix(),addrIndex).some(a=>(' '+a.street+' ').includes(' '+st+' '));
  const STOP=new Set(['trenton','nj','new','jersey','please','in','the','a','building','property','lot','now','today']);
  // "155 north broad", "128 w state" — a number and a street with no St / Ave
  function looseAddress(t){
@@ -319,11 +318,24 @@ async function load(){
   if(w.length<2&&SUF[w[0]])return '';
   return (dir?dir+' ':'')+w.join(' ')
  }
- let STREETS=[],SK=new Map();
+ let STREETS=[],SK=new Map(),IDXR=null,RIDX=new Map();
+ // address and street indexes: built the first time something needs them, or in spare time after Atlas opens
+ // Built in slices: per-row work (the slow part) runs a slice at a time in spare time; anything that needs it sooner finishes the rest at once.
+ let IXP=0,IXROWS=null,IXM=null;
+ function ixStep(budget){if(IXROWS!==rows){IXROWS=rows;IXP=0;IXM=new Map();RIDX=new Map();addrIndex=new Array(rows.length);SK=new Map();SW=new Map()}
+  const end=Math.min(rows.length,IXP+budget);
+  for(;IXP<end;IXP++){const r=rows[IXP];RIDX.set(r,IXP);const n=norm(r[F.addr]),m=n.match(/^(\d+)(?:[a-z])?(?:-(\d+))?\s+(.*)$/);
+   const a=m?{lo:+m[1],hi:+(m[2]||m[1]),street:m[3]}:{lo:NaN,hi:NaN,street:n};addrIndex[IXP]=a;
+   a.street.split(' ').forEach(w=>{if(w.length>1&&!/^\d/.test(w))SW.set(w,(SW.get(w)||0)+1)});
+   const k=streetKey(r[F.addr]);if(k){SK.set(r[F.id],k);IXM.set(k,(IXM.get(k)||0)+1)}}
+  if(IXP>=rows.length){finishStreets(IXM);IDXR=rows;return true}return false}
+ function ix(){if(IDXR===rows)return;ixStep(Infinity)}
+ function warmIx(){if(IDXR===rows)return Promise.resolve();return new Promise(res=>{const go=()=>{if(IDXR===rows||ixStep(1500))return res();setTimeout(go,0)};go()})}
+
  const DIRN={n:'North',s:'South',e:'East',w:'West'},dirOf=k=>/^[nsew] /.test(k)?k[0]:'',baseOf=k=>k.replace(/^[nsew] /,'');
  // a street key with * covers every side of a street ("*state st" = East and West State St)
- const streetMatch=(id,key)=>{const k=SK.get(id);if(!k)return false;return key[0]==='*'?baseOf(k)===key.slice(1):k===key};
- function buildStreets(){const m=new Map();rows.forEach(r=>{const k=streetKey(r[F.addr]);if(!k)return;SK.set(r[F.id],k);m.set(k,(m.get(k)||0)+1)});
+ const streetMatch=(id,key)=>{ix();const k=SK.get(id);if(!k)return false;return key[0]==='*'?baseOf(k)===key.slice(1):k===key};
+ function finishStreets(m){
   const nice=k=>{const d=dirOf(k),b=baseOf(k);return (d?DIRN[d]+' ':'')+b.split(' ').map((x,i,a)=>i===a.length-1&&SUFNAME[x]?SUFNAME[x]:x==='mrtn'?'Martin Luther':x==='jr'?'Jr':x.charAt(0).toUpperCase()+x.slice(1)).join(' ')};
   const sides=[...m].map(([key,n])=>({key,n,name:nice(key),dir:dirOf(key),base:baseOf(key)}));
   const byBase=new Map();sides.forEach(x=>{(byBase.get(x.base)||byBase.set(x.base,[]).get(x.base)).push(x)});
@@ -337,7 +349,7 @@ async function load(){
   let suf=null;if(w.length>1&&SUF[w[w.length-1]]){suf=SUF[w[w.length-1]];w=w.slice(0,-1)}
   w=w.filter(x=>!SOFT.has(x)&&!(w.length>1&&SUF[x]&&x!=='parkway'&&x!=='way'&&x!=='row'));if(!w.length)return [];
   const core=k=>{const t=baseOf(k.replace(/^\*/,'')).split(' ');return SUFNAME[t[t.length-1]]&&t.length>1?{w:t.slice(0,-1).filter(x=>!SOFT.has(x)),s:t[t.length-1]}:{w:t.filter(x=>!SOFT.has(x)),s:null}};
-  const hit=ws=>STREETS.filter(x=>{const c=core(x.key);return ws.every(y=>c.w.includes(y))&&(!suf||c.s===suf)&&(dir?x.dir===dir:true)});
+  const hit=ws=>(ix(),STREETS).filter(x=>{const c=core(x.key);return ws.every(y=>c.w.includes(y))&&(!suf||c.s===suf)&&(dir?x.dir===dir:true)});
   let out=hit(w);
   if(!out.length){const fx=w.map(x=>fixWord(x)||x);if(fx.join(' ')!==w.join(' '))out=hit(fx).map(x=>({...x,fixed:true}))}
   // a whole-name match beats a partial one ("state" -> State St before State House Plz)
@@ -478,6 +490,6 @@ async function load(){
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  let IDX=null,IDXOF=null;function byId(id){if(IDXOF!==rows){IDX=new Map();for(const r of rows)IDX.set(r[F.id],r);IDXOF=rows}return IDX.get(id)}
  const needsLayers=t=>{if(LY||layersTried)return false;const f=understand(t);return !!(f.oz||f.zone||f.redev||f.kcs||f.permitFrom)};
- return {sameAddress,findAddress,looseAddress,fixStreet,specOf,runSpec,countSpec,pillsOf,dropPill,USE,OWN,SORTS,zoneList,landmarks:()=>Object.entries(LAND).map(([n,v])=>({name:n,lat:v[0],lng:v[1],r:v[2]})),zips:()=>[...new Set(rows.map(r=>r[F.zip]).filter(z=>/^086/.test(z)))].sort(),streetMatch,streetInfo:k=>STREETS.find(x=>x.key===k)||null,streets:()=>STREETS,streetKey:id=>SK.get(id)||'',findStreets,layersReady:()=>layersReady,layersFailed:()=>layersTried&&!LY,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],lotAcres:id=>lotAc[id]||null,floodZone:id=>floodZone[id]||null,floodAsOf:()=>floodAsOf,cityFrom:id=>cityFrom[id]||null,cityList:()=>cityList,reviewed:id=>reviewed[id]||null,
+ return {sameAddress,findAddress,looseAddress,fixStreet,specOf,runSpec,countSpec,pillsOf,dropPill,USE,OWN,SORTS,zoneList,landmarks:()=>Object.entries(LAND).map(([n,v])=>({name:n,lat:v[0],lng:v[1],r:v[2]})),zips:()=>[...new Set(rows.map(r=>r[F.zip]).filter(z=>/^086/.test(z)))].sort(),streetMatch,streetInfo:k=>STREETS.find(x=>x.key===k)||null,streets:()=>(ix(),STREETS),warm:()=>warmIx(),dv:()=>DV,streetCount:()=>IDXR===rows?STREETS.length:null,streetKey:id=>SK.get(id)||'',findStreets,layersReady:()=>layersReady,layersFailed:()=>layersTried&&!LY,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],lotAcres:id=>lotAc[id]||null,floodZone:id=>floodZone[id]||null,floodAsOf:()=>floodAsOf,cityFrom:id=>cityFrom[id]||null,cityList:()=>cityList,reviewed:id=>reviewed[id]||null,
   reviewedReady:()=>reviewedReady,reviewedAsOf:()=>reviewedAsOf,load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();
