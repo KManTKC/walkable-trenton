@@ -272,6 +272,52 @@ a.gcard:hover,.gcard:hover{border-color:var(--gold);text-decoration:none}.gcard:
 #wfTopics .wfmode[aria-selected=true],.wfmode[aria-selected=true]{border-color:var(--gold);box-shadow:0 0 0 2px #d8a65233}
 @media(max-width:900px){.gscroll{grid-auto-columns:calc((100% - 10px)/2)}}
 @media(max-width:600px){.gscroll{grid-auto-columns:80%;margin:0 -20px 8px;padding:0 20px 4px;scroll-padding:0 20px}.ctiles{grid-template-columns:1fr 1fr}.wfmodes{grid-template-columns:1fr}.wfmode{padding:12px}}
+
+/* sidebar bottom row: account + search, like Claude and ChatGPT */
+.footrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.footrow .me{flex:none;width:46px;height:46px;min-height:46px;margin:0;padding:0;border-radius:50%;justify-content:center}
+.footrow .me .avatar{width:40px;height:40px;font-size:15px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.spill{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:999px;border:1px solid #ffffff26;background:#ffffff0d;color:#c9d2df;font:500 15px Inter,sans-serif;cursor:pointer}
+.spill:hover{background:#ffffff17}.spill kbd{margin-left:auto;font:500 11.5px Inter,sans-serif;color:#8e9bb0;background:none;border:0}
+.kb-only{display:none}html.kb .kb-only{display:inline}html.kb .touch-only{display:none}
+.sidecap{border-radius:50%!important}#newq{border-radius:999px!important}
+/* language choice, shown up front */
+.langpick{display:flex;gap:6px;justify-content:center;margin:4px 0 14px;flex-wrap:wrap}
+.langpick button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.langpick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* search everything */
+#srch{position:fixed;inset:0;z-index:120}#srch .sr-scrim{position:absolute;inset:0;background:#0006}
+#srch .sr-box{position:absolute;left:50%;top:9vh;transform:translateX(-50%);width:min(680px,94vw);max-height:80vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px #0008;overflow:hidden}
+.sr-in{display:flex;align-items:center;gap:12px;padding:0 16px 0 20px;height:60px;color:var(--gold-ink,#8a6420)}
+.sr-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:18px Inter,sans-serif;color:var(--ink)}
+.sr-in input::-webkit-search-cancel-button{display:none}
+.sr-x{border:0;background:transparent;color:var(--muted);font:600 13px Inter,sans-serif;min-height:44px;padding:0 6px;cursor:pointer}
+.sr-chips{display:flex;gap:6px;padding:0 14px 12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.sr-chips::-webkit-scrollbar{display:none}
+.sr-chips button{flex:none;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+.sr-chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.sr-chips button:disabled{opacity:.45}
+.sr-res{overflow:auto;padding:10px 8px;display:flex;flex-direction:column;gap:12px}
+.sr-g h5{margin:0;padding:0 12px 4px;font:700 11.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.sr-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;padding:9px 12px;border-radius:10px;color:var(--ink);cursor:pointer;min-height:48px}
+.sr-it:hover,.sr-it.on{background:var(--side)}.sr-it svg{flex:none;color:var(--gold-ink,#8a6420)}
+.sr-it b{display:block;font:600 15px Inter,sans-serif}.sr-it small{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.sr-more{border:0;background:transparent;color:var(--gold-ink,#8a6420);font:600 13px Inter,sans-serif;padding:4px 12px;cursor:pointer}
+.sr-empty{padding:18px 14px;color:var(--muted);font-size:15px}
+.sr-lock{display:flex;gap:10px;align-items:center;margin:2px 8px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--muted)}
+.sr-ask{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid var(--line);background:var(--side);color:var(--ink);padding:14px 20px;font:500 15px Inter,sans-serif;text-align:left;cursor:pointer;min-height:52px}
+.sr-ask kbd{margin-left:auto;font:500 12px Inter,sans-serif;color:var(--muted);border:0;background:none}
+@media(max-width:700px){#srch .sr-box{top:0;left:0;transform:none;width:100%;height:100%;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top)}}
+/* Places */
+.plcount{font-size:13.5px;color:var(--muted);margin:6px 0}
+.pllist{display:flex;flex-direction:column}
+.plrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 6px;color:var(--ink);cursor:pointer;min-height:60px}
+.plrow:hover{background:var(--side)}.plrow .pl-ic{flex:none;width:42px;height:42px;border-radius:10px;background:var(--side);display:grid;place-items:center;color:var(--gold-ink,#8a6420)}
+.plrow b{display:block;font:600 15.5px Inter,sans-serif}.plrow small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.plmore{margin:14px auto;display:block}
+.cs-acts a.secondary{background:transparent}
+.cs-prop{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin-top:14px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:12px 14px;color:var(--ink);cursor:pointer}.cs-prop small{color:var(--muted);font-size:13px}
+.memtag{display:inline-block;margin-left:6px;font:700 10.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--gold-ink,#8a6420);vertical-align:middle}
+.cat.locked{opacity:.75}
 </style>
 </head>
 <body>
@@ -309,17 +355,17 @@ a.gcard:hover,.gcard:hover{border-color:var(--gold);text-decoration:none}.gcard:
 </style>
 <aside id="side" aria-label="Atlas navigation">
  <div class="brand"><img src="logo.png" alt="" width="34" height="34"><div><b>Atlas</b><small>Trenton Forward</small></div></div>
- <div class="newrow"><button id="newq" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Ask Atlas</button><button id="sideCap" type="button" class="sidecap" aria-label="Capture" title="Capture a note, photo or business card"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></button></div>
+ <div class="newrow"><button id="newq" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-t="Ask Atlas">Ask Atlas</span></button><button id="sideCap" type="button" class="sidecap" aria-label="Take a photo for Atlas" data-t-al="Take a photo for Atlas" title="Capture a note, photo or business card"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></button></div>
  <button id="myOrg" type="button" class="orgbtn" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg><span id="myOrgLabel">My organization</span></button>
  <nav class="navlist" aria-label="Views">
-  <button data-view="map"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Property Explorer</button>
-  <button data-view="capital"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg>Capital</button>
-  <button data-view="explore"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Browse</button>
+  <button data-view="map"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span data-t="Property Explorer">Property Explorer</span></button>
+  <button data-view="capital"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg><span data-t="Capital">Capital</span></button>
+  <button data-view="explore"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-t="Browse">Browse</span></button>
  </nav>
- <div class="group"><h4><button type="button" class="ghd" data-view="projects">Projects</button> <button id="newProject" class="mini" aria-label="New project">+</button></h4><ul id="projectList"></ul></div>
- <div class="group"><h4>Conversations</h4><ul id="recentList"></ul></div>
+ <div class="group"><h4><button type="button" class="ghd" data-view="projects" data-t="Projects">Projects</button> <button id="newProject" class="mini" aria-label="New project">+</button></h4><ul id="projectList"></ul></div>
+ <div class="group"><h4 data-t="Recent">Recent</h4><ul id="recentList"></ul></div>
  <div class="sidefoot"><span id="dataNote">Loading Atlas data…</span>
-  <button id="me" type="button" class="me" aria-haspopup="menu"><span class="avatar">G</span><span><b>Guest</b><small>Sign in for member tools</small></span></button></div>
+  <div class="footrow"><button id="me" type="button" class="me" aria-haspopup="menu" aria-label="Account and settings" data-t-al="Account and settings"><span class="avatar">G</span><span class="vh"><b>Guest</b><small>Sign in for member tools</small></span></button><button id="sideSearch" type="button" class="spill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span data-t="Search">Search</span><kbd class="kb-only" id="srchKey">Ctrl K</kbd></button></div></div>
 </aside>
 
 <style>
@@ -338,7 +384,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
 <div id="scrim"></div>
 <main>
  <div class="top"><button id="menu" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <b id="topTitle" class="ttl">Atlas</b><button id="topCap" aria-label="Capture a note, photo or business card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></button><button id="topNew" aria-label="Ask Atlas: new conversation"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg></button></div>
+  <b id="topTitle" class="ttl">Atlas</b><button id="topNew" aria-label="Ask Atlas: new conversation"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg></button></div>
 
 <style>
 #thread{flex:1;overflow:auto;padding:28px 20px 12px;scroll-behavior:smooth}
@@ -411,19 +457,20 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
  <div id="thread"><div class="col" id="col">
   <div class="hello" id="hello">
    <img src="logo.png" alt="" width="56" height="56" style="border-radius:50%">
-   <h1>What are you trying to get done in Trenton?</h1>
-   <p>Start with a goal, or just ask. Atlas finds the properties, capital and people, and the next steps to get it done.</p>
+   <h1 data-t="What are you trying to get done in Trenton?">What are you trying to get done in Trenton?</h1>
+   <p data-t="Start with a goal, or just ask. Atlas finds the properties, capital and people, and the next steps to get it done.">Start with a goal, or just ask. Atlas finds the properties, capital and people, and the next steps to get it done.</p>
+   <div class="langpick" id="langPick" role="group" aria-label="Language"></div>
    <div class="goals" id="goals"></div>
    <div class="chips" id="chips"></div>
   </div>
  </div></div>
  <div id="mapSlot"></div>
- <form id="box" autocomplete="off"><div class="inbox"><div id="focusChip" hidden></div><div class="attach" id="attachRow" hidden></div><textarea id="q" rows="1" placeholder="Ask about Trenton…" aria-label="Ask about Trenton"></textarea>
+ <form id="box" autocomplete="off"><div class="inbox"><div id="focusChip" hidden></div><div class="attach" id="attachRow" hidden></div><textarea id="q" rows="1" placeholder="Ask about Trenton…" aria-label="Ask about Trenton" data-t-ph="Ask about Trenton…"></textarea>
  <div class="tools"><button type="button" id="plus" class="tool" aria-label="Add" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
  <button type="button" id="scope" class="tool scope" aria-haspopup="menu"><span id="scopeName">Properties</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
  <span style="flex:1"></span><button type="button" id="mic" class="tool" aria-label="Voice typing" data-mic="#q" aria-pressed="false" title="Voice typing"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
  <button id="send" type="submit" aria-label="Ask" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
- <p class="hint">Atlas answers from public records and tells you what it doesn’t know.</p></form>
+ <p class="hint" data-t="Atlas answers from public records and tells you what it doesn’t know.">Atlas answers from public records and tells you what it doesn’t know.</p></form>
 </section>
 
 <style>
@@ -590,8 +637,18 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 .dangerlink{border:0;background:transparent;color:var(--muted);font-size:12.5px;text-decoration:underline}
 </style>
 <section class="view" id="explore" hidden><div class="page"><div class="col" style="max-width:1000px">
- <h1>Browse</h1>
+ <h1 data-t="Browse">Browse</h1>
+ <p class="lede" data-t="Every tool in Atlas.">Every tool in Atlas.</p>
  <div class="grid" id="cats"></div></div></div></section>
+<section class="view" id="places" hidden><div class="page"><div class="col" style="max-width:1000px">
+ <h1 data-t="Places">Places</h1>
+ <p class="lede" id="plMeta" data-t="Every business and organization in Trenton.">Every business and organization in Trenton.</p>
+ <div class="capask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="plQ" type="search" placeholder="Search businesses and organizations" data-t-ph="Search businesses and organizations" aria-label="Search businesses and organizations" autocomplete="off"></div>
+ <div class="captopics" id="plKinds"></div>
+ <div class="captopics" id="plAreas"></div>
+ <p class="plcount" id="plCount"></p>
+ <div id="plList" class="pllist"></div>
+</div></div></section>
 <section class="view" id="network" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><h1 style="margin:0;flex:1">Network</h1></div>
  <p class="lede" id="netMeta">Loading…</p>
@@ -643,7 +700,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 <section class="view" id="project" hidden><div class="page"><div class="col nb" id="nb"></div></div></section>
 <section class="view" id="model" hidden><div id="ml"></div><div id="mlNote" hidden></div></section>
 <section class="view" id="walk" hidden><iframe id="wt" title="Trenton in 3D" allow="fullscreen; screen-wake-lock"></iframe></section>
-<nav id="pnav" aria-label="Sections"><button type="button" data-view="ask" aria-label="Ask Atlas" title="Ask Atlas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg></button><button type="button" data-view="map" aria-label="Property Explorer" title="Property Explorer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button><button type="button" data-view="capital" aria-label="Capital" title="Capital"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg></button><button type="button" data-view="projects" aria-label="Projects" title="Projects"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v11H3z"/></svg></button></nav>
+<nav id="pnav" aria-label="Sections"><button type="button" data-view="ask" aria-label="Home" data-t-al="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20h-6v-6H9v6H3z"/></svg></button><button type="button" data-view="projects" id="pnavKey" aria-label="Projects" data-t-al="Projects"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v11H3z"/></svg></button><button type="button" data-view="explore" aria-label="Browse" data-t-al="Browse"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></nav>
 </main>
 
 <style>
@@ -861,8 +918,8 @@ button.lnk{all:unset;cursor:pointer;display:block;width:100%}button.lnk b{color:
 @media(min-width:601px) and (max-width:900px){.inbox{max-width:640px}}
 /* phones only: a quiet row of icons under the input (iPad and desktop have none) */
 @media(max-width:600px){
- #pnav{display:flex;justify-content:center;gap:10px;flex:none;padding:6px 0 calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
- #pnav button{all:unset;cursor:pointer;width:64px;height:44px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
+ #pnav{display:flex;justify-content:center;gap:26px;flex:none;padding:6px 0 calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
+ #pnav button{all:unset;cursor:pointer;width:88px;height:50px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
  #pnav button[aria-current=true]{background:var(--line);color:var(--ink)}
  #box{padding-bottom:6px}
  .capask .micb{background:transparent!important;color:var(--muted)!important;border:0!important}
@@ -1280,10 +1337,17 @@ body.ai-busy #send{background:var(--ink);color:var(--card)}
  <div class="drow"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Save</button></div></form></dialog>
 </div>
 
+<div id="srch" hidden role="dialog" aria-modal="true" aria-label="Search Atlas"><div class="sr-scrim"></div><div class="sr-box">
+ <label class="sr-in"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="vh" data-t="Search Atlas">Search Atlas</span><input id="srQ" type="search" autocomplete="off" placeholder="Search Atlas" data-t-ph="Search Atlas"><button type="button" id="srX" class="sr-x"><span class="kb-only">Esc</span><span class="touch-only" data-t="Close">Close</span></button></label>
+ <div class="sr-chips" id="srChips"></div>
+ <div class="sr-res" id="srRes"></div>
+ <button type="button" class="sr-ask" id="srAsk"></button>
+</div></div>
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=65"></script>
-<script src="app.js?v=180"></script>
+<script src="i18n.js?v=3"></script>
+<script src="app.js?v=181"></script>
 <script src="tools.js?v=7"></script>
 </body>
 </html>
