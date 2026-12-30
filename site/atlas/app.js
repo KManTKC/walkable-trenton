@@ -1609,7 +1609,10 @@ function renderOrgLabel(){$('myOrgLabel').textContent=org?org.name:'My organizat
 renderOrgLabel();$('myOrg').onclick=()=>show('org');
 
 // ---------- search on the map: type an address (suggestions as you type) or ask a question; results stay on the map ----------
-const mQ=$('mQ'),mSug=$('mSug');let sugRows=[],sugAt=-1;
+const mQ=$('mQ'),mSug=$('mSug');
+// a hint that fits the box: the long example only where there is room for it
+{const fit=()=>{mQ.placeholder=T(mQ.clientWidth&&mQ.clientWidth<330?'Address or question':'Search an address, or ask: vacant lots on Perry St')};fit();addEventListener('resize',fit);addEventListener('atlas:lang',fit);new ResizeObserver(fit).observe(mQ)}
+let sugRows=[],sugAt=-1;
 const normA=t=>String(t||'').toLowerCase().replace(/\bstreet\b/g,'st').replace(/\bavenue\b/g,'ave').replace(/\bboulevard\b/g,'blvd').replace(/\b(north)\b/g,'n').replace(/\b(south)\b/g,'s').replace(/\b(east)\b/g,'e').replace(/\b(west)\b/g,'w').replace(/[.,]/g,'').replace(/\s+/g,' ').trim();
 function suggestAddr(){
  const t=normA(mQ.value);$('mQx').hidden=!mQ.value;sugAt=-1;
