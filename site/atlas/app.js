@@ -1880,7 +1880,7 @@ function closeMenu(){$('menuBox').hidden=true;menuAnchor=null}
 $('scope').onclick=e=>openMenu(e.currentTarget,SCOPES.map(x=>({title:x.name,sub:x.ready?x.desc:'Connects with the Atlas app',icon:x.icon,sel:x.id===scope,run:()=>{scope=x.id;setScope();kbFocus(q)}})));
 $('plus').onclick=e=>openMenu(e.currentTarget,[
  ...(AI.ready?[{title:'Add a photo to your question',sub:'Atlas looks at it with your question (up to 3)',icon:'M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',run:pickQuestionPhoto},
-  {title:'Search the web: '+(AI.web?'On':'Off'),sub:AI.web?'Atlas can look online when its records don’t cover it':'Atlas uses only its own records',icon:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',run:()=>{AI.web=!AI.web;store.set('atlas.web',AI.web);toast('Web search '+(AI.web?'on':'off'))}}]:[]),
+  {title:'Search the web: '+(AI.web?'On':'Off'),sub:AI.web?'Atlas Navigator can look online when Atlas’s records don’t cover it':'Atlas uses only its own records',icon:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',run:()=>{AI.web=!AI.web;store.set('atlas.web',AI.web);toast('Web search '+(AI.web?'on':'off'))}}]:[]),
  ...CAPMENU(current?{type:'property',ref:current[F.id]}:null),
  {title:'Start a project',sub:'A notebook for a deal, corridor or client',icon:'M3 7h6l2 2h10v11H3z',run:()=>newProject()}]);
 // Signed in: the Atlas app (the page around this one) says who it is; on its own (the prototype) Atlas stays a guest
@@ -2004,7 +2004,7 @@ function aiReveal(out,html,instant){out.innerHTML=html;if(instant||matchMedia('(
 async function aiPaint(wrap,rec,opts){opts=opts||{};const steps=wrap.querySelector('.aisteps'),out=wrap.querySelector('.aiout');
  const st=rec.steps||[];steps.innerHTML='';steps.classList.add('done');
  if(st.length){const n=st.filter(x=>/^(Reading|Searching|Searched|Looking|Putting|Combining)/.test(x)).length||st.length;const d=document.createElement('details');d.className='aisum';
-  d.innerHTML='<summary>'+(st.some(x=>/web/i.test(x))?'Searched Atlas and the web':'Looked through Atlas')+' · '+n+' step'+(n===1?'':'s')+'</summary><ol>'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';steps.replaceWith(d)}
+  d.innerHTML='<summary>'+(st.some(x=>/web/i.test(x))?'Atlas Navigator · searched Atlas and the web':'Atlas Navigator · looked through Atlas')+' · '+n+' step'+(n===1?'':'s')+'</summary><ol>'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';steps.replaceWith(d)}
  await aiReveal(out,aiHTML(rec.text)||'<p>Atlas didn’t find anything to say about that.</p>',opts.replay||opts.instant);
  if(rec.web&&rec.web.length){const w=document.createElement('details');w.className='aiweb';w.innerHTML='<summary>'+rec.web.length+' web source'+(rec.web.length===1?'':'s')+'</summary><ol>'+rec.web.map(x=>'<li><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a> <small>'+esc((x.url.split('/')[2]||'').replace(/^www\./,''))+'</small></li>').join('')+'</ol>';out.append(w)}
  const rows=(rec.ids||[]).map(i=>Ask.byId(i)).filter(Boolean);const acts=document.createElement('div');acts.className='ms-acts';
@@ -2083,8 +2083,8 @@ async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
    msgs.push({role:'user',content:results})}
   throw new Error('too many steps')}
  catch(e){if(e.code==='stopped'){wrap.querySelector('.aiout').innerHTML='<p class="aithink">Stopped.</p>';steps.classList.add('done');return true}
-  qa.remove();if(e.code==='allowance')toast('You’ve used this month’s Ask Atlas questions, so this answer uses Atlas’s standard search.');else if(e.code==='limit')toast('Atlas’s AI has reached this month’s limit, so this answer uses Atlas’s standard search.');else if(e.code==='rate')toast('Lots of questions at once. Using Atlas’s standard search for this one.');
-  else if(e.code==='not_configured')AI.ready=false;else toast('Atlas’s AI didn’t answer in time, so this uses Atlas’s standard search.');logProblem('ai',e.message,'turn');return false}
+  qa.remove();if(e.code==='allowance')toast('You’ve used this month’s Atlas Navigator questions, so Atlas search is answering this one.');else if(e.code==='limit')toast('Atlas Navigator is paused for the rest of the month, so Atlas search is answering this one.');else if(e.code==='rate')toast('Lots of questions at once. Atlas search is answering this one.');
+  else if(e.code==='not_configured')AI.ready=false;else toast('Atlas Navigator didn’t answer in time, so Atlas search is answering this one.');logProblem('ai',e.message,'turn');return false}
  finally{AI.busy=false;setBusy(false)}}
 // Photos in a question: shrunk on the device (longest side 1600px) and sent with the question only; never saved
 function renderAttach(){const row=$('attachRow');if(!row)return;row.hidden=!AI.imgs.length;
