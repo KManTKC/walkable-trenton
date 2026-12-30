@@ -40,9 +40,12 @@ with sync_playwright() as p:
   r['stopped']=f.evaluate("[...document.querySelectorAll('.aiwrap')].pop().innerText.includes('Stopped')");r['send_back']=f.evaluate("document.getElementById('send').getAttribute('aria-label')")
   r['sync_ops']=pg.evaluate('window.chatOps||[]')
   r['proj_pulled']=f.evaluate("!!JSON.parse(localStorage.getItem('atlas.projects')||'[]').find(p=>p.id==='premote')")
+  r['photo_loaded']=f.evaluate("(JSON.parse(localStorage.getItem('atlas.projects')||'[]').find(p=>p.id==='premote')||{notes:[{}]}).notes[0].imgs?.[0]?.startsWith('data:image/jpeg')||false")
+  f.evaluate("(()=>{const P=JSON.parse(localStorage.getItem('atlas.projects'));const p=P.find(x=>x.id==='premote');p.notes[0].imgs.push('data:image/jpeg;base64,/9j/AAAAnewphoto');p.updated=Date.now()+5000;localStorage.setItem('atlas.projects',JSON.stringify(P))})()")
   f.evaluate("AtlasDebug.newProject&&0");f.evaluate("(()=>{const p=JSON.parse(localStorage.getItem('atlas.projects'));return p.length})()")
   f.evaluate("window.dispatchEvent(new ErrorEvent('error',{message:'Test problem from harness',filename:'x.js',lineno:1}))");pg.wait_for_timeout(11500)
-  r['proj_ops']=pg.evaluate("(window.projOps||[]).map(d=>d.op)");r['problems_sent']=pg.evaluate("(window.probOps||[]).flat().some(i=>i.message==='Test problem from harness')")
+  f.evaluate("AtlasDebug.syncProjects()");pg.wait_for_timeout(1500)
+  r['photo_ops']=pg.evaluate('window.photoOps||[]');r['proj_ops']=pg.evaluate("(window.projOps||[]).map(d=>d.op)");r['problems_sent']=pg.evaluate("(window.probOps||[]).flat().some(i=>i.message==='Test problem from harness')")
   r['errs']=errs;print(json.dumps(r,indent=1))
-  ok=r['caret_mid_stream'] and r['web_sources'].startswith('1 web source') and r['web_step'] and 'save' in r['sync_ops'] and r['proj_pulled'] and 'list' in r['proj_ops'] and r['problems_sent'] and r['table'] and r['link_safe'] and r['actions']>=4 and r['followup_has_history'] and r['replay_no_new_calls'] and r['replay_answers'] and r['stop_shown']=='Stop' and r['stopped'] and r['send_back']=='Ask' and not errs
+  ok=r['caret_mid_stream'] and r['web_sources'].startswith('1 web source') and r['web_step'] and 'save' in r['sync_ops'] and r['proj_pulled'] and r['photo_loaded'] and any(o.startswith('put:') for o in r['photo_ops']) and 'save' in r['proj_ops'] and 'list' in r['proj_ops'] and r['problems_sent'] and r['table'] and r['link_safe'] and r['actions']>=4 and r['followup_has_history'] and r['replay_no_new_calls'] and r['replay_answers'] and r['stop_shown']=='Stop' and r['stopped'] and r['send_back']=='Ask' and not errs
   print('AI CHAT OK' if ok else 'AI CHAT FAILED');b.close()

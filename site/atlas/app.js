@@ -1929,7 +1929,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent|
  if(d.type==='atlas:claude:ready'){AI.ready=!!d.ready;document.body.classList.toggle('ai-on',AI.ready)}
  else if(d.type==='atlas:claude:result'){const w=AI.wait.get(d.id);AI.live.delete(d.id);if(w){AI.wait.delete(d.id);w(d)}}
  else if(d.type==='atlas:claude:delta'||d.type==='atlas:claude:tool'){const l=AI.live.get(d.id);if(l)try{d.type==='atlas:claude:delta'?l.delta(String(d.text||'')):l.tool(d)}catch(e){}}
- else if(d.type==='atlas:chats:result'||d.type==='atlas:projects:result'||d.type==='atlas:problems:result'){const w=AI.wait.get(d.reqId);if(w){AI.wait.delete(d.reqId);w(d)}}});
+ else if(d.type==='atlas:chats:result'||d.type==='atlas:projects:result'||d.type==='atlas:problems:result'||d.type==='atlas:photos:result'){const w=AI.wait.get(d.reqId);if(w){AI.wait.delete(d.reqId);w(d)}}});
 if(INAPP_SHELL){let tries=0;const ping=()=>{if(AI.ready||tries++>8)return;aiPost({type:'atlas:claude:ping'});setTimeout(ping,2500)};setTimeout(ping,600)}
 // one request to Claude; with handlers, the words arrive as Claude writes them
 function aiCall(payload,live){return new Promise(res=>{const id='c'+(++AI.seq);let t;const arm=()=>{clearTimeout(t);t=setTimeout(()=>{AI.wait.delete(id);AI.live.delete(id);res({ok:false,error:"unavailable"})},live?125000:50000)};arm();
@@ -2181,17 +2181,31 @@ projects.forEach(nbMigrate);try{store.set('atlas.projects',projects)}catch(e){}
 const saveProjects=()=>{try{store.set('atlas.projects',projects)}catch(e){toast('This device is out of room. Remove some photos to keep saving.')}renderLists();queueProjSync()};
 // projects saved to the account too, so they follow the person to any device (photos stay on the device that took them)
 let projPushed=store.get('atlas.projSync',{}),projSyncT=0,projPulling=false;
-function projForAccount(p){const d=JSON.parse(JSON.stringify(p));(d.notes||[]).forEach(n=>{if(n.imgs&&n.imgs.length){n.away=n.imgs.length;n.imgs=[]}});
+// photos travel with the project: each is saved once to the account (private to its owner) and named by its contents
+let photoAlias=store.get('atlas.photoAlias',{});const photoId=u=>{const h=photoHash(u);return photoAlias[h]||h};
+const photoHash=u=>{let h1=0x811c9dc5,h2=0x1b873593;for(let i=22;i<u.length;i+=1){const c=u.charCodeAt(i);h1=Math.imul(h1^c,16777619);h2=Math.imul(h2^c,2246822519)}return 'p'+(h1>>>0).toString(36)+(h2>>>0).toString(36)+u.length.toString(36)};
+let photoUp=store.get('atlas.photoUp',{});
+function projForAccount(p){const d=JSON.parse(JSON.stringify(p));(d.notes||[]).forEach(n=>{n.pk=[...new Set((n.imgs||[]).map(photoId).concat(n.pk||[]))];n.imgs=[];delete n.away});
  let j=JSON.stringify(d);while(j.length>550000&&d.thread&&d.thread.length){d.thread.shift();j=JSON.stringify(d)}return j.length>550000?null:d}
 function queueProjSync(){if(!INAPP_SHELL||!ME)return;clearTimeout(projSyncT);projSyncT=setTimeout(pushProjects,2000)}
+async function pushPhotos(p){const have=new Set(photoUp[p.id]||[]),now=new Set();let ok=true;
+ for(const n of p.notes||[])for(const u of n.imgs||[]){const id=photoId(u);now.add(id);if(have.has(id))continue;
+  const r=await acctCall('atlas:photos','put',{pid:p.id,photoId:id,data:u.split(',')[1]});if(r.ok)have.add(id);else{ok=false;if(r.error==='full'){toast('Your account is full of project photos. Remove some to keep saving new ones.');break}}}
+ (p.notes||[]).forEach(n=>(n.pk||[]).forEach(id=>now.add(id)));
+ for(const id of have)if(!now.has(id)){const r=await acctCall('atlas:photos','delete',{pid:p.id,photoId:id});if(r.ok)have.delete(id)}
+ photoUp[p.id]=[...have];store.set('atlas.photoUp',photoUp);return ok}
 async function pushProjects(){for(const p of projects){const u=p.updated||0;if(projPushed[p.id]===u)continue;const d=projForAccount(p);if(!d)continue;
+  if(!await pushPhotos(p))continue;
   const r=await acctCall('atlas:projects','save',{id:p.id,name:String(p.name||'Untitled project').slice(0,120),data:d,updated_at:new Date(u||Date.now()).toISOString()});if(r.ok){projPushed[p.id]=u;store.set('atlas.projSync',projPushed)}}}
+async function fetchPhotos(np){const local={};(proj(np.id)?.notes||[]).forEach(n=>(n.imgs||[]).forEach(u=>local[photoId(u)]=u));const got=new Set();
+ for(const n of np.notes||[]){const ids=n.pk||[];n.imgs=[];for(const id of ids){let u=local[id];if(!u){const r=await acctCall('atlas:photos','get',{pid:np.id,photoId:id});if(r.ok&&r.data&&r.data.data){u='data:image/jpeg;base64,'+r.data.data;const h=photoHash(u);if(h!==id){photoAlias[h]=id;store.set('atlas.photoAlias',photoAlias)}}}
+   if(u){n.imgs.push(u);got.add(id)}}if(n.imgs.length===ids.length)delete n.pk;delete n.away}
+ photoUp[np.id]=[...new Set([...(photoUp[np.id]||[]),...got])];store.set('atlas.photoUp',photoUp)}
 async function pullProjects(){if(!INAPP_SHELL||!ME||projPulling)return;projPulling=true;try{const r=await acctCall('atlas:projects','list');if(!r.ok||!Array.isArray(r.data))return;let changed=false;
   for(const m of r.data){const local=proj(m.id),rt=Date.parse(m.updated_at)||0;if(local&&(local.updated||0)>=rt)continue;const g=await acctCall('atlas:projects','get',{id:m.id});if(!g.ok||!g.data||!g.data.data)continue;
-   const np=nbMigrate(Object.assign({},g.data.data,{id:g.data.id,name:g.data.name||g.data.data.name}));np.updated=rt;
-   if(local){const imgs={};(local.notes||[]).forEach(n=>{if(n.imgs&&n.imgs.length)imgs[n.id]=n.imgs});(np.notes||[]).forEach(n=>{if(imgs[n.id]){n.imgs=imgs[n.id];n.away=0}})}
+   const np=nbMigrate(Object.assign({},g.data.data,{id:g.data.id,name:g.data.name||g.data.data.name}));np.updated=rt;await fetchPhotos(np);
    projects=[np,...projects.filter(x=>x.id!==np.id)];projPushed[np.id]=rt;changed=true}
-  store.set('atlas.projSync',projPushed);if(changed){projects.sort((a,b)=>(b.updated||0)-(a.updated||0));try{store.set('atlas.projects',projects)}catch(e){}renderLists();if(view==='project'&&proj(openPid))openProject(openPid)}
+  store.set('atlas.projSync',projPushed);if(changed){projects.sort((a,b)=>(b.updated||0)-(a.updated||0));try{store.set('atlas.projects',projects)}catch(e){toast('This device is out of room for project photos. Some may not show here.')}renderLists();if(view==='project'&&proj(openPid))openProject(openPid)}
   queueProjSync()}finally{projPulling=false}}
 const proj=id=>projects.find(p=>p.id===id);
 const touch=p=>{p.updated=Date.now();saveProjects()};
@@ -2281,7 +2295,7 @@ function buildAsk(p){const root=$('nb');
  (async()=>{for(const x of (p.thread||[]))await projAsk(p,x.q,true)})()}
 function noteCard(n){const fl=(n.body||'').split('\n')[0].slice(0,80),ttl=n.title||fl||(n.imgs.length?'Photo':'Untitled note'),bd=n.title?n.body:(n.body||'').split('\n').slice(1).join('\n').trim();const tg=n.tags.map(g=>'<span class="nb-tag t-'+g.t+'">'+esc(g.label||'')+'</span>').join('');
  return '<article class="nb-note" data-nid="'+n.id+'" tabindex="0"><div class="nn-h"><b>'+esc(ttl)+'</b><time>'+esc(fmtD(n.date))+'</time></div>'
-  +(bd?'<p>'+esc(bd.slice(0,240))+(bd.length>240?'…':'')+'</p>':'')+(n.imgs.length?'<div class="nn-imgs">'+n.imgs.slice(0,4).map(u=>'<img src="'+u+'" alt="">').join('')+'</div>':'')+(!n.imgs.length&&n.away?'<p class="nn-away">'+n.away+' photo'+(n.away===1?'':'s')+' saved on another device</p>':'')
+  +(bd?'<p>'+esc(bd.slice(0,240))+(bd.length>240?'…':'')+'</p>':'')+(n.imgs.length?'<div class="nn-imgs">'+n.imgs.slice(0,4).map(u=>'<img src="'+u+'" alt="">').join('')+'</div>':'')+(!n.imgs.length&&n.pk&&n.pk.length?'<p class="nn-away">Photos didn’t load. They’ll appear when you’re back online.</p>':'')
   +((tg||n.due)?'<div class="nn-tags">'+(n.due?'<span class="nb-tag t-due'+(n.done?' done':'')+'">'+(n.done?'Done':'Due '+esc(fmtD(n.due)))+'</span>':'')+tg+'</div>':'')+'</article>'}
 function noteEditor(p,n){const opts=[...p.props.map(id=>['property',id]),...p.progs.map(id=>['program',id])].map(([t,r])=>tagOf(t,r)).concat(p.people.map(x=>({t:'person',ref:x.id,label:x.name})))
   .filter(o=>!n.tags.some(g=>g.t===o.t&&g.ref===o.ref));
@@ -2324,10 +2338,10 @@ function wireNB(p){const root=$('nb'),re=()=>renderNB();
  ed.querySelectorAll('[data-rmimg]').forEach(b=>b.onclick=()=>{n.imgs.splice(+b.dataset.rmimg,1);save();re()});
  ed.querySelectorAll('[data-rmtag]').forEach(b=>b.onclick=()=>{n.tags.splice(+b.dataset.rmtag,1);save();re()});
  ed.querySelector('.ne-link')?.addEventListener('change',e=>{const [t,ref]=e.target.value.split('|');if(!t)return;n.tags.push(t==='person'?{t,ref,label:(p.people.find(x=>x.id===ref)||{}).name}:tagOf(t,ref));save();re()});
- ed.querySelector('.ne-done').onclick=()=>{if(!n.title.trim()&&!n.body.trim()&&!n.imgs.length&&!n.away)p.notes=p.notes.filter(x=>x!==n);nbOpen=null;save();re()};
+ ed.querySelector('.ne-done').onclick=()=>{if(!n.title.trim()&&!n.body.trim()&&!n.imgs.length&&!(n.pk&&n.pk.length))p.notes=p.notes.filter(x=>x!==n);nbOpen=null;save();re()};
  ed.querySelector('.ne-del').onclick=()=>{const i=p.notes.indexOf(n);p.notes.splice(i,1);nbOpen=null;touch(p);re();undoToast('Note deleted',()=>{p.notes.splice(i,0,n);touch(p);re()})};
 }
-function delProject(id){const p=proj(id);if(!p)return;const backup=JSON.parse(JSON.stringify(p)),at=projects.indexOf(p);projects=projects.filter(x=>x.id!==id);saveProjects();if(projPushed[id]!==undefined){acctCall('atlas:projects','delete',{id,keep:!!consent.improve});delete projPushed[id];store.set('atlas.projSync',projPushed)}if(view==='project'&&openPid===id)show('projects');undoToast('Project deleted',()=>{projects.splice(at,0,backup);saveProjects()})}
+function delProject(id){const p=proj(id);if(!p)return;const backup=JSON.parse(JSON.stringify(p)),at=projects.indexOf(p);projects=projects.filter(x=>x.id!==id);saveProjects();if(projPushed[id]!==undefined){acctCall('atlas:projects','delete',{id,keep:!!consent.improve});delete projPushed[id];delete photoUp[id];store.set('atlas.projSync',projPushed);store.set('atlas.photoUp',photoUp)}if(view==='project'&&openPid===id)show('projects');undoToast('Project deleted',()=>{projects.splice(at,0,backup);saveProjects()})}
 function nbQuick(p,k){
  if(k==='note'){const n=nbNote(p,{});nbOpen=n.id;renderNB();setTimeout(()=>document.querySelector('.nb-note.open .ne-title')?.focus(),30)}
  else if(k==='photo')pickPhotos(imgs=>{const n=nbNote(p,{title:'Photos',imgs});nbOpen=n.id;renderNB()});
@@ -3072,7 +3086,7 @@ async function healthCheck(){
 window.AtlasHealth=healthCheck;
 // what the Navigator tools (tools.js) read from the app
 window.AtlasApp={corridorCard,fundRun,fundSpecFor,capAll:()=>capAll(),loadCapital,zoneName:z=>ZNAME[z]||null,capAsOf:()=>CAP&&CAP.asOf};
-window.AtlasDebug={openChat:id=>openChat(id),run:t=>run(t),docked:()=>docked,view:()=>view,show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
+window.AtlasDebug={syncProjects:()=>{projects=store.get('atlas.projects',[]);return pushProjects()},openChat:id=>openChat(id),run:t=>run(t),docked:()=>docked,view:()=>view,show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
 Object.assign(window.AtlasDebug,{show:v=>show(v),project:{newProject,nbAdd,nbNote,openProject,touch},run:t=>run(t),newChat:()=>newChat(),view:()=>view});
 async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
