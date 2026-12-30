@@ -1045,8 +1045,8 @@ function drawPlot(){
  if(list.length&&map){const b=new mapboxgl.LngLatBounds();for(const r of list)b.extend([r[F.lng],r[F.lat]]);map.fitBounds(b,{padding:docked&&view==='map'?dockPad():48,maxZoom:16,duration:600})}
 }
 // Map layers: switch on any mix; with "match all", only properties in every chosen layer show.
-const zcode=z=>z?String(z).split(':')[0].trim().toUpperCase():'';
-const yrsAgo=n=>new Date(Date.now()-n*365*864e5).toISOString().slice(0,10);
+const ZC=new Map(),zcode=z=>{if(!z)return '';let c=ZC.get(z);if(c===undefined){c=String(z).split(':')[0].trim().toUpperCase();ZC.set(z,c)}return c};
+let YA={},YAt=0;const yrsAgo=n=>{const t=Date.now();if(t-YAt>6e5){YA={};YAt=t}return YA[n]||(YA[n]=new Date(t-n*365*864e5).toISOString().slice(0,10))};
 const LAYERS=[
  {k:'sale',label:'For sale',color:'#c2410c',note:'Active broker listings',t:r=>Ask.has(r,BIT.listed)},
  {k:'lease',label:'For lease',color:'#db2777',note:'Broker sites',t:r=>Ask.isLease(r)},

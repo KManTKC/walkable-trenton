@@ -86,4 +86,66 @@ window.ATLANG={get:()=>LANG,T,apply:applyLang,names:{en:'English',es:'Español',
   if(!quiet&&parent!==window)try{parent.postMessage({type:'atlas:lang',lang:l},location.origin)}catch(e){}}};
 window.T=T;
 document.addEventListener('DOMContentLoaded',()=>applyLang());
+
+// ---------- Whole-page translation (the Weglot model) ----------
+// Once Spanish or Kreyòl is picked, every piece of interface text is translated as it appears: property records, tools, menus,
+// answers and sheets. Names of places, businesses and programs are not in the dictionary, so they stay as written. Unknown text
+// stays in English rather than being guessed. Fast by design: one dictionary lookup per new piece of text, never a rescan.
+const BIG={};                                     // the full dictionary for each language, loaded only when that language is used
+const MON={es:['ene','feb','mar','abr','may','jun','jul','ago','sept','oct','nov','dic'],ht:['jan','fev','mas','avr','me','jen','jiy','out','sept','okt','nov','des']};
+const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const PRE={es:{'Due':'Vence el','Deed recorded':'Escritura registrada el','updated':'actualizado el','Source:':'Fuente:','seen':'visto el'},ht:{'Due':'Dat limit','Deed recorded':'Papye kay anrejistre','updated':'mete ajou','Source:':'Sous:','seen':'wè'}};
+const NUM=/(?<![A-Za-z])[$]?\d[\d,]*(?:\.\d+)?%?/g,NUM2=/(?<![A-Za-z])[$]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?/g;
+const missing=new Set();
+const WRAP=[[/^(\d+) programs? may fit this property, starting with (.+)\.$/,'',''],[/^Options for (.+)$/,'Opciones para {x}','Opsyon pou {x}'],[/^on (.+) in Trenton\.$/,'en {x} en Trenton.','sou {x} nan Trenton.'],[/^on ([A-Z][\w .'-]{2,40})$/,'en {x}','sou {x}'],
+ [/^Vacant City-owned lots on (.+)$/,'Lotes vacíos de la Ciudad en {x}','Teren vid Vil la posede sou {x}'],[/^Vacant lots on (.+)$/,'Lotes vacíos en {x}','Teren vid sou {x}'],[/^vacant lots on (.+)$/,'lotes vacíos en {x}','teren vid sou {x}'],
+ [/^What’s at (.+)\?$/,'¿Qué hay en {x}?','Kisa ki genyen nan {x}?'],[/^What’s for sale on (.+)\?$/,'¿Qué está en venta en {x}?','Kisa ki pou vann sou {x}?']];
+function dict(){return BIG[LANG]||{}}
+let DONE=null;const done=()=>{if(!DONE||DONE.l!==LANG){DONE=new Set([...Object.values(dict()),...Object.values(D[LANG]||{})]);DONE.l=LANG}return DONE};
+function look(t){
+ const B=dict(),E=D[LANG]||{};let v=B[t]||E[t];if(v)return v;
+ // numbers: "1,780 commercial spaces" -> "{n} commercial spaces"
+ for(const R of [NUM,NUM2]){const nums=[];const key=t.replace(R,m=>{nums.push(m);return '{n}'});
+  if(nums.length){v=B[key]||E[key];if(v){let i=0;return v.replace(/\{n\}/g,()=>nums[i++]!==undefined?nums[i-1]:'')}}}
+ // dates: "Dec 30 2026", "Due Feb 15 2027"
+ const dm=t.match(/^(Due|Deed recorded|updated|Source:|seen)?\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2}),?\s+(\d{4})$/);
+ if(dm){const mo=MON[LANG][MONS.indexOf(dm[2])];return (dm[1]?PRE[LANG][dm[1]]+' ':'')+dm[3]+' '+mo+' '+dm[4]}
+ // joined pieces: "Build or renovate · for small business · Trenton" -> each known piece translated, names kept
+ if(t.includes(' · ')){let ch=false;const out=t.split(' · ').map(x=>{const y=look(x.trim());if(y){ch=true;return y}return x});if(ch)return out.join(' · ')}
+ // lists: "UEZ, Opportunity Zone, Historic"
+ if(/^[^.]{3,120}, [^.]+$/.test(t)&&!/\d/.test(t)){const parts=t.split(', ');const tr=parts.map(x=>look(x));if(tr.every(Boolean))return tr.join(', ')}
+ // sentences around a name
+ {const pm=t.match(/^(\d+) programs? may fit this property, starting with (.+)\.$/);if(pm){const k=(dict()['{n} programs may fit this property, starting with {x}.']||'');if(k)return k.replace('{n}',pm[1]).replace('{x}',pm[2])}}
+ for(const [re,es,ht] of WRAP){if(!es)continue;const m=t.match(re);if(m){const x=look(m[1])||m[1];return (LANG==='es'?es:ht).replace('{x}',x)}}
+ // "Call X", "Remove X", "Open X": the verb translated, the name kept
+ const vm=t.match(/^(Call|Remove|Open|Zoning district:|Redevelopment area:|Opportunity Zone:)\s+(.+)$/);
+ if(vm){const verb=B[vm[1]]||E[vm[1]]||B[vm[1].replace(':','')];const rest=look(vm[2])||vm[2];if(verb)return verb.replace(/:?$/,vm[1].endsWith(':')?':':'')+' '+rest}
+ return null}
+function trStr(s){const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);const t=m[2];if(!t||t.length>600||!/[A-Za-z]/.test(t))return null;const v=look(t);
+ if(v==null){if(/\s/.test(t)&&!/^\d/.test(t)&&missing.size<2000&&!done().has(t))missing.add(t);return null}return m[1]+v+m[3]}
+const ORIG=new WeakMap(),SHOWN=new WeakMap();      // text node -> its English, and what we last showed
+const SKIP='script,style,svg,textarea,input,select,code,pre,[data-notr],[contenteditable=""],[contenteditable=true],.q';
+const ATTRS=['placeholder','aria-label','title','alt'];
+function trNode(n){const p=n.parentElement;if(!p||p.closest(SKIP))return;
+ let en=ORIG.get(n);if(en===undefined||SHOWN.get(n)!==n.nodeValue){en=n.nodeValue;ORIG.set(n,en)}
+ const v=LANG==='en'?en:(trStr(en)||en);if(n.nodeValue!==v)n.nodeValue=v;SHOWN.set(n,v)}
+function trEl(el){if(el.closest&&el.closest('script,style,svg,[data-notr]'))return;const o=el.__en||(el.__en={});
+ for(const a of ATTRS){if(!el.hasAttribute(a))continue;const cur=el.getAttribute(a);if(o[a]===undefined||el.__shown?.[a]!==cur)o[a]=cur;
+  const v=LANG==='en'?o[a]:(trStr(o[a])||o[a]);if(cur!==v)el.setAttribute(a,v);(el.__shown||(el.__shown={}))[a]=v}}
+function walk(root){if(!root)return;if(root.nodeType===3){trNode(root);return}if(root.nodeType!==1)return;
+ if(root.matches&&root.matches(SKIP))return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trNode(n);
+ trEl(root);root.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(trEl)}
+let obs=null;
+function observe(){if(obs)return;obs=new MutationObserver(recs=>{for(const r of recs){
+  if(r.type==='characterData'){if(SHOWN.get(r.target)!==r.target.nodeValue)trNode(r.target)}
+  else if(r.type==='attributes'){if(!r.target.__shown||r.target.__shown[r.attributeName]!==r.target.getAttribute(r.attributeName))trEl(r.target)}
+  else r.addedNodes.forEach(walk)}});
+ obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS})}
+function loadBig(l){if(BIG[l]||l==='en')return Promise.resolve();return fetch('lang-'+l+'.json?v=6c11bfaa').then(r=>r.ok?r.json():{}).then(d=>{BIG[l]=d;DONE=null}).catch(()=>{BIG[l]={}})}
+function page(){if(!document.body)return;if(LANG==='en'){walk(document.body);if(obs){obs.disconnect();obs=null}return}
+ loadBig(LANG).then(()=>{if(LANG==='en')return;walk(document.body);observe()})}
+const _set=window.ATLANG.set;window.ATLANG.set=function(l,quiet){_set.call(this,l,quiet);page()};
+window.ATLANG.missing=()=>[...missing];
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',page);else page();
 })();

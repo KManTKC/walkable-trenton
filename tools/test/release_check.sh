@@ -16,5 +16,7 @@ step "phone / iPad / desktop flows" bash -c "python3 ux_devices.py | grep -q '\"
 step "Atlas works the map" bash -c "python3 map_drive.py | grep -q '\"errs\": \[\]'"
 step "no button covers another; rows start at the beginning (all devices)" bash -c "python3 no_overlap.py | grep -q 'NO OVERLAP OK'"
 step "the page never moves or gets stuck (computer, iPad, phone)" bash -c "python3 page_lock.py | grep -q 'PAGE LOCK OK'"
+step "Spanish and Kreyòl translate the whole platform; English restores" bash -c "python3 translate.py | grep -q 'TRANSLATION OK'"
+step "Atlas stays fast (computer and slowed phone, English and Spanish)" bash -c "python3 speed.py | grep -q 'SPEED OK'"
 step "Ask Atlas with Claude (chat, memory, replay, Stop)" bash -c "python3 ai_chat.py | grep -q 'AI CHAT OK'"
 [ $fail = 0 ] && echo "ALL CHECKS PASSED" || { echo "RELEASE BLOCKED"; exit 1; }
