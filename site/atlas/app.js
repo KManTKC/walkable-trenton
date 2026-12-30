@@ -3107,7 +3107,7 @@ function applyTier(){const free=isFree(),nav=document.querySelector('#side .navl
  const g=document.querySelector('#side .group h4 [data-view="projects"]')?.closest('.group');if(g)g.hidden=free;
  if(ready&&view)show(view)}
 // keyboard hints only where there is a keyboard; ⌘ on a Mac
-{const setKb=()=>document.documentElement.classList.toggle('kb',KB_FINE.matches);setKb();try{KB_FINE.addEventListener('change',setKb)}catch(e){}
+{const setKb=()=>document.documentElement.classList.toggle('haskb',KB_FINE.matches);setKb();try{KB_FINE.addEventListener('change',setKb)}catch(e){}
  if(/Mac|iPhone|iPad/.test(navigator.platform||'')&&$('srchKey'))$('srchKey').textContent='⌘K'}
 // language: shown up front on the home screen, and in the account menu
 function renderLangPick(){const el=$('langPick');if(!el)return;const cur=ATLANG.get();
