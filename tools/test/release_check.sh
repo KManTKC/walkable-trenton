@@ -14,5 +14,6 @@ step "phone layout has no errors" bash -c "python3 phone.py | grep -q '^errors \
 step "map layers draw" bash -c "python3 check_layers.py | grep -qv FAIL"
 step "phone / iPad / desktop flows" bash -c "python3 ux_devices.py | grep -q '\"errs\": \[\]'"
 step "Atlas works the map" bash -c "python3 map_drive.py | grep -q '\"errs\": \[\]'"
+step "the page never moves or gets stuck (computer, iPad, phone)" bash -c "python3 page_lock.py | grep -q 'PAGE LOCK OK'"
 step "Ask Atlas with Claude (chat, memory, replay, Stop)" bash -c "python3 ai_chat.py | grep -q 'AI CHAT OK'"
 [ $fail = 0 ] && echo "ALL CHECKS PASSED" || { echo "RELEASE BLOCKED"; exit 1; }

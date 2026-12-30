@@ -1,6 +1,19 @@
 'use strict';
 {
 const $=id=>document.getElementById(id),F=Ask.F,BIT=Ask.BIT,esc=Ask.esc,money=Ask.money;
+// ---------- The page itself never scrolls; only panels inside it do ----------
+// Scroll an element into view inside its own panel. Unlike scrollIntoView, this never moves the page (Safari would).
+function intoView(el,block){try{if(!el)return;let p=el.parentElement;while(p&&p!==document.body){const cs=getComputedStyle(p);if(/(auto|scroll)/.test(cs.overflowY)&&p.scrollHeight>p.clientHeight+1)break;p=p.parentElement}
+ if(!p||p===document.body)return;const top=el.getBoundingClientRect().top-p.getBoundingClientRect().top+p.scrollTop-(block==='center'?(p.clientHeight-el.offsetHeight)/2:8);
+ p.scrollTo({top:Math.max(0,top),behavior:'smooth'})}catch(e){}}
+// Guard: if anything moves the page (a browser quirk, a new feature), put it straight back.
+// While a phone or iPad keyboard is open the browser may move the page to show the box being typed in; that is allowed.
+(()=>{const coarse=matchMedia('(pointer:coarse)');
+ const typing=()=>{const a=document.activeElement;return coarse.matches&&a&&a.matches&&a.matches('input,textarea,[contenteditable=true]')};
+ const fix=()=>{if(typing())return;const r=document.scrollingElement||document.documentElement,b=document.body;
+  if(r.scrollTop||r.scrollLeft||b.scrollTop||b.scrollLeft){r.scrollTop=0;r.scrollLeft=0;b.scrollTop=0;b.scrollLeft=0}};
+ addEventListener('scroll',fix,{passive:true});addEventListener('resize',fix);addEventListener('focusout',()=>setTimeout(fix,250));
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fix,250));window.AtlasPageGuard=fix})();
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // ---------- Problem log: every error is kept on this device; with a Sentry key it also goes to Sentry ----------
 const PLOG=[];
@@ -76,7 +89,7 @@ async function openChat(id){const c=chats.find(x=>x.id===id);if(!c)return;
   else if(t.type==='guide'){if(GUIDES[t.id].kind==='funds')await loadCapital();renderTurn(t.label,t.label,startGuide(t.id,t.pre))}
   applyTurnState(t)}}
  finally{replaying=false;CUR_TURN=null}
- renderLists();const last=$('col').lastElementChild;if(last)try{last.scrollIntoView({block:'start'})}catch(e){}}
+ renderLists();const last=$('col').lastElementChild;if(last)try{intoView(last)}catch(e){}}
 // run a stored question, waiting for anything it loads first
 async function runReplay(text){if(Ask.needsLayers(text))await Ask.layersReady();if(/\b(fund|funding|grant|loan|financ|capital|money)/i.test(text))await loadCapital();run(text);await new Promise(r=>setTimeout(r,0))}
 // refinements made inside a stored answer
@@ -208,7 +221,7 @@ function renderTurn(text,eff,a){
  const col=$('col'),qa=document.createElement('div');qa.className='turn';
  qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a areg" data-turn="1"></div>';
  col.append(qa);const rg=qa.querySelector('.areg');rg._turn=CUR_TURN;fillRegion(rg,text,eff,a);
- requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){qa.scrollIntoView()}});
+ requestAnimationFrame(()=>{intoView(qa)});
  mapReport(rg,a);
  // From the map on a phone or upright iPad, the property sheet takes the bottom of the screen: tuck the chat away so the map and record both show
  if(a.kind==='property'||(a.kind==='reply'&&a.row)){if(docked&&ONMAP()&&SHEET())dockClose();openProfile(a.row)}
@@ -739,7 +752,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  $('pbody').querySelectorAll('button.lnk[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  $('pbody').querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen,r));wireDeal($('pbody'));quietSources($('pbody'));if($('capAllBtn'))$('capAllBtn').onclick=()=>{closeProfile();show('capital')};
  sectionize($('pbody'));
- $('pWalk').onclick=()=>goWalk(r);$('pAsm').onclick=()=>{const had=ASM.ids.includes(r[F.id]);asmToggle(r).then(()=>{if(!had)asmMode(true);else renderAsm()})};$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);$('pAskThis').onclick=()=>{closeProfile();if(view==='project'&&proj(openPid)){const p=proj(openPid),t=$('nbAskQ');p._focus=r[F.id];if(t){t.placeholder='Ask about '+r[F.addr]+'…';t.scrollIntoView({block:'end',behavior:'smooth'});kbFocus(t)}return}setFocus(r)};
+ $('pWalk').onclick=()=>goWalk(r);$('pAsm').onclick=()=>{const had=ASM.ids.includes(r[F.id]);asmToggle(r).then(()=>{if(!had)asmMode(true);else renderAsm()})};$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);$('pAskThis').onclick=()=>{closeProfile();if(view==='project'&&proj(openPid)){const p=proj(openPid),t=$('nbAskQ');p._focus=r[F.id];if(t){t.placeholder='Ask about '+r[F.addr]+'…';intoView(t);kbFocus(t)}return}setFocus(r)};
  $('pShare').onclick=$('pShare2').onclick=()=>share(r);$('pCapt2').onclick=()=>captureMenu($('pMore'),{type:'property',ref:r[F.id]});$('pCapt').onclick=e=>captureMenu(e.currentTarget,{type:'property',ref:r[F.id]});$('pProj').onclick=()=>addToProject(r);$('pFix').onclick=()=>suggest(r);
  {const mb=$('pMore'),mm=$('pMenu');mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden));if(!mm.hidden)fitMenu(mm)};mm.onclick=()=>{mm.hidden=true;mb.setAttribute('aria-expanded','false')};}
  {const pf=$('profile');if(SHEET()&&!pf.classList.contains('open'))pf.classList.add('half');if(!SHEET())pf.classList.remove('half');pf.classList.add('open')}$('profile').setAttribute('aria-hidden','false');
@@ -914,7 +927,7 @@ const row=(attr,val,label,extra='')=>'<li class="item"><button class="itm" '+att
 // Admin tools (health check) show only with ?admin=1 once, remembered on this device
 const ADMIN=(()=>{try{const u=new URLSearchParams(location.search).get('admin');if(u!==null)localStorage.setItem('atlas.admin',u==='0'?'':'1');return !!localStorage.getItem('atlas.admin')}catch(e){return false}})();
 // A recent question that is already in this conversation scrolls back to it, like a past chat; otherwise it is asked again
-function openRecent(t){const qs=[...$('col').querySelectorAll('.q span')].filter(x=>x.textContent===t);if(qs.length){show('ask');const el=qs[qs.length-1].closest('.q');try{el.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){el.scrollIntoView()}}else run(t)}
+function openRecent(t){const qs=[...$('col').querySelectorAll('.q span')].filter(x=>x.textContent===t);if(qs.length){show('ask');const el=qs[qs.length-1].closest('.q');intoView(el)}else run(t)}
 function renderLists(){
  const term=(($('sideSearch')||{}).value||'').toLowerCase(),okT=t=>!term||String(t).toLowerCase().includes(term);
  const pl=projects.filter(p=>okT(p.name));
@@ -1290,7 +1303,7 @@ function propertyTurn(r,text,host){
  const nf=qa.querySelector('[data-notefix]');if(nf)nf.onclick=()=>suggest(r,{question:text});
  if(host)return qa;
  if(text)recent=[text+' · '+r[F.addr],...recent].slice(0,8),store.set('atlas.recent',recent),renderLists();
- requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){qa.scrollIntoView()}});
+ requestAnimationFrame(()=>{intoView(qa)});
 }
 window.AtlasFocus={set:id=>setFocus(Ask.byId(id)),clear:clearFocus,get:()=>focus&&focus[F.id]};
 
@@ -1320,7 +1333,7 @@ const CAPT=[['open','Open now',f=>{f.status='open'}],['closing','Closing soon',f
  ['cleanup','Site cleanup',f=>{f.uses.add('environmental')}],['housing','Housing',f=>{f.uses.add('housing')}],['energy','Energy and EV',f=>{f.uses.add('energy')}],['hiring','Hiring and training',f=>{f.uses.add('workforce')}],['help','Free help',f=>{f.kind.add('technical_assistance')}],['local','Trenton and Mercer',f=>{f.trenton=true}]];
 function capReset(){['kind','uses','who','level','certs'].forEach(k=>capF[k].clear());capF.trenton=false;capF.open=false;capF.closing=false;capF.status='all';$('capQ').value='';if($('capAsk'))$('capAsk').value='';capShown=40}
 const capActive=()=>!!(($('capQ').value||'').trim()||['kind','uses','who','level','certs'].some(k=>capF[k].size)||capF.trenton||capF.closing||capF.status!=='all');
-function capTopic(id){capReset();CAPT.find(x=>x[0]===id)[2](capF);capF._topic=id;renderCapFilters();renderCap();$('capRes').scrollIntoView({behavior:'smooth',block:'start'})}
+function capTopic(id){capReset();CAPT.find(x=>x[0]===id)[2](capF);capF._topic=id;renderCapFilters();renderCap();intoView($('capRes'))}
 function capAskRun(){const q=($('capAsk').value||'').trim();capReset();if(!q){renderCap();return}$('capAsk').value=q;
  const sp=fundFromText(q);(sp.uses||[]).forEach(x=>capF.uses.add(x));(sp.kind||[]).forEach(x=>capF.kind.add(x));(sp.who||[]).forEach(x=>capF.who.add(x));if(sp.status)capF.status=sp.status;if(sp.trenton)capF.trenton=true;
  if(!sp.uses&&!sp.kind&&!sp.who)$('capQ').value=q;renderCapFilters();renderCap()}
@@ -1337,7 +1350,7 @@ const CAPQUICK=['open','closing','smallbiz','nonprofit','developer','help','loca
 const ASKCAP=['I want to fix up a vacant storefront downtown. What funding fits?','We’re a nonprofit buying our first building. Where do we start?','Which programs help a small business hire and train new staff?'];
 function askAtlasCard(qs,label){return '<section class="askcard"><div><b>'+esc(label)+'</b><small>Describe your project in plain words. Atlas picks the best fits and explains why.</small></div><div class="askchips">'+qs.map(t=>'<button type="button" data-askatlas="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div></section>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-askatlas]');if(!b)return;show('ask');run(b.dataset.askatlas)});
-function capGoal(k){capReset();capF.uses.add(k);renderCapFilters();renderCapIntents();renderCap();$('capRes').scrollIntoView({behavior:'smooth',block:'start'})}
+function capGoal(k){capReset();capF.uses.add(k);renderCapFilters();renderCapIntents();renderCap();intoView($('capRes'))}
 function renderCapHome(){const P=capAll().filter(p=>(p.uses||[]).length),rank=L=>L.sort((a,b)=>capRank(a)-capRank(b)),openish=p=>['open','rolling'].includes(p.availability);
  $('capTopics').innerHTML=CAPT.filter(x=>CAPQUICK.includes(x[0])).map(([id,l])=>'<button type="button" data-topic="'+id+'">'+esc(l)+'</button>').join('');
  let h='<h3 class="caph">What is the money for?</h3><div class="ctiles">'+CAPI.map(([k,l,ic])=>{const all=P.filter(p=>(p.uses||[]).includes(k));if(!all.length)return '';const open=all.filter(openish).length;
@@ -1370,7 +1383,7 @@ function renderCapIntents(){
  const P=capAll();
  $('capIntents').innerHTML=CAPI.map(([k,l,ic])=>{const all=P.filter(p=>(p.uses||[]).includes(k)),open=all.filter(p=>['open','rolling'].includes(p.availability)).length;
   return '<button type="button" class="cint" data-int="'+k+'" aria-pressed="'+(capF.uses.size===1&&capF.uses.has(k))+'"><span class="ci">'+svg(ic)+'</span><b>'+esc(l)+'</b><small>'+all.length+' programs · '+open+' open now</small></button>'}).join('');
- $('capIntents').querySelectorAll('[data-int]').forEach(b=>b.onclick=()=>{const k=b.dataset.int,on=capF.uses.size===1&&capF.uses.has(k);capF.uses.clear();if(!on)capF.uses.add(k);capShown=40;renderCapIntents();renderCapFilters();renderCap();if(!on)$('capStatus').scrollIntoView({behavior:'smooth',block:'start'})});
+ $('capIntents').querySelectorAll('[data-int]').forEach(b=>b.onclick=()=>{const k=b.dataset.int,on=capF.uses.size===1&&capF.uses.has(k);capF.uses.clear();if(!on)capF.uses.add(k);capShown=40;renderCapIntents();renderCapFilters();renderCap();if(!on)intoView($('capStatus'))});
 }
 const fmtAmt=v=>v>=1e6?'$'+(v/1e6).toFixed(v%1e6?1:0).replace(/\.0$/,'')+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+v;
 function capAmount(p){if(p.amountMax)return '<div class="dc-amt">'+(p.amountMin?fmtAmt(p.amountMin)+'–'+fmtAmt(p.amountMax):'Up to '+fmtAmt(p.amountMax))+'<small>From the published terms</small></div>';
@@ -1469,7 +1482,7 @@ $('csSave').hidden=true;
 $('capQ').oninput=()=>{capShown=40;renderCap()};$('capSort').onchange=renderCap;
 {let tmr=null;$('capAsk').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tmr);capAskRun()}});
  $('capAsk').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>{if(!$('capAsk').value.trim()){capReset();renderCapFilters();renderCap()}else capAskRun()},600)});
- $('capAskGo').onclick=()=>{clearTimeout(tmr);capAskRun()};$('capBack').onclick=()=>{capReset();renderCapFilters();renderCapHome();renderCap();window.scrollTo&&$('capital').scrollIntoView({block:'start'})}}
+ $('capAskGo').onclick=()=>{clearTimeout(tmr);capAskRun()};$('capBack').onclick=()=>{capReset();renderCapFilters();renderCapHome();renderCap();window.scrollTo&&intoView($('capital'))}}
 $('capFilt').onclick=()=>{const f=$('capFilters');f.hidden=!f.hidden;$('capFilt').setAttribute('aria-expanded',String(!f.hidden))};
 // Programs that may fit a property (shown on its profile)
 function capFor(r){
@@ -2058,7 +2071,7 @@ async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
  const wrap=qa.querySelector('.aiwrap'),steps=qa.querySelector('.aisteps');
  const retry=()=>{aiTurn(text,Object.assign({},opts,{replace:qa,saved:null}))};
  if(opts.saved){await aiPaint(wrap,opts.saved,{replay:true,project:opts.project,retry});return true}
- requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});
+ requestAnimationFrame(()=>{intoView(qa)});
  const stepLog=[];const log=s=>{stepLog.push(s);const li=document.createElement('li');li.textContent=s;steps.append(li)};
  const hist=opts.project?aiHistFrom((opts.project.thread||[]).filter(t=>t.text).map(t=>({type:'ai',q:t.q,text:t.text,ids:t.ids}))):aiHistFrom((curChat()||{}).turns);
  const imgs=opts.saved?[]:AI.imgs.splice(0);renderAttach();const turn='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -2260,7 +2273,7 @@ const I_NB={note:'M4 20h4L20 8l-4-4L4 16v4z',photo:'M4 7h3l2-3h6l2 3h3v13H4zM12 
 function openProject(id,o){o=o||{};const p=proj(id);if(!p)return;nbMigrate(p);if(openPid!==id){nbFilter=null;nbOpen=null;delete p._focus}openPid=id;lastPid=id;store.set('atlas.lastProject',id);
  if(o.note)nbOpen=o.note;show('project');renderNB();
  if(o.rename){const t=$('nbTitle');t.focus();t.select()}
- if(o.note)setTimeout(()=>{const e=document.querySelector('[data-nid="'+o.note+'"]');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});kbFocus(e.querySelector('.ne-title')||e)}},80)}
+ if(o.note)setTimeout(()=>{const e=document.querySelector('[data-nid="'+o.note+'"]');if(e){intoView(e,'center');kbFocus(e.querySelector('.ne-title')||e)}},80)}
 function renderNB(){const p=proj(openPid);if(!p)return;const root=$('nb');stopDictation();
  const oldA=$('nbAskSec'),oldF=$('nbAskForm'),keepA=oldA&&oldA.dataset.pid===p.id;if(keepA){oldA.remove();oldF.remove()}
  const qa=[['note','Note'],['photo','Photo'],['card','Scan card'],['prop','Property'],['prog','Program'],['person','Person']];
@@ -2611,7 +2624,7 @@ function dirAnswer(text){const t=text.toLowerCase();if(/^\s*\d+\s+[a-z]/i.test(t
  return {kind:'wf',html:'<p class="lead">'+(L.length?'Here’s training and hiring help in and around Trenton'+(r.programs.length?': '+r.programs.length+' training program'+(r.programs.length===1?'':'s')+' matched':'')+'.':'I didn’t find that in Workforce yet.')+'</p>'+(L.length?'<div class="plist">'+L.slice(0,12).join('')+'</div>':'')+'<p><button type="button" class="primary" data-opendir="workforce" data-dq="'+esc(text)+'">Open Workforce</button></p>'}}
 function wireDirOpen(root){wireDir(root);root.querySelectorAll('[data-opendir]').forEach(b=>b.onclick=()=>{const v=b.dataset.opendir;show(v);setTimeout(()=>{const i=$(v==='network'?'netQ':'wfQ');if(i){i.value=b.dataset.dq;i.dispatchEvent(new Event('input'))}},350)})}
 function dirTurn(text,res){const col=$('col'),qa=document.createElement('div');qa.className='turn';qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div><div class="a dirans">'+res.html+'</div>';col.append(qa);wireDirOpen(qa);
- requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})}
+ requestAnimationFrame(()=>{intoView(qa)})}
 // ---------- Asking inside a project: answers come from what's in the project first ----------
 // Everything here reads the project on this device. Nothing about a project leaves the device.
 const PFIELDS=[
@@ -2716,7 +2729,7 @@ async function projAsk(p,text,silent,host){text=(text||'').trim();if(!text)retur
  el.querySelector('[data-tonote]').onclick=e=>{const c=el.cloneNode(true);c.querySelectorAll('.pa-foot,.pa-add,.pa-in,.actline,.fb,.srcdot,.chips,.pacts2,.refine,.pills,button.chip').forEach(x=>x.remove());
   c.style.cssText='position:fixed;left:-9999px;top:0;width:600px';document.body.append(c);const body=c.innerText.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,2000);c.remove();nbNote(p,{title:text,body,tags:res.tags||[]});e.target.textContent='Added to notes';e.target.disabled=true;refreshNBSections()};
  el.querySelector('[data-full]')?.addEventListener('click',()=>{newChat();run(res.q2||text)});
- if(!silent)requestAnimationFrame(()=>{try{item.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})}
+ if(!silent)requestAnimationFrame(()=>{intoView(item)})}
 // redraw the notebook but keep the project conversation where it is
 function refreshNBSections(){renderNB()}
 
@@ -2734,7 +2747,7 @@ const MAPWORDS={assemble:/\b(assemble|assemblage|combine|merge)\b.*\b(these|them
  flat:/\b(flat|2d|street) map\b|\bback to (the )?map\b/i,sat:/\b(satellite|aerial)\b/i,clear:/\b(clear|reset) (the )?map\b/i};
 function mapTurn(text,html){const col=$('col'),qa=document.createElement('div');qa.className='turn';
  qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div><div class="a"><div class="mapsteps">'+html+'</div></div>';col.append(qa);
- requestAnimationFrame(()=>{try{qa.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})}
+ requestAnimationFrame(()=>{intoView(qa)})}
 const stepsHTML=(steps,acts)=>'<b class="ms-h">On the map</b><ul>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ul>'+(acts&&acts.length?'<div class="ms-acts">'+acts.join('')+'</div>':'');
 function mapCommand(text){
  const rows=(plotted&&plotted.rows)||[];
@@ -2805,7 +2818,7 @@ function projSummary(p){const L=[p.name,''];const rows=p.props.map(Ask.byId).fil
 async function shareProject(p){if(!p)return;const text=projSummary(p);
  try{if(navigator.share){await navigator.share({title:p.name+' · Trenton Forward Atlas',text});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text);toast('Project summary copied. Paste it into a message or email. Team sharing arrives with member accounts.')}catch(e){toast('Couldn’t copy on this device.')}}
-function askProject(p){if(!p)return;if(view==='project'&&openPid===p.id){const t=$('nbAskQ');t.scrollIntoView({block:'end',behavior:'smooth'});kbFocus(t);return}openProject(p.id);setTimeout(()=>kbFocus($('nbAskQ')),100);return;const rows=p.props.map(Ask.byId).filter(Boolean);show('ask');
+function askProject(p){if(!p)return;if(view==='project'&&openPid===p.id){const t=$('nbAskQ');intoView(t);kbFocus(t);return}openProject(p.id);setTimeout(()=>kbFocus($('nbAskQ')),100);return;const rows=p.props.map(Ask.byId).filter(Boolean);show('ask');
  if(rows.length>=2&&rows.length<=4){newChat();run('compare '+rows.map(r=>r[F.addr]).join(' and '))}else if(rows.length===1){newChat();setFocus(rows[0])}else{newChat();toast('Add properties to this project to ask about them.')}}
 function quickNote(r){capture('note',r?{type:'property',ref:r[F.id]}:null)}
 
