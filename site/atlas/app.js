@@ -212,6 +212,11 @@ function run(text){
   lastQ=text;aiTurn(text).then(ok=>{if(!ok){aiSkip=true;try{recordTurn({type:'ask',text});run(text)}finally{aiSkip=false}}});return}
  // "this property" means the one whose profile is open
  if(!focus&&!progFocus&&current&&!$('profile').hidden&&/\b(this|that|the) (property|building|site|place|lot|parcel|address)\b|\b(for|on|about|of|at) (it|this|here)\b/i.test(text))setFocus(current);
+ // while a funding question is on screen, a typed reply ("I'm a nonprofit", "loans", "what's open?") answers it and keeps what was said before
+ {const fc=fundContext();if(fc&&!startsNewTopic(text)){const add=fundFromText(text);delete add.fund;if(/\b(open|available|accepting)\b/i.test(text))add.status='open';
+  if(Object.keys(add).length){const pre={};Object.values(fc.ans).forEach(a=>Object.assign(pre,a.set||{}));
+   for(const [k,v] of Object.entries(add))pre[k]=Array.isArray(v)?[...new Set([...(Array.isArray(pre[k])?pre[k]:[]),...v])]:v;
+   if(!replaying)recordTurn({type:'ask',text});renderTurn(text,text,startGuide(fc.id,pre));return}}}
  if(progFocus){if(!startsNewTopic(text)&&!/^\s*\d+\s+[a-z]/i.test(text)){if(!replaying)recordTurn({type:'ask',text});renderTurn(text,text,programAnswer(progFocus,text));return}clearFocus()}
  if(focus){if(!startsNewTopic(text)){if(!replaying)recordTurn({type:'ask',text});propertyTurn(focus,text);return}clearFocus()}
  {const pj=!focus&&!progFocus&&projectMentioned(text);if(pj){if(!replaying)recordTurn({type:'ask',text});projAsk(pj,text,false,$('col'));return}}
@@ -344,14 +349,23 @@ function refine(text){
 }
 
 // ---------- funding in the chat: the full capital catalog, narrowed by categories ----------
-const FUSEW=[[/\bhistoric|rehab(ilitat)?|preservation\b/,'historic'],[/\bbrownfield|clean ?up|contaminat|environment|remediat/,'environmental'],[/\bhousing|affordable|apartments?|homes?\b/,'housing'],[/\benergy|solar|electric vehicle|\bev\b|efficien|charging/,'energy'],[/\bbuy|purchas|acqui|real estate|lease\b/,'real_estate'],[/\brenovat|build|construct|fit-?out|gap financ|develop|fix|repair|rehab|improv|facade|façade|storefront|upgrade/,'construction'],[/\bhir(e|ing)|train|workforce|apprentic/,'workforce'],[/\bworking capital|operat|payroll|inventory/,'operations'],[/\bequipment|machinery/,'equipment'],[/\bstart-?up|r ?& ?d|research|innovat/,'startup'],[/\bfood|grocer|restaurant/,'food'],[/\barts?\b|cultur/,'arts'],[/\bplanning|technical|advice|assistance/,'planning']];
+const FUSEW=[[/\b(drinking water|wastewater|stormwater|sewer|water main|water line)/,'infrastructure'],[/\bhistoric|rehab(ilitat)?|preservation\b/,'historic'],[/\bbrownfield|clean ?up|contaminat|environment|remediat/,'environmental'],[/\bhousing|affordable|apartments?|homes?\b/,'housing'],[/\benergy|solar|electric vehicle|\bev\b|efficien|charging/,'energy'],[/\bbuy|purchas|acqui|real estate|lease\b/,'real_estate'],[/\brenovat|build|construct|fit-?out|gap financ|develop|fix|repair|rehab|improv|facade|façade|storefront|upgrade/,'construction'],[/\bhir(e|ing)|train|workforce|apprentic/,'workforce'],[/\bworking capital|operat|payroll|inventory/,'operations'],[/\bequipment|machinery/,'equipment'],[/\bstart-?up|r ?& ?d|research|innovat/,'startup'],[/\bfood|grocer|restaurant/,'food'],[/\barts?\b|cultur/,'arts'],[/\bplanning|technical|advice|assistance/,'planning']];
 function fundFromText(text){const t=' '+text.toLowerCase()+' ',s={fund:true};
  const u=[...new Set(FUSEW.filter(([re])=>re.test(t)).map(x=>x[1]))];if(u.length)s.uses=u;
  const k=[];if(/\bgrants?\b/.test(t))k.push('grant');if(/\bloans?\b/.test(t))k.push('loan');if(/\btax credits?\b/.test(t))k.push('tax_credit');if(/\bequity|invest/.test(t))k.push('equity');if(k.length)s.kind=k;
  const w=[];if(/\bnon-?profits?\b/.test(t))w.push('nonprofit');if(/\bsmall business/.test(t))w.push('small_business');if(/\bdevelopers?\b/.test(t))w.push('developer');if(/\bproperty owners?|landlords?\b/.test(t))w.push('property_owner');if(w.length)s.who=w;
  if(/\bopen( now)?\b|\bavailable now|accepting/.test(t))s.status='open';if(/\btrenton( only)?\b|\bmercer|local\b/.test(t)&&/\bonly|local|mercer/.test(t))s.trenton=true;
  return s}
+// Some programs exist for one purpose (brownfield cleanup, affordable rental housing, historic buildings, energy). They only fit a
+// project with that purpose: a storefront renovation is "construction", but a cleanup fund is not for it. Read from the program's own words.
+const CORE=[['infrastructure',/drinking water|wastewater|stormwater|water infrastructure|sewer|water bank|water quality|lead service line/],['environmental',/brownfield|remediat|contaminat|hazardous (substance|waste)|clean-?up of|site cleanup|superfund/],
+ ['housing',/housing trust|affordable (rental )?housing|extremely low-income|homeless|multifamily|multi-family|lihtc|low-income housing|homebuyer|homeownership|rental housing|housing units|first-time home/],
+ ['historic',/historic/],['energy',/solar|energy efficien|electric vehicle|\bev\b|charging|clean energy|renewable|heat pump|decarboni|energy upgrade/]];
+function corePurposes(p){if(p._core)return p._core;const t=(p.name+' '+(p.summary||'')+' '+(p.activities||'')).toLowerCase(),u=p.uses||[];
+ return p._core=CORE.filter(([k,re])=>(u.includes(k)||k==='infrastructure')&&re.test(t)&&(k!=='historic'||/historic/.test((p.name+' '+(p.summary||'')).toLowerCase()))).map(x=>x[0])}
+function fitsPurpose(p,uses){if(!uses||!uses.length)return true;const c=corePurposes(p);return !c.length||c.some(k=>uses.includes(k))}
 function fundMatch(p,s){
+ if(!fitsPurpose(p,s.uses))return false;
  if(s.kind&&s.kind.length&&!s.kind.includes(p.kind))return false;
  if(s.uses&&s.uses.length&&!(p.uses||[]).some(u=>s.uses.includes(u)))return false;
  if(s.who&&s.who.length&&!(p.who||[]).some(u=>s.who.includes(u)||u==='any'))return false;
@@ -374,9 +388,11 @@ function fundPills(s){const P=[];
  if(s.certs&&s.certs.length)P.push(['certs',s.certs.map(c=>(CAPC[c]||c).toLowerCase()).join(' or ')]);
  return P}
 const fundBoost=(p,s)=>((s.certs&&(p.certs||[]).some(c=>s.certs.includes(c)))?-2:0)+((s.sector&&(p.uses||[]).includes(s.sector))?-1:0);
-function fundRun(s){const fp=s.forProp?Ask.byId(s.forProp):null;const L=capAll().filter(p=>fundMatch(p,s)).sort((a,b)=>fundBoost(a,s)-fundBoost(b,s)||capRank(a)-capRank(b)),n=L.length,P=fundPills(s).map(x=>x[1]);
+function fundRun(s){const fp=s.forProp?Ask.byId(s.forProp):null;let L=capAll().filter(p=>fundMatch(p,s)),loose=false;
+ if(!L.length&&s.status==='open'){const s2={...s};delete s2.status;const L2=capAll().filter(p=>fundMatch(p,s2)&&p.availability!=='closed');if(L2.length){L=L2;loose=true}}
+ L=L.sort((a,b)=>fundBoost(a,s)-fundBoost(b,s)||capRank(a)-capRank(b));const n=L.length,P=fundPills(s).map(x=>x[1]);
  return {kind:'funds',spec:s,programs:L,total:n,title:'Funding'+(P.length?': '+P.join(', '):''),
-  lead:(fp?'For <b>'+esc(fp[F.addr])+'</b>: ':'')+(n?'<b>'+n.toLocaleString('en-US')+' funding program'+(n===1?'':'s')+'</b>'+(P.length?' · '+esc(P.join(' · ')):' in Atlas')+'. Open and local programs come first. Eligibility is set by each program, so confirm with the source.':'No programs match'+(P.length?' '+esc(P.join(', ')):'')+'. Try removing a filter below.'),
+  lead:(fp?'For <b>'+esc(fp[F.addr])+'</b>: ':'')+(loose?'None of these is confirmed open today, but <b>'+n+' fit what you described</b> and may be accepting applications. Check the status with each program; Trenton Forward can help.':n?'<b>'+n.toLocaleString('en-US')+' funding program'+(n===1?'':'s')+'</b>'+(P.length?' · '+esc(P.join(' · ')):' in Atlas')+'. Open and local programs come first. Eligibility is set by each program, so confirm with the source.':'No programs match'+(P.length?' '+esc(P.join(', ')):'')+'. Try removing a filter below.'),
   sources:['Trenton Forward Atlas capital catalog, updated '+fmtD((CAP&&CAP.asOf)||'')]}}
 const fundCard=p=>progRow(p);
 
@@ -469,6 +485,8 @@ function bizPre(text){const t=text.toLowerCase(),f=fundFromText(text),pre={};if(
  return Object.keys(pre).length?pre:null}
 const GSTATE=[];
 const GKEYS={stage:['stage','who'],sector:['sector'],need:['uses','kind'],certs:['certs'],use:['uses'],size:['min','max'],where:['near','uez','oz','redev','streetKey','streetName'],deal:['listed','lease'],own:['own'],purpose:['uses'],who:['who'],kind:['kind'],status:['status']};
+function fundContext(){const gi=GSTATE.length-1;if(gi<0)return null;const st=GSTATE[gi];if(!GUIDES[st.id]||GUIDES[st.id].kind!=='funds')return null;
+ const turns=$('col').querySelectorAll('.turn'),last=turns[turns.length-1];return last&&last.querySelector('.guide[data-g="'+gi+'"]')?st:null}
 function startGuide(id,pre){const g=GUIDES[id],st={id,spec:Object.assign(g.kind==='funds'?{fund:true}:{},g.biz?{biz:true}:{},pre||{}),ans:{}};st.turn=CUR_TURN;
  if(replaying&&CUR_TURN&&CUR_TURN.g&&CUR_TURN.g.id===id){st.spec=JSON.parse(JSON.stringify(CUR_TURN.g.spec));st.ans=JSON.parse(JSON.stringify(CUR_TURN.g.ans));GSTATE.push(st);return {kind:'guide',gi:GSTATE.length-1,title:g.title}}
  // details already given in the question answer their questions up front
@@ -1150,15 +1168,17 @@ const NEEDS_LY=new Set(['oz','oz18','redev','zone','kcs','permit']);
 function renderLayerPanel(){
  const p=$('layerPanel');if(!p)return;p.onclick=e=>e.stopPropagation();
  const zones=[...new Set(Ask.rows().map(r=>zcode(Ask.layer(r[F.id]).z)).filter(Boolean))].sort();
- const tile=x=>'<button type="button" class="lp-t" data-k="'+x.k+'" aria-pressed="'+layerOn.has(x.k)+'" style="color:'+x.color+'"><i style="background:'+x.color+'"></i><span style="color:var(--ink)">'+esc(x.label)+'<small>'+(!Ask.layers()&&NEEDS_LY.has(x.k)?(Ask.layersFailed()?'Couldn’t load':'Loading…'):(layerCounts[x.k]||0).toLocaleString('en-US'))+'</small></span></button>';
+ const sw='<span class="sw" aria-hidden="true"></span>';
+ const row=(attrs,dot,label,meta)=>'<button type="button" class="lp-row" '+attrs+'>'+(dot?'<i style="background:'+dot+'"></i>':'<i class="nodot"></i>')+'<span class="lbl">'+esc(label)+'</span><small>'+esc(meta)+'</small>'+sw+'</button>';
+ const tile=x=>row('data-k="'+x.k+'" aria-pressed="'+layerOn.has(x.k)+'"',x.color,x.label,!Ask.layers()&&NEEDS_LY.has(x.k)?(Ask.layersFailed()?'Couldn’t load':'Loading…'):(layerCounts[x.k]||0).toLocaleString('en-US'));
  const by=Object.fromEntries(LAYERS.map(x=>[x.k,x]));
  const in3d=view==='walk'||view==='model',flat=view==='map'||view==='ask';
- p.innerHTML='<h5>View</h5><div class="lp-g three"><button type="button" class="lp-t" data-base="map" aria-pressed="'+(flat&&layerBase==='map')+'"><span>Map<small>Streets</small></span></button><button type="button" class="lp-t" data-base="sat" aria-pressed="'+(flat&&layerBase==='sat')+'"><span>Satellite<small>2020 aerial photos</small></span></button><button type="button" class="lp-t" data-base="3dany" aria-pressed="'+in3d+'"><span>3D<small>Buildings in 3D</small></span></button></div>'
-  +(in3d?'<div class="style3d" role="group" aria-label="3D style"><button type="button" data-base="model" aria-pressed="'+(view==='model')+'">Model<small>Atlas footprints</small></button><button type="button" data-base="3d" aria-pressed="'+(view==='walk')+'">Photo<small>Google, real buildings</small></button></div>':'')
-  +(in3d?'':'<div class="lp-g" style="margin-top:6px"><button type="button" class="lp-t" id="lpLines" aria-pressed="'+parcelLines+'"><span>Parcel lines<small>Zoom in to see</small></span></button></div>')
-  +'<h5>Businesses</h5><div class="lp-g"><button type="button" class="lp-t" id="lpBiz" aria-pressed="'+bizOn+'" style="color:'+BIZC+'"><i style="background:'+BIZC+'"></i><span style="color:var(--ink)">Businesses<small>'+(BIZ?BIZ.places.length.toLocaleString('en-US')+' places':'Shops, restaurants, services')+'</small></span></button></div>'
+ p.innerHTML='<div class="lp-seg" role="group" aria-label="Map style"><button type="button" data-base="map" aria-pressed="'+(flat&&layerBase==='map')+'">Map</button><button type="button" data-base="sat" aria-pressed="'+(flat&&layerBase==='sat')+'">Satellite</button><button type="button" data-base="3dany" aria-pressed="'+in3d+'">3D</button></div>'
+  +(in3d?'<div class="lp-seg two" role="group" aria-label="3D style"><button type="button" data-base="model" aria-pressed="'+(view==='model')+'">Model</button><button type="button" data-base="3d" aria-pressed="'+(view==='walk')+'">Photo</button></div>':'')
+  +(in3d?'':'<div class="lp-list">'+row('id="lpLines" aria-pressed="'+parcelLines+'"',null,'Parcel lines',map&&mapReady&&map.getZoom()<15?'Zoom in to see':'')+'</div>')
+  +'<h5>Businesses</h5><div class="lp-list">'+row('id="lpBiz" aria-pressed="'+bizOn+'"',BIZC,'Businesses',BIZ?BIZ.places.length.toLocaleString('en-US'):'')+'</div>'
   +(bizOn&&BIZ?'<select id="lpBizG" aria-label="Type of business"><option value="">All types</option>'+BIZ.groups.map(g=>'<option value="'+g.key+'"'+(g.key===bizG?' selected':'')+'>'+esc(g.label)+' · '+g.n.toLocaleString('en-US')+'</option>').join('')+'</select>':'')
-  +LGROUPS.map(([g,ks],gi)=>'<h5>'+esc(g)+(gi===0&&layerOn.size?'<button type="button" id="lpClear">Clear all</button>':'')+'</h5><div class="lp-g">'+ks.map(k=>tile(by[k])).join('')+'</div>'
+  +LGROUPS.map(([g,ks],gi)=>'<h5>'+esc(g)+(gi===0&&layerOn.size?'<button type="button" id="lpClear">Clear all</button>':'')+'</h5><div class="lp-list">'+ks.map(k=>tile(by[k])).join('')+'</div>'
    +(ks.includes('zone')&&layerOn.has('zone')?'<select id="lpZone" aria-label="Zoning district"><option value="">Any zoning district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')
   +(layerOn.size>1?(()=>{const names=LAYERS.filter(x=>layerOn.has(x.k)).map(x=>x.label.toLowerCase()),list=(w)=>names.length===2?names[0]+' '+w+' '+names[1]:names.slice(0,-1).join(', ')+', '+w+' '+names[names.length-1];
    return '<h5>With '+names.length+' layers on, show</h5><div class="lp-match"><button type="button" data-all="1" aria-pressed="'+layerAll+'"><b>Only properties that are all of these</b><span>'+esc(list('and'))+'</span><em>'+layerN.all.toLocaleString('en-US')+' properties</em></button>'
@@ -1336,7 +1356,7 @@ const capAll=()=>[...partnerProgs.map(p=>({...p,partner:true})),...(CAP?CAP.prog
 const capRank=p=>(p.geo==='trenton'?0:p.geo==='county'?1:2)*10+({open:0,rolling:1,upcoming:2,unknown:3,closed:5}[p.availability]??4)+(p.source==='grants.gov'?.5:0);
 function capMatch(p,q){
  const f=capF;if(f.closing){const d=p.deadline&&p.availability!=='closed'?Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5):null;if(d==null||d<0||d>60)return false}if(f.kind.size&&!f.kind.has(p.kind))return false;if(f.level.size&&!f.level.has(p.partner?'partner':p.level))return false;
- if(f.uses.size&&!(p.uses||[]).some(u=>f.uses.has(u)))return false;if(f.who.size&&!(p.who||[]).some(u=>f.who.has(u)||(u==='any')))return false;
+ if(f.uses.size&&!(p.uses||[]).some(u=>f.uses.has(u)))return false;if(f.uses.size&&!fitsPurpose(p,[...f.uses]))return false;if(f.who.size&&!(p.who||[]).some(u=>f.who.has(u)||(u==='any')))return false;
  if(f.certs.size&&!(p.certs||[]).some(u=>f.certs.has(u)))return false;if(f.open&&!['open','rolling'].includes(p.availability))return false;if(!capStatusOk(p,f.status))return false;if(f.trenton&&!['trenton','county'].includes(p.geo))return false;
  if(q){const t=(p.name+' '+p.provider+' '+(p.summary||'')+' '+(p.applicants||'')+' '+(p.activities||'')+' '+(p.uses||[]).map(u=>CAPU[u]||u).join(' ')).toLowerCase();if(!q.split(/\s+/).every(w=>t.includes(w)))return false}
  return true}
@@ -1713,7 +1733,13 @@ function modelColors(){if(ml&&ml.getSource&&ml.getSource('bld'))ml.getSource('bl
 // ---------- Assemblage: pick several parcels and see them as one site, on the map or in the 3D model ----------
 const ASM={on:false,ids:[],polys:new Map(),stories:5,mass:false,open:false};
 function asmMode(on){ASM.on=on===undefined?!ASM.on:on;ASM.open=!ASM.on;const b=$('mAsm');if(b)b.setAttribute('aria-pressed',String(ASM.on));document.body.classList.toggle('assembling',ASM.on);
- if(ASM.on){closeProfile();if(!ASM.ids.length)toast('Tap parcels to add them to the site. Tap one again to take it out.')}renderAsm()}
+ // Assembling is done on parcels, so their outlines come on by themselves (and go back off afterwards if they were off),
+ // and the map moves close enough to see them, the way Regrid and LandVision behave.
+ if(ASM.on){ASM.hadLines=parcelLines;if(!parcelLines){parcelLines=true;applyBase();safely('panel',renderLayerPanel)}
+  if(map&&mapReady&&map.getZoom()<16)map.easeTo({zoom:16.2,duration:600});
+  closeProfile();if(!ASM.ids.length)toast(T('Tap parcels to add them to the site. Tap one again to take it out.'))}
+ else if(ASM.hadLines===false){parcelLines=false;ASM.hadLines=undefined;applyBase();safely('panel',renderLayerPanel)}
+ renderAsm()}
 async function asmToggle(r){if(!r)return;const id=r[F.id],i=ASM.ids.indexOf(id);
  if(i>=0){ASM.ids.splice(i,1);ASM.polys.delete(id)}
  else{if(ASM.ids.length>=40){toast('A site can hold up to 40 parcels.');return}ASM.ids.push(id);await Parcels.ensure(r[F.lat],r[F.lng]);const p=Parcels.at(r[F.lat],r[F.lng]);if(p)ASM.polys.set(id,p.polys)}
@@ -1827,7 +1853,7 @@ function goalPath(text){
  const t=text.toLowerCase();
  if(/\b(fund|funding|grant|loan|financ|capital|tax credit|money|invest)/.test(t)&&/\b(start|starting|startup|start-up|launch|grow|growing|expand|my business|small business|a business|bakery|restaurant|cafe|shop|store|salon|company|entrepreneur)\b/.test(t))return startGuide('startup',bizPre(text));
  if(/\b(open|start|launch|relocate|move)\b.*\b(business|restaurant|shop|store|cafe|caf[eé]|salon|company|office|practice|bakery|bar|gym|clinic|studio)\b|^open a business$/.test(t))return startGuide('business',guidePre(text));
- if(/\b(fund|funding|grant|loan|financ|capital|tax credit|money|invest)/.test(t))return startGuide('funding',(()=>{const f=fundFromText(text);delete f.fund;return f})());
+ if(/\b(fund|funding|grant|loan|financ|capital|tax credit|money|invest)/.test(t)||(/\bprograms?\b/.test(t)&&!/\b(training|job|propert|lots?|buildings?)\b/.test(t)))return startGuide('funding',(()=>{const f=fundFromText(text);delete f.fund;return f})());
  if(/\b(develop|build|construct|redevelop|housing project|new construction)\b|^develop a site$/.test(t))return startGuide('develop',guidePre(text));
  if(/\b(find|looking for|look for|need|want|search)\b.*\b(property|space|site|building|office|warehouse|lot|land|storefront|retail)\b|^find a property$/.test(t))return startGuide('property',guidePre(text));
  return null
@@ -3194,11 +3220,16 @@ function plZip(x){if(x._z!==undefined)return x._z;let z='';if(x.p){const r=Ask.b
 async function openPlaces(){$('plMeta').textContent=T('Loading…');try{await loadBiz()}catch(e){$('plMeta').textContent='Places didn’t load. Try again in a moment.';return}renderPlaces()}
 function plKey(x){if(x._k)return x._k;const t=String(x.n||'').replace(/^[^A-Za-z0-9]+/,'').toLowerCase();return x._k=(/^[0-9]/.test(t)?'~':'')+t}
 function renderPlaces(){if(!BIZ)return;const P=BIZ.places;$('plMeta').textContent=T('Every business and organization in Trenton.');
- $('plKinds').innerHTML=['<button type="button" data-k="" aria-pressed="'+(!plKind)+'">'+esc(T('All kinds'))+'</button>',...BIZ.groups.filter(g=>g.n).map(g=>'<button type="button" data-k="'+g.key+'" aria-pressed="'+(plKind===g.key)+'">'+esc(T(g.label))+'</button>')].join('');
+ // two small menus instead of rows of pills to swipe through (the filter buttons in Google Maps and Airbnb)
+ const kc={};P.forEach(x=>{kc[x.g]=(kc[x.g]||0)+1});
  const zc={};P.forEach(x=>{const z=plZip(x);if(z)zc[z]=(zc[z]||0)+1});const zips=Object.keys(zc).filter(z=>zc[z]>=20).sort();
- $('plAreas').innerHTML=zips.length?['<button type="button" data-a="" aria-pressed="'+(!plArea)+'">'+esc(T('All areas'))+'</button>',...zips.map(z=>'<button type="button" data-a="'+z+'" aria-pressed="'+(plArea===z)+'">'+esc(PLZIP[z]?T(PLZIP[z])+' · '+z:z)+'</button>')].join(''):'';
- $('plKinds').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{plKind=b.dataset.k;plN=60;renderPlaces()});
- $('plAreas').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{plArea=b.dataset.a;plN=60;renderPlaces()});
+ const kLabel=plKind?T((BIZ.groups.find(g=>g.key===plKind)||{}).label||'All kinds'):T('All kinds'),aLabel=plArea?(PLZIP[plArea]?T(PLZIP[plArea])+' · '+plArea:T('ZIP')+' '+plArea):T('All areas');
+ const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
+ $('plKinds').innerHTML='<button type="button" class="pl-dd'+(plKind?' on':'')+'" id="plKindBtn" aria-haspopup="true">'+esc(kLabel)+chev+'</button>'+(zips.length?'<button type="button" class="pl-dd'+(plArea?' on':'')+'" id="plAreaBtn" aria-haspopup="true">'+esc(aLabel)+chev+'</button>':'')+(plKind||plArea?'<button type="button" class="lnkb" id="plClear">'+esc(T('Clear'))+'</button>':'');
+ $('plAreas').innerHTML='';$('plAreas').hidden=true;
+ $('plKindBtn').onclick=e=>openMenu(e.currentTarget,[{title:T('All kinds'),sub:P.length.toLocaleString('en-US'),run:()=>{plKind='';plN=60;renderPlaces()}},...BIZ.groups.filter(g=>kc[g.key]).map(g=>({title:T(g.label),sub:kc[g.key].toLocaleString('en-US'),run:()=>{plKind=g.key;plN=60;renderPlaces()}}))]);
+ if($('plAreaBtn'))$('plAreaBtn').onclick=e=>openMenu(e.currentTarget,[{title:T('All areas'),sub:P.length.toLocaleString('en-US'),run:()=>{plArea='';plN=60;renderPlaces()}},...zips.map(z=>({title:PLZIP[z]?T(PLZIP[z])+' · '+z:T('ZIP')+' '+z,sub:zc[z].toLocaleString('en-US'),run:()=>{plArea=z;plN=60;renderPlaces()}}))]);
+ if($('plClear'))$('plClear').onclick=()=>{plKind='';plArea='';plN=60;renderPlaces()};
  const toks=srNorm(plQ).split(/\s+/).filter(Boolean),L=P.filter(x=>(!plKind||x.g===plKind)&&(!plArea||plZip(x)===plArea)&&(!toks.length||toks.every(k=>srNorm(x.n+' '+(x.c||'')+' '+(x.a||'')).includes(k)))).sort((a,b)=>plKey(a).localeCompare(plKey(b)));
  $('plCount').textContent=L.length.toLocaleString('en-US')+' '+T('businesses');
  $('plList').innerHTML=L.slice(0,plN).map((x,i)=>'<button type="button" class="plrow" data-pi="'+i+'"><span class="pl-ic">'+svg(srIcon.biz)+'</span><span><b>'+esc(x.n)+'</b><small>'+esc([x.c,x.a].filter(Boolean).join(' · '))+'</small></span></button>').join('')+(L.length>plN?'<button type="button" class="ghost plmore" id="plMore">'+esc(T('See all'))+' ('+L.length.toLocaleString('en-US')+')</button>':'');
