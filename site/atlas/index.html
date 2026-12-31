@@ -349,6 +349,40 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}input{text-overf
 .pl-dd{display:inline-flex;align-items:center;gap:6px;padding:8px 12px 8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
 .pl-dd.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .pl-dd svg{opacity:.7}
+.cs-help{margin:4px 0 0;color:var(--gold-ink);font:600 13px Inter,sans-serif}
+.net-acts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.pcard{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer}
+.pcard b{display:block;font-size:15px}.pcard small{color:var(--muted);font-size:13px}
+.pcard .nb-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--ink);font-weight:700;font-size:13px;flex:none}
+.net-places{margin-top:18px;color:var(--muted)}
+.btn-pill{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.btn-pill:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.btn-pill.gold{background:var(--gold);border-color:var(--gold);color:#0c1630}
+#plTop .shelf-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+
+/* Places: ChatGPT Explore look, nearest-first lists */
+.pltabs{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 18px}
+.pt-s{display:none}.pltab{flex:none;border:0;background:transparent;color:var(--muted);font:600 14px Inter,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.pltab:hover{color:var(--ink);background:var(--side)}.pltab.on{background:var(--ink);color:var(--bg)}
+.plsec{display:flex;align-items:baseline;gap:14px;margin:22px 0 8px}.plsec h3{flex:1;margin:0;font:600 17px Inter,sans-serif}.plsec.plh{margin-top:4px}
+.plfeat{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plfc{display:flex;gap:14px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px;color:var(--ink);cursor:pointer}
+.plfc:hover{border-color:var(--gold)}.plfc-ic{width:40px;height:40px;border-radius:12px;background:var(--side);color:var(--gold-ink);display:grid;place-items:center;flex:none}
+.plfc i{display:block;font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-ink);font-style:normal}.plfc b{display:block;font:600 15px Inter,sans-serif;margin-top:3px}.plfc small{display:block;color:var(--muted);font-size:13.5px;margin-top:3px}
+.plnote{color:var(--muted);font-size:13.5px;margin:18px 0 -8px}.plfrom{color:var(--muted)}
+.plcols{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto);column-gap:28px}
+.pln{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:10px 8px;border-radius:12px;cursor:pointer;min-height:56px}
+.pln:hover{background:var(--side)}.pln-n{width:18px;flex:none;text-align:right;color:var(--muted);font:600 14px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.pln .pl-t{flex:1;min-width:0}.pln b{display:block;font:600 15px Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pln small{display:block;font-size:13px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-d{flex:none;font:600 13px Inter,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+.pllist2{display:flex;flex-direction:column}.pllist2 .pln{border-bottom:1px solid var(--line);border-radius:0}
+.pltools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}.plcount{flex:1;color:var(--muted);font-size:13.5px;min-width:140px}.pl-dd svg{width:15px;height:15px;flex:none}
+.plnone{color:var(--muted);padding:18px 4px}
+a.pln,a.plfc{text-decoration:none;color:var(--ink)}.plcount2{color:var(--muted);font-size:13.5px}
+#capTopics,#wfTopics{display:block;overflow:visible!important}#capTopics .pltabs,#wfTopics .pltabs{margin-bottom:6px}
+.pln .pl-d{max-width:38%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){.pt-s{display:inline}.pt-l,.pl-near{display:none}.plfc:nth-child(n+2){display:none}.plfc small{display:none}.pltabs{flex-wrap:nowrap}.pltab.pt-x{display:none}.pltab{padding:8px 10px}.pltabs{gap:0}.plfeat{grid-template-columns:1fr}.plcols{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}.plcols .pln:nth-child(n+6){display:none}.plcount{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -675,10 +709,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
  <h1 data-t="Places">Places</h1>
  <p class="lede" id="plMeta" data-t="Every business and organization in Trenton.">Every business and organization in Trenton.</p>
  <div class="capask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="plQ" type="search" placeholder="Search businesses and organizations" data-t-ph="Search businesses and organizations" aria-label="Search businesses and organizations" autocomplete="off"></div>
- <div class="captopics" id="plKinds"></div>
- <div class="captopics" id="plAreas"></div>
- <p class="plcount" id="plCount"></p>
- <div id="plList" class="pllist"></div>
+ <div id="plBody"></div>
 </div></div></section>
 <section class="view" id="network" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><h1 style="margin:0;flex:1">Network</h1></div>
@@ -1319,6 +1350,19 @@ body.ai-busy #send{background:var(--ink);color:var(--card)}
 .aisum ol{margin:4px 0 6px;padding-left:20px;line-height:1.6}
 .aiwrap{border:0!important;padding-left:0!important;background:none!important;box-shadow:none!important}
 .aiwrap .aiout{font-size:15px}
+
+/* Tabs in Capital and Workforce: same plain text tabs as Places, not the old pills */
+.captopics .pltab{border:0;background:transparent;color:var(--muted);padding:8px 14px;font:600 14px Inter,sans-serif}
+.captopics .pltab:hover{border:0;color:var(--ink);background:var(--side)}
+.captopics .pltab.on{background:var(--ink);color:var(--bg)}
+/* names wrap to two lines instead of being cut off */
+.pln b{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+/* Capital's full list: the same quiet rows, amount on the right */
+#capRes .plist{border:0;background:transparent;border-radius:0}
+#capRes .prow{grid-template-columns:minmax(0,1fr) auto auto;padding:12px 8px;border-top:0;border-bottom:1px solid var(--line);border-radius:0}
+#capRes .prow .pr-main{grid-column:1;grid-row:1}#capRes .prow .pr-amt{grid-column:2;grid-row:1;text-align:right;font-size:14px}#capRes .prow .pr-st{grid-column:3;grid-row:1}
+#capBack{display:none!important}#capRes .prow .pr-main b{font-size:15px}#capRes .pr-why,#capRes .pr-main>small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#capRes .prow.sel{background:var(--side);box-shadow:none}
+@media(max-width:600px){.captopics .pltab{padding:8px 9px}#capRes .prow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}#capRes .prow .pr-st{grid-column:2;grid-row:2;justify-self:end}#capRes .prow .pr-main{grid-row:1/3}}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1377,8 +1421,8 @@ body.ai-busy #send{background:var(--ink);color:var(--card)}
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=35e33448"></script>
-<script src="i18n.js?v=6f0be997"></script>
-<script src="app.js?v=a9dcd41b"></script>
+<script src="i18n.js?v=7ffba97c"></script>
+<script src="app.js?v=3b588aec"></script>
 <script src="tools.js?v=039048b5"></script>
 </body>
 </html>

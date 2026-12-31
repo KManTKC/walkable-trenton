@@ -5,7 +5,7 @@ import srv; srv.up()
 from playwright.sync_api import sync_playwright
 stub=open(H+'/fake-mapbox.js').read();cfg=open(H+'/../../site/atlas/config.js').read()+"\nwindow.ATLAS_CONFIG.mapboxToken='pk.test';"
 # English phrases that must NOT be visible once a language is picked (one or more per screen)
-MUST_GO={'ask':['What are you trying to get done in Trenton?','Find a property'],'capital':['Capital and incentives','What is the money for?'],
+MUST_GO={'ask':['What are you trying to get done in Trenton?','Find a property'],'capital':['Capital and incentives','Open now in Trenton'],
  'workforce':['Learn a skill or find a job'],'places':['Every business and organization in Trenton.'],'explore':['Every tool in Atlas.'],
  'profile':['Zoning and planning','Get the deal done','Key facts','Sources and dates'],'map':['Map layers','Vacant land']}
 bad=[]
@@ -34,7 +34,7 @@ with sync_playwright() as p:
       # back to English: everything restored
       pg.keyboard.press('Escape');pg.evaluate("AtlasDebug.show('capital')");pg.wait_for_timeout(400);pg.evaluate("ATLANG.set('en')");pg.wait_for_timeout(700)
       txt=pg.evaluate("document.body.innerText")
-      for s in ['Capital and incentives','What is the money for?']:
+      for s in ['Capital and incentives','Open now in Trenton']:
         if s not in txt:bad.append(f'{lang}/{dev}: English not restored: "{s}"')
       if errs:bad.append(f'{lang}/{dev}: errors {errs[:2]}')
       pg.close()

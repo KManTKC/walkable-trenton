@@ -1372,6 +1372,19 @@ function capAskRun(){const q=($('capAsk').value||'').trim();capReset();if(!q){re
  const sp=fundFromText(q);(sp.uses||[]).forEach(x=>capF.uses.add(x));(sp.kind||[]).forEach(x=>capF.kind.add(x));(sp.who||[]).forEach(x=>capF.who.add(x));if(sp.status)capF.status=sp.status;if(sp.trenton)capF.trenton=true;
  if(!sp.uses&&!sp.kind&&!sp.who)$('capQ').value=q;renderCapFilters();renderCap()}
 function shelf(title,L,topic,note){if(!L.length)return '';return '<section class="pshelf"><div class="shelf-h"><h3>'+esc(title)+'</h3>'+(topic&&L.length>5?'<button type="button" class="lnkb" data-topic="'+topic+'">See all '+L.length+'</button>':'')+'</div>'+progList(L.slice(0,5))+'</section>'}
+// ---- One look for Places, Capital and Workforce: text tabs, a few featured cards, short numbered lists (ChatGPT's Explore page) ----
+function exTabs(list,cur,nNarrow=4,nWide=7){const more=list.slice(nWide),inMore=more.find(x=>x.k===cur);
+ return '<div class="pltabs" role="tablist">'+list.slice(0,nWide).map((x,i)=>'<button type="button" role="tab" class="pltab'+(i>=nNarrow?' pt-x':'')+(cur===x.k?' on':'')+'" aria-selected="'+(cur===x.k)+'" data-ex="'+x.k+'">'+(x.s?'<span class="pt-l">'+esc(T(x.l))+'</span><span class="pt-s">'+esc(T(x.s))+'</span>':esc(T(x.l)))+'</button>').join('')
+  +'<button type="button" class="pltab'+(inMore?' on':'')+'" data-exmore="1">'+esc(inMore?T(inMore.l):T('More'))+' ▾</button></div>'}
+function exWire(root,list,pick,nNarrow=4,nWide=7){root.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>pick(b.dataset.ex));
+ const m=root.querySelector('[data-exmore]');if(m)m.onclick=e=>{const narrow=matchMedia('(max-width:760px)').matches;openMenu(e.currentTarget,list.slice(narrow?nNarrow:nWide).map(x=>({title:T(x.l),sub:x.n!=null?String(x.n):'',run:()=>pick(x.k)})))}}
+const exFeat=(eye,title,sub,attrs,ic)=>'<a class="plfc" '+attrs+'><span class="plfc-ic">'+svg(ic)+'</span><span><i>'+esc(eye)+'</i><b>'+esc(title)+'</b><small>'+esc(sub||'')+'</small></span></a>';
+const exRow=(n,title,sub,right,attrs)=>'<a class="pln" '+attrs+'><span class="pln-n">'+n+'</span><span class="pl-t"><b>'+esc(title)+'</b><small>'+esc(sub||'')+'</small></span>'+(right?'<span class="pl-d">'+esc(right)+'</span>':'')+'</a>';
+const exSec=(title,rows,see)=>rows.length?'<div class="plsec"><h3>'+esc(T(title))+'</h3>'+(see||'')+'</div><div class="plcols">'+rows.slice(0,6).join('')+'</div>':'';
+const capRowX=(p,i)=>exRow(i+1,p.name,p.provider||'',capAmtShort(p),'href="'+esc(linkFor('prog/'+p.id))+'" data-capcard="'+esc(p.id)+'"');
+const CAPTABS=[{k:'',l:'Top picks'},{k:'construction',l:'Build or renovate',s:'Renovate'},{k:'startup',l:'Start or grow'},{k:'real_estate',l:'Buy or lease',s:'Buy'},{k:'workforce',l:'Hire and train'},{k:'operations',l:'Working capital'},{k:'environmental',l:'Clean up a site'},{k:'energy',l:'Energy upgrades'},{k:'housing',l:'Housing'},{k:'historic',l:'Historic buildings'}];
+function capTabs(){const cur=capActive()&&capF.uses.size===1&&!capF.kind.size&&!capF.who.size?[...capF.uses][0]:capActive()?'~':'';
+ $('capTopics').innerHTML=exTabs(CAPTABS,cur,3,7);exWire($('capTopics'),CAPTABS,k=>{if(!k){capReset();renderCapFilters();renderCapHome();renderCap()}else capGoal(k);intoView($('capTopics'))},3,7)}
 // ---------- Capital home: pick a goal, see what closes soon, or let Atlas pick ----------
 const capDays=p=>p.deadline&&p.availability!=='closed'?Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5):null;
 function gCard(p){return '<a class="gcard" href="'+esc(linkFor('prog/'+p.id))+'" data-capcard="'+esc(p.id)+'">'+capStatusChip(p)
@@ -1386,15 +1399,18 @@ function askAtlasCard(qs,label){return '<section class="askcard"><div><b>'+esc(l
 document.addEventListener('click',e=>{const b=e.target.closest('[data-askatlas]');if(!b)return;show('ask');run(b.dataset.askatlas)});
 function capGoal(k){capReset();capF.uses.add(k);renderCapFilters();renderCapIntents();renderCap();intoView($('capRes'))}
 function renderCapHome(){const P=capAll().filter(p=>(p.uses||[]).length),rank=L=>L.sort((a,b)=>capRank(a)-capRank(b)),openish=p=>['open','rolling'].includes(p.availability);
- $('capTopics').innerHTML=CAPT.filter(x=>CAPQUICK.includes(x[0])).map(([id,l])=>'<button type="button" data-topic="'+id+'">'+esc(l)+'</button>').join('');
- let h='<h3 class="caph">What is the money for?</h3><div class="ctiles">'+CAPI.map(([k,l,ic])=>{const all=P.filter(p=>(p.uses||[]).includes(k));if(!all.length)return '';const open=all.filter(openish).length;
-  return '<button type="button" class="cint" data-goal="'+k+'"><span class="ci">'+svg(ic)+'</span><b>'+esc(l)+'</b><small>'+(open?open+' open now':all.length+' programs')+'</small></button>'}).join('')+'</div>';
- h+=gShelf('Closing soon',P.filter(p=>{const d=capDays(p);return d!=null&&d>=0&&d<=60&&p.geo!=='national'}).sort((a,b)=>a.deadline.localeCompare(b.deadline)),'closing',dlCard,'next 60 days');
- h+=gShelf('Open now in Trenton',rank(P.filter(p=>['trenton','county'].includes(p.geo)&&openish(p))),'local');
+ capTabs();const see=(attr,k,n)=>'<button type="button" class="lnkb" data-'+attr+'="'+k+'">'+esc(T('See all'))+' '+n+'</button>';
+ const closing=P.filter(p=>{const d=capDays(p);return d!=null&&d>=0&&d<=60&&p.geo!=='national'}).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+ const local=rank(P.filter(p=>['trenton','county'].includes(p.geo)&&openish(p))),help=rank(P.filter(p=>p.kind==='technical_assistance'));
+ const feat=(closing.length?closing:local).slice(0,2).map(p=>{const d=capDays(p);return exFeat(d!=null&&d>=0?d+' '+(d===1?'day':'days')+' left':'Open now',p.name,capAmtShort(p)+' · '+(p.provider||''),'href="'+esc(linkFor('prog/'+p.id))+'" data-capcard="'+esc(p.id)+'"','M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z')}).join('');
+ const goal=k=>rank(P.filter(p=>(p.uses||[]).includes(k)&&openish(p)));
+ let h=feat?'<div class="plsec plh"><h3>'+esc(T(closing.length?'Closing soon':'Open now'))+'</h3>'+(closing.length>2?see('topic','closing',closing.length):'')+'</div><div class="plfeat">'+feat+'</div>':'';
+ h+=exSec('Open now in Trenton',local.map(capRowX),local.length>6?see('topic','local',local.length):'');
+ h+=exSec('Free help to get started',help.map(capRowX),help.length>6?see('topic','help',help.length):'');
+ for(const [k,t] of [['construction','Build or renovate'],['startup','Start or grow a business']]){const L=goal(k);h+=exSec(t,L.map(capRowX),L.length>6?see('goal',k,L.length):'')}
  h+=AI.ready?askAtlasCard(ASKCAP,'Not sure which one fits? Ask Atlas'):'';
- h+=gShelf('Free help to get started',rank(P.filter(p=>p.kind==='technical_assistance')),'help');
  $('capShelves').innerHTML=h;
- document.querySelectorAll('#capital [data-topic]').forEach(b=>b.onclick=()=>capTopic(b.dataset.topic));
+ document.querySelectorAll('#capShelves [data-topic]').forEach(b=>b.onclick=()=>capTopic(b.dataset.topic));
  document.querySelectorAll('#capShelves [data-goal]').forEach(b=>b.onclick=()=>capGoal(b.dataset.goal))}
 async function openCapital(){
  await loadCapital();const c=CAP.counts||{};
@@ -1452,7 +1468,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-capcard]')
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-capcard]')){e.preventDefault();openCapProgram(e.target.dataset.capcard)}});
 
 function capSort(L,sort){return L.sort(sort==='az'?(a,b)=>a.name.localeCompare(b.name):sort==='deadline'?(a,b)=>((a.deadline&&a.availability!=='closed')?a.deadline:'9999').localeCompare((b.deadline&&b.availability!=='closed')?b.deadline:'9999')||capRank(a)-capRank(b):sort==='amount'?(a,b)=>(b.amountMax||0)-(a.amountMax||0)||capRank(a)-capRank(b):(a,b)=>capRank(a)-capRank(b)||((b.amountMax?1:0)-(a.amountMax?1:0))||a.name.localeCompare(b.name))}
-function renderCap(){
+function renderCap(){capTabs();
  const q=($('capQ').value||'').trim().toLowerCase(),sort=$('capSort').value,st=capF.status||'all';
  const base=capAll().filter(p=>capMatch({...p},q)||false);
  // status tabs show counts for the current search and filters
@@ -1912,9 +1928,9 @@ function renderExplore(){
  const n=x=>x.toLocaleString('en-US'),openNow=CAP?capAll().filter(p=>capStatusOk(p,'open')).length:null;
  const items=[
   {name:'Property Explorer',icon:I.map,desc:'Every property in Trenton, in 2D and 3D, with layers for zoning, incentives and businesses.',st:n(Ask.rows().length)+' '+T('properties'),run:()=>show('map'),member:true},
-  {name:'Places',icon:I.shop,desc:'Every business and organization, by area, with phone and directions.',st:BIZ?n(BIZ.places.length)+' '+T('businesses'):T('Places'),run:()=>show('places')},
+  {name:'Places',icon:I.shop,desc:'Every business, office, funder and organization, with phone and directions.',st:BIZ?n(BIZ.places.length)+' '+T('businesses'):T('Places'),run:()=>show('places')},
   {name:'Capital',icon:I.cap,desc:'Grants, loans, tax credits and free help, with deadlines.',st:CAP?n(capAll().length)+' '+T('programs')+' · '+n(openNow)+' '+T('open now'):T('Funding programs'),run:()=>show('capital')},
-  {name:'Network',icon:I.net,desc:'Lenders, brokers, architects, City offices and other people who can help.',st:DIRN?n(DIRN.places.length)+' '+T('businesses and offices'):T('Who can help'),run:()=>show('network'),member:true},
+  {name:'Network',icon:I.net,desc:'People: your contacts at Trenton organizations, and introductions through Trenton Forward.',st:allPeople().length?n(allPeople().length)+' '+T('people'):T('Your people'),run:()=>show('network'),member:true},
   {name:'Workforce',icon:I.work,desc:'Training near Trenton, and help hiring and training staff.',st:DIRW?n(DIRW.programs.length)+' '+T('training programs'):T('Training and hiring'),run:()=>show('workforce')},
   {name:'Corridors',icon:I.bar,desc:'Any street, or one side of it: vacancy, City ownership, mix of uses and value.',st:(Ask.streetCount()!=null?n(Ask.streetCount())+' '+T('streets and sides'):T('Every street')),run:openCorridors},
   {name:'Site tour',icon:I.tour,desc:'25 sites that matter for Trenton’s future, in 3D.',st:'25 '+T('sites'),run:()=>startTour()},
@@ -2569,26 +2585,28 @@ function wfSearch(t){t=t.toLowerCase();const keys=WFW.filter(([k,re])=>re.test(t
  const services=DIRW.services.filter(x=>who.length?who.includes(x.who):(!programs.length&&w.some(y=>(x.n+' '+x.what+' '+x.by).toLowerCase().includes(y))));
  const hire=keys.includes('employers')?DIRW.hire:[];return {keys,programs,services,hire}}
 let netTopic='',wfTopic='';
-async function openNetwork(){$('netBody').innerHTML='<p class="lede">Loading…</p>';await Promise.all([loadDir(),loadCapital()]);if(!DIRN){$('netBody').innerHTML='<p class="lede">Network could not load. Check your connection and try again.</p>';return}
- $('netMeta').textContent='The offices, funders, free help and local businesses that can help you get it done in Trenton.';
- $('netSrc').textContent='';
- const T=[['','All'],['start','Start here'],['funders','Funders and lenders'],['help','Free help'],...DIRN.groups.map(g=>[g.key,g.label])];
- $('netTopics').innerHTML=T.map(([k,l])=>'<button type="button" class="ctopic" data-ntopic="'+k+'" aria-pressed="'+(k===netTopic)+'">'+esc(l)+'</button>').join('');
- $('netTopics').querySelectorAll('[data-ntopic]').forEach(b=>b.onclick=()=>{netTopic=b.dataset.ntopic;$('netQ').value='';openNetwork()});
- const q=$('netQ');q.oninput=()=>{clearTimeout(q._t);q._t=setTimeout(renderNet,200)};renderNet()}
-function renderNet(){const box=$('netBody'),q=$('netQ').value.trim();let h='';
- if(q){const r=netSearch(q),n=r.places.length+r.offices.length+r.funders.length+r.helpers.length;
-  h=(n?'':'<p class="lede">Nothing matched “'+esc(q)+'”. Try a kind of help, like lawyer, lender, contractor or architect.</p>')+(r.offices.length?'<h3 class="dh">Start here</h3><div class="dgrid">'+r.offices.map(officeCard).join('')+'</div>':'')
-   +(r.funders.length?'<h3 class="dh">Funders and lenders</h3><div class="dgrid">'+r.funders.slice(0,12).map(x=>funderCard(x)).join('')+'</div>':'')+(r.helpers.length?'<h3 class="dh">Free help</h3><div class="dgrid">'+r.helpers.map(x=>funderCard(x,true)).join('')+'</div>':'')
-   +(r.places.length?'<h3 class="dh">Local businesses and organizations · '+r.places.length+'</h3><div class="dgrid" id="netList">'+r.places.slice(0,30).map(placeCard).join('')+'</div>'+(r.places.length>30?'<button type="button" class="lnkb dmore" id="netMore">Show more</button>':''):'');
-  box.innerHTML=h;wireDir(box);const m=$('netMore');if(m){let k=30;m.onclick=()=>{k+=30;$('netList').innerHTML=r.places.slice(0,k).map(placeCard).join('');wireDir($('netList'));if(k>=r.places.length)m.remove()}}return}
- if(netTopic){const g=DIRN.groups.find(x=>x.key===netTopic);let L=[],head='';
-  if(netTopic==='start'){head='Offices and organizations to start with';L=DIRN.offices.map(officeCard)}else if(netTopic==='funders'){head='Funders and lenders';L=DIRN.funders.map(x=>funderCard(x))}else if(netTopic==='help'){head='Free and low-cost business help';L=DIRN.helpers.map(x=>funderCard(x,true))}
-  else if(g){head=g.label+' · '+g.desc;L=DIRN.places.filter(x=>x.g===g.key).map(placeCard)}
-  box.innerHTML='<h3 class="dh">'+esc(head)+' · '+L.length+'</h3><div class="dgrid">'+L.join('')+'</div>';wireDir(box);return}
- h=dshelf('Start here',DIRN.offices.map(officeCard),'start')+dshelf('Funders and lenders',DIRN.funders.map(x=>funderCard(x)),'funders',DIRN.funders.length)+dshelf('Free business help',DIRN.helpers.map(x=>funderCard(x,true)),'help')
-  +DIRN.groups.map(g=>{const L=DIRN.places.filter(x=>x.g===g.key);return dshelf(g.label,L.map(placeCard),g.key,L.length)}).join('');
- box.innerHTML=h;wireDir(box)}
+// ---------- Network: people (organizations live in Places) ----------
+// The contacts you keep at Trenton organizations, across all your projects, and introductions through Trenton Forward.
+// Modeled on LinkedIn: companies and people are separate, and a person links to their organization.
+function allPeople(){const seen=new Map();for(const p of projects)for(const x of (p.people||[]))if(!seen.has(x.id))seen.set(x.id,{...x,pid:p.id,pname:p.name});return [...seen.values()].sort((a,b)=>(a.name||'').localeCompare(b.name||''))}
+async function openNetwork(){
+ $('netMeta').textContent=T('People you know at Trenton organizations, and introductions through Trenton Forward.');
+ $('netTopics').innerHTML='';$('netSrc').textContent='';
+ const q=$('netQ');q.placeholder=T('Search your people');q.oninput=()=>{clearTimeout(q._t);q._t=setTimeout(renderNet,150)};renderNet()}
+function addPersonFlow(anchor,scan){const go=p=>personDlg(p,null,scan?{scan:true}:{});
+ if(!projects.length){go(newProject(T('My contacts'),true));return}
+ if(projects.length===1){go(projects[0]);return}
+ openMenu(anchor,projects.slice(0,12).map(p=>({title:p.name,sub:T('Save to project'),run:()=>go(p)})))}
+function renderNet(){const box=$('netBody'),q=srNorm($('netQ').value.trim());const all=allPeople();
+ const L=q?all.filter(x=>srNorm([x.name,x.title,x.org,x.pname].join(' ')).includes(q)):all;
+ const card=x=>'<button type="button" class="pcard" data-pp="'+esc(x.id)+'" data-ppj="'+esc(x.pid)+'"><span class="nb-av">'+esc((x.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())+'</span><span><b>'+esc(x.name||T('Unnamed contact'))+'</b><small>'+esc([x.title,x.org].filter(Boolean).join(' · ')||x.pname)+'</small></span></button>';
+ const acts='<div class="net-acts"><button type="button" class="btn-pill gold" id="netAdd">'+esc(T('Add a person'))+'</button><button type="button" class="btn-pill" id="netScan">'+esc(T('Scan a business card'))+'</button><button type="button" class="btn-pill" id="netIntro">'+esc(T('Ask Trenton Forward for an introduction'))+'</button></div>';
+ box.innerHTML=acts+(all.length?(L.length?'<div class="pgrid">'+L.map(card).join('')+'</div>':'<p class="lede">'+esc(T('No one matches that yet.'))+'</p>')
+   :'<div class="net-empty"><p class="lede">'+esc(T('No people yet. Add the lender, broker, City contact or partner you work with, or scan their business card. They stay private to you.'))+'</p></div>')
+  +'<p class="net-places">'+esc(T('Looking for an organization instead?'))+' <button type="button" class="lnkb" id="netToPlaces">'+esc(T('Places has every business, office and funder'))+' →</button></p>';
+ box.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const p=proj(b.dataset.ppj);const x=p&&(p.people||[]).find(y=>y.id===b.dataset.pp);if(p&&x)personDlg(p,x)});
+ $('netAdd').onclick=e=>addPersonFlow(e.currentTarget,false);$('netScan').onclick=e=>addPersonFlow(e.currentTarget,true);
+ $('netIntro').onclick=()=>askHelp({});$('netToPlaces').onclick=()=>{plHelp=true;plKind='';show('places')}}
 let wfMode='seek';
 const wfCost=x=>typeof x.cost==='number'?(x.cost?'$'+x.cost.toLocaleString('en-US'):'No cost listed'):'Ask for cost';
 function trainRow(x){const F2=DIRW.fields.find(f=>f.key===x.f);
@@ -2601,34 +2619,35 @@ const gScroll=a=>a.length?'<div class="gscroll">'+a.join('')+'</div>':'';
 function svcRow(x){return '<a class="prow" href="'+esc(linkFor('svc/'+x.n))+'" data-svc="'+esc(x.n)+'"><div class="pr-amt na">'+({seekers:'Free',employers:'For employers',youth:'Ages 16–24'}[x.who]||'')+'<small>'+esc(x.ph||'')+'</small></div>'
  +'<div class="pr-main"><b>'+esc(x.n)+'</b><small>'+esc(x.by)+'</small><span class="pr-why">'+esc(x.what.split(/(?<=\.)\s/)[0])+'</span></div><span></span></a>'}
 const rowList=a=>a.length?'<div class="plist">'+a.join('')+'</div>':'';
+const WFTABS=()=>[{k:'',l:'Top picks'},{k:'health',l:'Health care',s:'Health'},{k:'trades',l:'Construction and trades',s:'Trades'},{k:'hire',l:'For employers',s:'Hiring'},{k:'tech',l:'Technology'},{k:'youth',l:'Ages 16–24'},{k:'service',l:'Service jobs'},
+ ...DIRW.fields.filter(f=>!['health','trades','tech','service'].includes(f.key)&&DIRW.programs.some(p=>p.f===f.key)).map(f=>({k:f.key,l:f.label}))];
+const trRowX=(x,i)=>exRow(i+1,x.n,[x.prov,x.hours?x.hours.toLocaleString('en-US')+' '+T('hours'):'',x.funds?T('can be paid for'):'',x.expired?T('check it’s enrolling'):''].filter(Boolean).join(' · '),wfCost(x),'href="'+esc(linkFor('train/'+x.id))+'" data-train="'+esc(x.id)+'"');
+const svcFeat=x=>exFeat({seekers:'Free · start here',employers:'For employers',youth:'Ages 16–24'}[x.who]||'Start here',x.n,x.what.split(/(?<=\.)\s/)[0],'href="'+esc(linkFor('svc/'+x.n))+'" data-svc="'+esc(x.n)+'"','M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6');
 async function openWorkforce(){$('wfBody').innerHTML='<p class="lede">Loading…</p>';await Promise.all([loadDir(),loadCapital()]);if(!DIRW){$('wfBody').innerHTML='<p class="lede">Workforce could not load. Check your connection and try again.</p>';return}
  $('wfMeta').textContent=wfMode==='seek'?'Training and job help in and around Trenton, with the cost and time up front.':'Programs that pay you to hire and train, and the people who help you do it.';
- $('wfSrc').textContent='';
- const T=wfMode==='seek'&&wfTopic?[['','All fields'],['youth','Ages 16–24'],...DIRW.fields.filter(f=>DIRW.programs.some(p=>p.f===f.key)).map(f=>[f.key,f.label])]:[];
- const mode=(k,t,d,ic)=>'<button type="button" role="tab" class="wfmode" data-wmode="'+k+'" aria-selected="'+(wfMode===k)+'"><span class="ci">'+svg(ic)+'</span><span><b>'+t+'</b><small>'+d+'</small></span></button>';
- $('wfTopics').innerHTML='<div class="wfmodes" role="tablist">'+mode('seek','Learn a skill or find a job','Training near Trenton, with cost and hours up front','M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5')+mode('hire','Hire and train staff','Programs that pay you to hire, and who can help','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6')+'</div>'
-  +(T.length?'<div class="captopics wfchips">'+T.map(([k,l])=>'<button type="button" data-wtopic="'+k+'" aria-pressed="'+(k===wfTopic)+'">'+esc(l)+'</button>').join('')+'</div>':'');
- $('wfTopics').querySelectorAll('[data-wmode]').forEach(b=>b.onclick=()=>{wfMode=b.dataset.wmode;wfTopic='';$('wfQ').value='';openWorkforce()});
- $('wfTopics').querySelectorAll('[data-wtopic]').forEach(b=>b.onclick=()=>{wfTopic=b.dataset.wtopic;$('wfQ').value='';openWorkforce()});
+ $('wfSrc').textContent='';const L=WFTABS();
+ $('wfTopics').innerHTML=exTabs(L,wfMode==='hire'?'hire':wfTopic,4,7);
+ exWire($('wfTopics'),L,k=>{if(k==='hire'){wfMode='hire';wfTopic=''}else{wfMode='seek';wfTopic=k}$('wfQ').value='';openWorkforce();$('workforce').querySelector('.page').scrollTop=0},4,7);
  $('wfQ').placeholder=wfMode==='seek'?'What do you want to learn? e.g. CNA, CDL, HVAC':'What do you need? e.g. train new hires, apprentices';
  const q=$('wfQ');q.oninput=()=>{clearTimeout(q._t);q._t=setTimeout(renderWf,200)};renderWf()}
 function renderWf(){const box=$('wfBody'),q=$('wfQ').value.trim(),P=capAll(),HIREW=/\b(hire|hires|hiring|employees|employment|apprentic\w*|workforce|on-the-job|OJT|wages?|internships?|job training|employee training|train (?:new |their |your )?(?:workers|employees|staff))\b/i,hire=DIRW.hire.map(id=>P.find(p=>p.id===id)).filter(p=>p&&p.availability!=='closed'&&(HIREW.test(p.name)||/\b(hire|hires|hiring|apprentic\w*|on-the-job)\b/i.test(p.summary||''))).sort((a,b)=>capRank(a)-capRank(b)||(b.amountMax||0)-(a.amountMax||0));
  const live=L=>L.slice().sort((a,b)=>(a.expired-b.expired)||((b.funds?1:0)-(a.funds?1:0))||a.n.localeCompare(b.n));
- const H=(t,n)=>'<div class="shelf-h"><h3>'+esc(t)+'</h3>'+(n?'<span>'+n+'</span>':'')+'</div>';
+ const feat=X=>X.length?'<div class="plsec plh"><h3>'+esc(T('Start here'))+'</h3></div><div class="plfeat">'+X.slice(0,2).map(svcFeat).join('')+'</div>':'';
+ const list=(t,rows)=>'<div class="plsec"><h3>'+esc(T(t))+'</h3><span class="plcount2">'+rows.length+'</span></div><div class="pllist2">'+rows.join('')+'</div>';
+ const done=()=>wireDir(box);
  if(q){const r=wfSearch((wfMode==='hire'?'hire ':'')+q),hr=r.hire.map(id=>P.find(p=>p.id===id)).filter(Boolean);
   box.innerHTML=(r.programs.length+r.services.length+hr.length?'':'<p class="lede">Nothing matched “'+esc(q)+'”. Try a field like health care or construction.</p>')
-   +(r.services.length?H('Start here')+rowList(r.services.map(svcRow)):'')+(hr.length?H('Programs that pay you',hr.length)+progList(hr.slice(0,20)):'')+(r.programs.length?H('Training',r.programs.length)+rowList(live(r.programs).map(trainRow)):'');wireDir(box);return}
- if(wfMode==='hire'){box.innerHTML=H('Start here')+gScroll(DIRW.services.filter(x=>x.who==='employers').map(svcCard))+H('Programs that pay you to hire and train',hire.length)+gScroll(hire.slice(0,6).map(gCard))+(hire.length>6?progList(hire.slice(6)):'')
-  +(AI.ready?askAtlasCard(['We’re hiring 10 production workers in Trenton. What programs help pay for training?','How do apprenticeships work for a small contractor?'],'Ask Atlas about your hiring plans'):'');wireDir(box);return}
- if(!wfTopic){const FI={health:'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z',tech:'M3 5h18v11H3zM8 20h8M12 16v4',trades:'M14 7l3-3 3 3-3 3M4 20l9-9M15 13l5 5-2 2-5-5',business:'M3 7h18v13H3zM8 7V4h8v3',education:'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z',service:'M4 18h16M6 18a6 6 0 0 1 12 0M12 9V7',creative:'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-1-.8-1.2-.8-2 0-.8.6-1.5 1.5-1.5H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.5 11h.01M10 7.5h.01M15 7.5h.01',fitness:'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12'};
-  const tiles=DIRW.fields.map(f=>{const L=DIRW.programs.filter(p=>p.f===f.key&&!p.expired);if(!L.length)return '';const funded=L.filter(p=>p.funds).length;
-   return '<button type="button" class="cint" data-wtile="'+f.key+'"><span class="ci">'+svg(FI[f.key]||'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5')+'</span><b>'+esc(f.label)+'</b><small>'+L.length+' programs'+(funded===L.length?' · all can be paid for':funded?' · '+funded+' can be paid for':'')+'</small></button>'}).join('');
-  box.innerHTML=H('Start here')+gScroll(DIRW.services.filter(x=>x.who!=='employers').map(svcCard))+'<h3 class="caph">What do you want to learn?</h3><div class="ctiles">'+tiles+'<button type="button" class="cint" data-wtile="youth"><span class="ci">'+svg('M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z')+'</span><b>Ages 16–24</b><small>Diplomas, job training and paid work</small></button></div>'
+   +feat(r.services)+(hr.length?list('Programs that pay you',hr.slice(0,20).map(capRowX)):'')+(r.programs.length?list('Training',live(r.programs).map(trRowX)):'');return done()}
+ if(wfMode==='hire'){box.innerHTML=feat(DIRW.services.filter(x=>x.who==='employers'))+list('Programs that pay you to hire and train',hire.map(capRowX))
+  +(AI.ready?askAtlasCard(['We’re hiring 10 production workers in Trenton. What programs help pay for training?','How do apprenticeships work for a small contractor?'],'Ask Atlas about your hiring plans'):'');return done()}
+ if(wfTopic==='youth'){const Y=DIRW.services.filter(x=>x.who==='youth');box.innerHTML='<div class="plfeat">'+Y.map(svcFeat).join('')+'</div>';return done()}
+ if(!wfTopic){const fields=DIRW.fields.map(f=>[f,live(DIRW.programs.filter(p=>p.f===f.key&&!p.expired))]).filter(([f,L])=>L.length).sort((a,b)=>b[1].length-a[1].length).slice(0,3);
+  box.innerHTML=feat(DIRW.services.filter(x=>x.who!=='employers'))+'<div class="plnote">'+esc(T('Cost and hours up front. “Can be paid for” means it qualifies for state training funds.'))+'</div>'
+   +fields.map(([f,L])=>exSec(f.label,L.map(trRowX),L.length>6?'<button type="button" class="lnkb" data-wtile="'+f.key+'">'+esc(T('See all'))+' '+L.length+'</button>':'')).join('')
    +(AI.ready?askAtlasCard(['I want to become a CNA. What training near Trenton is free or paid for?','What jobs can I train for in under 6 months?'],'Ask Atlas where to start'):'');
-  box.querySelectorAll('[data-wtile]').forEach(b=>b.onclick=()=>{wfTopic=b.dataset.wtile;openWorkforce();$('workforce').querySelector('.page')?.scrollTo?.({top:0})});wireDir(box);return}
- const S=DIRW.services.filter(x=>wfTopic==='youth'?x.who==='youth':x.who!=='employers');
- const L=wfTopic&&wfTopic!=='youth'?DIRW.programs.filter(p=>p.f===wfTopic):DIRW.programs;
- box.innerHTML=(wfTopic&&wfTopic!=='youth'?'':H('Start here')+gScroll(S.map(svcCard)))+(wfTopic==='youth'?'':H(wfTopic?(DIRW.fields.find(f=>f.key===wfTopic)||{}).label+' training':'Training near Trenton',L.length)+rowList(live(L).map(trainRow)));wireDir(box)}
+  box.querySelectorAll('[data-wtile]').forEach(b=>b.onclick=()=>{wfTopic=b.dataset.wtile;openWorkforce();$('workforce').querySelector('.page').scrollTop=0});return done()}
+ const L=DIRW.programs.filter(p=>p.f===wfTopic),F2=DIRW.fields.find(f=>f.key===wfTopic);
+ box.innerHTML=list((F2?F2.label:'')+' '+T('training'),live(L).map(trRowX));done()}
 function openTrain(id){const x=DIRW&&DIRW.programs.find(y=>y.id===id);if(!x)return;capCur=null;const row=(k,v)=>v?'<dt>'+k+'</dt><dd>'+v+'</dd>':'';const F2=DIRW.fields.find(f=>f.key===x.f);
  document.querySelector('#capSheet .cs-bar .acts')?.remove();
  $('csBody').innerHTML='<div class="eyebrow">'+esc(F2?F2.label:'Training')+' · '+esc(x.prov)+'</div><h2>'+esc(x.n)+'</h2><div class="cs-amt">'+esc(wfCost(x))+'</div>'
@@ -2662,10 +2681,10 @@ const DIRQ_WF=/\b(job training|training program|training for|train (my|our)|appr
 function dirAnswer(text){const t=text.toLowerCase();if(/^\s*\d+\s+[a-z]/i.test(text))return null;
  const net=DIRQ_NET.test(t)||scope==='network',wf=!net&&(DIRQ_WF.test(t)||scope==='workforce');if(!net&&!wf)return null;
  if(net){const r=netSearch(t),L=[...r.offices.map(officeCard),...r.funders.slice(0,4).map(x=>funderCard(x)),...r.helpers.slice(0,3).map(x=>funderCard(x,true)),...r.places.slice(0,9).map(placeCard)];const n=r.offices.length+r.funders.length+r.helpers.length+r.places.length;
-  return {kind:'net',html:'<p class="lead">'+(n?'Here’s who can help in Trenton'+(r.places.length?': '+r.places.length+' local business'+(r.places.length===1?'':'es')+' and organizations':'')+'.':'I didn’t find that kind of help in the Network yet.')+'</p>'+(L.length?'<div class="dgrid">'+L.slice(0,12).join('')+'</div>':'')+'<p><button type="button" class="primary" data-opendir="network" data-dq="'+esc(text)+'">Open Network</button></p>'}}
+  return {kind:'net',html:'<p class="lead">'+(n?'Here’s who can help in Trenton'+(r.places.length?': '+r.places.length+' local business'+(r.places.length===1?'':'es')+' and organizations':'')+'.':'I didn’t find that kind of help in Places yet.')+'</p>'+(L.length?'<div class="dgrid">'+L.slice(0,12).join('')+'</div>':'')+'<p><button type="button" class="primary" data-openhelp="1">'+esc(T('See all in Places'))+'</button></p>'}}
  const r=wfSearch(t),P=capAll(),hr=r.hire.map(id=>P.find(p=>p.id===id)).filter(Boolean),L=[...r.services.map(svcRow),...hr.slice(0,6).map(progRow),...r.programs.slice(0,9).map(trainRow)];if(!L.length)L.push(...DIRW.services.map(svcRow));
  return {kind:'wf',html:'<p class="lead">'+(L.length?'Here’s training and hiring help in and around Trenton'+(r.programs.length?': '+r.programs.length+' training program'+(r.programs.length===1?'':'s')+' matched':'')+'.':'I didn’t find that in Workforce yet.')+'</p>'+(L.length?'<div class="plist">'+L.slice(0,12).join('')+'</div>':'')+'<p><button type="button" class="primary" data-opendir="workforce" data-dq="'+esc(text)+'">Open Workforce</button></p>'}}
-function wireDirOpen(root){wireDir(root);root.querySelectorAll('[data-opendir]').forEach(b=>b.onclick=()=>{const v=b.dataset.opendir;show(v);setTimeout(()=>{const i=$(v==='network'?'netQ':'wfQ');if(i){i.value=b.dataset.dq;i.dispatchEvent(new Event('input'))}},350)})}
+function wireDirOpen(root){wireDir(root);root.querySelectorAll('[data-openhelp]').forEach(b=>b.onclick=()=>{plHelp=true;plKind='';show('places')});root.querySelectorAll('[data-opendir]').forEach(b=>b.onclick=()=>{const v=b.dataset.opendir;show(v);setTimeout(()=>{const i=$(v==='network'?'netQ':'wfQ');if(i){i.value=b.dataset.dq;i.dispatchEvent(new Event('input'))}},350)})}
 function dirTurn(text,res){const col=$('col'),qa=document.createElement('div');qa.className='turn';qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div><div class="a dirans">'+res.html+'</div>';col.append(qa);wireDirOpen(qa);
  requestAnimationFrame(()=>{intoView(qa)})}
 // ---------- Asking inside a project: answers come from what's in the project first ----------
@@ -3215,29 +3234,84 @@ $('srQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();
  else if(e.key==='Enter'){e.preventDefault();if(srItems.length&&$('srRes').querySelector('.sr-it.on')){const it=srItems[srSel];srClose();it.go()}else $('srAsk').click()}});
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='k'||e.key==='K')){e.preventDefault();$('srch').hidden?srOpen():srClose()}});
 // ---- Places: every business and organization, by kind and area ----
-let plKind='',plArea='',plQ='',plN=60;const PLZIP={'08608':'Downtown'};
+let plKind='',plArea='',plQ='',plN=60,plHelp=false;const plOpen=new Set();const PLZIP={'08608':'Downtown'};
 function plZip(x){if(x._z!==undefined)return x._z;let z='';if(x.p){const r=Ask.byId(x.p);if(r&&r[F.zip])z=String(r[F.zip])}return x._z=z}
-async function openPlaces(){$('plMeta').textContent=T('Loading…');try{await loadBiz()}catch(e){$('plMeta').textContent='Places didn’t load. Try again in a moment.';return}renderPlaces()}
+async function openPlaces(){$('plMeta').textContent=T('Loading…');try{await Promise.all([loadBiz(),loadDir().catch(()=>{})])}catch(e){$('plMeta').textContent='Places didn’t load. Try again in a moment.';return}renderPlaces()}
+const plNorm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();let PLH=null;
+function plHelpers(){if(PLH)return PLH;PLH=new Map();if(DIRN)DIRN.places.forEach(x=>PLH.set(plNorm(x.n),x.g));return PLH}
+const plHelpG=x=>plHelpers().get(plNorm(x.n));
 function plKey(x){if(x._k)return x._k;const t=String(x.n||'').replace(/^[^A-Za-z0-9]+/,'').toLowerCase();return x._k=(/^[0-9]/.test(t)?'~':'')+t}
-function renderPlaces(){if(!BIZ)return;const P=BIZ.places;$('plMeta').textContent=T('Every business and organization in Trenton.');
- // two small menus instead of rows of pills to swipe through (the filter buttons in Google Maps and Airbnb)
- const kc={};P.forEach(x=>{kc[x.g]=(kc[x.g]||0)+1});
+// Places works like Apple Maps' "Find Nearby": a grid of kinds, then everything sorted by distance, nearest first
+let plAll=false,plRef=null;const PLDOWN={lat:40.2204,lng:-74.7638,label:'Near downtown'};
+const PLG={food:['Food and drink','#e07a3f','M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9'],shop:['Shops','#d8a652','M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0'],
+ care:['Services','#a78bfa','M3 11l9-7 9 7M5 10v10h14V10'],health:['Health care','#e0607a','M12 5v14M5 12h14'],pro:['Professional','#4aa3df','M4 8h16v11H4zM9 8V5h6v3'],
+ faith:['Worship','#c9a96e','M12 3v4M10 5h4M6 21V11l6-4 6 4v10M10 21v-4h4v4'],community:['Community','#3fb68b','M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6'],
+ gov:['Government','#94a3b8','M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18M12 3l9 5H3z'],learn:['Schools','#f0a35e','M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5'],
+ fun:['Arts and fun','#f472b6','M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z'],industry:['Industry','#8b9bb4','M3 21V10l6 4V10l6 4V6h6v15z'],other:['Other','#8b9bb4','M5 12h.01M12 12h.01M19 12h.01']};
+const plGI=k=>PLG[k]||PLG.other;
+const plIcon=(k,cls='pl-ic')=>{const g=plGI(k);return '<span class="'+cls+'" style="--gc:'+g[1]+'">'+svg(g[2])+'</span>'};
+function plMi(x){const r=plRef||PLDOWN;if(!x.lat)return 99;return Math.hypot((x.lat-r.lat)*69.05,(x.lng-r.lng)*52.9)}
+function plDist(m){if(m>=50)return '';if(m<0.1){const ft=Math.max(50,Math.round(m*5280/50)*50);return ft+' ft'}return (m<10?m.toFixed(1):Math.round(m))+' mi'}
+const plRow=(x,i)=>{const d=plDist(plMi(x));return '<button type="button" class="plrow" data-pi="'+i+'">'+plIcon(x.g)+'<span class="pl-t"><b>'+esc(x.n)+'</b><small>'+esc([x.c,x.a].filter(Boolean).join(' · '))+'</small></span>'+(d?'<span class="pl-d">'+d+'</span>':'')+'</button>'};
+function plLocate(){if(!navigator.geolocation){toast(T('This device can’t share its location.'));return}
+ navigator.geolocation.getCurrentPosition(p=>{const c=p.coords;if(Math.hypot((c.latitude-PLDOWN.lat)*69,(c.longitude-PLDOWN.lng)*53)>15){toast(T('You look to be outside Trenton, so Places stays sorted from downtown.'));return}
+  plRef={lat:c.latitude,lng:c.longitude,label:'Near you'};renderPlaces()},()=>toast(T('Location is off. Places stays sorted from downtown.')),{timeout:8000,maximumAge:300000})}
+function plBack(){plKind='';plArea='';plHelp=false;plAll=false;plQ='';$('plQ').value='';plN=60;renderPlaces();$('places').querySelector('.page').scrollTop=0}
+function plOnMap(L){if(isFree())return memberPitch(T('Places on the map'));bizOn=true;bizG=plKind&&!plHelp?plKind:'';saveLayers();show('map');
+ const pts=L.filter(x=>x.lat).slice(0,40);setTimeout(()=>{try{layersChanged();if(map&&pts.length){const b=new mapboxgl.LngLatBounds();pts.forEach(x=>b.extend([x.lng,x.lat]));map.fitBounds(b,{padding:70,maxZoom:16.5,duration:600})}}catch(e){}},350)}
+// Looks like ChatGPT's Explore page (text tabs, a few featured cards, short numbered lists); works like Apple Maps' Find Nearby (nearest first, on the map)
+const PLTABS=['food','shop','care','health','pro','community'],PLSECS=['food','shop','care','health','pro'];
+const plNum=(x,i,n)=>{const d=plDist(plMi(x));return '<button type="button" class="pln" data-pi="'+i+'"><span class="pln-n">'+n+'</span><span class="pl-t"><b>'+esc(x.n)+'</b><small>'+esc([x.c,(x.a||'').split(',')[0]].filter(Boolean).join(' · '))+'</small></span>'+(d?'<span class="pl-d">'+d+'</span>':'')+'</button>'};
+function plTabs(cur){const G=BIZ.groups,lab=k=>T(plGI(k)[0]),more=G.filter(g=>!PLTABS.includes(g.key)),inMore=more.some(g=>g.key===cur);
+ return '<div class="pltabs" role="tablist"><button type="button" role="tab" class="pltab'+(!cur?' on':'')+'" aria-selected="'+(!cur)+'" data-tab="">'+esc(T('Nearby'))+'</button>'
+  +PLTABS.map((k,i)=>'<button type="button" role="tab" class="pltab'+(i>2?' pt-x':'')+(cur===k?' on':'')+'" aria-selected="'+(cur===k)+'" data-tab="'+k+'">'+(k==='food'?'<span class="pt-l">'+esc(lab(k))+'</span><span class="pt-s">'+esc(T('Food'))+'</span>':esc(lab(k)))+'</button>').join('')
+  +'<button type="button" class="pltab'+(inMore?' on':'')+'" id="plMoreT">'+esc(inMore?lab(cur):T('More'))+' ▾</button></div>'}
+function wireTabs(B){B.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{plKind=b.dataset.tab;plHelp=false;plAll=false;plQ='';$('plQ').value='';plN=60;renderPlaces();$('places').querySelector('.page').scrollTop=0});
+ const m=$('plMoreT');if(m)m.onclick=e=>{const narrow=matchMedia('(max-width:760px)').matches,ks=BIZ.groups.filter(g=>!PLTABS.slice(0,narrow?3:6).includes(g.key));
+  openMenu(e.currentTarget,ks.map(g=>({title:T(g.label),sub:g.n.toLocaleString('en-US'),run:()=>{plKind=g.key;plHelp=false;plN=60;renderPlaces()}})))}}
+function renderPlaces(){if(!BIZ)return;const P=BIZ.places,B=$('plBody');$('places').classList.remove('pl-sub');$('plMeta').textContent=T('Every business and organization in Trenton.');
+ const HG=DIRN?DIRN.groups:[],gOf=x=>plHelp?plHelpG(x):x.g,base=plHelp?P.filter(x=>plHelpG(x)):P;const ref=plRef||PLDOWN,byNear=(a,b)=>plMi(a)-plMi(b);
+ const locBtn=plRef?'<span class="plfrom">'+esc(T('Sorted from where you are'))+'</span>':'<button type="button" class="lnkb plloc">'+esc(T('Use my location'))+'</button>';
+ // Nearby: where to start, then one short numbered list per kind, nearest first
+ if(!plKind&&!plHelp&&!plAll&&!plQ&&!plArea){
+  const off=DIRN?DIRN.offices.slice(0,2):[];
+  const feat=off.length?'<div class="plsec"><h3>'+esc(T('Start here'))+'</h3><button type="button" class="lnkb" id="plHelpAll">'+esc(T('Can help with a project'))+' →</button></div><div class="plfeat">'
+   +off.map((o,i)=>'<button type="button" class="plfc" data-off="'+i+'"><span class="plfc-ic">'+svg('M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6')+'</span><span><i>'+esc(T('Start here'))+'</i><b>'+esc(o.n||o.name||'')+'</b><small>'+esc(o.what||o.d||o.desc||'')+'</small></span></button>').join('')+'</div>':'';
+  const secs=PLSECS.map(k=>{const g=BIZ.groups.find(y=>y.key===k);if(!g)return '';const L=P.filter(x=>x.g===k&&x.lat).sort(byNear).slice(0,6);if(!L.length)return '';
+   return '<div class="plsec"><h3>'+esc(T(plGI(k)[0]))+'<span class="pl-near"> '+esc(T(plRef?'near you':'near downtown'))+'</span></h3><button type="button" class="lnkb" data-see="'+k+'">'+esc(T('See all'))+' '+g.n.toLocaleString('en-US')+'</button></div><div class="plcols">'+L.map((x,i)=>plNum(x,k+':'+i,i+1)).join('')+'</div>'}).join('');
+  B.innerHTML=plTabs('')+feat+'<div class="plnote">'+esc(T(plRef?'Nearest to you first.':'Nearest to downtown first.'))+' '+locBtn+'</div>'+secs;
+  wireTabs(B);B.querySelectorAll('[data-see]').forEach(b=>b.onclick=()=>{plKind=b.dataset.see;plN=60;renderPlaces();$('places').querySelector('.page').scrollTop=0});
+  B.querySelectorAll('.plloc').forEach(b=>b.onclick=plLocate);
+  const openHelp=()=>{plHelp=true;plKind='';plN=60;renderPlaces();$('places').querySelector('.page').scrollTop=0};if($('plHelpAll'))$('plHelpAll').onclick=openHelp;
+  B.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{const o=off[+b.dataset.off],x=P.find(y=>plNorm(y.n)===plNorm(o.n||o.name));x?openPlace(x):openHelp()});
+  B.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.pi.split(':');openPlace(P.filter(x=>x.g===k&&x.lat).sort(byNear)[+i])});return}
+ // A kind, a search, or "Can help": one numbered list, nearest first, with the map a tap away
  const zc={};P.forEach(x=>{const z=plZip(x);if(z)zc[z]=(zc[z]||0)+1});const zips=Object.keys(zc).filter(z=>zc[z]>=20).sort();
- const kLabel=plKind?T((BIZ.groups.find(g=>g.key===plKind)||{}).label||'All kinds'):T('All kinds'),aLabel=plArea?(PLZIP[plArea]?T(PLZIP[plArea])+' · '+plArea:T('ZIP')+' '+plArea):T('All areas');
- const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
- $('plKinds').innerHTML='<button type="button" class="pl-dd'+(plKind?' on':'')+'" id="plKindBtn" aria-haspopup="true">'+esc(kLabel)+chev+'</button>'+(zips.length?'<button type="button" class="pl-dd'+(plArea?' on':'')+'" id="plAreaBtn" aria-haspopup="true">'+esc(aLabel)+chev+'</button>':'')+(plKind||plArea?'<button type="button" class="lnkb" id="plClear">'+esc(T('Clear'))+'</button>':'');
- $('plAreas').innerHTML='';$('plAreas').hidden=true;
- $('plKindBtn').onclick=e=>openMenu(e.currentTarget,[{title:T('All kinds'),sub:P.length.toLocaleString('en-US'),run:()=>{plKind='';plN=60;renderPlaces()}},...BIZ.groups.filter(g=>kc[g.key]).map(g=>({title:T(g.label),sub:kc[g.key].toLocaleString('en-US'),run:()=>{plKind=g.key;plN=60;renderPlaces()}}))]);
- if($('plAreaBtn'))$('plAreaBtn').onclick=e=>openMenu(e.currentTarget,[{title:T('All areas'),sub:P.length.toLocaleString('en-US'),run:()=>{plArea='';plN=60;renderPlaces()}},...zips.map(z=>({title:PLZIP[z]?T(PLZIP[z])+' · '+z:T('ZIP')+' '+z,sub:zc[z].toLocaleString('en-US'),run:()=>{plArea=z;plN=60;renderPlaces()}}))]);
- if($('plClear'))$('plClear').onclick=()=>{plKind='';plArea='';plN=60;renderPlaces()};
- const toks=srNorm(plQ).split(/\s+/).filter(Boolean),L=P.filter(x=>(!plKind||x.g===plKind)&&(!plArea||plZip(x)===plArea)&&(!toks.length||toks.every(k=>srNorm(x.n+' '+(x.c||'')+' '+(x.a||'')).includes(k)))).sort((a,b)=>plKey(a).localeCompare(plKey(b)));
- $('plCount').textContent=L.length.toLocaleString('en-US')+' '+T('businesses');
- $('plList').innerHTML=L.slice(0,plN).map((x,i)=>'<button type="button" class="plrow" data-pi="'+i+'"><span class="pl-ic">'+svg(srIcon.biz)+'</span><span><b>'+esc(x.n)+'</b><small>'+esc([x.c,x.a].filter(Boolean).join(' · '))+'</small></span></button>').join('')+(L.length>plN?'<button type="button" class="ghost plmore" id="plMore">'+esc(T('See all'))+' ('+L.length.toLocaleString('en-US')+')</button>':'');
- $('plList').querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>openPlace(L[+b.dataset.pi]));
+ const toks=srNorm(plQ).split(/\s+/).filter(Boolean),L=base.filter(x=>(plHelp?!plKind||gOf(x)===plKind:!plKind||x.g===plKind)&&(!plArea||plZip(x)===plArea)&&(!toks.length||toks.every(k=>srNorm(x.n+' '+(x.c||'')+' '+(x.a||'')).includes(k)))).sort(byNear);
+ const gl=plHelp&&plKind?(HG.find(g=>g.key===plKind)||{}).label:'';
+ const aLabel=plArea?(PLZIP[plArea]?T(PLZIP[plArea])+' · '+plArea:T('ZIP')+' '+plArea):T('All areas'),chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
+ let top='';if(plHelp&&!plKind&&!plQ&&DIRN){const sec=(k,t,X)=>{if(!X.length)return '';const all=plOpen.has(k),shown=all?X:X.slice(0,3);
+   return '<div class="shelf-h"><h3 class="dh">'+esc(T(t))+'</h3>'+(X.length>3?'<button type="button" class="lnkb" data-plsec="'+k+'">'+esc(all?T('Show fewer'):T('See all')+' '+X.length)+'</button>':'')+'</div><div class="dgrid">'+shown.join('')+'</div>'};
+  top=sec('start','Start here',DIRN.offices.map(officeCard))+sec('fund','Funders and lenders',DIRN.funders.map(x=>funderCard(x)))+sec('help','Free business help',DIRN.helpers.map(x=>funderCard(x,true)))}
+ const head=plHelp?'<div class="plsec plh"><h3>'+esc(T(gl||'Can help with a project'))+'</h3><button type="button" class="lnkb" id="plBack">'+esc(T('Back to Nearby'))+'</button></div>':plQ?'<div class="plsec plh"><h3>'+esc(T('Results'))+'</h3></div>':'';
+ B.innerHTML=(plHelp||plQ?'':plTabs(plKind))+head
+  +'<div class="pltools"><span class="plcount">'+L.length.toLocaleString('en-US')+' '+esc(T('places'))+' · '+esc(T('nearest first'))+'</span>'
+  +(plHelp&&HG.length?'<button type="button" class="pl-dd'+(plKind?' on':'')+'" id="plKindBtn">'+esc(T(gl||'All kinds'))+chev+'</button>':'')+(zips.length?'<button type="button" class="pl-dd'+(plArea?' on':'')+'" id="plAreaBtn">'+esc(aLabel)+chev+'</button>':'')
+  +(plRef?'':'<button type="button" class="pl-dd plloc">'+svg('M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z')+esc(T('Near me'))+'</button>')
+  +(L.length?'<button type="button" class="pl-dd" id="plMap">'+svg('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14')+esc(T('Map'))+'</button>':'')+'</div>'
+  +top+(top?'<h3 class="dh">'+esc(T('Organizations that can help'))+'</h3>':'')
+  +'<div class="pllist2">'+(L.length?L.slice(0,plN).map((x,i)=>plNum(x,i,i+1)).join(''):'<p class="plnone">'+esc(T('Nothing matches. Try fewer words, or ask Atlas.'))+'</p>')+'</div>'
+  +(L.length>plN?'<button type="button" class="ghost plmore" id="plMore">'+esc(T('Show more'))+' ('+(L.length-plN).toLocaleString('en-US')+')</button>':'');
+ if(!plHelp&&!plQ)wireTabs(B);if($('plBack'))$('plBack').onclick=plBack;B.querySelectorAll('.plloc').forEach(b=>b.onclick=plLocate);if($('plMap'))$('plMap').onclick=()=>plOnMap(L);
+ if($('plKindBtn'))$('plKindBtn').onclick=e=>openMenu(e.currentTarget,[{title:T('All kinds'),run:()=>{plKind='';plN=60;renderPlaces()}},...HG.map(g=>({title:T(g.label),run:()=>{plKind=g.key;plN=60;renderPlaces()}}))]);
+ if($('plAreaBtn'))$('plAreaBtn').onclick=e=>openMenu(e.currentTarget,[{title:T('All areas'),run:()=>{plArea='';plN=60;renderPlaces()}},...zips.map(z=>({title:PLZIP[z]?T(PLZIP[z])+' · '+z:T('ZIP')+' '+z,sub:zc[z].toLocaleString('en-US'),run:()=>{plArea=z;plN=60;renderPlaces()}}))]);
+ if(top){wireDir(B);B.querySelectorAll('[data-plsec]').forEach(x=>x.onclick=()=>{const k=x.dataset.plsec;plOpen.has(k)?plOpen.delete(k):plOpen.add(k);renderPlaces()})}
+ B.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>openPlace(L[+b.dataset.pi]));
  const m=$('plMore');if(m)m.onclick=()=>{plN+=200;renderPlaces()}}
 $('plQ').addEventListener('input',e=>{plQ=e.target.value;plN=60;clearTimeout(renderPlaces.t);renderPlaces.t=setTimeout(renderPlaces,120)});
 function openPlace(x){if(!x)return;capCur=null;document.querySelector('#capSheet .cs-bar .acts')?.remove();const g=BIZ&&BIZ.groups.find(y=>y.key===x.g);const row=x.p&&Ask.byId(x.p);
- $('csBody').innerHTML='<div class="eyebrow">'+esc(T(g?g.label:'Places'))+(x.c?' · '+esc(x.c):'')+'</div><h2>'+esc(x.n)+'</h2>'+(x.a?'<p class="cs-sum" style="margin-top:2px">'+esc(x.a)+', Trenton</p>':'')
+ const hg=plHelpG(x),hgl=hg&&DIRN?(DIRN.groups.find(y=>y.key===hg)||{}).label:'';
+ $('csBody').innerHTML='<div class="eyebrow">'+esc(T(g?g.label:'Places'))+(x.c?' · '+esc(x.c):'')+'</div>'+(hgl?'<p class="cs-help">'+esc(T('Can help with a project'))+' · '+esc(T(hgl))+'</p>':'')+'<h2>'+esc(x.n)+'</h2>'+(x.a?'<p class="cs-sum" style="margin-top:2px">'+esc(x.a)+', Trenton</p>':'')
   +'<div class="cs-acts">'+(x.ph?'<a class="primary" href="'+telLink(x.ph)+'">'+esc(T('Call'))+' '+esc(x.ph)+'</a>':'')+'<a href="'+esc(mapsLink(x.n,x.a))+'" target="_blank" rel="noopener"'+(x.ph?'':' class="primary"')+'>'+esc(T('Directions'))+' ↗</a>'+(x.w?'<a href="'+esc(/^https?:/.test(x.w)?x.w:'https://'+x.w)+'" target="_blank" rel="noopener">'+esc(T('Website'))+' ↗</a>':'')+'<button type="button" id="plShare">'+esc(T('Share'))+'</button></div>'
   +(row?'<button type="button" class="cs-prop" id="plProp"><b>'+esc(T('The property'))+'</b><small>'+esc(T('Size, owner type and programs for this property'))+(isFree()?' · '+esc(T('Members')):'')+'</small></button>':'')
   +'<p class="cs-sum" style="margin-top:14px"><a href="#" id="plMine">'+esc(T('Is this your business?'))+'</a> · <a href="#" id="plWrong">'+esc(T('Something wrong here? Tell us'))+'</a></p>';
