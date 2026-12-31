@@ -960,5 +960,15 @@
 "Checked against public records by Trenton Forward": "Verificado con registros públicos por Trenton Forward",
 "updated": "actualizado",
 "may be out of date": "puede estar desactualizado",
-"Documented size": "Tamaño documentado"
+"Documented size": "Tamaño documentado",
+"Show properties in": "Mostrar propiedades en",
+"Any of them": "Cualquiera",
+"All of them": "Todas",
+"Only one": "Solo una",
+"are in more than one. They get a gold ring.": "están en más de una. Tienen un anillo dorado.",
+"No property is in all of these.": "Ninguna propiedad está en todas.",
+"Show any of them": "Mostrar cualquiera",
+"All of": "Todas de",
+"In more than one": "En más de una",
+"properties": "propiedades"
 }

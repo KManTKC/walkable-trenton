@@ -960,5 +960,15 @@
 "Checked against public records by Trenton Forward": "Trenton Forward verifye l ak dosye piblik",
 "updated": "mete ajou",
 "may be out of date": "ka pa ajou",
-"Documented size": "Gwosè dokimante"
+"Documented size": "Gwosè dokimante",
+"Show properties in": "Montre pwopriyete ki nan",
+"Any of them": "Nenpòt",
+"All of them": "Tout",
+"Only one": "Yon sèl",
+"are in more than one. They get a gold ring.": "nan plis pase youn. Yo gen yon sèk lò.",
+"No property is in all of these.": "Pa gen pwopriyete ki nan tout sa yo.",
+"Show any of them": "Montre nenpòt",
+"All of": "Tout",
+"In more than one": "Nan plis pase youn",
+"properties": "pwopriyete"
 }

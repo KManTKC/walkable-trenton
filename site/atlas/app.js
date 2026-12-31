@@ -1082,8 +1082,8 @@ const LAYERS=[
  {k:'sold',label:'Recent sales',color:'#475569',note:'Last 2 years',t:r=>Ask.soldSince(r,yrsAgo(2))},
  {k:'hist',label:'Historic',color:'#b45309',note:'Designated, listed or eligible',t:r=>Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)}];
 const BOTH={k:'both',label:'In all chosen layers',color:'#d8a652'};let layerN={all:0,any:0,by:{}};
-let layerOn=new Set(),layerAll=true,layerZone='',layerHits=[],layerCounts={};
-try{const sv=JSON.parse(localStorage.getItem('atlasLayers')||'null');if(sv){layerOn=new Set(sv.on||[]);layerAll=sv.all!==false;layerZone=sv.zone||''}}catch(e){}
+let layerOn=new Set(),layerAll=false,layerOne=false,layerZone='',layerHits=[],layerCounts={};
+try{const sv=JSON.parse(localStorage.getItem('atlasLayers')||'null');if(sv){layerOn=new Set(sv.on||[]);layerAll=sv.mode==='all';layerOne=sv.mode==='one';layerZone=sv.zone||''}}catch(e){}
 // Businesses: every approved business location, drawn as its own layer (not a property filter).
 let BIZ=null,bizP=null,bizOn=false,bizG='';
 try{const sv=JSON.parse(localStorage.getItem('atlasLayers')||'null');if(sv){bizOn=!!sv.biz;bizG=sv.bizG||''}}catch(e){}
@@ -1096,7 +1096,7 @@ function bizHereHTML(xs){
   +'<p class="bizfine">Business listings can be out of date. Check before planning around them.</p>'}
 function fillBizHere(r){const el=$('pBiz');if(!el)return;loadBiz().then(()=>{if(current!==r||!$('pBiz'))return;const xs=BIZBYP.get(r[F.id])||[];if(xs.length){el.innerHTML=bizHereHTML(xs);el.hidden=false;const b=el.querySelector('.bizall');if(b)b.onclick=()=>{el.querySelector('.bizhere').classList.remove('clip');b.remove()}}})}
 const BIZC='#0b7a75';
-const saveLayers=()=>{try{localStorage.setItem('atlasLayers',JSON.stringify({on:[...layerOn],all:layerAll,zone:layerZone,biz:bizOn,bizG}))}catch(e){}};
+const saveLayers=()=>{try{localStorage.setItem('atlasLayers',JSON.stringify({on:[...layerOn],mode:layerAll?'all':layerOne?'one':'any',zone:layerZone,biz:bizOn,bizG}))}catch(e){}};
 // Which layers each property is in: worked out once per data update and kept, so toggling a layer is instant.
 // Zoning is the exception (it depends on the district picked), so it is checked live.
 let LM=null;
@@ -1112,12 +1112,12 @@ function computeLayers(){
  for(let i=0;i<M.rs.length;i++){const r=M.rs[i],z=zoneL&&zoneL.t(r);if(z)layerCounts.zone++;
   let m=M.masks[i]&onMask,n=0;while(m){m&=m-1;n++}if(zoneOn&&z)n++;
   if(on.length&&n===on.length)layerN.all++;if(n>0){layerN.any++;layerN.by[n]=(layerN.by[n]||0)+1}
-  if(on.length&&(layerAll?n===on.length:n>0)){let first=null;for(const x of LAYERS){if(!layerOn.has(x.k))continue;if(x.k==='zone'?z:(M.masks[i]&M.bit[x.k])){first=x;break}}
+  if(on.length&&(layerAll?n===on.length:layerOne&&on.length>1?n===1:n>0)){let first=null;for(const x of LAYERS){if(!layerOn.has(x.k))continue;if(x.k==='zone'?z:(M.masks[i]&M.bit[x.k])){first=x;break}}
    layerHits.push([r,on.length>1&&layerAll?BOTH:first,n])}}
 }
 // Which layer dots to draw on the flat map: pure logic (no map library), so the health check can test it.
 function layerDots(inView){
- const multi=!layerAll&&layerOn.size>1,out=[];
+ const multi=!layerAll&&!layerOne&&layerOn.size>1,out=[];
  for(const [r,x,k] of layerHits){if(inView&&!inView(r[F.lat],r[F.lng]))continue;out.push({r,color:x.color,ring:multi&&k>1})}
  return out
 }
@@ -1164,6 +1164,13 @@ function applyBase(){
 const LGROUPS=[['On the market',['sale','lease']],['Land and ownership',['city','vacant']],['Planning',['oz','oz18','redev','zone']],['Activity',['permit','sold']],['Environment and heritage',['kcs','hist']]];
 // Planning layers arrive a moment after the rest (a larger file): until then their counts say Loading, not 0
 const NEEDS_LY=new Set(['oz','oz18','redev','zone','kcs','permit']);
+// With 2+ layers on: show every property in any of them (overlaps ringed), only the overlap, or only those in exactly one
+function matchSwitch(){if(layerOn.size<2)return '';const one=layerN.by[1]||0,cur=layerAll?'all':layerOne?'one':'any';
+ const b=(k,l,n)=>'<button type="button" data-mode="'+k+'" aria-pressed="'+(cur===k)+'"><b>'+esc(T(l))+'</b><small>'+n.toLocaleString('en-US')+'</small></button>';
+ return '<div class="lp-match3"><span class="lp-mh">'+esc(T('Show properties in'))+'</span><div class="lp-seg three" role="group">'+b('any','Any of them',layerN.any)+b('all','All of them',layerN.all)+b('one','Only one',one)+'</div>'
+  +(cur==='any'&&layerN.any-one>0?'<span class="lp-ov">'+(layerN.any-one).toLocaleString('en-US')+' '+esc(T('are in more than one. They get a gold ring.'))+'</span>':'')
+  +(cur==='all'&&!layerN.all?'<span class="lp-ov warn">'+esc(T('No property is in all of these.'))+' <button type="button" class="lnkb" data-mode="any">'+esc(T('Show any of them'))+'</button></span>':'')+'</div>'}
+function wireMatch(root){root.querySelectorAll('[data-mode]').forEach(bn=>bn.onclick=e=>{e.stopPropagation();const m=bn.dataset.mode;layerAll=m==='all';layerOne=m==='one';layersChanged()})}
 function renderLayerPanel(){
  const p=$('layerPanel');if(!p)return;p.onclick=e=>e.stopPropagation();
  const zones=[...new Set(Ask.rows().map(r=>zcode(Ask.layer(r[F.id]).z)).filter(Boolean))].sort();
@@ -1175,18 +1182,16 @@ function renderLayerPanel(){
  p.innerHTML='<div class="lp-seg" role="group" aria-label="Map style"><button type="button" data-base="map" aria-pressed="'+(flat&&layerBase==='map')+'">Map</button><button type="button" data-base="sat" aria-pressed="'+(flat&&layerBase==='sat')+'">Satellite</button><button type="button" data-base="3dany" aria-pressed="'+in3d+'">3D</button></div>'
   +(in3d?'<div class="lp-seg two" role="group" aria-label="3D style"><button type="button" data-base="model" aria-pressed="'+(view==='model')+'">Model</button><button type="button" data-base="3d" aria-pressed="'+(view==='walk')+'">Photo</button></div>':'')
   +(in3d?'':'<div class="lp-list">'+row('id="lpLines" aria-pressed="'+parcelLines+'"',null,'Parcel lines',map&&mapReady&&map.getZoom()<15?'Zoom in to see':'')+'</div>')
+  +matchSwitch()
   +'<h5>Businesses</h5><div class="lp-list">'+row('id="lpBiz" aria-pressed="'+bizOn+'"',BIZC,'Businesses',BIZ?BIZ.places.length.toLocaleString('en-US'):'')+'</div>'
   +(bizOn&&BIZ?'<select id="lpBizG" aria-label="Type of business"><option value="">All types</option>'+BIZ.groups.map(g=>'<option value="'+g.key+'"'+(g.key===bizG?' selected':'')+'>'+esc(g.label)+' · '+g.n.toLocaleString('en-US')+'</option>').join('')+'</select>':'')
   +LGROUPS.map(([g,ks],gi)=>'<h5>'+esc(g)+(gi===0&&layerOn.size?'<button type="button" id="lpClear">Clear all</button>':'')+'</h5><div class="lp-list">'+ks.map(k=>tile(by[k])).join('')+'</div>'
    +(ks.includes('zone')&&layerOn.has('zone')?'<select id="lpZone" aria-label="Zoning district"><option value="">Any zoning district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')
-  +(layerOn.size>1?(()=>{const names=LAYERS.filter(x=>layerOn.has(x.k)).map(x=>x.label.toLowerCase()),list=(w)=>names.length===2?names[0]+' '+w+' '+names[1]:names.slice(0,-1).join(', ')+', '+w+' '+names[names.length-1];
-   return '<h5>With '+names.length+' layers on, show</h5><div class="lp-match"><button type="button" data-all="1" aria-pressed="'+layerAll+'"><b>Only properties that are all of these</b><span>'+esc(list('and'))+'</span><em>'+layerN.all.toLocaleString('en-US')+' properties</em></button>'
-    +'<button type="button" data-all="0" aria-pressed="'+!layerAll+'"><b>Any property in at least one</b><span>'+esc(list('or'))+', each in its own color</span><em>'+layerN.any.toLocaleString('en-US')+' properties, each counted once</em>'+(()=>{const ks=Object.keys(layerN.by).map(Number).sort((a,b)=>b-a);return ks.length>1?'<span class="lp-ov">'+ks.map(k=>(k===names.length?'in all '+k:'in '+k)+': '+layerN.by[k].toLocaleString('en-US')).join(' · ')+'<br>Overlaps get a gold ring on the map.</span>':''})()+'</button></div>'})():'')
   +'<div class="lp-f">'+(layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match. Tap a dot for its profile.':'Numbers are how many Trenton properties each layer covers.')+'</div>';
  p.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{const k=c.dataset.k;layerOn.has(k)?layerOn.delete(k):layerOn.add(k);layersChanged()});
  p.querySelectorAll('[data-base]').forEach(c=>c.onclick=()=>{let v=c.dataset.base;if(v==='3dany'){if(view==='walk'||view==='model')return;v=store.get('atlas.3d','3d')}if(v==='3d'||v==='model')store.set('atlas.3d',v);if(v==='3d'){if(view!=='walk')show('walk');renderLayerPanel();return}if(v==='model'){if(view!=='model')show('model');renderLayerPanel();return}layerBase=v;if(view==='walk'||view==='model')show('map');applyBase();renderLayerPanel()});
  if($('lpLines'))$('lpLines').onclick=()=>{parcelLines=!parcelLines;applyBase();renderLayerPanel()};
- p.querySelectorAll('[data-all]').forEach(bn=>bn.onclick=()=>{layerAll=bn.dataset.all==='1';layersChanged()});
+ wireMatch(p);
  const zs=$('lpZone');if(zs)zs.onchange=()=>{layerZone=zs.value;layersChanged()};
  const cl=$('lpClear');if(cl)cl.onclick=()=>{layerOn.clear();layerZone='';layersChanged()};
  if($('lpBiz'))$('lpBiz').onclick=()=>{bizOn=!bizOn;if(!bizOn&&$('bizCard'))$('bizCard').hidden=true;if(bizOn&&!BIZ)loadBiz().then(()=>layersChanged());layersChanged()};
@@ -1197,8 +1202,13 @@ function layerLegend(){
  const nOn=on.length+(bizOn?1:0),bg=bizOn&&BIZ?(BIZ.groups.find(g=>g.key===bizG)||{}).label:'';
  $('mLayers').querySelector('span').innerHTML='Layers'+(nOn?' <b>'+nOn+'</b>':'');$('mLayers').setAttribute('aria-pressed',String(!!nOn));
  $('layerLegend').hidden=!nOn;
- $('legendBody').innerHTML=(on.length>1&&layerAll?'<span><i style="background:'+BOTH.color+'"></i>All of: '+esc(on.map(x=>x.label).join(' + '))+'</span>':on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' · '+layerZone:''))+'</span>').join(''))+(on.length>1&&!layerAll&&Object.keys(layerN.by).length>1?'<span><i style="background:transparent;box-shadow:0 0 0 2px #d8a652"></i>In more than one layer ('+(layerN.any-(layerN.by[1]||0)).toLocaleString('en-US')+')</span>':'')+(on.length?'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+' properties'+(on.length>1?(layerAll?' that are all of these':' in at least one, each counted once'):'')+'</span>':'');
+ const one=layerN.by[1]||0;
+ $('legendBody').innerHTML=(on.length>1&&layerAll?'<span><i style="background:'+BOTH.color+'"></i>'+esc(T('All of'))+': '+esc(on.map(x=>x.label).join(' + '))+'</span>':on.map(x=>'<span><i style="background:'+x.color+'"></i>'+esc(x.label+(x.k==='zone'&&layerZone?' · '+layerZone:''))+'</span>').join(''))
+  +(on.length>1&&!layerAll&&!layerOne&&layerN.any-one>0?'<span><i style="background:transparent;box-shadow:0 0 0 2px #d8a652"></i>'+esc(T('In more than one'))+' ('+(layerN.any-one).toLocaleString('en-US')+')</span>':'')
+  +(on.length>1?'<div class="ll-mode">'+matchSwitch()+'</div>':'')
+  +(on.length?'<span class="ll-n">'+layerHits.length.toLocaleString('en-US')+' '+esc(T('properties'))+'</span>':'');
  if(bizOn)$('legendBody').insertAdjacentHTML('afterbegin','<span><i style="background:'+BIZC+'"></i>Businesses'+(bg?' · '+esc(bg):'')+'</span>');
+ wireMatch($('legendBody'));
 }
 $('legendBtn').onclick=()=>{const b=$('legendBtn'),o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));$('legendBody').hidden=o};
 const safely=(name,fn)=>{try{fn()}catch(e){console.error('Atlas layers: '+name+' failed',e)}};
@@ -1206,7 +1216,7 @@ function layersChanged(){computeLayers();saveLayers();safely('panel',renderLayer
 $('mAsm').onclick=()=>asmMode();
 $('mLayers').onclick=ev=>{ev.stopPropagation();const p=$('layerPanel');p.hidden=!p.hidden;$('mLayers').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){computeLayers();renderLayerPanel()}};
 document.addEventListener('click',ev=>{const p=$('layerPanel');if(p&&!p.hidden&&!p.contains(ev.target)&&!$('mLayers').contains(ev.target)){p.hidden=true;$('mLayers').setAttribute('aria-expanded','false')}});
-window.AtlasLayers={set:(keys,all=true,zone='')=>{layerOn=new Set(keys);layerAll=all;layerZone=zone;layersChanged();return {hits:layerHits.length,counts:layerCounts}},
+window.AtlasLayers={set:(keys,all=true,zone='')=>{layerOn=new Set(keys);layerAll=all;layerOne=false;layerZone=zone;layersChanged();return {hits:layerHits.length,counts:layerCounts}},
  biz:async(on,g='')=>{await loadBiz();bizOn=on;bizG=g;layersChanged();return bizDots().length},bizCard:i=>bizCard(BIZ.places[i]),
  mapState:()=>({ready:mapReady,n:Object.fromEntries(Object.entries(MSRC).map(([k,v])=>[k,v.length]))})};
 async function selectOnMap(r){
@@ -3167,7 +3177,7 @@ async function healthCheck(){
    if(!P.some(p=>p.geo==='trenton'))res.why.push('No Trenton-specific programs')}catch(e){res.why.push('Error: '+e.message)}
   if(res.why.length)res.status='fail';out.push(res)}
  // Layers must draw the same way in every view: flat map dots, 3D model colours, 3D photo parcels.
- {const saved={on:new Set(layerOn),all:layerAll,zone:layerZone};
+ {const saved={on:new Set(layerOn),all:layerAll,one:layerOne,zone:layerZone};layerOne=false;
   for(const [keys,all] of [[['city','vacant'],false],[['city','vacant','redev'],false],[['city','vacant','redev'],true],[['sale'],true]]){
    const res={id:'Layers draw: '+keys.join(' + ')+(keys.length>1?(all?' (all)':' (any)'):''),q:'Layer rendering',status:'pass',got:'',why:[]};
    try{layerOn=new Set(keys);layerAll=all;layerZone='';computeLayers();
@@ -3177,7 +3187,7 @@ async function healthCheck(){
     if(layerHits.length>20&&!photo)res.why.push('3D photo would show nothing downtown');
    }catch(e){res.why.push('Error: '+e.message)}
    if(res.why.length)res.status='fail';out.push(res)}
-  layerOn=saved.on;layerAll=saved.all;layerZone=saved.zone;computeLayers()}
+  layerOn=saved.on;layerAll=saved.all;layerOne=saved.one;layerZone=saved.zone;computeLayers()}
  // every Navigator tool answers with fixed inputs, so the tools stay accurate as data refreshes
  if(window.AtlasTools)for(const t of await AtlasTools.selfTest())out.push(t);
  return {asOf:G.asOf,results:out,pass:out.filter(r=>r.status==='pass').length,changed:out.filter(r=>r.status==='changed').length,fail:out.filter(r=>r.status==='fail').length}
