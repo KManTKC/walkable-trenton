@@ -39,7 +39,7 @@ function show(v){
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
  {const tn=$('topNew');if(tn){const onAsk=v==='ask';tn.setAttribute('aria-label',onAsk?'New conversation':'Ask Atlas here');tn.title=onAsk?'New conversation':(v==='map'||v==='model'||v==='walk')?'Ask Atlas: it works the map for you':'Ask Atlas';document.body.classList.toggle('on-map',v==='map'||v==='model'||v==='walk');tn.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/>'+(onAsk?'<path d="M12 8v7M8.5 11.5h7"/>':'')+'</svg>'}}
- {const t=$('topTitle');if(t)t.textContent=T(v==='capital'?'Capital':v==='network'?'Network':v==='workforce'?'Workforce':v==='places'?'Places':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Property Explorer':v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas')}
+ {const t=$('topTitle');if(t)t.textContent=T(v==='capital'?'Capital':v==='network'?'Network':v==='workforce'?'Workforce':v==='places'?'Network':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Property Explorer':v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas')}
  document.body.classList.toggle('on-ask',v==='ask');
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
@@ -398,7 +398,7 @@ const fundCard=p=>progRow(p);
 
 // ---------- Get the deal done: every property and program ends with what to do next ----------
 let helpCtx={};
-function askHelp(ctx){helpCtx=ctx||{};const bits=[];if(ctx.prop)bits.push('<b>'+esc(ctx.prop[F.addr])+'</b>');if(ctx.prog)bits.push('<b>'+esc(ctx.prog.name)+'</b> ('+esc(ctx.prog.provider)+')');
+function askHelp(ctx){helpCtx=ctx||{};const bits=[];if(ctx.prop)bits.push('<b>'+esc(ctx.prop[F.addr])+'</b>');if(ctx.prog)bits.push('<b>'+esc(ctx.prog.name)+'</b> ('+esc(ctx.prog.provider)+')');if(ctx.org)bits.push('<b>'+esc(ctx.org)+'</b>');
  $('helpAbout').innerHTML=(bits.length?'About '+bits.join(' and ')+'. ':'')+'Trenton Forward connects you with the people who can move it forward: program staff, lenders, brokers and City offices.';
  const f=$('helpForm');f.reset();$('helpTrack').checked=true;if(ctx.need){const r=f.querySelector('input[value="'+ctx.need+'"]');if(r)r.checked=true}
  const to=(window.ATLAS_CONFIG||{}).helpEmail||'';$('helpWhere').innerHTML=to?'Opens your email with this request filled in, addressed to <b>'+esc(to)+'</b>. Trenton Forward replies to the address you send from.':'';$('helpSend').textContent=to?'Write the email':'Save request';
@@ -1928,9 +1928,8 @@ function renderExplore(){
  const n=x=>x.toLocaleString('en-US'),openNow=CAP?capAll().filter(p=>capStatusOk(p,'open')).length:null;
  const items=[
   {name:'Property Explorer',icon:I.map,desc:'Every property in Trenton, in 2D and 3D, with layers for zoning, incentives and businesses.',st:n(Ask.rows().length)+' '+T('properties'),run:()=>show('map'),member:true},
-  {name:'Places',icon:I.shop,desc:'Every business, office, funder and organization, with phone and directions.',st:BIZ?n(BIZ.places.length)+' '+T('businesses'):T('Places'),run:()=>show('places')},
+  {name:'Network',icon:I.net,desc:'Every business and organization in Trenton, and the people inside them.',st:BIZ?n(BIZ.places.length)+' '+T('places')+' · '+T('People for members'):T('Places and people'),run:()=>show('places')},
   {name:'Capital',icon:I.cap,desc:'Grants, loans, tax credits and free help, with deadlines.',st:CAP?n(capAll().length)+' '+T('programs')+' · '+n(openNow)+' '+T('open now'):T('Funding programs'),run:()=>show('capital')},
-  {name:'Network',icon:I.net,desc:'People: your contacts at Trenton organizations, and introductions through Trenton Forward.',st:allPeople().length?n(allPeople().length)+' '+T('people'):T('Your people'),run:()=>show('network'),member:true},
   {name:'Workforce',icon:I.work,desc:'Training near Trenton, and help hiring and training staff.',st:DIRW?n(DIRW.programs.length)+' '+T('training programs'):T('Training and hiring'),run:()=>show('workforce')},
   {name:'Corridors',icon:I.bar,desc:'Any street, or one side of it: vacancy, City ownership, mix of uses and value.',st:(Ask.streetCount()!=null?n(Ask.streetCount())+' '+T('streets and sides'):T('Every street')),run:openCorridors},
   {name:'Site tour',icon:I.tour,desc:'25 sites that matter for Trenton’s future, in 3D.',st:'25 '+T('sites'),run:()=>startTour()},
@@ -2589,24 +2588,39 @@ let netTopic='',wfTopic='';
 // The contacts you keep at Trenton organizations, across all your projects, and introductions through Trenton Forward.
 // Modeled on LinkedIn: companies and people are separate, and a person links to their organization.
 function allPeople(){const seen=new Map();for(const p of projects)for(const x of (p.people||[]))if(!seen.has(x.id))seen.set(x.id,{...x,pid:p.id,pname:p.name});return [...seen.values()].sort((a,b)=>(a.name||'').localeCompare(b.name||''))}
-async function openNetwork(){
- $('netMeta').textContent=T('People you know at Trenton organizations, and introductions through Trenton Forward.');
- $('netTopics').innerHTML='';$('netSrc').textContent='';
+// Network: Places (free) and People (members), one switch. People works like LinkedIn's "My Network": faces, organizations, introductions
+function netSeg(id,cur){const el=$(id);if(!el)return;el.innerHTML='<div class="netseg" role="tablist">'+[['places','Places'],['people','People']].map(([k,l])=>'<button type="button" role="tab" aria-selected="'+(k===cur)+'" class="'+(k===cur?'on':'')+'" data-seg="'+k+'">'+esc(T(l))+(k==='people'&&isFree()?svg('M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3'):'')+'</button>').join('')+'</div>';
+ el.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{if(b.dataset.seg!==cur)show(b.dataset.seg==='people'?'network':'places')})}
+async function openNetwork(){netSeg('netSeg','people');
+ $('netMeta').textContent=T('The organizations and people who move projects in Trenton.');
+ $('netTopics').innerHTML='';$('netSrc').textContent='';$('netQ').closest('.capask').hidden=isFree();
+ await Promise.all([loadDir(),loadCapital()]).catch(()=>{});
  const q=$('netQ');q.placeholder=T('Search your people');q.oninput=()=>{clearTimeout(q._t);q._t=setTimeout(renderNet,150)};renderNet()}
 function addPersonFlow(anchor,scan){const go=p=>personDlg(p,null,scan?{scan:true}:{});
  if(!projects.length){go(newProject(T('My contacts'),true));return}
  if(projects.length===1){go(projects[0]);return}
  openMenu(anchor,projects.slice(0,12).map(p=>({title:p.name,sub:T('Save to project'),run:()=>go(p)})))}
-function renderNet(){const box=$('netBody'),q=srNorm($('netQ').value.trim());const all=allPeople();
- const L=q?all.filter(x=>srNorm([x.name,x.title,x.org,x.pname].join(' ')).includes(q)):all;
- const card=x=>'<button type="button" class="pcard" data-pp="'+esc(x.id)+'" data-ppj="'+esc(x.pid)+'"><span class="nb-av">'+esc((x.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())+'</span><span><b>'+esc(x.name||T('Unnamed contact'))+'</b><small>'+esc([x.title,x.org].filter(Boolean).join(' · ')||x.pname)+'</small></span></button>';
- const acts='<div class="net-acts"><button type="button" class="btn-pill gold" id="netAdd">'+esc(T('Add a person'))+'</button><button type="button" class="btn-pill" id="netScan">'+esc(T('Scan a business card'))+'</button><button type="button" class="btn-pill" id="netIntro">'+esc(T('Ask Trenton Forward for an introduction'))+'</button></div>';
- box.innerHTML=acts+(all.length?(L.length?'<div class="pgrid">'+L.map(card).join('')+'</div>':'<p class="lede">'+esc(T('No one matches that yet.'))+'</p>')
-   :'<div class="net-empty"><p class="lede">'+esc(T('No people yet. Add the lender, broker, City contact or partner you work with, or scan their business card. They stay private to you.'))+'</p></div>')
-  +'<p class="net-places">'+esc(T('Looking for an organization instead?'))+' <button type="button" class="lnkb" id="netToPlaces">'+esc(T('Places has every business, office and funder'))+' →</button></p>';
+const NETC=['#3a5a8a','#3a6a5a','#6a4a7a','#7a5a3a','#4a5a3a','#5a3a4a'];
+const initials=t=>String(t||'?').replace(/[^A-Za-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!/^(of|the|and|at|for)$/i.test(w)).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+const hueOf=t=>NETC[[...String(t||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%NETC.length];
+function renderNet(){const box=$('netBody');
+ if(isFree()){box.innerHTML='<div class="netlock"><div class="netblur" aria-hidden="true">'+'<div class="nb-r"><span></span><i></i></div>'.repeat(3)+'</div><div class="netlock-t"><b>'+esc(T('Meet the people behind the organizations'))+'</b><p>'+esc(T('Members see who to talk to at the City, lenders and nonprofits, keep their own contacts, and get introductions from Trenton Forward.'))+'</p><button type="button" class="btn-pill gold" id="netJoin">'+esc(T('See membership'))+'</button></div></div><p class="net-places"><button type="button" class="lnkb" id="netToPlaces">'+esc(T('Places stays free: every business and organization'))+' →</button></p>';
+  $('netJoin').onclick=()=>openPanel('settings');$('netToPlaces').onclick=()=>show('places');return}
+ const q=srNorm($('netQ').value.trim()),all=allPeople(),L=q?all.filter(x=>srNorm([x.name,x.title,x.org,x.pname].join(' ')).includes(q)):all;
+ const card=x=>'<button type="button" class="pc" data-pp="'+esc(x.id)+'" data-ppj="'+esc(x.pid)+'"><span class="pc-band" style="--hc:'+hueOf(x.org||x.name)+'"></span><span class="pc-av">'+esc(initials(x.name))+'</span><b>'+esc(x.name||T('Unnamed contact'))+'</b><small>'+esc(x.title||'')+'</small><small>'+esc(x.org||'')+'</small><em>'+esc(x.pname||'')+'</em><span class="pc-go">'+esc(T('Open'))+'</span></button>';
+ const intro='<div class="netintro"><span class="pc-av sm" style="background:#5a4a2a">TF</span><span><b>'+esc(T('Need to reach someone?'))+'</b><small>'+esc(T('Trenton Forward can introduce you to program staff, lenders, brokers and City offices.'))+'</small></span><button type="button" class="btn-pill gold" id="netIntro">'+esc(T('Ask for an introduction'))+'</button></div>';
+ const offs=DIRN?DIRN.offices.slice(0,5):[],dup=n=>offs.some(o=>plNorm(n).startsWith(plNorm(o.n))),orgs=DIRN?[...offs,...DIRN.funders.filter(f=>!dup(f.n)).slice(0,4).map(f=>{const nm=(f.progs||[]).map(id=>{const p=CAP&&capAll().find(x=>x.id===id||x.id===String(id).replace(/^tf:/,''));return p&&p.name}).filter(Boolean);return {n:f.n,what:nm.length?nm.slice(0,2).join(', ')+(nm.length>2?' '+T('and')+' '+(nm.length-2)+' '+T('more'):''):(f.progs||[]).length+' '+T('programs in Capital')}})]:[];
+ const orgRow=o=>'<div class="orgr"><span class="org-lg">'+esc(initials(o.n))+'</span><span class="org-t"><b>'+esc(o.n)+'</b><small>'+esc(o.what||'')+'</small></span><button type="button" class="btn-pill" data-orgintro="'+esc(o.n)+'">'+esc(T('Ask for intro'))+'</button></div>';
+ box.innerHTML=(q?'':intro)
+  +'<div class="plsec"><h3>'+esc(T('Your people'))+'</h3><span class="plcount2">'+all.length+'</span></div>'
+  +'<div class="net-acts"><button type="button" class="btn-pill gold" id="netAdd">'+esc(T('Add a person'))+'</button><button type="button" class="btn-pill" id="netScan">'+esc(T('Scan a business card'))+'</button></div>'
+  +(all.length?(L.length?'<div class="pcs">'+L.map(card).join('')+'</div>':'<p class="lede">'+esc(T('No one matches that yet.'))+'</p>'):'<p class="lede">'+esc(T('No people yet. Add the lender, broker, City contact or partner you work with, or scan their business card.'))+'</p>')
+  +'<p class="netpriv">'+esc(T('Your people stay private to you. Trenton Forward only sees an introduction you ask for.'))+'</p>'
+  +(q||!orgs.length?'':'<div class="plsec"><h3>'+esc(T('Organizations that can help'))+'</h3><button type="button" class="lnkb" id="netToPlaces">'+esc(T('See all in Places'))+'</button></div><div class="orgl">'+orgs.map(orgRow).join('')+'</div>');
  box.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const p=proj(b.dataset.ppj);const x=p&&(p.people||[]).find(y=>y.id===b.dataset.pp);if(p&&x)personDlg(p,x)});
+ box.querySelectorAll('[data-orgintro]').forEach(b=>b.onclick=()=>askHelp({org:b.dataset.orgintro}));
  $('netAdd').onclick=e=>addPersonFlow(e.currentTarget,false);$('netScan').onclick=e=>addPersonFlow(e.currentTarget,true);
- $('netIntro').onclick=()=>askHelp({});$('netToPlaces').onclick=()=>{plHelp=true;plKind='';show('places')}}
+ if($('netIntro'))$('netIntro').onclick=()=>askHelp({});if($('netToPlaces'))$('netToPlaces').onclick=()=>{plHelp=true;plKind='';show('places')}}
 let wfMode='seek';
 const wfCost=x=>typeof x.cost==='number'?(x.cost?'$'+x.cost.toLocaleString('en-US'):'No cost listed'):'Ask for cost';
 function trainRow(x){const F2=DIRW.fields.find(f=>f.key===x.f);
@@ -3269,7 +3283,7 @@ function plTabs(cur){const G=BIZ.groups,lab=k=>T(plGI(k)[0]),more=G.filter(g=>!P
 function wireTabs(B){B.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{plKind=b.dataset.tab;plHelp=false;plAll=false;plQ='';$('plQ').value='';plN=60;renderPlaces();$('places').querySelector('.page').scrollTop=0});
  const m=$('plMoreT');if(m)m.onclick=e=>{const narrow=matchMedia('(max-width:760px)').matches,ks=BIZ.groups.filter(g=>!PLTABS.slice(0,narrow?3:6).includes(g.key));
   openMenu(e.currentTarget,ks.map(g=>({title:T(g.label),sub:g.n.toLocaleString('en-US'),run:()=>{plKind=g.key;plHelp=false;plN=60;renderPlaces()}})))}}
-function renderPlaces(){if(!BIZ)return;const P=BIZ.places,B=$('plBody');$('places').classList.remove('pl-sub');$('plMeta').textContent=T('Every business and organization in Trenton.');
+function renderPlaces(){if(!BIZ)return;const P=BIZ.places,B=$('plBody');$('places').classList.remove('pl-sub');$('plMeta').textContent=T('The organizations and people who move projects in Trenton.');netSeg('plSeg','places');
  const HG=DIRN?DIRN.groups:[],gOf=x=>plHelp?plHelpG(x):x.g,base=plHelp?P.filter(x=>plHelpG(x)):P;const ref=plRef||PLDOWN,byNear=(a,b)=>plMi(a)-plMi(b);
  const locBtn=plRef?'<span class="plfrom">'+esc(T('Sorted from where you are'))+'</span>':'<button type="button" class="lnkb plloc">'+esc(T('Use my location'))+'</button>';
  // Nearby: where to start, then one short numbered list per kind, nearest first

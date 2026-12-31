@@ -706,14 +706,16 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
  <p class="lede" data-t="Every tool in Atlas.">Every tool in Atlas.</p>
  <div class="grid" id="cats"></div></div></div></section>
 <section class="view" id="places" hidden><div class="page"><div class="col" style="max-width:1000px">
- <h1 data-t="Places">Places</h1>
- <p class="lede" id="plMeta" data-t="Every business and organization in Trenton.">Every business and organization in Trenton.</p>
+ <h1 data-t="Network">Network</h1>
+ <p class="lede" id="plMeta">The organizations and people who move projects in Trenton.</p>
+ <div id="plSeg"></div>
  <div class="capask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="plQ" type="search" placeholder="Search businesses and organizations" data-t-ph="Search businesses and organizations" aria-label="Search businesses and organizations" autocomplete="off"></div>
  <div id="plBody"></div>
 </div></div></section>
 <section class="view" id="network" hidden><div class="page"><div class="col" style="max-width:1000px">
  <div class="ptitle"><h1 style="margin:0;flex:1">Network</h1></div>
  <p class="lede" id="netMeta">Loading…</p>
+ <div id="netSeg"></div>
  <div class="capask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="netQ" type="search" placeholder="Who do you need? e.g. a real estate lawyer, a lender, a roofer" aria-label="Search the network" autocomplete="off"></div>
  <div class="captopics" id="netTopics"></div>
  <div id="netBody"></div>
@@ -1363,6 +1365,26 @@ body.ai-busy #send{background:var(--ink);color:var(--card)}
 #capRes .prow .pr-main{grid-column:1;grid-row:1}#capRes .prow .pr-amt{grid-column:2;grid-row:1;text-align:right;font-size:14px}#capRes .prow .pr-st{grid-column:3;grid-row:1}
 #capBack{display:none!important}#capRes .prow .pr-main b{font-size:15px}#capRes .pr-why,#capRes .pr-main>small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#capRes .prow.sel{background:var(--side);box-shadow:none}
 @media(max-width:600px){.captopics .pltab{padding:8px 9px}#capRes .prow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}#capRes .prow .pr-st{grid-column:2;grid-row:2;justify-self:end}#capRes .prow .pr-main{grid-row:1/3}}
+
+/* Network: one switch between Places and People; People feels like LinkedIn's My Network */
+.netseg{display:inline-flex;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);margin:0 0 18px}
+.netseg button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);font:600 14.5px Inter,sans-serif;padding:8px 20px;border-radius:999px;cursor:pointer}
+.netseg button.on{background:var(--ink);color:var(--bg)}.netseg svg{width:13px;height:13px}
+.netintro{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-soft);border-radius:16px;margin:0 0 6px}
+.netintro>span:nth-child(2){flex:1;min-width:0}.netintro b{display:block;font-size:15px}.netintro small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.pc-av{width:60px;height:60px;border-radius:50%;background:#33415a;color:#e8edf4;display:grid;place-items:center;font:700 19px Inter,sans-serif;border:3px solid var(--card);flex:none}.pc-av.sm{width:42px;height:42px;font-size:14px;border:0}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:10px 0}
+.pc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:16px;overflow:hidden;padding:0 12px 14px;color:var(--ink);cursor:pointer}
+.pc:hover{border-color:var(--gold)}.pc-band{align-self:stretch;margin:0 -12px;height:50px;background:linear-gradient(120deg,var(--hc),#1c2638)}.pc .pc-av{margin-top:-30px;margin-bottom:6px}
+.pc b{font-size:15px}.pc small{font-size:12.5px;color:var(--muted)}.pc em{font-style:normal;font-size:12px;color:var(--gold-ink);margin-top:4px}
+.pc-go{margin-top:10px;align-self:stretch;border:1px solid var(--line);border-radius:999px;padding:7px 0;font:600 13px Inter,sans-serif}
+.netpriv{color:var(--muted);font-size:13px;margin:6px 0 4px}
+.orgl{display:flex;flex-direction:column}.orgr{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.org-lg{width:44px;height:44px;border-radius:10px;background:var(--side);color:var(--gold-ink);display:grid;place-items:center;font:800 14px Inter,sans-serif;flex:none}
+.org-t{flex:1;min-width:0}.org-t b{display:block;font-size:15px}.org-t small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.netlock{position:relative;margin-top:6px}.netblur{filter:blur(5px);opacity:.7}.nb-r{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.nb-r span{width:48px;height:48px;border-radius:50%;background:var(--side)}.nb-r i{height:14px;width:55%;border-radius:7px;background:var(--side)}
+.netlock-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:0 16px}.netlock-t b{font-size:18px}.netlock-t p{margin:0;color:var(--ink);opacity:.85;font-size:14px;max-width:440px}
+@media (max-width:600px){.pcs{grid-template-columns:1fr 1fr}.netintro{flex-wrap:wrap}.netintro .btn-pill{width:100%}}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1421,8 +1443,8 @@ body.ai-busy #send{background:var(--ink);color:var(--card)}
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=35e33448"></script>
-<script src="i18n.js?v=7ffba97c"></script>
-<script src="app.js?v=3b588aec"></script>
+<script src="i18n.js?v=5f351533"></script>
+<script src="app.js?v=ad9548f0"></script>
 <script src="tools.js?v=039048b5"></script>
 </body>
 </html>
