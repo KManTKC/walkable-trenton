@@ -6,7 +6,7 @@
 const AtlasTools=(()=>{
  const F=Ask.F,BIT=Ask.BIT,num=v=>v==null?null:+v;
  const asOf=()=>({properties:'2026-12-22',tax_list:typeof Ask.taxAsOf==='function'?Ask.taxAsOf():Ask.taxAsOf||null,sales:typeof Ask.salesAsOf==='function'?Ask.salesAsOf():Ask.salesAsOf||null,capital:AtlasApp.capAsOf()||null});
- const SRC={tax:'NJ MOD-IV 2026 tax list (Mercer County)',sales:'NJ SR1A deed sales',zoning:'City of Trenton 2023 zoning map',layers:'NJ and federal public layers (redevelopment, Opportunity Zones, contaminated sites, permits)',hist:'NJ Historic Preservation Office',listings:'Broker listing pages, collected weekly',capital:'Trenton Forward Atlas capital catalog',atlas:'Trenton Forward Atlas records'};
+ const SRC={tax:'Public tax records, 2026 tax year',sales:'Public sale records',zoning:'City zoning map (2023)',layers:'Public map layers (redevelopment, Opportunity Zones, contaminated sites, permits)',hist:'Historic designations',listings:'Public listings, collected weekly',capital:'Trenton Forward Atlas capital catalog',atlas:'Trenton Forward Atlas records'};
  const need=(r,id)=>{if(!r)throw new Error('No property with id '+id);return r};
  const ownerOf=r=>Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(Ask.typeOf(r))?'Other public owner':Ask.exempt(r)?'Tax-exempt owner (church, school or nonprofit)':'Private owner';
  const sizeOf=r=>r[F.sqft]?{value:r[F.sqft],kind:'documented',source:SRC.tax}:r[F.lo]?{value:Math.round((r[F.lo]+r[F.hi])/2),low:r[F.lo],high:r[F.hi],kind:'estimated',source:'Atlas estimate from building footprint and stories'}:{value:null,kind:'unknown'};

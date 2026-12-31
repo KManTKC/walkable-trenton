@@ -1385,6 +1385,15 @@ body.ai-busy #send{background:var(--ink);color:var(--card)}
 .netlock{position:relative;margin-top:6px}.netblur{filter:blur(5px);opacity:.7}.nb-r{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.nb-r span{width:48px;height:48px;border-radius:50%;background:var(--side)}.nb-r i{height:14px;width:55%;border-radius:7px;background:var(--side)}
 .netlock-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:0 16px}.netlock-t b{font-size:18px}.netlock-t p{margin:0;color:var(--ink);opacity:.85;font-size:14px;max-width:440px}
 @media (max-width:600px){.pcs{grid-template-columns:1fr 1fr}.netintro{flex-wrap:wrap}.netintro .btn-pill{width:100%}}
+.checked{display:flex;gap:10px;align-items:flex-start;margin:18px 0 6px;color:var(--muted);font-size:13.5px}.checked svg{flex:none;width:16px;height:16px;color:var(--ok);margin-top:2px}.checked small{display:block;margin-top:3px;color:var(--warn,#b7791f)}
+
+/* Property page: four plain tabs (Overview, Money, History, Next steps) instead of a row of pills; the address stays in the header */
+.jump.jtabs{gap:2px;overflow:visible}
+.jump.jtabs button{border:0;background:transparent;color:var(--muted);font:600 14px Inter,sans-serif;padding:8px 14px;border-radius:999px;min-height:36px}
+.jump.jtabs button.on{background:var(--ink);color:var(--bg);border:0}
+#pcrumb{text-transform:none;letter-spacing:0;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pcrumb b{color:var(--ink);font-weight:600}
+.pintro{margin-top:10px}
+@media (max-width:600px){.jump.jtabs{gap:0}.jump.jtabs button{padding:8px 10px;font-size:13.5px}}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1442,9 +1451,9 @@ body.ai-busy #send{background:var(--ink);color:var(--card)}
 </div></div>
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
-<script src="ask.js?v=35e33448"></script>
-<script src="i18n.js?v=5f351533"></script>
-<script src="app.js?v=ad9548f0"></script>
-<script src="tools.js?v=039048b5"></script>
+<script src="ask.js?v=d8f77c7c"></script>
+<script src="i18n.js?v=9a0bc1a4"></script>
+<script src="app.js?v=a977cce9"></script>
+<script src="tools.js?v=65d1651b"></script>
 </body>
 </html>

@@ -741,10 +741,10 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  const s=Ask.size(r),tax=Ask.tax(r),type=Ask.typeOf(r),inProj=projects.find(p=>p.props.includes(r[F.id]));
  const owner=Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(type)?'Public owner':'Private owner';
  const sizeVal=r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft<span class="badge b-ver">DOCUMENTED</span>':(r[F.lo]&&r[F.hi])?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft<span class="badge b-est">ESTIMATE</span>':'Not on record<span class="badge b-unk">UNKNOWN</span>';
- const sizeNote=r[F.sqft]?''+(Ask.sizeNote(r[F.id])?.state==='living'?'Living space reported with the '+fmtD(Ask.sizeNote(r[F.id]).date)+' sale':Ask.sizeNote(r[F.id])?.state==='updated'?'Updated from '+Ask.sizeNote(r[F.id]).from.toLocaleString('en-US')+' sq ft to the current tax list':''):(Ask.sizeNote(r[F.id])?.state==='not-building'?'No building is described here. The records show an area of '+Ask.sizeNote(r[F.id]).area.toLocaleString('en-US')+' sq ft, which is most likely land, so Atlas does not use it as floor area.':r[F.lo]?'Atlas estimate from building code and lot; verify before relying on it.':'No documented building size yet.');
+ const sizeNote=r[F.sqft]?''+(Ask.sizeNote(r[F.id])?.state==='living'?'Living space reported with the '+fmtD(Ask.sizeNote(r[F.id]).date)+' sale':Ask.sizeNote(r[F.id])?.state==='updated'?'Updated from '+Ask.sizeNote(r[F.id]).from.toLocaleString('en-US')+' sq ft to the current tax list':T('Documented size')):(Ask.sizeNote(r[F.id])?.state==='not-building'?'No building is described here. The records show an area of '+Ask.sizeNote(r[F.id]).area.toLocaleString('en-US')+' sq ft, which is most likely land, so Atlas does not use it as floor area.':r[F.lo]?'Atlas estimate from building code and lot; verify before relying on it.':'No documented building size yet.');
  const incentives=[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)?'Historic district':'',Ask.has(r,BIT.flood)?'Flood zone'+(Ask.floodZone(r[F.id])?' '+Ask.floodZone(r[F.id]):''):''].filter(Boolean);
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
- $('pcrumb').textContent=type;
+ $('pcrumb').innerHTML='<b>'+esc(r[F.addr]||'')+'</b> · '+esc(type);
  $('pbody').innerHTML='<div class="aerial" id="pAerial"></div><div class="eyebrow">'+esc(type)+(Ask.has(r,BIT.listed)?' · FOR SALE':'')+'</div><h2>'+esc(r[F.addr]||'Address not on record')+'</h2>'
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(yearText(r)?' · '+yearText(r):'')+'</p>'
   +trustChips(r)+'<div class="actions"><button class="primary" id="pAskThis">Ask about this property</button><button id="pProj" aria-pressed="'+!!inProj+'">'+(inProj?'Saved · '+esc(inProj.name):'Save')+'</button><button id="pShare">Share</button><button id="pCapt">Capture</button>'
@@ -768,7 +768,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
   +planningHTML(r)+capHTML(r)+neighborhoodHTML(r)+envHTML(r)+salesHTML(r)+compsHTML(r)+permitsHTML(r)
   +disagreeHTML(r)
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
-  +'<div class="psec"><h3>Sources and dates</h3><ul class="srcs">'+srcKeys(r).map(srcItem).join('')+'</ul></div>'
+  +checkedLine(r)
   +mySuggestions(r)+'<div class="teach"><b>See something wrong or missing?</b> Suggest a fact or correction, with a source if you have one. Trenton Forward reviews it before it changes the record.<button id="pSuggest">Suggest a fact</button></div>'
   +'<div class="member"><b>Members see more.</b> Request an introduction, see verified contacts and documents, and share projects with your team. These connect when this moves into Atlas.</div>';
  $('pbody').querySelectorAll('button.lnk[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
@@ -800,18 +800,17 @@ function sectionize(body){
   items.push([short,d])
  });
  const teach=body.querySelector('.teach');if(teach){teach.id='secFix';items.push(['Suggest a fix',teach])}
- bar.innerHTML=items.map(([t],i)=>'<button type="button" data-j="'+i+'">'+esc(t)+'</button>').join('')+'<button type="button" class="jall">Open all</button>';
+ const GRP=t=>/^(Market|Capital)$/.test(t)?1:/^(Sales|Nearby sales|Permits)$/.test(t)?2:/^(Next steps|Suggest a fix|Your suggestions)/.test(t)?3:0;
+ const TABS=['Overview','Money','History','Next steps'].map((l,g)=>[l,items.filter(x=>GRP(x[0])===g)]).filter(x=>x[1].length);
+ bar.className='jump jtabs';bar.innerHTML=TABS.map(([l],i)=>'<button type="button" data-j="'+i+'">'+esc(T(l))+'</button>').join('');
  const first=body.querySelector('.sx');first.before(bar);
- const jump=el=>{if(el.tagName==='DETAILS')el.open=true;const top=el.getBoundingClientRect().top-body.getBoundingClientRect().top+body.scrollTop-bar.offsetHeight-6;body.scrollTo({top,behavior:'smooth'})};
- bar.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>jump(items[+b.dataset.j][1]));
- const all=bar.querySelector('.jall'),sync=()=>{const ds=items.filter(x=>x[1].tagName==='DETAILS');all.textContent=ds.every(x=>x[1].open)?'Close all':'Open all'};
- all.onclick=()=>{const ds=items.filter(x=>x[1].tagName==='DETAILS'),open=!ds.every(x=>x[1].open);ds.forEach(x=>x[1].open=open);sync()};
- items.forEach(x=>x[1].addEventListener&&x[1].addEventListener('toggle',sync));sync();
- // highlight the section in view
- const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const i=items.findIndex(x=>x[1]===e.target);bar.querySelectorAll('[data-j]').forEach(b=>{const on=+b.dataset.j===i;b.classList.toggle('on',on);if(on)bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})})}})},{root:body,rootMargin:'-20% 0px -70% 0px'});
+ const jump=g=>{const els=TABS[g][1].map(x=>x[1]);els.forEach(el=>{if(el.tagName==='DETAILS')el.open=true});const el=els[0];const top=el.getBoundingClientRect().top-body.getBoundingClientRect().top+body.scrollTop-bar.offsetHeight-6;body.scrollTo({top,behavior:'smooth'})};
+ let hold=0;bar.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{jump(+b.dataset.j);mark(+b.dataset.j);hold=Date.now()});
+ const mark=i=>bar.querySelectorAll('[data-j]').forEach(b=>b.classList.toggle('on',+b.dataset.j===i));mark(0);
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&Date.now()-hold>900){const g=TABS.findIndex(t=>t[1].some(x=>x[1]===e.target));if(g>=0)mark(g)}})},{root:body,rootMargin:'-20% 0px -70% 0px'});
  items.forEach(x=>io.observe(x[1]))
 }
-const Ask_srcName=i=>['Atlas record','NJ SR1A sale record','NJ MOD-IV 2026 tax list','reviewed by Trenton Forward'][i]||'Atlas record';
+const Ask_srcName=i=>['Atlas record','public sale record','public tax record','reviewed by Trenton Forward'][i]||'Atlas record';
 function nextSteps(r){
  const t=Ask.typeOf(r),out=[];
  if(Ask.has(r,BIT.city))out.push('Ask the City about disposition, current use and any redevelopment plans.');
@@ -824,11 +823,11 @@ function nextSteps(r){
  return out.slice(0,4)
 }
 function sources(r){
- const s=['Trenton Forward Atlas, records as of Dec 22, 2026','NJ MOD-IV 2026 tax list: assessment, class, building code, year built'];
- if(r[F.src]===1)s.push('NJ SR1A sale record: documented building size');
+ const s=['Trenton Forward Atlas, records as of Dec 22, 2026','Public tax records, 2026 tax year'];
+ if(r[F.src]===1)s.push('Public sale records: documented building size');
  if(r[F.lo]&&!r[F.sqft])s.push('Atlas building-size estimate (range, not a measurement)');
  if(Ask.has(r,BIT.city))s.push('Atlas City-ownership records');
- s.push('NJ DCA Urban Enterprise Zone map; NJDEP historic districts; FEMA flood zones');
+ s.push('Public incentive, historic and flood maps');
  if(Ask.has(r,BIT.listed))s.push('Reported listing, as published in Atlas');
  return s
 }
@@ -1078,9 +1077,9 @@ const LAYERS=[
  {k:'oz18',label:'Opportunity Zone · 2018 list',color:'#65a30d',note:'Ends Dec 31, 2028',t:r=>!!Ask.layer(r[F.id]).oz},
  {k:'redev',label:'Redevelopment area',color:'#7c3aed',note:'City redevelopment plans',t:r=>!!Ask.layer(r[F.id]).rd},
  {k:'zone',label:'Zoning district',color:'#0e7490',note:'2023 zoning map',t:r=>{const z=zcode(Ask.layer(r[F.id]).z);return !!z&&(!layerZone||z===layerZone)}},
- {k:'kcs',label:'Contaminated site',color:'#a16207',note:'NJDEP list, on the property',t:r=>{const l=Ask.layer(r[F.id]);return !!(l.ks&&l.ks.length)}},
- {k:'permit',label:'Recent permits',color:'#0f766e',note:'Last 2 years, NJ DCA',t:r=>{const d=yrsAgo(2);return (Ask.layer(r[F.id]).pm||[]).some(p=>p[0]>=d)}},
- {k:'sold',label:'Recent sales',color:'#475569',note:'Last 2 years, SR1A',t:r=>Ask.soldSince(r,yrsAgo(2))},
+ {k:'kcs',label:'Contaminated site',color:'#a16207',note:'State list, on the property',t:r=>{const l=Ask.layer(r[F.id]);return !!(l.ks&&l.ks.length)}},
+ {k:'permit',label:'Recent permits',color:'#0f766e',note:'Last 2 years',t:r=>{const d=yrsAgo(2);return (Ask.layer(r[F.id]).pm||[]).some(p=>p[0]>=d)}},
+ {k:'sold',label:'Recent sales',color:'#475569',note:'Last 2 years',t:r=>Ask.soldSince(r,yrsAgo(2))},
  {k:'hist',label:'Historic',color:'#b45309',note:'Designated, listed or eligible',t:r=>Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)}];
 const BOTH={k:'both',label:'In all chosen layers',color:'#d8a652'};let layerN={all:0,any:0,by:{}};
 let layerOn=new Set(),layerAll=true,layerZone='',layerHits=[],layerCounts={};
@@ -1621,7 +1620,7 @@ function orgEnrich(){
   if(Ask.has(r,BIT.uez))out.facts.push([r[F.addr],'In the Urban Enterprise Zone']);
   if(l.rd)out.facts.push([r[F.addr],'Redevelopment area: '+l.rd[0]]);
   if(Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r))out.facts.push([r[F.addr],'Historic property']);
-  (l.pm||[]).slice(0,3).forEach(p=>out.activity.push([p[0],r[F.addr],'Construction permit: '+[p[1],p[2]].filter(Boolean).join(' · ')+(p[3]?' · '+money(p[3]):''),'NJ DCA']));
+  (l.pm||[]).slice(0,3).forEach(p=>out.activity.push([p[0],r[F.addr],'Construction permit: '+[p[1],p[2]].filter(Boolean).join(' · ')+(p[3]?' · '+money(p[3]):''),'State permit records']));
   Ask.history(r[F.id]).slice(0,2).forEach(x=>out.activity.push([x[0],r[F.addr],'Property sold'+(x[1]>100?' · '+money(x[1]):''),'NJ Taxation']));
   (Ask.listingsFor(r[F.id])||[]).filter(x=>x.active).forEach(x=>out.activity.push([x.seen||'',r[F.addr],x.status+(x.price?' · '+money(x.price):''),x.src]))});
  out.activity.sort((a,b)=>String(b[0]).localeCompare(String(a[0])));return {rows,...out}
@@ -3056,14 +3055,14 @@ $('dcDelete').onclick=()=>{contrib=[];unanswered=[];feedback=[];store.set('atlas
 const TODAY=new Date();
 const SOURCES={
  atlas:{name:'Trenton Forward Atlas',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:45},
- tax:{name:'NJ MOD-IV tax list (assessment, class, building, year built)',asOf:'2026-01-01',label:'2026 tax year',maxDays:540},
+ tax:{name:'Public tax records',asOf:'2026-01-01',label:'2026 tax year',maxDays:540},
  rate:{name:'Trenton general tax rate (5.890 per $100)',asOf:'2025-01-01',label:'2025 tax year',maxDays:365,stale:'a newer rate may apply'},
- sr1a:{name:'NJ SR1A sale record (documented building size)',asOf:'2026-12-22',label:'via Atlas, Dec 22, 2026',maxDays:540,note:'Sale date not in this export'},
+ sr1a:{name:'Public sale records',asOf:'2026-12-22',label:'via Atlas, Dec 22, 2026',maxDays:540,note:'Sale date not in this export'},
  est:{name:'Atlas building-size estimate (a range, not a measurement)',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:365},
  city:{name:'Atlas City-ownership records',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:90},
- brokers:{name:'Broker listing pages (Segal LaBate, Fennelly, Pott Real Estate)',asOf:null,label:'loading',maxDays:10,stale:'listings may have changed'},
- hpo:{name:'NJ Historic Preservation Office: historic districts and properties (NJDEP GIS)',asOf:null,label:'loading',maxDays:120},
- maps:{name:'UEZ map (NJ DCA), historic districts (NJDEP), flood zones (FEMA via NJDEP)',asOf:null,label:'via Atlas, Dec 22, 2026',note:'Original map dates not recorded'},
+ brokers:{name:'Public listings',asOf:null,label:'loading',maxDays:10,stale:'listings may have changed'},
+ hpo:{name:'Historic designations',asOf:null,label:'loading',maxDays:120},
+ maps:{name:'Incentive, historic and flood maps',asOf:null,label:'via Atlas, Dec 22, 2026',note:'Original map dates not recorded'},
  listing:{name:'Reported listing, as published in Atlas',asOf:'2026-12-22',label:'Dec 22, 2026',maxDays:30}
 };
 // a small floating tip for source marks (hover, focus or tap)
@@ -3074,10 +3073,13 @@ function fresh(k){const s=SOURCES[k];if(!s||!s.asOf)return 'unknown';return (TOD
 const FRESHTXT={ok:'Current',stale:'May be out of date',unknown:'Date not recorded'};
 function asof(k){if(!k||!SOURCES[k])return '';const f=fresh(k),s=SOURCES[k],t=s.label+(f==='stale'?' · '+(s.stale||'may be out of date'):f==='unknown'&&s.note?' · '+s.note.toLowerCase():'');return '<button type="button" class="srcdot f-'+f+'" data-tip="'+esc(t)+'" aria-label="Source: '+esc(t)+'"></button>'}
 function srcItem(k){const s=SOURCES[k],f=fresh(k);return '<li><span>'+esc(s.name)+'<small>'+esc(s.label)+(s.note?' · '+esc(s.note):'')+(f==='stale'&&s.stale?' · '+esc(s.stale):'')+'</small></span><i class="fchip f-'+f+'">'+FRESHTXT[f]+'</i></li>'}
+// One line instead of a list of datasets: how current the record is, and anything that may be out of date
+function checkedLine(r){const st=srcKeys(r).filter(k=>fresh(k)==='stale').map(k=>SOURCES[k]);
+ return '<p class="checked">'+svg('M5 12.5l4.5 4.5L19 7.5')+'<span>'+esc(T('Checked against public records by Trenton Forward'))+' · '+esc(T('updated'))+' '+esc(SOURCES.atlas.label)+(st.length?'<small>'+st.map(x=>esc(x.name)+': '+esc(x.stale||T('may be out of date'))).join(' · ')+'</small>':'')+'</span></p>'}
 function srcKeys(r){const k=['atlas','tax'];if(r[F.av]&&!Ask.exempt(r))k.push('rate');if(r[F.src]===1)k.push('sr1a');if(r[F.lo]&&!r[F.sqft])k.push('est');if(Ask.has(r,BIT.city))k.push('city');if(Ask.histInfo(r[F.id]).length)k.push('hpo');if(Ask.listingsFor(r[F.id]).length)k.push('brokers');k.push('maps');if(Ask.has(r,BIT.listed))k.push('listing');return k}
 // Reliability without a list of sources: one quiet indicator; tap it for where the answer comes from
 function srcLine(list,extra){
- const map=[[/Atlas, records|Atlas records|capital catalog/,'atlas'],[/MOD-IV|tax list/,'tax'],[/SR1A|deed/,'sr1a'],[/estimate/i,'est'],[/City-ownership/,'city'],[/Enterprise|historic|flood|zoning|layers/i,'maps']];
+ const map=[[/Atlas, records|Atlas records|capital catalog/,'atlas'],[/MOD-IV|tax list|tax record/i,'tax'],[/SR1A|deed|sale record/i,'sr1a'],[/estimate/i,'est'],[/City-ownership/,'city'],[/Enterprise|historic|flood|zoning|layers|incentive|map/i,'maps']];
  const items=(list||[]).filter(Boolean).map(x=>{const m=map.find(([re])=>re.test(x)),k=m&&m[1];return {x,f:k?fresh(k):'ok',d:k&&SOURCES[k]?SOURCES[k].label:''}});
  const stale=items.some(i=>i.f==='stale'),est=items.some(i=>/estimate/i.test(i.x));
  const label=stale?'Sources · check dates':'Sources';

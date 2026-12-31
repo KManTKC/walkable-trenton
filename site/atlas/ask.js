@@ -257,7 +257,7 @@ async function load(){
   const list=pick.size?programs.filter(p=>pick.has(p.id)):programs;
   return list
  }
- const SRC={tax:'NJ MOD-IV 2026 tax list (assessments, building codes)',sr1a:'NJ SR1A sale records (documented building size)',city:'Atlas City-ownership records',uez:'NJ DCA Urban Enterprise Zone map',hist:'NJ Historic Preservation Office (NJDEP): historic districts and properties',flood:'FEMA flood zones (via NJDEP)',est:'Atlas building-size estimates (shown as ranges)',atlas:'Trenton Forward Atlas, records as of Dec 22, 2026'};
+ const SRC={tax:'Public tax records, 2026 tax year',sr1a:'Public sale records (documented building size)',city:'Atlas City-ownership records',uez:'State Urban Enterprise Zone map',hist:'Historic designations',flood:'Flood maps',est:'Atlas building-size estimates (shown as ranges)',atlas:'Trenton Forward Atlas, records as of Dec 22, 2026'};
 
  // ---------- everyday wording: typos in street names, addresses without "St", and questions Atlas answers with a fixed reply ----------
  function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
