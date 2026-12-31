@@ -3423,7 +3423,7 @@ function disagreeHTML(r){const it=REV.filter(x=>x.id===r[F.id]);if(!it.length)re
 function saleText(r){const s=Ask.sale(r[F.id]);if(!s)return null;const d=new Date(s.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
  return s.price>100?{v:money(s.price),n:d}:s.price>0?{v:'Nominal transfer',n:d+' · recorded at '+money(s.price)+' (not a market sale)'}:{v:'Price not recorded',n:'Deed recorded '+d}}
 function lotTxt(r){const a=Ask.lotAcres(r[F.id]);if(!a)return 'Not on record';const sf=Math.round(a*43560);return (a<0.1?a.toFixed(3):a.toFixed(2))+' acres · about '+sf.toLocaleString('en-US')+' sq ft of land'}
-function saleFact(r){const t=saleText(r);return t?fact('Last recorded sale',t.v,esc(t.n)+'<button type="button" class="srcdot f-ok" data-tip="NJ tax list (deed record)" aria-label="Source: NJ tax list (deed record)"></button>'):''}
+function saleFact(r){const t=saleText(r);return t?fact('Last recorded sale',t.v,esc(t.n)+'<button type="button" class="srcdot f-ok" data-tip="Public deed record" aria-label="Source: NJ tax list (deed record)"></button>'):''}
 
 const PT={B:'business',G:'government',I:'individual',E:'estate, trust or sheriff'};
 // ---------- sales history and nearby comparable sales (NJ SR1A files since 2020) ----------
@@ -3462,13 +3462,13 @@ function envHTML(r){
  const yn=v=>v&&!/^(N|NO|NONE)$/i.test(v);
  const body=on.length?'<ul class="hl">'+on.map(s=>'<li><b>'+esc(s.name||'Known contaminated site')+'</b><small>NJDEP case '+esc(s.pi||s.id||'')+(s.status?' · status '+esc(s.status):'')+(s.level?' · remedial level '+esc(s.level):'')+(yn(s.cea)?' · groundwater restriction (CEA)':'')+(yn(s.deed)?' · deed notice':'')+(yn(s.npl)?' · Superfund (NPL)':'')+(s.date?' · updated '+fmtD(s.date):'')+'</small></li>').join('')+'</ul>'
   :'<p class="small">No known contaminated site is recorded on this property.</p>';
- return '<div class="psec"><h3>Environmental</h3>'+body+'<p class="small">'+(near?near+' known contaminated site'+(near===1?'':'s')+' within about 800 ft.':'None recorded within about 800 ft.')+(on.length?' Remediation firms and the NJDEP case file can tell you what cleanup remains.':'')+'</p><button type="button" class="srcdot f-ok" data-tip="NJDEP Known Contaminated Sites List (updated daily; Atlas checks weekly)." aria-label="Source: NJDEP Known Contaminated Sites List (updated daily; Atlas checks weekly)."></button></div>'
+ return '<div class="psec"><h3>Environmental</h3>'+body+'<p class="small">'+(near?near+' known contaminated site'+(near===1?'':'s')+' within about 800 ft.':'None recorded within about 800 ft.')+(on.length?' Remediation firms and the NJDEP case file can tell you what cleanup remains.':'')+'</p><button type="button" class="srcdot f-ok" data-tip="State list of known contaminated sites. Atlas checks it weekly." aria-label="Source: NJDEP Known Contaminated Sites List (updated daily; Atlas checks weekly)."></button></div>'
 }
 function permitsHTML(r){
  const l=Ask.layer(r[F.id]);const P=l.pm||[];
- const viol='<p class="small"><b>Code violations:</b> the City of Trenton does not publish them. Atlas will show them when the City shares the data; for one property, an OPRA request to the City’s Division of Inspections will get the record.</p>';
- if(!P.length)return Ask.layers()?'<div class="psec"><h3>Permits and violations</h3><p class="small">No construction permits reported for this block and lot in the State’s records.</p>'+viol+'</div>':'';
- return '<div class="psec"><h3>Permits and violations</h3><ul class="hl">'+P.map(p=>'<li><b>'+esc(p[1]||'Permit')+(p[3]>0?' · '+money(p[3]):'')+'</b><small>'+fmtD(p[0])+(p[2]?' · '+esc(p[2]):'')+(p[4]?' · '+esc(p[4]):'')+(p[5]?' · completed '+fmtD(p[5]):'')+'</small></li>').join('')+'</ul><p class="small">'+(l.pc>P.length?l.pc+' permits in total. ':'')+'</p>'+viol+'<button type="button" class="srcdot f-ok" data-tip="NJ Department of Community Affairs construction permit data (by block and lot)." aria-label="Source: NJ Department of Community Affairs construction permit data (by block and lot)."></button></div>'
+
+ if(!P.length)return Ask.layers()?'<div class="psec"><h3>Permits</h3><p class="small">No construction permits reported for this block and lot in the State’s records.</p></div>':'';
+ return '<div class="psec"><h3>Permits</h3><ul class="hl">'+P.map(p=>'<li><b>'+esc(p[1]||'Permit')+(p[3]>0?' · '+money(p[3]):'')+'</b><small>'+fmtD(p[0])+(p[2]?' · '+esc(p[2]):'')+(p[4]?' · '+esc(p[4]):'')+(p[5]?' · completed '+fmtD(p[5]):'')+'</small></li>').join('')+'</ul><p class="small">'+(l.pc>P.length?l.pc+' permits in total. ':'')+'</p><button type="button" class="srcdot f-ok" data-tip="State construction permit records, by block and lot." aria-label="Source: NJ Department of Community Affairs construction permit data (by block and lot)."></button></div>'
 }
 
 // ---------- start ----------
