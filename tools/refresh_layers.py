@@ -171,6 +171,43 @@ def main():
         return n
     step('contaminated sites (NJDEP KCSL)', kcs)
 
+    # More State and federal environmental records, each its own step so one failing never blocks the rest.
+    # Stored per property as short codes in 'ev' (the app explains each one; it never calls a property contaminated).
+    NJ = 'https://mapsdep.nj.gov/arcgis/rest/services/Features/'
+    EPA = 'https://geopub.epa.gov/ArcGIS/rest/services/EMEF/efpoints/MapServer/'
+    import math
+    def _d(a, b, c, e): return 6371000 * math.hypot(math.radians(e - b) * math.cos(math.radians(a)), math.radians(c - a))
+    def tag(rec, code):
+        ev = rec.setdefault('ev', [])
+        if code not in ev: ev.append(code)
+    def points(code, url, reach=40):
+        def run():
+            G = grid(pts); n = 0
+            for f in features(url, '*'):
+                g = f.get('geometry') or {}
+                if g.get('type') != 'Point': continue
+                lng, lat = g['coordinates'][:2]; cx, cy = int(lng // CELL), int(lat // CELL); best = None
+                for pid, x, y, rec in [pt for gx in range(cx - 1, cx + 2) for gy in range(cy - 1, cy + 2) for pt in G.get((gx, gy), ())]:
+                    dd = _d(lat, lng, y, x)
+                    if dd <= reach and (best is None or dd < best[0]): best = (dd, rec)
+                if best: tag(best[1], code); n += 1
+            return n
+        return run
+    def areas(code, url):
+        def run():
+            n = assign(features(url, '*'), pts, '_' + code, lambda a: 1)
+            for pid, x, y, rec in pts:
+                if rec.pop('_' + code, None): tag(rec, code)
+            return n
+        return run
+    for code, name, url in [('dc', 'dry cleaners (NJDEP)', NJ + 'Environmental_NJEMS/MapServer/4'), ('gs', 'gas stations (NJDEP)', NJ + 'Environmental_NJEMS/MapServer/5'),
+                            ('ab', 'auto body shops (NJDEP)', NJ + 'Environmental_NJEMS/MapServer/3'), ('ust', 'underground storage tanks (NJDEP)', NJ + 'Environmental_NJEMS/MapServer/9'),
+                            ('iec', 'immediate environmental concerns (NJDEP)', NJ + 'Environmental_NJEMS/MapServer/20'), ('srp', 'cleanup program sites (NJDEP)', NJ + 'Environmental_NJEMS/MapServer/24'),
+                            ('npl', 'Superfund (EPA)', EPA + '0'), ('rcra', 'hazardous waste handlers (EPA)', EPA + '4'), ('bf', 'brownfields (EPA)', EPA + '5')]:
+        step(name, points(code, url))
+    step('deed notice areas (NJDEP)', areas('dn', NJ + 'Environmental/MapServer/40'))
+    step('groundwater restriction areas (NJDEP)', areas('cea', NJ + 'Environmental_mon_gw/MapServer/11'))
+
     def permits():
         key2id = {}
         for r in rows:
