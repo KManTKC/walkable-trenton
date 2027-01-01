@@ -44,7 +44,7 @@ function show(v){if(typeof fvKind!=='undefined'&&fvKind&&v!==view){try{fvExit()}
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
  if(v==='model')initModel();
- if(v==='projects')renderProjects();
+ if(v==='projects'){renderProjects();if(!CAP)loadCapital().then(()=>{if(view==='projects')renderProjects()})}
  if(v==='capital')openCapital();else if($('capTray'))$('capTray').hidden=true;
  updatePill();
  if(v==='org')renderOrg();$('myOrg').setAttribute('aria-current',String(v==='org'));
@@ -742,7 +742,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('briefView').hidden)$('br
 
 // ---------- profile ----------
 function fact(label,value,note,cls=''){return '<div class="fact '+cls+'"><span>'+label+'</span><b>'+value+'</b>'+(note?'<small>'+note+'</small>':'')+'</div>'}
-function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);document.body.classList.remove('side-open');
+function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);document.body.classList.remove('side-open');setTimeout(()=>{try{propPublished(r)}catch(e){}},400);
  if(!r)return;
  // While assembling a site, picking a property adds it to the site instead of opening its record
  if(ASM.on){asmToggle(r);return}current=r;
@@ -985,7 +985,7 @@ function openRecent(t){const qs=[...$('col').querySelectorAll('.q span')].filter
 function renderLists(){
  const term=(($('sideSearch')||{}).value||'').toLowerCase(),okT=t=>!term||String(t).toLowerCase().includes(term);
  const pl=projects.filter(p=>okT(p.name));
- $('projectList').innerHTML=pl.length?pl.map(p=>row('data-pid',p.id,esc(p.name),' <span class="cnt">· '+p.props.length+'</span>')).join(''):'<li class="empty">'+(term?'No matching projects.':T('Properties, programs, people and notes, together.'))+'</li>';
+ $('projectList').innerHTML=pl.length?pl.map(p=>row('data-pid',p.id,esc(p.name),(h=>h.k==='late'||h.k==='soon'?' <span class="pj-sdot" style="background:'+h.c+'" title="'+esc(h.t)+'"></span>':'')(pjHealth(p)))).join(''):'<li class="empty">'+(term?'No matching projects.':T('Properties, programs, people and notes, together.'))+'</li>';
  const rl=chats.filter(c=>okT(c.title)||c.turns.some(t=>okT(t.text||t.label||'')));
  // grouped by when they were last used, like a chat app
  const day=864e5,t0=new Date();t0.setHours(0,0,0,0);const grp=c=>c.at>=+t0?'Today':c.at>=+t0-day?'Yesterday':c.at>=+t0-7*day?'Previous 7 days':c.at>=+t0-30*day?'Previous 30 days':'Older';
@@ -2051,7 +2051,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent|
  if(d.type==='atlas:claude:ready'){AI.ready=!!d.ready;document.body.classList.toggle('ai-on',AI.ready)}
  else if(d.type==='atlas:claude:result'){const w=AI.wait.get(d.id);AI.live.delete(d.id);if(w){AI.wait.delete(d.id);w(d)}}
  else if(d.type==='atlas:claude:delta'||d.type==='atlas:claude:tool'){const l=AI.live.get(d.id);if(l)try{d.type==='atlas:claude:delta'?l.delta(String(d.text||'')):l.tool(d)}catch(e){}}
- else if(d.type==='atlas:chats:result'||d.type==='atlas:projects:result'||d.type==='atlas:problems:result'||d.type==='atlas:photos:result'){const w=AI.wait.get(d.reqId);if(w){AI.wait.delete(d.reqId);w(d)}}});
+ else if(d.type==='atlas:chats:result'||d.type==='atlas:projects:result'||d.type==='atlas:publish:result'||d.type==='atlas:published:result'||d.type==='atlas:connections:result'||d.type==='atlas:problems:result'||d.type==='atlas:photos:result'){const w=AI.wait.get(d.reqId);if(w){AI.wait.delete(d.reqId);w(d)}}});
 if(INAPP_SHELL){let tries=0;const ping=()=>{if(AI.ready||tries++>8)return;aiPost({type:'atlas:claude:ping'});setTimeout(ping,2500)};setTimeout(ping,600)
  // whenever the app says who is signed in, check again: Atlas Navigator must never stay off because sign-in was slow
  addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data&&e.data.type==='atlas:user'&&e.data.user&&!AI.ready)aiPost({type:'atlas:claude:ping'})})}
@@ -2179,6 +2179,58 @@ function drawAboutNudge(){const c=$('chips');if(!c)return;let n=$('meNudge');con
  if(!n){n=document.createElement('div');n.id='meNudge';c.after(n)}
  n.innerHTML='<button type="button" class="lnkb" id="meNudgeGo">'+esc(T('Tell Atlas what you’re working on'))+' →</button><button type="button" class="fv-b" id="meNudgeX" aria-label="'+esc(T('Not now'))+'">'+svg('M6 6l12 12M18 6 6 18')+'</button>';
  $('meNudgeGo').onclick=aboutMeDlg;$('meNudgeX').onclick=()=>{store.set('atlas.menudge.off',true);n.remove()}}
+// ---- Publish a project (members): a public summary other Atlas members can see, after Trenton Forward reviews it ----
+const PUB_STAGE=[['idea','Idea'],['planning','Planning'],['under_way','Under way'],['complete','Complete']];
+const canPublish=()=>INAPP_SHELL&&ME&&!isFree();
+async function pubStatus(p){const el=$('nbPub');if(!el||!canPublish()){return}
+ const r=await acctCall('atlas:publish','status',{pid:p.id});if(!$('nbPub')||openPid!==p.id)return;const d=r.ok&&r.data||{status:'private'};p._pub=d;
+ const b=(id,l)=>' <button type="button" class="lnkb" id="'+id+'">'+esc(T(l))+'</button>';
+ el.innerHTML=d.status==='published'?esc(T('Published to Atlas members'))+(d.waiting?' · '+esc(T('an update is waiting for review')):'')+b('nbPubEdit','Edit')+' ·'+b('nbUnpub','Unpublish')
+  :d.status==='waiting'?esc(T('Waiting for Trenton Forward to review'))+b('nbPubEdit','Edit')+' ·'+b('nbUnpub','Withdraw')
+  :d.status==='rejected'?esc(T('Not approved'))+(d.reason?': '+esc(d.reason):'')+b('nbPubEdit','Edit and resend')
+  :esc(T('private to you'))+b('nbPubEdit','Publish');
+ if($('nbPubEdit'))$('nbPubEdit').onclick=()=>publishDlg(p);
+ if($('nbUnpub'))$('nbUnpub').onclick=async()=>{if(!confirm(T('Take this project off Atlas? It stays in your projects.')))return;const x=await acctCall('atlas:publish','unpublish',{pid:p.id});toast(x.ok?T('Taken off Atlas. It’s private again.'):T('That didn’t go through. Try again.'));pubStatus(p)}}
+function publishDlg(p){if(!canPublish())return memberPitch(T('Publishing a project'));
+ const prev=(p._pub&&(p._pub.waiting||p._pub.published))||{},rows=p.props.map(Ask.byId).filter(Boolean);if(!rows.length){toast(T('Add at least one property to the project first.'));return}
+ let d=$('pubDlg');if(!d){d=document.createElement('dialog');d.id='pubDlg';d.className='medlg';document.body.append(d)}
+ const sel=new Set(prev.properties?prev.properties.map(x=>x.propertyId||x):rows.map(r=>r[F.id]));
+ d.innerHTML='<form method="dialog"><div class="me-h"><b>'+esc(T('Publish this project'))+'</b><button type="submit" value="x" class="fv-b" aria-label="'+esc(T('Close'))+'">'+svg('M6 6l12 12M18 6 6 18')+'</button></div>'
+  +'<p class="me-lede">'+esc(T('Other signed-in Atlas members will see only what you fill in below, after Trenton Forward reviews it. Your notes, photos, people and programs stay private.'))+'</p>'
+  +'<h5>'+esc(T('Title'))+'</h5><input id="pbT" maxlength="120" value="'+esc(prev.title||p.name||'')+'">'
+  +'<h5>'+esc(T('What is it?'))+'</h5><textarea id="pbD" rows="3" maxlength="600" placeholder="'+esc(T('e.g. A café with six apartments above, on two vacant lots.'))+'">'+esc(prev.description||p.desc||p.goal||'')+'</textarea>'
+  +'<h5>'+esc(T('Stage'))+'</h5><div class="mechips">'+PUB_STAGE.map(([k,l])=>'<button type="button" class="mechip" data-st="'+k+'" aria-pressed="'+((prev.stage||'planning')===k)+'">'+esc(T(l))+'</button>').join('')+'</div>'
+  +'<h5>'+esc(T('Properties to show'))+'</h5><div class="pb-props">'+rows.map(r=>'<label><input type="checkbox" data-pid="'+esc(r[F.id])+'"'+(sel.has(r[F.id])?' checked':'')+'> '+esc(r[F.addr])+'</label>').join('')+'</div>'
+  +'<h5>'+esc(T('How people can reach you (optional)'))+'</h5><input id="pbOrg" maxlength="120" placeholder="'+esc(T('Organization'))+'" value="'+esc((prev.contact||{}).organization||'')+'"><input id="pbHow" maxlength="160" placeholder="'+esc(T('Email, phone or website'))+'" value="'+esc((prev.contact||{}).method||'')+'">'
+  +'<label class="me-off"><input type="checkbox" id="pbOwner"'+(prev.showOwner?' checked':'')+'> '+esc(T('Show my name'))+'</label>'
+  +'<h5>'+esc(T('Members will see'))+'</h5><div class="pb-prev" id="pbPrev"></div>'
+  +'<div class="me-f"><span class="pb-note">'+esc(T('Trenton Forward reviews every project before it appears.'))+'</span><span style="flex:1"></span><button type="submit" value="send" class="btn-pill gold">'+esc(T('Send for review'))+'</button></div></form>';
+ const val=()=>({title:d.querySelector('#pbT').value.trim(),description:d.querySelector('#pbD').value.trim(),stage:(d.querySelector('[data-st][aria-pressed=true]')||{}).dataset?.st||'planning',org:d.querySelector('#pbOrg').value.trim(),how:d.querySelector('#pbHow').value.trim(),showOwner:d.querySelector('#pbOwner').checked,props:[...d.querySelectorAll('[data-pid]:checked')].map(x=>x.dataset.pid)});
+ const draw=()=>{const v=val();d.querySelector('#pbPrev').innerHTML=pubCard({title:v.title||T('Untitled project'),stage:v.stage,description:v.description,owner:v.showOwner?(ME&&ME.name)||T('Your name'):'',contact:{organization:v.org,method:v.how},properties:v.props.map(id=>{const r=Ask.byId(id);return {propertyId:id,address:r&&r[F.addr]}})},true)};
+ d.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{d.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()});
+ d.querySelectorAll('input,textarea').forEach(x=>x.addEventListener('input',draw));draw();
+ d.onclose=async()=>{if(d.returnValue!=='send')return;const v=val();if(!v.title||!v.props.length){toast(T('Add a title and at least one property.'));return}
+  toast(T('Sending…'));try{await pushProjects()}catch(e){}
+  const contact=v.org||v.how?{...(v.org?{organization:v.org}:{}),...(v.how?{method:v.how}:{})}:undefined;
+  const r=await acctCall('atlas:publish','request',{pid:p.id,fields:{title:v.title,description:v.description,stage:v.stage,...(contact?{contact}:{}),showOwner:v.showOwner},properties:v.props});
+  toast(r.ok?T('Sent. Trenton Forward will review it, and you’ll get a notice.'):({not_member:T('Publishing is for members.'),not_owner:T('Only the project’s owner can publish it.'),invalid:T('Check the title and properties, then try again.')})[r.error]||T('That didn’t go through. Try again.'));pubStatus(p)};
+ d.returnValue='';d.showModal()}
+const pubStageL=k=>T((PUB_STAGE.find(x=>x[0]===k)||[,k||''])[1]);
+function pubCard(x,preview){return '<div class="pubc"><div class="pubc-h"><b>'+esc(x.title)+'</b><span class="st2">'+esc(pubStageL(x.stage))+'</span></div>'+(x.description?'<p>'+esc(x.description)+'</p>':'')
+ +'<ul>'+(x.properties||[]).map(pp=>'<li>'+(preview?esc(pp.address||pp.propertyId):'<button type="button" class="lnkb" data-pubprop="'+esc(pp.propertyId)+'">'+esc(pp.address||pp.propertyId)+'</button>')+'</li>').join('')+'</ul>'
+ +((x.owner||(x.contact&&(x.contact.organization||x.contact.method)))?'<small>'+esc([x.owner,x.contact&&x.contact.organization,x.contact&&x.contact.method].filter(Boolean).join(' · '))+'</small>':'')
+ +'<small class="pubc-b">'+esc(T('Stated by the project; not verified by Trenton Forward.'))+'</small></div>'}
+function wirePub(root){root.querySelectorAll('[data-pubprop]').forEach(b=>b.onclick=()=>{const r=Ask.byId(b.dataset.pubprop);if(r){$('capSheet').hidden=true;propOnMap(r)}})}
+function openPublished(x){capCur=null;document.querySelector('#capSheet .cs-bar .acts')?.remove();$('csBody').innerHTML='<p class="eyebrow">'+esc(T('Published project'))+'</p><h2>'+esc(x.title)+'</h2>'+pubCard(x)+(x.published_at?'<p class="shnote">'+esc(T('Published'))+' '+fmtD(String(x.published_at).slice(0,10))+'</p>':'');wirePub($('csBody'));$('capSheet').hidden=false}
+// projects other members published, on the property page
+async function propPublished(r){if(!INAPP_SHELL||!ME)return;const x=await acctCall('atlas:connections','property',{id:r[F.id]});if(current!==r||!x.ok||!x.data||!x.data.publishedProjects||!x.data.publishedProjects.count)return;
+ const L=x.data.publishedProjects.items||[],body=$('pbody');if(!body||body.querySelector('.pubsec'))return;
+ const sec=document.createElement('div');sec.className='psec pubsec';sec.innerHTML='<h3>'+esc(T('Projects planned here'))+'</h3>'+L.map(i=>'<button type="button" class="pub-row" data-pubid="'+esc(i.id)+'"><b>'+esc(i.title)+'</b><small>'+esc(pubStageL(i.stage))+(i.owner?' · '+esc(i.owner):'')+'</small></button>').join('')+'<p class="shnote">'+esc(x.data.publishedProjects.basis||T('Stated by the project; not verified by Trenton Forward.'))+'</p>';
+ sec.querySelectorAll('[data-pubid]').forEach(b=>b.onclick=()=>openPublished(L.find(i=>i.id===b.dataset.pubid)));
+ const anchor=body.querySelector('.checked')||body.querySelector('.teach');anchor?anchor.before(sec):body.append(sec)}
+// published projects in search: asked for once per query, then shown with the other results
+const SRPUB={q:'',items:[],busy:false};
+function srPublished(q){if(!INAPP_SHELL||!ME||q.length<3)return [];if(SRPUB.q!==q&&!SRPUB.busy){SRPUB.busy=true;const want=q;acctCall('atlas:published','list',{search:q}).then(r=>{SRPUB.busy=false;SRPUB.q=want;SRPUB.items=r.ok&&r.data&&r.data.items||[];if(!$('srch').hidden&&$('srQ').value.trim()===want)srRender()})}return SRPUB.q===q?SRPUB.items:[]}
 // Share an answer like Claude and ChatGPT: the phone's share sheet, copy, or a clean one-page PDF
 function shareAnswer(anchor,rec,out){const title='Atlas: '+String(rec.q||'').slice(0,80),text=(rec.q?'Q: '+rec.q+'\n\n':'')+(rec.text||out.innerText||'')+'\n\nFrom Trenton Forward Atlas',url=location.origin+location.pathname;
  openMenu(anchor,[...(navigator.share?[{title:T('Share…'),sub:T('Messages, email, AirDrop'),run:()=>navigator.share({title,text}).catch(()=>{})}]:[]),
@@ -2389,7 +2441,7 @@ if(saved.length){let p=projects.find(x=>x.name==='Saved properties');if(!p){p=nb
   const n=nbNote(p,{title:'Photos',imgs});touch(p);nbOpen=n.id;renderNB();toast(imgs.length+' photo'+(imgs.length>1?'s':'')+' saved to '+p.name)})}
 // Project: download its properties for Excel
 document.addEventListener('click',e=>{if(!e.target.closest('#nb [data-csv]'))return;const p=proj(openPid);if(p)downloadProps(p.name,p.props.map(Ask.byId).filter(Boolean))});
-function nbAdd(p,it){nbMigrate(p);
+function nbAdd(p,it){nbMigrate(p);{const L={property:'prop',program:'prog',person:'person'}[it.type]||'answer',nm=it.type==='person'?(it.person&&it.person.name):it.type==='property'?(Ask.byId(it.ref)||{})[F.addr]:it.type==='program'?((CAP?capAll():[]).find(x=>x.id===it.ref)||{}).name:it.title;pjLog(p,T('Added')+' '+(nm||T('an item')),L)}
  if(it.type==='property'){if(!p.props.includes(it.ref))p.props.push(it.ref)}
  else if(it.type==='program'){if(!p.progs.includes(it.ref))p.progs.push(it.ref)}
  else if(it.type==='person'){p.people.unshift(it.person)}
@@ -2397,23 +2449,91 @@ function nbAdd(p,it){nbMigrate(p);
  p.updated=Date.now()}
 function nbNote(p,o){const n={id:uid(),title:o.title||'',body:o.body||'',date:o.date||todayISO(),imgs:o.imgs||[],tags:o.tags||[],due:o.due||'',done:false,updated:Date.now()};p.notes.unshift(n);touch(p);return n}
 const tagOf=(type,ref)=>{const it=itemOf(type,ref);return {t:type,ref,label:it?it.title:ref}};
-$('newProject').onclick=()=>newProject();$('projNewBtn').onclick=()=>newProject();
+$('newProject').onclick=()=>pjNewDlg();$('projNewBtn').onclick=()=>pjNewDlg();
 
-function renderProjects(){
- const cnt=(n,w)=>n?n+' '+w+(n===1?'':'s'):'';
- $('projGrid').innerHTML='<button class="projc nb-newc" id="projNewCard"><b>+ New project</b><small>A notebook for a deal, a corridor or a client.</small></button>'
-  +projects.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>{const last=p.notes[0];
-   return '<button class="projc" data-pid="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><small>'+esc([cnt(p.props.length,'property').replace('propertys','properties'),cnt(p.progs.length,'program'),cnt(p.people.length,'person').replace('persons','people'),cnt(p.notes.length,'note')].filter(Boolean).join(' · ')||'Empty')+'</small>'
-   +(last?'<small class="nb-last">'+esc(last.title||(last.body||'').slice(0,60)||'Photo')+'</small>':'')+'<small>Updated '+esc(new Date(p.updated||Date.now()).toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'</small></button>'}).join('');
- $('projNewCard').onclick=()=>newProject();
- $('projGrid').querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>openProject(b.dataset.pid));
+// ---------- Projects: a deal tracker (stage, next steps, money, plan) with Atlas beside it ----------
+const PJ_STAGES=['Idea','Finding a site','Lining up money','Approvals','Under way'];
+const PJ_MST={committed:['Committed','var(--c-green)'],approved:['Approved','var(--c-teal)'],applying:['Applying','var(--gold)'],could:['Could fit','var(--c-blue)']};
+let pjMode=store.get('atlas.pjMode','list'),nbTab='overview';
+const pjDays=d=>Math.round((new Date(d+'T12:00')-new Date(todayISO()+'T12:00'))/864e5);
+const pjAdd=n=>{const d=new Date(Date.now()+n*864e5);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const pjAmt=n=>{n=+n||0;return n>=1e6?'$'+(Math.round(n/1e4)/100)+'M':n>=1e3?'$'+Math.round(n/1e3)+'K':'$'+Math.round(n)};
+const pjNum=s=>{s=String(s||'').toLowerCase().replace(/[$,\s]/g,'');const m=s.match(/^(\d+(?:\.\d+)?)(k|m|thousand|million)?$/);if(!m)return null;return Math.round(+m[1]*({k:1e3,thousand:1e3,m:1e6,million:1e6}[m[2]]||1))};
+function pjStage(p){return typeof p.stage==='number'?p.stage:(p.progs.length||(p.money||[]).length?2:p.props.length?1:0)}
+const pjTasks=p=>p.notes.filter(n=>n.due);
+const pjOpen=p=>pjTasks(p).filter(n=>!n.done).sort((a,b)=>a.due.localeCompare(b.due));
+const pjTaskT=n=>n.title||(n.body||'').split('\n')[0].slice(0,80)||T('To-do');
+function pjProgs(p){const P=CAP?capAll():[];return p.progs.map(id=>P.find(x=>x.id===id)).filter(Boolean)}
+function pjDeadlines(p){return pjProgs(p).filter(x=>x.deadline&&x.availability!=='closed'&&pjDays(x.deadline)>=0).map(x=>({t:x.name,d:x.deadline,prog:x.id})).sort((a,b)=>a.d.localeCompare(b.d))}
+function pjMoney(p){const M=p.money||[],sum=k=>M.filter(m=>k.includes(m.st)).reduce((s,m)=>s+(+m.amt||0),0),have=sum(['committed','approved']),applying=sum(['applying']),could=sum(['could']),budget=+p.budget||0;
+ return {have,applying,could,budget,gap:budget?Math.max(0,budget-have-applying):0}}
+function pjHealth(p){const open=pjOpen(p),late=open.filter(n=>n.due<todayISO()),st=pjStage(p);
+ if(!p.props.length&&!p.notes.length&&!p.progs.length&&!(p.money||[]).length)return {k:'new',t:T('New'),c:'var(--muted)'};
+ if(late.length)return {k:'late',t:T('Behind')+': '+late.length+' '+T('overdue'),c:'var(--c-red)'};
+ if(!open.length&&st<4)return {k:'step',t:T('Needs a next step'),c:'var(--gold-ink)'};
+ const dl=pjDeadlines(p)[0],nx=open[0];
+ if((nx&&pjDays(nx.due)<=7)||(dl&&pjDays(dl.d)<=14))return {k:'soon',t:T('Due soon'),c:'var(--gold-ink)'};
+ return {k:'ok',t:T('On track'),c:'var(--c-green)'}}
+const PJ_RANK={late:0,soon:1,step:2,ok:3,new:4};
+function pjNext(p){const n=pjOpen(p)[0],dl=pjDeadlines(p)[0];if(n&&(!dl||n.due<=dl.d))return {t:pjTaskT(n),d:n.due};if(dl)return {t:T('Deadline')+': '+dl.t,d:dl.d};return null}
+function pjWhen(d){const k=pjDays(d);if(k<0)return T('Overdue')+' '+(-k)+' '+T(k===-1?'day':'days');if(k===0)return T('Today');if(k===1)return T('Tomorrow');
+ const s=new Date(d+'T12:00').toLocaleDateString(ATLANG.get()==='en'?'en-US':ATLANG.get(),{month:'short',day:'numeric'});return k<7?s:s+' · '+k+' '+T('days')}
+function pjLog(p,t,k){p.log=p.log||[];p.log.unshift({t:String(t).slice(0,160),k:k||'note',at:Date.now()});p.log=p.log.slice(0,40)}
+const pjAgo=at=>{const m=Math.round((Date.now()-at)/6e4);return m<1?T('just now'):m<60?m+' '+T('min ago'):m<1440?Math.round(m/60)+' '+T('h ago'):new Date(at).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const pjSite=p=>{const r=p.props.map(Ask.byId).filter(Boolean);return r.length?r[0][F.addr]+(r.length>1?' +'+(r.length-1):''):''};
+const pjBars=s=>'<span class="pj-sb" aria-hidden="true">'+PJ_STAGES.map((_,i)=>'<i class="'+(i<s?'d':i===s?'c':'')+'"></i>').join('')+'</span>';
+function pjMbar(p){const m=pjMoney(p);if(!m.budget)return '<small>'+(m.have?pjAmt(m.have)+' '+T('lined up'):T('No budget yet'))+'</small>';
+ return '<span class="pj-mb"><i style="width:'+Math.min(100,Math.round(100*m.have/m.budget))+'%"></i></span><small>'+pjAmt(m.have)+' '+T('of')+' '+pjAmt(m.budget)+'</small>'}
+const pjHealthH=h=>'<span class="pj-h" style="color:'+h.c+'"><i style="background:'+h.c+'"></i>'+esc(h.t)+'</span>';
+function pjBrief(){const out=[];
+ for(const p of projects){
+  pjOpen(p).forEach(n=>{const k=pjDays(n.due);if(k<0)out.push({w:k/1e3,kind:'Overdue',c:'var(--c-red)',t:pjTaskT(n),s:p.name+' · '+pjWhen(n.due),p,n,acts:['done','later','open']});
+   else if(k<=7)out.push({w:2+k/10,kind:'This week',c:'var(--gold-ink)',t:pjTaskT(n),s:p.name+' · '+pjWhen(n.due),p,n,acts:['done','open']})});
+  pjDeadlines(p).forEach(d=>{const k=pjDays(d.d);if(k<=30)out.push({w:1+k/100,kind:'Deadline',c:'var(--gold-ink)',t:d.t,s:p.name+' · '+T('closes')+' '+pjWhen(d.d),p,prog:d.prog,acts:['plan','prog']})});
+  if(pjHealth(p).k==='step')out.push({w:3,kind:'Next step',c:'var(--c-blue)',t:T('Add a next step to')+' '+p.name,s:T(PJ_STAGES[pjStage(p)]),p,acts:['step']})}
+ return out.sort((a,b)=>a.w-b.w)}
+let PJB=[];
+function renderProjects(){const root=$('projGrid');if(!root)return;const lede=$('pjLede');
+ const L=projects.slice().sort((a,b)=>PJ_RANK[pjHealth(a).k]-PJ_RANK[pjHealth(b).k]||(b.updated||0)-(a.updated||0));
+ if(!L.length){if(lede)lede.textContent=T('Track every deal: its sites, money, people and next steps, with Atlas beside you. Private to you.');
+  root.innerHTML='<div class="pj-empty"><b>'+esc(T('Start your first project'))+'</b><p>'+esc(T('Describe it in a sentence and Atlas sets it up: the sites, a stage, programs that may fit and first steps.'))+'</p><button type="button" class="primary" data-pjnew>'+esc(T('+ New project'))+'</button></div>';
+  root.querySelector('[data-pjnew]').onclick=pjNewDlg;return}
+ PJB=pjBrief();const top=PJB.slice(0,3),who=(ME&&ME.name||'').split(' ')[0],hr=new Date().getHours(),hi=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+ if(lede)lede.textContent=T(hi)+(who?', '+who:'')+'. '+(top.length?(PJB.length===1?T('1 thing needs you.'):Math.min(PJB.length,9)+' '+T('things need you.')):T('Nothing needs you today.'));
+ const AB={done:'Mark done',later:'Move to next week',open:'Open project',plan:'See the plan',prog:'Open program',step:'Add a step'};
+ const brief=top.length?'<div class="pj-brief">'+top.map((x,i)=>'<div class="pj-bc"><span class="pj-k" style="color:'+x.c+'">'+esc(T(x.kind))+'</span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small><div class="pj-ba">'+x.acts.map((a,j)=>'<button type="button" class="'+(j?'':'pri')+'" data-ba="'+a+'" data-bi="'+i+'">'+esc(T(AB[a]))+'</button>').join('')+'</div></div>').join('')+'</div>':'';
+ let have=0,bud=0,appl=0,due=0,late=0,sites=0;L.forEach(p=>{const m=pjMoney(p);have+=m.have;bud+=m.budget;appl+=m.applying;sites+=p.props.length;pjOpen(p).forEach(n=>{const k=pjDays(n.due);if(k<0)late++;if(k<=30)due++})});
+ const kpi=(k,v,s)=>'<div><small>'+esc(T(k))+'</small><b>'+esc(v)+'</b><small>'+esc(s)+'</small></div>';
+ const kpis='<div class="pj-kpi">'+kpi('Lined up',pjAmt(have),bud?T('of')+' '+pjAmt(bud)+' '+T('in budgets'):T('across')+' '+L.length+' '+T(L.length===1?'project':'projects'))+kpi('Applying for',pjAmt(appl),appl?T('if every application comes through'):T('nothing yet'))+kpi('Due in 30 days',due+' '+T(due===1?'step':'steps'),late?late+' '+T('overdue'):T('none overdue'))+kpi('Sites',sites+' '+T(sites===1?'property':'properties'),L.length+' '+T(L.length===1?'project':'projects'))+'</div>';
+ const seg='<div class="pj-seg" role="group" aria-label="'+esc(T('View'))+'">'+[['list','List'],['board','Board']].map(([k,l])=>'<button type="button" data-pjm="'+k+'" aria-pressed="'+(pjMode===k)+'">'+esc(T(l))+'</button>').join('')+'</div>';
+ const nx=p=>{const n=pjNext(p);return n?'<span>'+esc(n.t)+'</span><small class="'+(pjDays(n.d)<0?'late':'')+'">'+esc(pjWhen(n.d))+'</small>':'<span class="mut">'+esc(T('No next step'))+'</span>'};
+ let body;
+ if(pjMode==='board')body='<div class="pj-board">'+PJ_STAGES.map((s,i)=>{const C=L.filter(p=>pjStage(p)===i);return '<div class="pj-col" data-stage="'+i+'"><header><b>'+esc(T(s))+'</b><span>'+C.length+'</span></header>'
+   +C.map(p=>'<div class="pj-card" draggable="true" data-pid="'+esc(p.id)+'" tabindex="0" role="button"><b>'+esc(p.name)+'</b>'+(pjSite(p)?'<small>'+esc(pjSite(p))+'</small>':'')+'<div class="pj-cn">'+nx(p)+'</div>'+pjMbar(p)+pjHealthH(pjHealth(p))+'</div>').join('')
+   +(C.length?'':'<p class="pj-drop">'+esc(T('Drag a project here'))+'</p>')+'</div>'}).join('')+'</div>';
+ else body='<div class="pj-list"><div class="pj-lh" aria-hidden="true"><span>'+esc(T('Project'))+'</span><span>'+esc(T('Stage'))+'</span><span>'+esc(T('Next step'))+'</span><span>'+esc(T('Money'))+'</span><span>'+esc(T('Status'))+'</span></div>'
+   +L.map(p=>'<button type="button" class="pj-row" data-pid="'+esc(p.id)+'"><span class="pj-n"><b>'+esc(p.name)+'</b>'+(pjSite(p)?'<small>'+esc(pjSite(p))+'</small>':'')+'</span><span class="pj-st">'+pjBars(pjStage(p))+'<small>'+esc(T(PJ_STAGES[pjStage(p)]))+'</small></span><span class="pj-nx">'+nx(p)+'</span><span class="pj-m">'+pjMbar(p)+'</span>'+pjHealthH(pjHealth(p))+'</button>').join('')+'</div>';
+ root.innerHTML=brief+kpis+'<div class="pj-bar"><h2>'+esc(T('All projects'))+'</h2>'+seg+'<span class="pj-sort">'+esc(T('Sorted by what needs you'))+'</span></div>'+body;
+ root.querySelectorAll('[data-pjm]').forEach(b=>b.onclick=()=>{pjMode=b.dataset.pjm;store.set('atlas.pjMode',pjMode);renderProjects()});
+ root.querySelectorAll('[data-pid]').forEach(b=>{b.onclick=()=>openProject(b.dataset.pid);b.onkeydown=e=>{if(e.key==='Enter'&&b.tagName!=='BUTTON')openProject(b.dataset.pid)}});
+ root.querySelectorAll('[data-ba]').forEach(b=>b.onclick=()=>{const x=top[+b.dataset.bi];if(!x)return;const p=x.p;
+  if(b.dataset.ba==='done'){x.n.done=true;pjLog(p,T('Checked off')+' “'+pjTaskT(x.n)+'”','done');touch(p);renderProjects();undoToast(T('Marked done'),()=>{x.n.done=false;touch(p);renderProjects()})}
+  else if(b.dataset.ba==='later'){const old=x.n.due;x.n.due=pjAdd(7);touch(p);renderProjects();undoToast(T('Moved to')+' '+fmtD(x.n.due),()=>{x.n.due=old;touch(p);renderProjects()})}
+  else if(b.dataset.ba==='plan'){nbTab='plan';openProject(p.id)}
+  else if(b.dataset.ba==='prog')openCapProgram(x.prog);
+  else if(b.dataset.ba==='step'){nbTab='overview';openProject(p.id);setTimeout(()=>$('pjStepT')?.focus(),120)}
+  else openProject(p.id)});
+ // board: drag a card to another stage
+ let drag=null;root.querySelectorAll('.pj-card').forEach(c=>{c.ondragstart=e=>{drag=c.dataset.pid;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',drag);c.classList.add('dragging')};c.ondragend=()=>{c.classList.remove('dragging');root.querySelectorAll('.pj-col').forEach(x=>x.classList.remove('over'))}});
+ root.querySelectorAll('.pj-col').forEach(col=>{col.ondragover=e=>{if(!drag)return;e.preventDefault();col.classList.add('over')};col.ondragleave=()=>col.classList.remove('over');
+  col.ondrop=e=>{e.preventDefault();const p=proj(drag);drag=null;if(!p)return;const s=+col.dataset.stage;if(pjStage(p)!==s){p.stage=s;pjLog(p,T('Moved to')+' '+T(PJ_STAGES[s]),'stage');touch(p)}renderProjects()}});
 }
 
 let openPid=null,nbOpen=null,nbFilter=null;
 const I_NB={note:'M4 20h4L20 8l-4-4L4 16v4z',photo:'M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',card:'M3 5h18v14H3zM7 10a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 16c.5-1.5 1.8-2.5 3-2.5s2.5 1 3 2.5M14 9h4M14 13h4',
  prop:'M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z',prog:'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',person:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6'};
-function openProject(id,o){o=o||{};const p=proj(id);if(!p)return;nbMigrate(p);if(openPid!==id){nbFilter=null;nbOpen=null;delete p._focus}openPid=id;lastPid=id;store.set('atlas.lastProject',id);
- if(o.note)nbOpen=o.note;show('project');renderNB();
+function openProject(id,o){o=o||{};const p=proj(id);if(!p)return;nbMigrate(p);if(openPid!==id){nbFilter=null;nbOpen=null;delete p._focus;if(!o.keepTab&&nbTab!=='plan')nbTab='overview'}openPid=id;lastPid=id;store.set('atlas.lastProject',id);
+ if(o.note)nbOpen=o.note;show('project');renderNB();if(!CAP&&p.progs.length)loadCapital().then(()=>{if(view==='project'&&openPid===id)renderNB()});
  if(o.rename){const t=$('nbTitle');t.focus();t.select()}
  if(o.note)setTimeout(()=>{const e=document.querySelector('[data-nid="'+o.note+'"]');if(e){intoView(e,'center');kbFocus(e.querySelector('.ne-title')||e)}},80)}
 function renderNB(){const p=proj(openPid);if(!p)return;const root=$('nb');stopDictation();
@@ -2440,17 +2560,136 @@ function renderNB(){const p=proj(openPid);if(!p)return;const root=$('nb');stopDi
  let lastG='';const notesH=(todo.length&&!nbFilter?'<div class="nb-todo"><h3>To do<button type="button" class="nb-cal" id="nbCalAll">'+CAL_SVG+' Add to calendar</button></h3>'+todo.map(n=>'<label class="nb-td'+(n.due<todayISO()?' late':'')+'"><input type="checkbox" data-done="'+n.id+'"><span>'+esc(n.title||n.body.slice(0,80)||'To-do')+'</span><time>'+esc(fmtD(n.due))+'</time></label>').join('')+'</div>':'')+fl
   +(N.length?N.map(n=>{const g=grp(n.date||todayISO()),h=g!==lastG?'<h3 class="nb-gh">'+g+'</h3>':'';lastG=g;return h+(nbOpen===n.id?noteEditor(p,n):noteCard(n))}).join(''):'<p class="nb-empty">'+(nbFilter?'No notes linked yet.':'Write anything: what you saw, who you met, what happens next.')+'</p>');
  const savedH=p.saved.length?sec('saved','Saved from Atlas',p.saved.length,'<div class="nb-saved">'+p.saved.map((x,i)=>'<div class="nb-sv"><button type="button" class="lnkb" data-again="'+i+'">'+esc(x.title)+'</button>'+(x.sub?'<small>'+esc(x.sub.slice(0,160))+'</small>':'')+'<button type="button" class="nb-x" data-rm="saved|'+i+'" aria-label="Remove">×</button></div>').join('')+'</div>'):'';
- root.innerHTML='<div class="nb-head"><button type="button" class="nb-back" id="nbBack">‹ Projects</button><div class="nb-hacts">'+actHTML('project',p.id,['save'])+'<button type="button" class="nb-more" id="nbMore" aria-label="More">•••</button></div></div>'
+ const st=pjStage(p),hl=pjHealth(p),TABS=[['overview','Overview'],['plan','Plan'],['sites','Sites'],['money','Money'],['people','People'],['notes','Notes']];
+ if(!TABS.some(t=>t[0]===nbTab))nbTab='overview';
+ const conn=[['sites',I_NB.prop,rows.length,'property','properties'],['money',I_NB.prog,p.progs.length,'program','programs'],['people',I_NB.person,p.people.length,'person','people'],['notes',I_NB.note,p.notes.length,'note','notes'],['notes','M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.7A8 8 0 1 1 21 12z',p.saved.length+(p.thread||[]).length,'conversation','conversations']].filter(c=>c[2]);
+ const quick='<div class="nb-quick">'+qa.map(([k,l])=>'<button type="button" data-q="'+k+'">'+svg(I_NB[k])+'<span>'+esc(T(l))+'</span></button>').join('')+'</div>';
+ const body=nbTab==='overview'?pjOverviewH(p,rows):nbTab==='plan'?pjPlanH(p):nbTab==='sites'?sec('props','Properties',rows.length,props+(rows.length?'<button type="button" class="nb-csv" data-csv>Download for Excel</button>':''),'prop')
+  :nbTab==='money'?pjMoneyH(p,progs)+sec('progs','Programs',progs.length,progH,'prog'):nbTab==='people'?sec('people','People and organizations',p.people.length,ppl,'person'):quick+sec('notes','Notes',p.notes.length,notesH,'note')+savedH;
+ root.classList.add('pj');
+ root.innerHTML='<div class="nb-head"><button type="button" class="nb-back" id="nbBack">‹ '+esc(T('Projects'))+'</button><div class="nb-hacts">'+actHTML('project',p.id,['save'])+'<button type="button" class="nb-more" id="nbMore" aria-label="More">•••</button></div></div>'
   +'<input id="nbTitle" class="nb-title" value="'+esc(p.name)+'" aria-label="Project name" placeholder="Untitled project">'
-  +'<p class="nb-meta">Updated '+esc(new Date(p.updated||Date.now()).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' · private to you</p>'
-  +'<div class="nb-quick">'+qa.map(([k,l])=>'<button type="button" data-q="'+k+'">'+svg(I_NB[k])+'<span>'+l+'</span></button>').join('')+'</div>'
-  +sec('props','Properties',rows.length,props+(rows.length?'<button type="button" class="nb-csv" data-csv>Download for Excel</button>':''),'prop')+sec('progs','Capital and incentives',progs.length,progH,'prog')+sec('people','People and organizations',p.people.length,ppl,'person')
-  +sec('notes','Notes',p.notes.length,notesH,'note')+savedH;
+  +'<p class="nb-meta">'+pjHealthH(hl)+'<span>'+esc(pjSite(p)?pjSite(p)+' · ':'')+esc(T('Updated'))+' '+esc(pjAgo(p.updated||Date.now()))+' · <span id="nbPub">'+esc(T('private to you'))+'</span></span></p>'
+  +'<div class="pj-steps-bar" role="group" aria-label="'+esc(T('Stage'))+'">'+PJ_STAGES.map((s,i)=>'<button type="button" data-stage="'+i+'" class="'+(i<st?'d':i===st?'c':'')+'" aria-pressed="'+(i===st)+'"><i></i><span>'+esc(T(s))+'</span></button>').join('')+'</div>'
+  +(conn.length?'<div class="pj-conn">'+conn.map(c=>'<button type="button" data-tab="'+c[0]+'">'+svg(c[1])+c[2]+' '+esc(T(c[2]===1?c[3]:c[4]))+'</button>').join('')+'</div>':'')
+  +'<div class="pj-tabs" role="tablist">'+TABS.map(([k,l])=>'<button type="button" role="tab" data-tab="'+k+'" aria-selected="'+(nbTab===k)+'">'+esc(T(l))+'</button>').join('')+'</div>'
+  +'<div class="pj-body">'+body+'</div>';
  if(keepA){root.append(oldA,oldF)}else buildAsk(p);
- wireNB(p)}
+ if(DESK_MQ.matches){const s=$('nbAskSec'),f=$('nbAskForm');if(s&&f&&f.parentNode!==s)s.append(f)}
+ wireNB(p);wirePJ(p);pubStatus(p)}
+function pjOverviewH(p,rows){const open=pjOpen(p),m=pjMoney(p),dls=pjDeadlines(p);
+ const B=[[rows.length>0,'A site',rows.length?rows.length+' '+T(rows.length===1?'property':'properties'):T('Add a property from the map or by address'),'prop'],
+  [!!m.budget,'A budget',m.budget?pjAmt(m.budget):T('Set a rough total, even a guess'),'budget'],
+  [m.have>0,'Money lined up',m.have?pjAmt(m.have)+' '+T('committed or approved'):T('Add your own money or a source'),'money'],
+  [open.length>0,'A next step with a date',open[0]?pjTaskT(open[0])+' · '+pjWhen(open[0].due):T('Add one below'),'step'],
+  [p.people.length>0,'People on it',p.people.length?p.people.length+' '+T(p.people.length===1?'person':'people'):T('A lender, broker, architect or partner'),'person']];
+ const n=B.filter(b=>b[0]).length;
+ const basics='<section class="pj-card2"><div class="pj-rh"><span class="pj-ring" style="--p:'+(n*20)+'%"><span>'+n+'/5</span></span><div><b>'+esc(T(n===5?'The basics are in place':'Project basics'))+'</b><small>'+esc(n===5?T('Atlas can help with what comes next.'):(5-n)+' '+T(5-n===1?'thing left to set up':'things left to set up'))+'</small></div></div>'
+  +B.map(([ok,l,s,go])=>'<div class="pj-req'+(ok?' ok':'')+'"><i aria-hidden="true">'+(ok?'✓':'')+'</i><span><b>'+esc(T(l))+'</b><small>'+esc(s)+'</small></span>'+(ok?'':'<button type="button" data-go="'+go+'">'+esc(T('Add'))+'</button>')+'</div>').join('')+'</section>';
+ const steps='<section class="pj-card2"><header><h2>'+esc(T('Next steps'))+'</h2>'+(open.length?'<button type="button" class="nb-cal" id="nbCalAll">'+CAL_SVG+' '+esc(T('Add to calendar'))+'</button>':'')+'</header>'
+  +open.slice(0,8).map(x=>'<label class="pj-task'+(x.due<todayISO()?' late':'')+'"><input type="checkbox" data-done="'+x.id+'"><span>'+esc(pjTaskT(x))+'</span><time>'+esc(pjWhen(x.due))+'</time></label>').join('')
+  +dls.slice(0,3).map(d=>'<div class="pj-task dl"><i aria-hidden="true"></i><span>'+esc(T('Deadline'))+': '+esc(d.t)+'</span><time>'+esc(pjWhen(d.d))+'</time></div>').join('')
+  +'<form class="pj-addstep" id="pjAddStep"><input id="pjStepT" placeholder="'+esc(T('Add a next step…'))+'" aria-label="'+esc(T('Next step'))+'" maxlength="140"><input type="date" id="pjStepD" value="'+pjAdd(7)+'" aria-label="'+esc(T('Due'))+'"><button type="submit">'+esc(T('Add'))+'</button></form></section>';
+ const money='<section class="pj-card2"><header><h2>'+esc(T('Money'))+'</h2><button type="button" class="lnkb" data-tab="money">'+esc(m.gap?T('Gap')+' ~'+pjAmt(m.gap):T('Open'))+'</button></header>'+pjStack(p)+'</section>';
+ const L=(p.log||[]).slice(0,6),K={stage:'M4 12h16M14 6l6 6-6 6',done:'m5 12 5 5 9-10',prop:I_NB.prop,prog:I_NB.prog,person:I_NB.person,money:I_NB.prog,note:I_NB.note,answer:'M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.7A8 8 0 1 1 21 12z'};
+ const act='<section class="pj-card2"><header><h2>'+esc(T('What changed'))+'</h2></header>'+(L.length?L.map(x=>'<div class="pj-act"><i>'+svg(K[x.k]||K.note)+'</i><span>'+esc(x.t)+'<small>'+esc(pjAgo(x.at))+'</small></span></div>').join(''):'<p class="nb-empty">'+esc(T('Changes to this project show up here: stages, steps, money and what you add.'))+'</p>')+'</section>';
+ return '<div class="pj-ov"><div>'+basics+steps+'</div><div>'+money+act+'</div></div>'}
+function pjStack(p){const m=pjMoney(p),M=p.money||[],tot=Math.max(m.budget,m.have+m.applying+m.could,1);
+ if(!M.length&&!m.budget)return '<p class="nb-empty">'+esc(T('Add a budget and where the money comes from. Atlas shows the gap and programs that could fill it.'))+'</p><button type="button" class="nb-add" data-tab="money">'+esc(T('+ Set up money'))+'</button>';
+ const seg=Object.keys(PJ_MST).map(k=>{const v=M.filter(x=>x.st===k).reduce((s,x)=>s+(+x.amt||0),0);return v?'<i style="width:'+(100*v/tot).toFixed(1)+'%;background:'+PJ_MST[k][1]+'"></i>':''}).join('');
+ return '<div class="pj-stack">'+seg+'</div><div class="pj-leg">'+Object.keys(PJ_MST).map(k=>{const v=M.filter(x=>x.st===k).reduce((s,x)=>s+(+x.amt||0),0);return v?'<span><i style="background:'+PJ_MST[k][1]+'"></i>'+esc(T(PJ_MST[k][0]))+' '+pjAmt(v)+'</span>':''}).join('')+'</div>'
+  +'<p class="pj-sum">'+(m.budget?esc(T('Budget'))+' <b>'+pjAmt(m.budget)+'</b> · ':'')+esc(T('Lined up'))+' <b>'+pjAmt(m.have)+'</b>'+(m.budget?' · '+esc(T('Gap if every application comes through'))+' <b>'+pjAmt(m.gap)+'</b>':'')+'</p>'}
+function pjMoneyH(p,progs){const M=p.money||[],inM=new Set(M.map(x=>x.prog).filter(Boolean));
+ const opt=v=>Object.keys(PJ_MST).map(k=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+esc(T(PJ_MST[k][0]))+'</option>').join('');
+ const sug=progs.filter(x=>!inM.has(x.id));
+ return '<section class="nbs pj-money"><header><h2>'+esc(T('Money'))+'</h2></header>'
+  +'<label class="pj-budget">'+esc(T('Total budget'))+'<input id="pjBudget" inputmode="decimal" value="'+(p.budget?'$'+Number(p.budget).toLocaleString('en-US'):'')+'" placeholder="$1,200,000"></label>'
+  +pjStack(p)
+  +'<div class="pj-srcs">'+M.map((x,i)=>'<div class="pj-src" data-mi="'+i+'"><i style="background:'+(PJ_MST[x.st]||PJ_MST.could)[1]+'"></i><input class="pj-sn" value="'+esc(x.name||'')+'" placeholder="'+esc(T('Source, e.g. your own money'))+'" aria-label="'+esc(T('Source'))+'"><input class="pj-sa" inputmode="decimal" value="'+(x.amt?'$'+Number(x.amt).toLocaleString('en-US'):'')+'" placeholder="$" aria-label="'+esc(T('Amount'))+'"><select class="pj-ss" aria-label="'+esc(T('Status'))+'">'+opt(x.st)+'</select><button type="button" class="nb-x" data-mrm="'+i+'" aria-label="Remove">×</button></div>').join('')+'</div>'
+  +'<button type="button" class="nb-add" id="pjAddSrc">'+esc(T('+ Add a source'))+'</button>'
+  +(sug.length?'<h3 class="pj-sugh">'+esc(T('From your programs'))+'</h3>'+sug.map(x=>'<div class="pj-sug"><span><b>'+esc(x.name)+'</b><small>'+esc((x.amountMax?T('Up to')+' '+pjAmt(x.amountMax)+' · ':'')+capWhen(x).replace(/<[^>]+>/g,''))+'</small></span><button type="button" data-mprog="'+esc(x.id)+'">'+esc(T('Add to money'))+'</button></div>').join(''):'')
+  +'</section>'}
+function pjPlanH(p){const t0=todayISO(),I=[...pjTasks(p).map(n=>({t:pjTaskT(n),s:n.date&&n.date<n.due?n.date:n.due,e:n.due,done:n.done,k:'task'})),...pjDeadlines(p).map(d=>({t:d.t,s:d.d,e:d.d,k:'dl'}))].sort((a,b)=>a.e.localeCompare(b.e));
+ if(!I.length)return '<section class="pj-card2 pj-planempty"><b>'+esc(T('Nothing on the plan yet'))+'</b><p>'+esc(T('Give your next steps dates, or add a program that has a deadline, and Atlas lays them out here.'))+'</p><button type="button" class="primary" data-go="step">'+esc(T('Add a next step'))+'</button></section>';
+ const D=s=>new Date(s+'T12:00').getTime();let a=Math.min(D(t0),...I.map(x=>D(x.s))),b=Math.max(D(t0)+14*864e5,...I.map(x=>D(x.e)));
+ a-=((new Date(a).getDay()+6)%7)*864e5;b+=4*864e5;const span=b-a,X=v=>(100*(v-a)/span).toFixed(2);
+ let ticks='';const tstep=(innerWidth<760&&span>35*864e5?14:span>84*864e5?14:7)*864e5;for(let w=a;w<b;w+=tstep)ticks+='<span style="left:'+X(w)+'%">'+esc(new Date(w).toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'</span>';
+ const open=I.filter(x=>x.k==='task'&&!x.done),late=open.filter(x=>x.e<t0).length,dl=I.find(x=>x.k==='dl');
+ const head='<div class="pj-pkpi"><div><small>'+esc(T('Open steps'))+'</small><b>'+open.length+'</b>'+(late?'<small class="late">'+late+' '+esc(T('overdue'))+'</small>':'')+'</div>'
+  +(dl?'<div><small>'+esc(T('Next program deadline'))+'</small><b>'+esc(pjWhen(dl.e))+'</b><small>'+esc(dl.t)+'</small></div>':'')
+  +'<div><small>'+esc(T('Last date on the plan'))+'</small><b>'+esc(fmtD(I[I.length-1].e).replace(/, \d{4}$/,''))+'</b><small>'+esc(I[I.length-1].t)+'</small></div><button type="button" class="nb-cal" id="nbCalAll">'+CAL_SVG+' '+esc(T('Add to calendar'))+'</button></div>';
+ return head+'<section class="pj-card2 pj-plan"><div class="pj-ticks">'+ticks+'</div><div class="pj-rows"><span class="pj-today" style="left:'+X(D(t0))+'%"><em>'+esc(T('Today'))+'</em></span>'
+  +I.slice(0,24).map(x=>{const w=Math.max(0,X(D(x.e))-X(D(x.s)));return '<div class="pj-pr"><span class="pj-pl'+(x.done?' done':'')+'">'+esc(x.t)+'</span><span class="pj-pt">'+(x.k==='dl'||w<1.2?'<i class="pj-dot '+x.k+(x.done?' done':'')+(x.k==='task'&&!x.done&&x.e<t0?' late':'')+'" style="left:'+X(D(x.e))+'%"></i>':'<i class="pj-gbar'+(x.done?' done':'')+(!x.done&&x.e<t0?' late':'')+'" style="left:'+X(D(x.s))+'%;width:'+w+'%"></i>')+'</span></div>'}).join('')
+  +'</div><p class="pj-pnote">'+esc(T('Bars run from when you added a step to when it’s due. Diamonds are program deadlines from Capital.'))+'</p></section>'}
+function wirePJ(p){const root=$('nb'),re=()=>renderNB();
+ root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{nbTab=b.dataset.tab;re();root.querySelector('.pj-tabs')?.scrollIntoView({block:'nearest'})});
+ root.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{const s=+b.dataset.stage;if(s===pjStage(p))return;p.stage=s;pjLog(p,T('Moved to')+' '+T(PJ_STAGES[s]),'stage');touch(p);re()});
+ root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;
+  if(g==='prop')nbQuick(p,'prop');else if(g==='person')nbQuick(p,'person');
+  else if(g==='budget'){nbTab='money';re();$('pjBudget')?.focus()}
+  else if(g==='money'){nbTab='money';if(!(p.money||[]).length){p.money=[{name:T('Your own money'),amt:null,st:'committed'}];touch(p)}re();root.querySelector('.pj-sa')?.focus()}
+  else if(g==='step'){if(nbTab!=='overview'){nbTab='overview';re()}$('pjStepT')?.focus()}});
+ const f=$('pjAddStep');if(f)f.onsubmit=e=>{e.preventDefault();const t=$('pjStepT').value.trim();if(!t){$('pjStepT').focus();return}nbNote(p,{title:t,due:$('pjStepD').value||pjAdd(7)});pjLog(p,T('Added a step')+': '+t,'note');touch(p);re();setTimeout(()=>$('pjStepT')?.focus(),30)};
+ const bu=$('pjBudget');if(bu)bu.onchange=()=>{const v=pjNum(bu.value);p.budget=v;if(v)pjLog(p,T('Set the budget to')+' '+pjAmt(v),'money');touch(p);re()};
+ root.querySelectorAll('.pj-src').forEach(r=>{const x=(p.money||[])[+r.dataset.mi];if(!x)return;
+  r.querySelector('.pj-sn').onchange=e=>{x.name=e.target.value.trim();touch(p)};
+  r.querySelector('.pj-sa').onchange=e=>{x.amt=pjNum(e.target.value);touch(p);re()};
+  r.querySelector('.pj-ss').onchange=e=>{x.st=e.target.value;pjLog(p,(x.name||T('A source'))+': '+T(PJ_MST[x.st][0]).toLowerCase(),'money');touch(p);re()}});
+ root.querySelectorAll('[data-mrm]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mrm,x=p.money.splice(i,1)[0];touch(p);re();undoToast(T('Removed'),()=>{p.money.splice(i,0,x);touch(p);re()})});
+ $('pjAddSrc')?.addEventListener('click',()=>{p.money=p.money||[];p.money.push({name:'',amt:null,st:'committed'});touch(p);re();const L=root.querySelectorAll('.pj-sn');L[L.length-1]?.focus()});
+ root.querySelectorAll('[data-mprog]').forEach(b=>b.onclick=()=>{const x=pjProgs(p).find(y=>y.id===b.dataset.mprog);if(!x)return;p.money=p.money||[];p.money.push({name:x.name,amt:null,st:'could',prog:x.id});pjLog(p,T('Added to money')+': '+x.name,'money');touch(p);re()});
+}
+// New project: describe it in a sentence; Atlas finds the parcels, guesses the stage, lists programs that may fit and suggests first steps
+const PJ_FIRST=[['Write down what you want to build and who it’s for','Look for sites in Property Explorer'],
+ ['Shortlist three sites','Tour the top site','Ask Trenton Forward who to talk to'],
+ ['Get a rough cost estimate','Confirm how much of your own money you can put in','Check which programs fit','Ask Trenton Forward for an introduction to a lender'],
+ ['List the approvals you need','Confirm the zoning allows your use'],['Set a hiring plan','Set an opening date']];
+function pjDraft(text){const t=text.trim(),rows=[],seen=new Set();
+ const re=/(\d{1,5})((?:\s*(?:,|and|&)\s*\d{1,5})*)\s+((?:[NSEW]\.?\s+)?[A-Za-z][A-Za-z'.]*(?:\s+[A-Za-z][A-Za-z'.]*){0,3})/g;let mm;
+ while((mm=re.exec(t))){const nums=[mm[1],...(mm[2].match(/\d{1,5}/g)||[])],W=mm[3].replace(/[.,]+$/,'').split(/\s+/);
+  for(const n of nums){let r=null;for(let k=W.length;k>0&&!r;k--){const st=W.slice(0,k).join(' ');for(const s of [st,st+' St',st+' Ave']){let h=[];try{h=Ask.findAddress(n+' '+s)||[]}catch(e){}r=h.find(x=>!/^TFP-/.test(x[F.id]))||null;if(r)break}}
+   if(r&&!seen.has(r[F.id])){seen.add(r[F.id]);rows.push(r)}}}
+ let budget=null,equity=null;const mre=/\$\s?(\d[\d,]*(?:\.\d+)?)\s*(k|m|thousand|million)?\b/gi;
+ while((mm=mre.exec(t))){const v=pjNum(mm[1]+(mm[2]||'')),before=t.slice(Math.max(0,mm.index-28),mm.index).toLowerCase();if(!v)continue;
+  if(/budget|cost|total|costs|price/.test(before)&&!budget)budget=v;else if(!equity)equity=v}
+ let name=t.split(/[.;\n]|,\s*(?:at|on|in)\s|\s+at\s+\d/i)[0].trim().replace(/^(i'?m|i am|we'?re|we are)\s+(opening|building|planning|starting|doing)\s+/i,'').slice(0,70);
+ if(name.length<4)name=rows.length?rows[0][F.addr]:'Untitled project';name=name.charAt(0).toUpperCase()+name.slice(1);
+ const stage=rows.length?2:/\b(looking for|find|search(ing)? for|need)\s+(a |an )?(site|space|building|property|location|storefront|lot)/i.test(t)?1:0;
+ let progs=[];if(rows.length&&CAP){const P=capAll(),nm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,'');
+  progs=progsFor(rows[0]).map(x=>P.find(y=>nm(y.name)===nm(x.n))||P.find(y=>nm(y.name).includes(nm(x.n))||nm(x.n).includes(nm(y.name)))).filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,3)}
+ return {name,stage,rows,budget,equity,progs,steps:PJ_FIRST[stage].map((s,i)=>({t:T(s),d:pjAdd(7*(i+1)),on:true}))}}
+async function pjNewDlg(){let d=$('pjNewDlg');if(!d){d=document.createElement('dialog');d.id='pjNewDlg';d.className='medlg pjnew';document.body.append(d)}
+ let dr=null;
+ d.innerHTML='<form method="dialog"><div class="me-h"><b>'+esc(T('New project'))+'</b><button type="submit" value="x" class="fv-b" aria-label="'+esc(T('Close'))+'">'+svg('M6 6l12 12M18 6 6 18')+'</button></div>'
+  +'<p class="me-lede">'+esc(T('Describe it in a sentence. Include addresses and money if you know them, and Atlas sets up the rest.'))+'</p>'
+  +'<textarea id="pjNewQ" rows="3" maxlength="500" placeholder="'+esc(T('e.g. A café with 6 apartments above at 551 and 553 S Broad St. I have about $200K to put in.'))+'"></textarea>'
+  +'<div id="pjDraft" aria-live="polite"></div><p class="pj-priv">'+esc(T('Private to you. You can publish a summary to members later.'))+'</p>'
+  +'<div class="pj-nacts"><button type="button" id="pjBlank">'+esc(T('Start blank'))+'</button><button type="button" class="primary" id="pjGo">'+esc(T('Set it up'))+'</button></div></form>';
+ const q=$('pjNewQ'),go=$('pjGo'),box=$('pjDraft');
+ const draw=()=>{const li=(k,v)=>'<div class="pjd-r"><span>'+esc(T(k))+'</span><div>'+v+'</div></div>';
+  box.innerHTML='<div class="pjd"><div class="pjd-h">'+svg('M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.7A8 8 0 1 1 21 12z')+'<b>'+esc(T('Atlas set this up. Change anything.'))+'</b></div>'
+   +li('Name','<input id="pjdName" value="'+esc(dr.name)+'" maxlength="120">')
+   +li('Stage','<select id="pjdStage">'+PJ_STAGES.map((s,i)=>'<option value="'+i+'"'+(i===dr.stage?' selected':'')+'>'+esc(T(s))+'</option>').join('')+'</select>')
+   +li('Sites',dr.rows.length?dr.rows.map(r=>esc(r[F.addr])+' <small>'+esc(Ask.typeOf(r)||'')+'</small>').join('<br>'):'<small>'+esc(T('No Trenton address found. You can add properties later.'))+'</small>')
+   +li('Money',dr.equity||dr.budget?[dr.equity?esc(T('Your own money'))+' '+pjAmt(dr.equity):'',dr.budget?esc(T('Budget'))+' '+pjAmt(dr.budget):''].filter(Boolean).join(' · '):'<small>'+esc(T('None mentioned yet'))+'</small>')
+   +(dr.progs.length?li('Programs that may fit',dr.progs.map(x=>esc(x.name)).join('<br>')+'<br><small>'+esc(T('Eligibility is set by each program.'))+'</small>'):'')
+   +li('First steps',dr.steps.map((s,i)=>'<label class="pjd-s"><input type="checkbox" data-si="'+i+'"'+(s.on?' checked':'')+'> '+esc(s.t)+' <small>'+esc(pjWhen(s.d))+'</small></label>').join('')+'<small>'+esc(T('Suggested. Uncheck any you don’t want.'))+'</small>')+'</div>';
+  box.querySelectorAll('[data-si]').forEach(c=>c.onchange=()=>dr.steps[+c.dataset.si].on=c.checked);
+  go.textContent=T('Create project')};
+ q.oninput=()=>{if(dr){dr=null;box.innerHTML='';go.textContent=T('Set it up')}};
+ q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go.click()}};
+ $('pjBlank').onclick=()=>{d.close();newProject()};
+ go.onclick=async()=>{const t=q.value.trim();
+  if(!dr){if(!t){newProject();d.close();return}go.disabled=true;try{await loadCapital()}catch(e){}go.disabled=false;dr=pjDraft(t);draw();return}
+  const p=newProject(($('pjdName').value||dr.name).trim()||'Untitled project',true);p.stage=+$('pjdStage').value;p.brief=t;
+  dr.rows.forEach(r=>{if(!p.props.includes(r[F.id]))p.props.push(r[F.id])});dr.progs.forEach(x=>{if(!p.progs.includes(x.id))p.progs.push(x.id)});
+  p.money=[];if(dr.equity)p.money.push({name:T('Your own money'),amt:dr.equity,st:'committed'});dr.progs.forEach(x=>p.money.push({name:x.name,amt:null,st:'could',prog:x.id}));if(dr.budget)p.budget=dr.budget;
+  dr.steps.filter(s=>s.on).slice().reverse().forEach(s=>nbNote(p,{title:s.t,due:s.d}));
+  p.log=[];pjLog(p,T('Project created with Atlas'),'stage');touch(p);d.close();nbTab='overview';openProject(p.id)};
+ d.showModal();setTimeout(()=>q.focus(),30)}
 function buildAsk(p){const root=$('nb');
  root.insertAdjacentHTML('beforeend','<section class="nbs nb-asks" id="nbAskSec" data-pid="'+esc(p.id)+'"><header><h2>Ask Atlas about this project</h2></header><div id="nbThread"></div>'+((p.thread||[]).length?'':'<div class="pa-chips" id="nbAskChips">'+nbProjChips(p).map(c=>'<button type="button" class="chip" data-pchip>'+esc(c)+'</button>').join('')+'</div>')+'</section>'
-  +'<form class="nb-ask" id="nbAskForm"><textarea id="nbAskQ" rows="1" placeholder="Ask about '+esc(p.name)+'…" aria-label="Ask about this project"></textarea>'+micBtn('#nbAskQ')+'<button class="nb-send" aria-label="Ask"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>');
+  +'<form class="nb-ask" id="nbAskForm"><textarea id="nbAskQ" rows="1" placeholder="'+esc(T('Ask about this project…'))+'" aria-label="Ask about this project"></textarea>'+micBtn('#nbAskQ')+'<button class="nb-send" aria-label="Ask"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>');
  const f=$('nbAskForm'),ta=$('nbAskQ'),grow=()=>{ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight)+'px'};
  ta.addEventListener('input',grow);ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}};
  f.onsubmit=e=>{e.preventDefault();if(AI.busy)return;const t=ta.value;ta.value='';grow();projAsk(proj(openPid),t)};
@@ -2473,7 +2712,7 @@ function wireNB(p){const root=$('nb'),re=()=>renderNB();
  $('nbBack').onclick=()=>show('projects');
  $('nbTitle').onchange=()=>{p.name=$('nbTitle').value.trim()||'Untitled project';touch(p)};
  $('nbTitle').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
- $('nbMore').onclick=e=>{const rows=p.props.map(Ask.byId).filter(Boolean);openMenu(e.currentTarget,[
+ $('nbMore').onclick=e=>{const rows=p.props.map(Ask.byId).filter(Boolean);openMenu(e.currentTarget,[...(canPublish()?[{title:T('Publish this project'),sub:T('Share a summary with Atlas members, after review'),icon:'M12 3v13M7 8l5-5 5 5M5 14v6h14v-6',run:()=>publishDlg(p)}]:[]),
   ...(rows.length?[{title:'Show properties on the map',icon:I_NB.prop,run:()=>{plot({rows,total:rows.length,title:'properties in '+p.name});show('map')}}]:[]),
   ...(rows.length>1?[{title:'Compare properties',icon:'M4 6h16M4 12h10M4 18h6',run:()=>{cmp=p.props.slice(0,4);renderTray();openCompare()}}]:[]),
   {title:'Delete project',icon:TRASH,run:()=>delProject(p.id)}])};
@@ -2482,11 +2721,11 @@ function wireNB(p){const root=$('nb'),re=()=>renderNB();
  root.querySelectorAll('[data-oprog]').forEach(b=>b.onclick=e=>{if(e.target.closest('button'))return;openCapProgram(b.dataset.oprog)});
  root.querySelectorAll('[data-operson]').forEach(b=>b.onclick=e=>{if(e.target.closest('a,button'))return;personDlg(p,p.people.find(x=>x.id===b.dataset.operson))});
  root.querySelectorAll('[data-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const [k,v]=b.dataset.rm.split('|'),arr=p[k],i=k==='saved'?+v:arr.indexOf(v);if(i<0)return;const it=arr[i];arr.splice(i,1);touch(p);re();undoToast('Removed',()=>{arr.splice(i,0,it);touch(p);re()})});
- root.querySelectorAll('[data-filt]').forEach(b=>b.onclick=e=>{e.stopPropagation();nbFilter=b.dataset.filt;re();document.querySelector('[data-sec="notes"]').scrollIntoView({behavior:'smooth',block:'start'})});
+ root.querySelectorAll('[data-filt]').forEach(b=>b.onclick=e=>{e.stopPropagation();nbFilter=b.dataset.filt;nbTab='notes';re();document.querySelector('[data-sec="notes"]').scrollIntoView({behavior:'smooth',block:'start'})});
  $('nbUnfilt')?.addEventListener('click',()=>{nbFilter=null;re()});
  $('nbCalAll')?.addEventListener('click',async e=>{e.preventDefault();await loadCapital();icsDownload(projDates(p),p.name)});
  root.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const x=p.saved[+b.dataset.again];if(x.type==='corridor'||x.type==='answer'){show('ask');run(x.type==='corridor'?x.title:x.ref)}});
- root.querySelectorAll('[data-done]').forEach(c=>c.onchange=()=>{const n=p.notes.find(x=>x.id===c.dataset.done);if(n){n.done=true;touch(p);re();undoToast('Marked done',()=>{n.done=false;touch(p);re()})}});
+ root.querySelectorAll('[data-done]').forEach(c=>c.onchange=()=>{const n=p.notes.find(x=>x.id===c.dataset.done);if(n){n.done=true;pjLog(p,T('Checked off')+' “'+pjTaskT(n)+'”','done');touch(p);re();undoToast('Marked done',()=>{n.done=false;touch(p);re()})}});
  root.querySelectorAll('.nb-note:not(.open)').forEach(a=>{const go=()=>{nbOpen=a.dataset.nid;re();setTimeout(()=>document.querySelector('.nb-note.open .ne-body')?.focus(),30)};a.onclick=go;a.onkeydown=e=>{if(e.key==='Enter')go()}});
  const ed=root.querySelector('.nb-note.open');if(!ed)return;const n=p.notes.find(x=>x.id===ed.dataset.nid);if(!n)return;
  const save=()=>{n.updated=Date.now();touch(p)};let tmr;const soon=()=>{clearTimeout(tmr);tmr=setTimeout(save,400)};
@@ -3324,6 +3563,7 @@ function srRender(){const q=$('srQ').value.trim(),free=isFree();
    h+='<div class="sr-g"><h5>'+esc(T(k==='proj'?'Your projects':label))+'</h5>'+shown.map(it=>{srItems.push(it);const i=srItems.length-1;return '<button type="button" class="sr-it'+(i===srSel?' on':'')+'" data-si="'+i+'">'+svg(srIcon[k])+'<span><b>'+esc(it.title)+'</b>'+(it.sub?'<small>'+esc(it.sub)+'</small>':'')+'</span></button>'}).join('')
     +(srScope==='All'&&L.length>lim?'<button type="button" class="sr-more" data-more="'+label+'">'+esc(T('See all'))+' →</button>':'')+'</div>'}
   if(!srItems.length&&!h)h='<p class="sr-empty">'+esc(T('No matches yet. Try fewer words.'))+'</p>'}
+ if(q&&(srScope==='All'||srScope==='Projects'||srScope==='Properties')){const PP=srPublished(q).slice(0,srScope==='Projects'?20:3);if(PP.length){h+='<div class="sr-g"><h5>'+esc(T('Published projects'))+'</h5>'+PP.map(x=>{srItems.push({kind:'pub',title:x.title,go:()=>openPublished(x)});const i=srItems.length-1;return '<button type="button" class="sr-it'+(i===srSel?' on':'')+'" data-si="'+i+'">'+svg(srIcon.proj||'M3 7h18v13H3z')+'<span><b>'+esc(x.title)+'</b><small>'+esc(pubStageL(x.stage))+' · '+(x.properties||[]).length+' '+esc(T((x.properties||[]).length===1?'property':'properties'))+'</small></span></button>'}).join('')+'</div>';if(h.includes('sr-empty'))h=h.replace(/<p class="sr-empty">.*?<\/p>/,'')}}
  $('srRes').innerHTML=h;
  $('srRes').querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>{const it=srItems[+b.dataset.si];srClose();it.go()});
  $('srRes').querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{srScope=b.dataset.more;srSel=0;srRender()});

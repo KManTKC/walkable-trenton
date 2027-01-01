@@ -15,7 +15,7 @@ with sync_playwright() as p:
   print('chat button on map:',pg.is_visible('#mChat'),'| floating bar hidden:',not pg.is_visible('#dockPill'))
   pg.click('#mLayers');pg.wait_for_timeout(400);S('4layers');pg.mouse.click(200,150);pg.wait_for_timeout(300)
   pg.click('#topNew');pg.wait_for_timeout(500);S('5mapchat');pg.click('#topNew');pg.wait_for_timeout(300)
-  pg.click('#pnav [data-view=projects]');pg.wait_for_timeout(300);pg.evaluate("document.getElementById('projNewBtn').click()");pg.wait_for_timeout(400)
+  pg.click('#pnav [data-view=projects]');pg.wait_for_timeout(300);pg.evaluate("document.getElementById('projNewBtn').click()");pg.wait_for_timeout(300);pg.evaluate("document.getElementById('pjBlank').click()");pg.wait_for_timeout(400);pg.evaluate("document.querySelector('.pj-tabs [data-tab=notes]').click()");pg.wait_for_timeout(300)
   pg.evaluate("document.querySelector('.nb-quick [data-q=note]').click()");pg.wait_for_timeout(300);pg.fill('.ne-body','Testing a note');pg.wait_for_timeout(200)
   print('project Ask box hidden while writing:',not pg.is_visible('#nbAskForm'));S('6note')
   pg.evaluate("document.querySelector('.ne-done').click()");pg.wait_for_timeout(300);print('Ask box back after Done:',pg.is_visible('#nbAskForm'))

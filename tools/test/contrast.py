@@ -42,7 +42,7 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('[data-view=capital]').click()");pg.wait_for_timeout(800)
     c=pg.locator('[data-capcard]:visible')
     if c.count():c.first.click(position={'x':20,'y':20});pg.wait_for_timeout(600);A('program sheet');pg.evaluate("document.getElementById('capSheet').hidden=true")
-    pg.evaluate("document.getElementById('newProject').click()");pg.wait_for_timeout(400)
+    pg.evaluate("document.getElementById('newProject').click()");pg.wait_for_timeout(300);A('new project dialog');pg.evaluate("document.getElementById('pjBlank').click()");pg.wait_for_timeout(400);A('project overview');pg.evaluate("document.querySelector('.pj-tabs [data-tab=notes]').click()");pg.wait_for_timeout(300)
     pg.evaluate("document.querySelector('.nb-quick [data-q=prop]').click()");pg.fill('#nbPickQ','128 W State');pg.wait_for_timeout(400);A('picker');pg.evaluate("document.querySelector('#nbPickList button').click()");pg.wait_for_timeout(200)
     pg.evaluate("document.querySelector('.nb-quick [data-q=prog]').click()");pg.wait_for_timeout(500);pg.evaluate("document.querySelector('#nbPickList button').click()");pg.wait_for_timeout(200)
     pg.evaluate("document.querySelector('.nb-quick [data-q=person]').click()");pg.fill('#ppl_name','Jordan Lee');pg.fill('#ppl_org','Example CDFI');pg.fill('#ppl_email','j@example.org');A('person dialog');pg.evaluate("document.querySelector('#pplDlg .primary').click()");pg.wait_for_timeout(300)
