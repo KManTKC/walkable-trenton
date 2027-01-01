@@ -1,20 +1,18 @@
-Refresh run 2027-01-01T08:49Z  (run 53113968051)
+Refresh run 2027-01-01T09:20Z  (run 53116008693)
 --- historic: success
-{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
+{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
 {"year": 2026, "rate": 6.201, "source": "https://www.nj.gov/treasury/taxation/pdf/lpt/ratables/Mercer2026.pdf", "line": "11 Trenton City 6.201 53.53% 0) 0 0 2,000,798,607 4,198,815,507"}
 --- listings: success
-[{"source": "Segal LaBate", "read": 55, "trenton": 42, "matched": 36, "error": null}, {"source": "Fennelly", "read": 20, "trenton": 3, "matched": 1, "error": null}, {"source": "Pott Real Estate", "read": 7, "trenton": 7, "matched": 7, "error": null}]
+[{"source": "Segal LaBate", "read": 55, "trenton": 42, "matched": 36, "error": null}, {"source": "Fennelly", "read": 0, "trenton": 0, "matched": 0, "error": null}, {"source": "Pott Real Estate", "read": 7, "trenton": 7, "matched": 7, "error": null}]
 unmatched: Segal LaBate | 08611 | 08611 | For sale
 unmatched: Segal LaBate | 08609 | 08609 | For lease
 unmatched: Segal LaBate | 27 Perry | 08618 | For sale
 unmatched: Segal LaBate | 39-43 East State STreet | 08611 | For sale
 unmatched: Segal LaBate | 1545 Lamberton Road |  | For lease
 unmatched: Segal LaBate | 1545 Lamberton Road |  | For sale
-unmatched: Fennelly | 29 north main street | 08611 | For sale
-unmatched: Fennelly | 480 lalor street s | 08611 | For lease
 --- tax-list fields: success
 {"records": 27312, "matched": 25943, "withSqft": 1294, "withSale": 24954, "withLot": 24898}
 --- sales: success
@@ -27,7 +25,7 @@ redevelopment ok 6789
 opportunity zones (current) ok 6116
 flood zones (FEMA via NJDEP) ok 1028
 census tracts ok 25983
-demographics (ACS) ok 84
+demographics (ACS) FAILED ACS not available: 2025: HTTP Error 404: Not Found; 2024: The read operation timed out; 2023: The read operation timed out
 contaminated sites (NJDEP KCSL) ok 136
 dry cleaners (NJDEP) ok 5
 gas stations (NJDEP) ok 19
@@ -41,7 +39,7 @@ brownfields (EPA) ok 78
 deed notice areas (NJDEP) ok 125
 groundwater restriction areas (NJDEP) ok 128
 construction permits (NJ DCA) ok 4654
-[{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "flood zones (FEMA via NJDEP)", "ok": true, "matched": 1028}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": true, "matched": 84}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "dry cleaners (NJDEP)", "ok": true, "matched": 5}, {"layer": "gas stations (NJDEP)", "ok": true, "matched": 19}, {"layer": "auto body shops (NJDEP)", "ok": true, "matched": 3}, {"layer": "underground storage tanks (NJDEP)", "ok": true, "matched": 386}, {"layer": "immediate environmental concerns (NJDEP)", "ok": true, "matched": 1}, {"layer": "cleanup program sites (NJDEP)", "ok": true, "matched": 531}, {"layer": "Superfund (EPA)", "ok": true, "matched": 1}, {"layer": "hazardous waste handlers (EPA)", "ok": true, "matched": 273}, {"layer": "brownfields (EPA)", "ok": true, "matched": 78}, {"layer": "deed notice areas (NJDEP)", "ok": true, "matched": 125}, {"layer": "groundwater restriction areas (NJDEP)", "ok": true, "matched": 128}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
+[{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "flood zones (FEMA via NJDEP)", "ok": true, "matched": 1028}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": false, "error": "ACS not available: 2025: HTTP Error 404: Not Found; 2024: The read operation timed out; 2023: The read operation timed out"}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "dry cleaners (NJDEP)", "ok": true, "matched": 5}, {"layer": "gas stations (NJDEP)", "ok": true, "matched": 19}, {"layer": "auto body shops (NJDEP)", "ok": true, "matched": 3}, {"layer": "underground storage tanks (NJDEP)", "ok": true, "matched": 386}, {"layer": "immediate environmental concerns (NJDEP)", "ok": true, "matched": 1}, {"layer": "cleanup program sites (NJDEP)", "ok": true, "matched": 531}, {"layer": "Superfund (EPA)", "ok": true, "matched": 1}, {"layer": "hazardous waste handlers (EPA)", "ok": true, "matched": 273}, {"layer": "brownfields (EPA)", "ok": true, "matched": 78}, {"layer": "deed notice areas (NJDEP)", "ok": true, "matched": 125}, {"layer": "groundwater restriction areas (NJDEP)", "ok": true, "matched": 128}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
 --- footprints: success
 osm buildings 45783
 parcels 27312
