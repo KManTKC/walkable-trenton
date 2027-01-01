@@ -82,8 +82,12 @@ def parse(txt):
 
 def main():
     today = datetime.date.today().isoformat()
-    url = current_doc_url(); print('list:', url)
-    pdf = get(url, binary=True)
+    # A sale list PDF saved from the county's page in a browser can be read directly: python3 tools/refresh_sheriff.py list.pdf
+    if len(sys.argv) > 1:
+        pdf = open(sys.argv[1], 'rb').read(); print('list: saved file', sys.argv[1])
+    else:
+        url = current_doc_url(); print('list:', url)
+        pdf = get(url, binary=True)
     if not pdf.startswith(b'%PDF'): raise SystemExit('The sale list did not come back as a PDF; nothing changed.')
     with tempfile.NamedTemporaryFile(suffix='.pdf') as f:
         f.write(pdf); f.flush()
