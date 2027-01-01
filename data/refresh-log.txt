@@ -1,4 +1,4 @@
-Refresh run 2027-01-01T07:30Z  (run 53106081531)
+Refresh run 2027-01-01T07:53Z  (run 53108741214)
 --- historic: success
 {"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
 statuses (districts): [None]
@@ -29,8 +29,19 @@ flood zones (FEMA via NJDEP) ok 1028
 census tracts ok 25983
 demographics (ACS) ok 84
 contaminated sites (NJDEP KCSL) ok 136
+dry cleaners (NJDEP) ok 5
+gas stations (NJDEP) ok 19
+auto body shops (NJDEP) ok 3
+underground storage tanks (NJDEP) ok 386
+immediate environmental concerns (NJDEP) ok 1
+cleanup program sites (NJDEP) ok 531
+Superfund (EPA) ok 1
+hazardous waste handlers (EPA) ok 273
+brownfields (EPA) ok 78
+deed notice areas (NJDEP) ok 125
+groundwater restriction areas (NJDEP) ok 128
 construction permits (NJ DCA) ok 4654
-[{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "flood zones (FEMA via NJDEP)", "ok": true, "matched": 1028}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": true, "matched": 84}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
+[{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "flood zones (FEMA via NJDEP)", "ok": true, "matched": 1028}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": true, "matched": 84}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "dry cleaners (NJDEP)", "ok": true, "matched": 5}, {"layer": "gas stations (NJDEP)", "ok": true, "matched": 19}, {"layer": "auto body shops (NJDEP)", "ok": true, "matched": 3}, {"layer": "underground storage tanks (NJDEP)", "ok": true, "matched": 386}, {"layer": "immediate environmental concerns (NJDEP)", "ok": true, "matched": 1}, {"layer": "cleanup program sites (NJDEP)", "ok": true, "matched": 531}, {"layer": "Superfund (EPA)", "ok": true, "matched": 1}, {"layer": "hazardous waste handlers (EPA)", "ok": true, "matched": 273}, {"layer": "brownfields (EPA)", "ok": true, "matched": 78}, {"layer": "deed notice areas (NJDEP)", "ok": true, "matched": 125}, {"layer": "groundwater restriction areas (NJDEP)", "ok": true, "matched": 128}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
 --- footprints: success
 osm buildings 45783
 parcels 27312
