@@ -764,7 +764,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 <section class="view" id="project" hidden><div class="page"><div class="col nb" id="nb"></div></div></section>
 <section class="view" id="model" hidden><div id="ml"></div><div id="mlNote" hidden></div></section>
 <section class="view" id="walk" hidden><iframe id="wt" title="Trenton in 3D" allow="fullscreen; screen-wake-lock"></iframe></section>
-<nav id="pnav" aria-label="Sections"><button type="button" data-view="ask" aria-label="Home" data-t-al="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20h-6v-6H9v6H3z"/></svg></button><button type="button" data-view="projects" id="pnavKey" aria-label="Projects" data-t-al="Projects"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v11H3z"/></svg></button><button type="button" data-view="explore" aria-label="Browse" data-t-al="Browse"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></nav>
+<nav id="pnav" aria-label="Sections"><button type="button" data-view="ask" aria-label="Home" data-t-al="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20h-6v-6H9v6H3z"/></svg></button><button type="button" data-view="map" id="pnavKey" aria-label="Property Explorer" data-t-al="Property Explorer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button><button type="button" data-view="explore" aria-label="Browse" data-t-al="Browse"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></nav>
 </main>
 
 <style>
@@ -1467,6 +1467,7 @@ body.fv #dock .hello,body.dock-split #dock .hello,body.fv #dock .mapintro,body.d
 /* ---------- Projects: deal tracker ---------- */
 .nb-title{resize:none;overflow:hidden;white-space:normal;line-height:1.2;display:block;width:100%;box-sizing:border-box}
 .sr-else{display:block;margin:0 14px 10px;text-align:left}
+.lp-locked{opacity:.55}.lp-locked .sw{visibility:hidden}.lp-locked::after{content:'Members';font:600 10.5px Inter,sans-serif;color:var(--gold-ink);margin-left:6px}
 .pj-newb{background:var(--gold);color:#1a1408;border:0;border-radius:999px;padding:9px 16px;font:600 14px Inter,sans-serif}
 #projGrid.grid{display:block}
 .pj-brief{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:6px 0 14px}
@@ -1708,8 +1709,8 @@ body.fv:not(.fv-nochat) #pAskThis,body.fv:not(.fv-nochat) #capSheet .acts [data-
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=d8f77c7c"></script>
-<script src="i18n.js?v=517b8755"></script>
-<script src="app.js?v=a02e5a8f"></script>
+<script src="i18n.js?v=73fe0a47"></script>
+<script src="app.js?v=68667fdb"></script>
 <script src="tools.js?v=65d1651b"></script>
 </body>
 </html>

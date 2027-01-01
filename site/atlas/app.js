@@ -39,7 +39,7 @@ function show(v){if(typeof fvKind!=='undefined'&&fvKind&&v!==view){try{fvExit()}
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
  {const tn=$('topNew');if(tn){const onAsk=v==='ask';tn.setAttribute('aria-label',onAsk?'New conversation':'Ask Atlas here');tn.title=onAsk?'New conversation':(v==='map'||v==='model'||v==='walk')?'Ask Atlas: it works the map for you':'Ask Atlas';document.body.classList.toggle('on-map',v==='map'||v==='model'||v==='walk');tn.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/>'+(onAsk?'<path d="M12 8v7M8.5 11.5h7"/>':'')+'</svg>'}}
- {const t=$('topTitle');if(t)t.textContent=T(v==='capital'?'Capital':v==='network'?'Network':v==='workforce'?'Workforce':v==='places'?'Network':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?'Property Explorer':v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas')}
+ {const t=$('topTitle');if(t)t.textContent=T(v==='capital'?'Capital':v==='network'?'Network':v==='workforce'?'Workforce':v==='places'?'Network':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?(isFree()?'Map':'Property Explorer'):v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas')}
  document.body.classList.toggle('on-ask',v==='ask');
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
@@ -743,7 +743,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('briefView').hidden)$('br
 
 // ---------- profile ----------
 function fact(label,value,note,cls=''){return '<div class="fact '+cls+'"><span>'+label+'</span><b>'+value+'</b>'+(note?'<small>'+note+'</small>':'')+'</div>'}
-function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);document.body.classList.remove('side-open');setTimeout(()=>{try{propPublished(r)}catch(e){}},400);
+function openProfile(r){if(r&&isFree()&&!ASM.on){memberPitch(T('Property records'));return}
+if(window.AtlasTools)AtlasTools.noteProperty(r);document.body.classList.remove('side-open');setTimeout(()=>{try{propPublished(r)}catch(e){}},400);
  if(!r)return;
  // While assembling a site, picking a property adds it to the site instead of opening its record
  if(ASM.on){asmToggle(r);return}current=r;
@@ -758,7 +759,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);document
   +'<p class="sub">'+esc(r[F.bldg]||'Building not described in the tax list')+(yearText(r)?' · '+yearText(r):'')+'</p>'
   +trustChips(r)+'<div class="actions"><button class="primary" id="pAskThis">Ask about this property</button><button id="pProj" aria-pressed="'+!!inProj+'">'+(inProj?'Saved · '+esc(inProj.name):'Save')+'</button><button id="pShare">Share</button><button id="pCapt">Capture</button>'
   +'<span class="pmore"><button id="pMore" class="moreb" aria-haspopup="menu" aria-expanded="false" aria-label="More actions">•••</button><div class="pmenu" id="pMenu" role="menu" hidden>'
-  +'<a role="menuitem" href="'+dirUrl(r[F.lat],r[F.lng])+'" target="_blank" rel="noopener">Directions ↗</a><button role="menuitem" class="ph-only" id="pShare2">Share</button><button role="menuitem" class="ph-only" id="pCapt2">Capture</button><button role="menuitem" id="pWalk">See in 3D</button><button role="menuitem" id="pAsm">'+(ASM.ids.includes(r[F.id])?'Remove from site assemblage':'Assemble a site from here')+'</button><button role="menuitem" id="pBrief">Print site brief</button><button role="menuitem" id="pCmp">'+(cmp.includes(r[F.id])?'Remove from compare':'Add to compare')+'</button>'
+  +'<a role="menuitem" href="'+dirUrl(r[F.lat],r[F.lng])+'" target="_blank" rel="noopener">Directions ↗</a><button role="menuitem" class="ph-only" id="pShare2">Share</button><button role="menuitem" class="ph-only" id="pCapt2">Capture</button><button role="menuitem" id="pOnMap"'+(ONMAP()?' hidden':'')+'>'+esc(T('View on map'))+'</button><button role="menuitem" id="pWalk">See in 3D</button><button role="menuitem" id="pAsm">'+(ASM.ids.includes(r[F.id])?'Remove from site assemblage':'Assemble a site from here')+'</button><button role="menuitem" id="pBrief">Print site brief</button><button role="menuitem" id="pCmp">'+(cmp.includes(r[F.id])?'Remove from compare':'Add to compare')+'</button>'
   +'<a role="menuitem" href="'+sv+'" target="_blank" rel="noopener">Street View ↗</a><button role="menuitem" id="pFix">Suggest a correction</button></div></span></div>'+recordHTML(r)+dealHTML(r)
   +'<div class="psec" data-key="1"><h3>Key facts</h3><div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
@@ -783,7 +784,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);document
  $('pbody').querySelectorAll('button.lnk[data-id]').forEach(b=>b.onclick=()=>openProfile(Ask.byId(b.dataset.id)));
  $('pbody').querySelectorAll('[data-capopen]').forEach(b=>b.onclick=()=>openCapProgram(b.dataset.capopen,r));wireDeal($('pbody'));quietSources($('pbody'));if($('capAllBtn'))$('capAllBtn').onclick=()=>{closeProfile();show('capital')};
  sectionize($('pbody'));
- $('pWalk').onclick=()=>goWalk(r);$('pAsm').onclick=()=>{const had=ASM.ids.includes(r[F.id]);asmToggle(r).then(()=>{if(!had)asmMode(true);else renderAsm()})};$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);$('pAskThis').onclick=()=>{closeProfile();if(view==='project'&&proj(openPid)){const p=proj(openPid),t=$('nbAskQ');p._focus=r[F.id];if(t){t.placeholder='Ask about '+r[F.addr]+'…';intoView(t);kbFocus(t)}return}setFocus(r)};
+ $('pOnMap').onclick=()=>propOnMap(r);$('pWalk').onclick=()=>{if(isFree())return memberPitch(T('3D view'));goWalk(r)};$('pAsm').onclick=()=>{const had=ASM.ids.includes(r[F.id]);asmToggle(r).then(()=>{if(!had)asmMode(true);else renderAsm()})};$('pSuggest').onclick=()=>suggest(r);aerial($('pAerial'),r);$('pCmp').onclick=()=>{toggleCmp(r[F.id]);openProfile(r)};$('pBrief').onclick=()=>siteBrief(r);$('pAskThis').onclick=()=>{closeProfile();if(view==='project'&&proj(openPid)){const p=proj(openPid),t=$('nbAskQ');p._focus=r[F.id];if(t){t.placeholder='Ask about '+r[F.addr]+'…';intoView(t);kbFocus(t)}return}setFocus(r)};
  $('pShare').onclick=$('pShare2').onclick=()=>share(r);$('pCapt2').onclick=()=>captureMenu($('pMore'),{type:'property',ref:r[F.id]});$('pCapt').onclick=e=>captureMenu(e.currentTarget,{type:'property',ref:r[F.id]});$('pProj').onclick=()=>addToProject(r);$('pFix').onclick=()=>suggest(r);
  {const mb=$('pMore'),mm=$('pMenu');mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden));if(!mm.hidden)fitMenu(mm)};mm.onclick=()=>{mm.hidden=true;mb.setAttribute('aria-expanded','false')};}
  {const pf=$('profile');if(SHEET()&&!pf.classList.contains('open'))pf.classList.add('half');if(!SHEET())pf.classList.remove('half');pf.classList.add('open')}$('profile').setAttribute('aria-hidden','false');
@@ -1223,8 +1224,9 @@ function renderLayerPanel(){
   +LGROUPS.map(([g,ks],gi)=>'<h5>'+esc(g)+(gi===0&&layerOn.size?'<button type="button" id="lpClear">Clear all</button>':'')+'</h5><div class="lp-list">'+ks.map(k=>tile(by[k])).join('')+'</div>'
    +(ks.includes('zone')&&layerOn.has('zone')?'<select id="lpZone" aria-label="Zoning district"><option value="">Any zoning district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')
   +'<div class="lp-f">'+(layerOn.size?'<b>'+layerHits.length.toLocaleString('en-US')+'</b> properties match. Tap a dot for its profile.':'Numbers are how many Trenton properties each layer covers.')+'</div>';
- p.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{const k=c.dataset.k;layerOn.has(k)?layerOn.delete(k):layerOn.add(k);layersChanged()});
- p.querySelectorAll('[data-base]').forEach(c=>c.onclick=()=>{let v=c.dataset.base;if(v==='3dany'){if(view==='walk'||view==='model')return;v=store.get('atlas.3d','3d')}if(v==='3d'||v==='model')store.set('atlas.3d',v);if(v==='3d'){if(view!=='walk')show('walk');renderLayerPanel();return}if(v==='model'){if(view!=='model')show('model');renderLayerPanel();return}layerBase=v;if(view==='walk'||view==='model')show('map');applyBase();renderLayerPanel()});
+ p.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{if(isFree())return memberPitch(T('Property layers'));const k=c.dataset.k;layerOn.has(k)?layerOn.delete(k):layerOn.add(k);layersChanged()});
+ if(isFree()){p.querySelectorAll('[data-k]').forEach(c=>{c.classList.add('lp-locked');c.setAttribute('aria-pressed','false')});p.querySelector('[data-base="3dany"]')?.classList.add('lp-locked')}
+ p.querySelectorAll('[data-base]').forEach(c=>c.onclick=()=>{let v=c.dataset.base;if(v==='3dany'&&isFree())return memberPitch(T('3D view'));if(v==='3dany'){if(view==='walk'||view==='model')return;v=store.get('atlas.3d','3d')}if(v==='3d'||v==='model')store.set('atlas.3d',v);if(v==='3d'){if(view!=='walk')show('walk');renderLayerPanel();return}if(v==='model'){if(view!=='model')show('model');renderLayerPanel();return}layerBase=v;if(view==='walk'||view==='model')show('map');applyBase();renderLayerPanel()});
  if($('lpLines'))$('lpLines').onclick=()=>{parcelLines=!parcelLines;applyBase();renderLayerPanel()};
  wireMatch(p);
  const zs=$('lpZone');if(zs)zs.onchange=()=>{layerZone=zs.value;layersChanged()};
@@ -3577,7 +3579,7 @@ function applyTier(){const free=isFree(),nav=document.querySelector('#side .navl
  if(free){set(b[0],'workforce','Workforce','M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5');set(b[1],'places','Places','M4 9h16l-1.5-4h-13zM5 9v11h14V9M9 20v-5h6v5')}
  else{set(b[0],'map','Property Explorer','M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14');set(b[1],'capital','Capital','M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6')}
  b.forEach(x=>x.onclick=()=>show(x.dataset.view));
- const k=$('pnavKey');if(k){k.dataset.view=free?'workforce':'projects';k.setAttribute('aria-label',T(free?'Workforce':'Projects'));k.dataset.tAl=free?'Workforce':'Projects';k.innerHTML=svg(free?'M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5':'M3 7h6l2 2h10v11H3z');k.onclick=()=>show(k.dataset.view)}
+ const k=$('pnavKey');if(k){k.dataset.view='map';k.setAttribute('aria-label',T(free?'Map':'Property Explorer'));k.dataset.tAl=free?'Map':'Property Explorer';k.innerHTML=svg('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14');if(free&&!bizOn){bizOn=true}k.onclick=()=>show(k.dataset.view)}
  const g=document.querySelector('#side .group h4 [data-view="projects"]')?.closest('.group');if(g)g.hidden=free;
  if(ready&&view)show(view)}
 // keyboard hints only where there is a keyboard; ⌘ on a Mac
@@ -3656,7 +3658,7 @@ function plLocate(){if(!navigator.geolocation){toast(T('This device can’t shar
  navigator.geolocation.getCurrentPosition(p=>{const c=p.coords;if(Math.hypot((c.latitude-PLDOWN.lat)*69,(c.longitude-PLDOWN.lng)*53)>15){toast(T('You look to be outside Trenton, so Places stays sorted from downtown.'));return}
   plRef={lat:c.latitude,lng:c.longitude,label:'Near you'};renderPlaces()},()=>toast(T('Location is off. Places stays sorted from downtown.')),{timeout:8000,maximumAge:300000})}
 function plBack(){plKind='';plArea='';plHelp=false;plAll=false;plQ='';$('plQ').value='';plN=60;renderPlaces();$('places').querySelector('.page').scrollTop=0}
-function plOnMap(L){if(isFree())return memberPitch(T('Places on the map'));bizOn=true;bizG=plKind&&!plHelp?plKind:'';saveLayers();show('map');
+function plOnMap(L){bizOn=true;bizG=plKind&&!plHelp?plKind:'';saveLayers();show('map');
  const pts=L.filter(x=>x.lat).slice(0,40);setTimeout(()=>{try{layersChanged();if(map&&pts.length){const b=new mapboxgl.LngLatBounds();pts.forEach(x=>b.extend([x.lng,x.lat]));map.fitBounds(b,{padding:70,maxZoom:16.5,duration:600})}}catch(e){}},350)}
 // Looks like ChatGPT's Explore page (text tabs, a few featured cards, short numbered lists); works like Apple Maps' Find Nearby (nearest first, on the map)
 const PLTABS=['food','shop','care','health','pro','community'],PLSECS=['food','shop','care','health','pro'];
@@ -3718,7 +3720,7 @@ function openPlace(x){if(!x)return;capCur=null;document.querySelector('#capSheet
  if(row)$('plProp').onclick=()=>{if(isFree())return memberPitch(T('The property'));$('capSheet').hidden=true;openProfile(row)};
  $('plMine').onclick=e=>{e.preventDefault();askHelp({})};$('plWrong').onclick=e=>{e.preventDefault();askHelp({})};
  $('capSheet').hidden=false}
-window.AtlasDebug={admin:v=>{window.__atlasAdmin=v!==false;return isAdmin()},coverage:()=>coverageSheet(),pub:items=>{PUBI=items;pubOn=true;drawPub();return PUBI.length},pubCard:i=>pubMapCard(PUBI[i],PUBI[i].properties[0]),syncProjects:()=>{projects=store.get('atlas.projects',[]);return pushProjects()},openChat:id=>openChat(id),run:t=>run(t),docked:()=>docked,view:()=>view,show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
+window.AtlasDebug={free:v=>{ME={name:'',email:'test@example.org',member:v===false};applyTier();return isFree()},admin:v=>{window.__atlasAdmin=v!==false;return isAdmin()},coverage:()=>coverageSheet(),pub:items=>{PUBI=items;pubOn=true;drawPub();return PUBI.length},pubCard:i=>pubMapCard(PUBI[i],PUBI[i].properties[0]),syncProjects:()=>{projects=store.get('atlas.projects',[]);return pushProjects()},openChat:id=>openChat(id),run:t=>run(t),docked:()=>docked,view:()=>view,show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
 Object.assign(window.AtlasDebug,{show:v=>show(v),project:{newProject,nbAdd,nbNote,openProject,touch},run:t=>run(t),newChat:()=>newChat(),view:()=>view});
 async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
