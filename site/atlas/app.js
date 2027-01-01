@@ -30,7 +30,7 @@ const GOALS=[['Find a property','Space for a business or project','M3 21V9l9-6 9
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 
 // ---------- views ----------
-function show(v){
+function show(v){if(typeof fvKind!=='undefined'&&fvKind&&v!==view){try{fvExit()}catch(e){}}
  const prev=view;if(prev&&prev!==v)saveScroll(prev);
  if(v==='ask'||v==='project')dockClose();
  view=v;for(const id of ['ask','map','walk','model','explore','projects','project','org','capital','network','workforce','places'])$(id).hidden=id!==v;closeMenu();
@@ -840,6 +840,31 @@ function sources(r){
  return s
 }
 $('pclose').onclick=closeProfile;
+// ---- Split view on computers (Claude's model): the open item fills the window, the Ask Atlas thread sits in a column on the right ----
+let fvKind=null;
+const FV_IC={open:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',shut:'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',chat:'M3 4h18v16H3zM15 4v16'};
+function fvTitle(){if(fvKind==='prop')return current?current[F.addr]:'';const h=document.querySelector('#csBody h2, #csBody h1, #csBody b');return h?h.textContent.trim():''}
+function fvEnter(kind){if(!DESK_MQ.matches)return;fvKind=kind;document.body.classList.remove('fv-nochat','fv-prop','fv-sheet');document.body.classList.add('fv','fv-'+kind);dockOpen();const t=fvTitle();$('dockTitle').textContent=t?T('About')+' '+t:T('Ask Atlas');
+ const Q=kind==='prop'?['What funding could fit '+t+'?','What can be built here under its zoning?','Who should I talk to about '+t+'?']:['Am I likely to qualify for '+t+'?','What do I need to apply for '+t+'?','What pairs well with '+t+'?'];
+ splitIntro(T('Ask about')+' '+t,Q);fvSync()}
+// the chat column opens with questions about what's on screen, instead of the home screen or the map intro
+function splitIntro(head,Q){const col=$('col');col.querySelectorAll('.fvintro').forEach(x=>x.remove());if(col.querySelector('.turn'))return;
+ const m=document.createElement('div');m.className='fvintro';m.innerHTML='<b>'+esc(head)+'</b><div class="ms-acts">'+Q.map(q=>'<button type="button" data-follow="'+esc(q)+'">'+esc(TQ(q))+'</button>').join('')+'</div>';
+ m.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow));col.append(m)}
+const SPLITQ={capital:['Which programs are closing soon?','What funding fits a small business renovation?','What free help is there to apply?'],workforce:['What training near Trenton is free or paid for?','What jobs can I train for in under 6 months?','What programs help pay to train new hires?'],
+ places:['Who can help me open a restaurant downtown?','Where can I get free business advice?','Which lenders work with small businesses?'],network:['Who should I talk to about financing a project?','How do I get an introduction to the City?','Which organizations help with site development?'],
+ explore:['Where should I start?','Find a property for my business','What funding is open now?'],projects:['What should I do next on my projects?','Which of my saved properties have funding?','Summarize my projects']};
+function fvExit(){if(!fvKind)return;fvKind=null;document.body.classList.remove('fv','fv-prop','fv-sheet','fv-nochat');if(docked)dockClose();fvSync()}
+function fvSync(){document.querySelectorAll('[data-fv]').forEach(b=>{const k=b.dataset.fv;if(k==='toggle'){b.innerHTML=svg(fvKind?FV_IC.shut:FV_IC.open);b.title=b.ariaLabel=T(fvKind?'Back to the side panel':'Open full view')}
+ if(k==='chat'){b.hidden=!fvKind;b.setAttribute('aria-pressed',String(!!fvKind&&!document.body.classList.contains('fv-nochat')))}})}
+function fvButtons(kind){return '<span class="fv-bs"><button type="button" class="fv-b" data-fv="chat" data-fk="'+kind+'" hidden>'+svg(FV_IC.chat)+'</button><button type="button" class="fv-b" data-fv="toggle" data-fk="'+kind+'">'+svg(FV_IC.open)+'</button></span>'}
+document.querySelector('#profile .phead').insertAdjacentHTML('beforeend',fvButtons('prop'));
+document.querySelector('#capSheet .cs-bar').insertAdjacentHTML('beforeend',fvButtons('sheet'));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b)return;e.stopPropagation();
+ if(b.dataset.fv==='toggle'){fvKind?fvExit():fvEnter(b.dataset.fk)}
+ else{const off=document.body.classList.toggle('fv-nochat');if(!off&&!docked)dockOpen();b.title=b.ariaLabel=T(off?'Show the chat':'Hide the chat');fvSync()}},true);
+DESK_MQ.addEventListener?.('change',()=>{if(!DESK_MQ.matches)fvExit()});
+fvSync();
 // Wide screens: the detail sits beside its list, so mark which row is open and make room for it
 new MutationObserver(()=>{const open=!$('capSheet').hidden;document.body.classList.toggle('detail-open',open);if(!open)document.querySelectorAll('.prow.sel').forEach(r=>r.classList.remove('sel'))}).observe($('capSheet'),{attributes:true,attributeFilter:['hidden']});
 function markRow(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;const r=e.target.closest&&e.target.closest('.prow[data-capcard],.prow[data-train],.prow[data-svc]');if(!r)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;document.querySelectorAll('.prow.sel').forEach(x=>x.classList.remove('sel'));r.classList.add('sel')}
@@ -943,7 +968,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;
 function fitMenu(mm){const box=$('profile').getBoundingClientRect(),pad=10;mm.style.left='0px';mm.style.right='auto';
  let r=mm.getBoundingClientRect();if(r.right>box.right-pad){mm.style.left='auto';mm.style.right='0px';r=mm.getBoundingClientRect()}
  if(r.left<box.left+pad){mm.style.right='auto';mm.style.left=(box.left+pad-mm.parentElement.getBoundingClientRect().left)+'px'}}
-function closeProfile(){$('profile').classList.remove('open','half');$('profile').setAttribute('aria-hidden','true');current=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function closeProfile(){if(fvKind==='prop')fvExit();$('profile').classList.remove('open','half');$('profile').setAttribute('aria-hidden','true');current=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 async function share(r){
  const url=location.origin+location.pathname+location.search+'#p/'+encodeURIComponent(r[F.id]),title=r[F.addr]+' · Atlas';
  try{if(navigator.share){await navigator.share({title,url});return}}catch(e){if(e?.name==='AbortError')return}
@@ -1544,7 +1569,7 @@ function openCapProgram(id,prop){capProp=prop||null;{const bar=document.querySel
  if(p.deadline&&p.availability!=='closed'&&p.deadline>=todayISO()){$('csBody').querySelector('.cs-st')?.insertAdjacentHTML('beforeend',' <button type="button" class="nb-cal" id="csCal">'+CAL_SVG+' Add to calendar</button>');$('csCal')?.addEventListener('click',()=>icsDownload([{title:'Deadline: '+p.name,date:p.deadline,note:p.provider,url:p.url||''}],p.name))}
  $('pnTrack').onclick=()=>trackStep({prop:capProp,text:'Apply to '+p.name+' ('+p.provider+')',next:p.url?'Start the application: '+p.url:'',due:p.deadline&&p.availability!=='closed'?p.deadline:'',kind:'Next step'});
  $('capSheet').hidden=false}
-$('csClose').onclick=()=>{$('capSheet').hidden=true;capTray()};$('capSheet').onclick=e=>{if(e.target===$('capSheet')){$('capSheet').hidden=true;capTray()}};
+$('csClose').onclick=()=>{if(fvKind==='sheet')fvExit();$('capSheet').hidden=true;capTray()};$('capSheet').onclick=e=>{if(e.target===$('capSheet')){$('capSheet').hidden=true;capTray()}};
 $('csSave').hidden=true;
 $('capQ').oninput=()=>{capShown=40;renderCap()};$('capSort').onchange=renderCap;
 {let tmr=null;$('capAsk').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tmr);capAskRun()}});
@@ -2865,12 +2890,12 @@ function mapReport(el,a){if(!docked||!ONMAP()||!el)return;const steps=[],acts=[]
  d.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow))}
 
 function dockPad(){const d=$('dock').getBoundingClientRect();if(SHEET()||innerWidth<=900)return {top:110,left:40,right:40,bottom:Math.round(d.height)+24};return {top:90,right:60,bottom:60,left:Math.round(d.right)+24}}
-function dockOpen(){if(view==='ask')return;$('dockBody').append($('thread'),$('box'));$('dock').hidden=false;docked=true;$('dockTitle').textContent=ONMAP()?'Atlas on the map':(dockTitle()||'Ask Atlas');document.body.classList.toggle('dock-map',ONMAP());q.placeholder=ONMAP()?'Ask Atlas to find, map or assemble…':q.placeholder;updatePill();
+function dockOpen(){if(view==='ask')return;$('dockBody').append($('thread'),$('box'));$('dock').hidden=false;docked=true;document.body.classList.toggle('dock-split',DESK_MQ.matches&&!ONMAP());if(DESK_MQ.matches&&!ONMAP()&&!fvKind&&SPLITQ[view])splitIntro(T('Ask Atlas about')+' '+T({capital:'Capital',workforce:'Workforce',places:'Network',network:'Network',explore:'Atlas',projects:'your projects'}[view]),SPLITQ[view]);$('dockTitle').textContent=ONMAP()?'Atlas on the map':(dockTitle()||'Ask Atlas');document.body.classList.toggle('dock-map',ONMAP());q.placeholder=ONMAP()?'Ask Atlas to find, map or assemble…':q.placeholder;updatePill();
  if(ONMAP()&&!$('col').querySelector('.turn')&&!$('col').querySelector('.mapintro')){const m=document.createElement('div');m.className='mapintro';
   m.innerHTML='<p>Ask for what you need and Atlas works the map: it finds the properties, puts them on the map, zooms in, and can combine parcels into a site.</p><div class="ms-acts">'+['Vacant City-owned lots in the Opportunity Zone','Commercial buildings for sale','Vacant lots on Perry St'].map(t=>'<button type="button" data-follow="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>';
   m.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow));$('col').append(m)}
  setTimeout(()=>{const th=$('thread');th.scrollTop=th.scrollHeight;kbFocus($('q'))},60)}
-function dockClose(){if(!docked)return;stopDictation();const a=$('ask');a.insertBefore($('thread'),$('mapSlot'));a.append($('box'));$('dock').hidden=true;docked=false;document.body.classList.remove('dock-map');try{setScope()}catch(e){}updatePill()}
+function dockClose(){if(!docked)return;document.body.classList.remove('dock-split');stopDictation();const a=$('ask');a.insertBefore($('thread'),$('mapSlot'));a.append($('box'));$('dock').hidden=true;docked=false;document.body.classList.remove('dock-map');try{setScope()}catch(e){}updatePill()}
 $('dockPill').onclick=dockOpen;
 // the first screen is Ask: mark it the way show() would
 if(view==='ask'){document.body.classList.add('on-ask');document.querySelectorAll('#pnav [data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view==='ask')))}
