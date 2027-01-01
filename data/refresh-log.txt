@@ -1,6 +1,6 @@
-Refresh run 2027-01-01T02:42Z  (run 53076506731)
+Refresh run 2027-01-01T03:03Z  (run 53078637656)
 --- historic: success
-{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
+{"layer57_features": 46, "layer55_features": 3418, "districts": 39, "properties": 2388, "atlasPropertiesMatched": 5771}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
