@@ -178,8 +178,16 @@ function TQ(q){if(ATLANG.get()==='en')return q;const P=[[/^Vacant City-owned lot
 const CHIP_DEFAULT={mine:[],fresh:['Office buildings over 10,000 sq ft','Commercial space near the train station','Funding to start a business','Historic buildings for sale']};let chipTimer=0;
 function drawHome(){if(!ready)return;drawGoals();const cached=store.get('atlas.chips',null);paintHome(cached&&cached.fresh?cached:CHIP_DEFAULT);
  clearTimeout(chipTimer);chipTimer=setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{if(!document.body.contains(hello))return;try{const h=homeSuggestions();store.set('atlas.chips',h);paintHome(h)}catch(e){}},{timeout:3000}),400)}
-function paintHome({mine,fresh}){const c=chats[0];
+// Three pills on one row, never cut off: swap the longest for a shorter suggestion, or show two
+function fitChips(pool){const box=$('chips');if(!box||getComputedStyle(box).flexDirection==='column')return;
+ const cut=()=>[...box.children].some(b=>b.scrollWidth>b.clientWidth+1)||box.scrollWidth>box.clientWidth+1;
+ const shown=()=>[...box.children].map(b=>b.dataset.q);
+ for(let n=0;n<6&&cut();n++){const kids=[...box.children];const long=kids.reduce((a,b)=>a.textContent.length>b.textContent.length?a:b);
+  const alt=pool.find(([q])=>!shown().includes(q)&&TQ(q).length<long.textContent.length);
+  if(alt){long.dataset.q=alt[0];long.textContent=TQ(alt[0]);long.classList.toggle('mine',!!alt[1])}else if(kids.length>2)long.remove();else break}}
+function paintHome({mine,fresh}){const c=chats[0];const pool=[...mine.map(q=>[q,1]),...fresh.map(q=>[q,0])];mine=mine.slice(0,3);fresh=fresh.slice(0,3-mine.length);
  $('chips').innerHTML=mine.map(q=>'<button class="chip mine" type="button" data-q="'+esc(q)+'" title="'+esc(T('Based on what you’ve been looking at'))+'"><span class="cdot"></span>'+esc(TQ(q))+'</button>').join('')+fresh.map(q=>'<button class="chip" type="button" data-q="'+esc(q)+'">'+esc(TQ(q))+'</button>').join('');
+ fitChips(pool);
  let cont=$('contLine');if(!cont){cont=document.createElement('div');cont.id='contLine';$('chips').before(cont)}
  cont.innerHTML=c?'<button type="button" class="cont" data-chat="'+esc(c.id)+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>'+esc(T('Pick up where you left off'))+': <b>'+esc(c.title)+'</b></button>':'';
  cont.querySelector('[data-chat]')?.addEventListener('click',()=>openChat(c.id))}
@@ -187,7 +195,7 @@ function paintHome({mine,fresh}){const c=chats[0];
 const hello=$('hello');
 $('goals').innerHTML=GOALS.map(([t,sub,ic])=>'<button class="goal" type="button" data-goal="'+esc(t)+'"><span class="gi">'+svg(ic)+'</span><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></button>').join('');
 $('goals').onclick=e=>{const b=e.target.closest('[data-goal]');if(b){scope='navigator';setScope();run(b.dataset.goal)}};
-$('chips').innerHTML=SUGGEST.map(s=>'<button class="chip" type="button">'+esc(s)+'</button>').join('');
+$('chips').innerHTML=SUGGEST.slice(0,3).map(s=>'<button class="chip" type="button">'+esc(s)+'</button>').join('');
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(b)run(b.dataset.q||b.textContent.trim())};
 const q=$('q');
 q.oninput=()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,140)+'px';$('send').disabled=!q.value.trim()};
@@ -765,7 +773,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
   +'<div class="psec" id="pBiz" hidden></div>'
   +marketHTML(r)
   +(Ask.histInfo(r[F.id]).length?'<div class="psec"><h3>Historic designation</h3><ul class="hl">'+histLines(r).join('')+'</ul>'+asof('hpo')+'</div>':'')
-  +planningHTML(r)+capHTML(r)+neighborhoodHTML(r)+envHTML(r)+salesHTML(r)+compsHTML(r)+permitsHTML(r)
+  +planningHTML(r)+capHTML(r)+neighborhoodHTML(r)+envHTML(r)+salesHTML(r)+compsHTML(r)+permitsHTML(r)+sheriffHTML(r)
   +disagreeHTML(r)
   +'<div class="psec"><h3>What to check next</h3><ul>'+nextSteps(r).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
   +checkedLine(r)
@@ -782,7 +790,7 @@ function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
  try{history.replaceState(null,'','#p/'+encodeURIComponent(r[F.id]))}catch(e){}
 }
 // Profile sections: a jump bar and open/close sections, so a thorough card stays easy to move through.
-const SHORT=[[/^Key facts/,'Key facts'],[/^On the market/,'Market'],[/^Historic/,'Historic'],[/^Zoning/,'Zoning'],[/^Capital/,'Capital'],[/^Neighbo/,'Neighborhood'],[/^Environ/,'Environment'],[/^Sales/,'Sales'],[/^Compar|^Nearby|^Recent sales nearby/,'Nearby sales'],[/^Permits/,'Permits'],[/differ|disagree/i,'Records differ'],[/^What to check/,'Next steps'],[/^Sources/,'Sources'],[/^Your suggestions/,'Your suggestions']];
+const SHORT=[[/^Key facts/,'Key facts'],[/^On the market/,'Market'],[/^Historic/,'Historic'],[/^Zoning/,'Zoning'],[/^Capital/,'Capital'],[/^Neighbo/,'Neighborhood'],[/^Environ/,'Environment'],[/^Sales/,'Sales'],[/^Compar|^Nearby|^Recent sales nearby/,'Nearby sales'],[/^Permits/,'Permits'],[/^Sheriff/,'Sheriff sales'],[/differ|disagree/i,'Records differ'],[/^What to check/,'Next steps'],[/^Sources/,'Sources'],[/^Your suggestions/,'Your suggestions']];
 const OPEN_DEFAULT=/^(Key facts|Market|Zoning|Records differ)$/;
 let secState=store.get('atlas.sections',{});
 function sectionize(body){
@@ -800,7 +808,7 @@ function sectionize(body){
   items.push([short,d])
  });
  const teach=body.querySelector('.teach');if(teach){teach.id='secFix';items.push(['Suggest a fix',teach])}
- const GRP=t=>/^(Market|Capital)$/.test(t)?1:/^(Sales|Nearby sales|Permits)$/.test(t)?2:/^(Next steps|Suggest a fix|Your suggestions)/.test(t)?3:0;
+ const GRP=t=>/^(Market|Capital)$/.test(t)?1:/^(Sales|Nearby sales|Permits|Sheriff sales)$/.test(t)?2:/^(Next steps|Suggest a fix|Your suggestions)/.test(t)?3:0;
  const TABS=['Overview','Money','History','Next steps'].map((l,g)=>[l,items.filter(x=>GRP(x[0])===g)]).filter(x=>x[1].length);
  bar.className='jump jtabs';bar.innerHTML=TABS.map(([l],i)=>'<button type="button" data-j="'+i+'">'+esc(T(l))+'</button>').join('');
  const first=body.querySelector('.sx');first.before(bar);
@@ -3474,6 +3482,19 @@ function envHTML(r){
   :'<p class="small">No known contaminated site is recorded on this property.</p>';
  return '<div class="psec"><h3>Environmental</h3>'+body+'<p class="small">'+(near?near+' known contaminated site'+(near===1?'':'s')+' within about 800 ft.':'None recorded within about 800 ft.')+(on.length?' Remediation firms and the NJDEP case file can tell you what cleanup remains.':'')+'</p><button type="button" class="srcdot f-ok" data-tip="State list of known contaminated sites. Atlas checks it weekly." aria-label="Source: NJDEP Known Contaminated Sites List (updated daily; Atlas checks weekly)."></button></div>'
 }
+// Past sheriff (foreclosure) sales on this property, from the county's sale list. Homeowners' names are never kept
+let SHF=null,SHF_THRU='';
+function loadSheriff(){if(SHF)return Promise.resolve(SHF);return fetch('sheriff.json',{cache:'no-cache'}).then(x=>x.json()).then(d=>{const m={};(d.sales||[]).forEach(x=>{if(x.id)(m[x.id]=m[x.id]||[]).push(x)});SHF_THRU=d.listThrough||d.asOf||'';return SHF=m}).catch(()=>SHF={})}
+function sheriffHTML(r){const L=SHF&&SHF[r[F.id]];if(!L||!L.length)return '';
+ const today=new Date().toISOString().slice(0,10);
+ const what=x=>{const d=x.saleDate?fmtD(x.saleDate):'';switch(x.status){
+  case 'Sold':return [T('Sold at a sheriff sale')+(x.statusAmount?' · '+money(x.statusAmount):''),d];
+  case 'Minimum bid':return [T('No outside buyer: struck off at the minimum bid')+(x.statusAmount?' ('+money(x.statusAmount)+')':''),d+' · '+T('this usually means the lender took the property')];
+  case 'Redemption':case 'Redeemed':return [T('Redeemed: the owner paid before the sale'),d];
+  case 'Bankruptcy':return [T('Sale stopped by a bankruptcy filing'),d];
+  default:return (x.saleDate||'')<today?[T('Listed for a sheriff sale'),d+' · '+T('the county has not posted a result')]:[T('Sheriff sale scheduled'),d]}};
+ const rows=L.slice().sort((a,b)=>(b.saleDate||'').localeCompare(a.saleDate||'')).map(x=>{const [h,sub]=what(x);return '<li><b>'+esc(h)+'</b><small>'+esc(sub)+(x.firstDate&&x.firstDate!==x.saleDate?' · '+esc(T('first listed'))+' '+fmtD(x.firstDate):'')+(x.plaintiff?' · '+esc(T('brought by'))+' '+esc(x.plaintiff.replace(/[,\s]+$/,'')):'')+' · '+esc(x.case)+'</small></li>'}).join('');
+ return '<div class="psec"><h3>Sheriff sale history</h3><ul class="hl">'+rows+'</ul><p class="shnote">'+esc(T('From county sheriff records through'))+' '+(SHF_THRU?fmtD(SHF_THRU):'')+'. '+esc(T('Homeowners’ names are never shown.'))+'</p></div>'}
 function permitsHTML(r){
  const l=Ask.layer(r[F.id]);const P=l.pm||[];
 
@@ -3485,6 +3506,7 @@ function permitsHTML(r){
 renderLists();
 // spare-time work: runs after the screen is drawn and between taps, so Atlas never freezes while it gets ready
 const idle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:2000}):setTimeout(f,50));
+setTimeout(()=>idle(()=>loadSheriff()),2500);
 Ask.load().then(info=>{
  ready=true;Parcels.index(Ask.rows());renderExplore();setScope();drawHome();loadCapital().then(()=>{if(document.body.contains(hello))drawGoals()}).catch(()=>{});listingsReady.then(()=>idle(()=>{if(document.body.contains(hello))drawHome()})).catch(()=>{});
  Ask.layersReady().then(()=>idle(()=>{try{layersChanged();if(current)openProfile(current)}catch(e){}}));

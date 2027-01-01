@@ -13,6 +13,6 @@ git checkout -- tools/test/*.png 2>/dev/null || true; rm -f ph_*.png tools/test/
 git add site/atlas tools && git commit -qm "$msg" || true
 git pull -q --rebase && git push -q
 cd "$lov" && git stash -q 2>/dev/null; git pull -q --rebase; git stash pop -q 2>/dev/null || true
-for f in app.js ask.js index.html i18n.js tools.js lang-es.json lang-ht.json; do cp "$root/site/atlas/$f" public/site/atlas/$f; done
+for f in app.js ask.js index.html i18n.js tools.js lang-es.json lang-ht.json sheriff.json; do cp "$root/site/atlas/$f" public/site/atlas/$f; done
 git add public/site/atlas && git commit -qm "Atlas front end: $msg" || true
 git push -q && echo "SHIPPED: $(git log --oneline -1)"

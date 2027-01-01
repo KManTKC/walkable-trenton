@@ -142,7 +142,8 @@ def main():
     kept = tr + [dict(s, listed=False) for k, s in old.items() if k not in seen]
     kept.sort(key=lambda s: (s.get('saleDate') or ''), reverse=True)
     upcoming = [s for s in kept if s.get('listed') and (s.get('saleDate') or '') >= today and s['status'] not in ('Sold', 'Redemption', 'Redeemed')]
-    out = {'asOf': today, 'source': "Mercer County Sheriff's Office, Sheriff's Foreclosure Sale List", 'sourceUrl': PAGE,
+    thr = re.search(r'Through\s+(\d{2})/(\d{2})/(\d{4})', lay + txt)
+    out = {'asOf': today, 'listThrough': iso(thr.groups()) if thr else None, 'source': "Mercer County Sheriff's Office, Sheriff's Foreclosure Sale List", 'sourceUrl': PAGE,
            'note': 'Sales happen every other Wednesday at 2:00 pm at the Mercer County Civil Courthouse, 175 South Broad Street. Dates change often; confirm with the Sheriff\u2019s Sales Office, (609) 989-6102. Homeowners\u2019 names are not shown. Under the Community Wealth Preservation Program, owners, their next of kin and tenants may have a right to buy first.',
            'counts': {'trenton': len(tr), 'matched': sum(1 for r in tr if r['id']), 'upcoming': len(upcoming)}, 'sales': kept}
     json.dump(out, open(OUT, 'w'), indent=0, ensure_ascii=False)

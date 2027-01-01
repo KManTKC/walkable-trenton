@@ -970,5 +970,19 @@
 "Show any of them": "Mostrar cualquiera",
 "All of": "Todas de",
 "In more than one": "En más de una",
-"properties": "propiedades"
+"properties": "propiedades",
+"Sheriff sales": "Ventas del alguacil",
+"Sheriff sale history": "Historial de ventas del alguacil",
+"Sold at a sheriff sale": "Vendida en una venta del alguacil",
+"No outside buyer: struck off at the minimum bid": "Sin comprador externo: adjudicada por la oferta mínima",
+"this usually means the lender took the property": "esto suele significar que el prestamista se quedó con la propiedad",
+"Redeemed: the owner paid before the sale": "Redimida: el dueño pagó antes de la venta",
+"Sale stopped by a bankruptcy filing": "Venta detenida por una quiebra",
+"Listed for a sheriff sale": "En lista para venta del alguacil",
+"the county has not posted a result": "el condado no ha publicado un resultado",
+"Sheriff sale scheduled": "Venta del alguacil programada",
+"first listed": "primera vez en lista",
+"brought by": "presentada por",
+"From county sheriff records through": "De los registros del alguacil del condado hasta",
+"Homeowners’ names are never shown.": "Los nombres de los dueños nunca se muestran."
 }
