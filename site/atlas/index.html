@@ -1268,7 +1268,7 @@ body.dock-map #dock .hello{display:none}
 .mapintro{padding:4px 2px 8px}.mapintro p{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.5}
 .mapintro .ms-acts{display:flex;flex-wrap:wrap;gap:6px}.mapintro .ms-acts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font-weight:600;font-size:13px;min-height:38px;cursor:pointer}
 
-@media(min-width:901px){body.dock-map #mapUI .mapbar{left:calc(min(420px,100vw - 300px) + 24px)}}
+@media(min-width:901px){body.dock-map:not(.dock-split) #mapUI .mapbar{left:calc(min(420px,100vw - 300px) + 24px)}}
 
 /* Everywhere: details open below what you're looking at (map or list on top, details underneath), never beside it */
 html:not(.desk) #capSheet{align-items:flex-end;justify-content:stretch;background:transparent;pointer-events:none}
@@ -1651,6 +1651,26 @@ body.fv:not(.fv-nochat) #pAskThis,body.fv:not(.fv-nochat) #capSheet .acts [data-
 .cov-row{display:grid;grid-template-columns:1.5fr 1fr 44px 90px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .cov-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.cov-bar i{display:block;height:100%;background:var(--c-green)}.cov-row small{color:var(--muted);font-size:12px;text-align:right}
 .cov-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* Free accounts: member features stay visible, locked */
+.lockdlg{width:min(480px,94vw)}.lockdlg .me-h{align-items:center;gap:8px}
+.lk-ic{width:40px;height:40px;border-radius:12px;background:var(--selbg);display:grid;place-items:center;color:var(--gold-ink)}.lk-ic svg{width:20px;height:20px}
+.lk-tag{display:inline-flex;align-items:center;gap:5px;font:700 11px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-ink)}.lk-tag svg{width:12px;height:12px}
+.lk-t{margin:8px 0 2px;font:700 19px Inter,sans-serif}
+.lk-prev{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;filter:blur(3px);opacity:.7;margin:6px 0 8px}
+.lk-prev i{display:block;height:10px;border-radius:5px;background:var(--line)}.lk-prev i:nth-child(1){height:16px;background:var(--muted);opacity:.5}
+.lk-also{font-size:12.5px;color:var(--muted);margin:0 0 4px}
+.lk-nav{position:relative}.lk-nav em,.lk-group h4::after{font:600 10.5px Inter,sans-serif;font-style:normal;color:var(--gold-ink);margin-left:auto;padding-left:6px}
+.lk-group h4::after{content:'Members';margin-left:6px}.lk-group #newProject{display:none}
+html.rail .lk-nav em{display:none}
+.lk-chip{opacity:.6}.lk-chip::after{content:' · Members';font-size:11px;color:var(--gold-ink)}
+.lk-board{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;filter:blur(4px);opacity:.55;pointer-events:none;min-height:360px}
+.lk-col{display:flex;flex-direction:column;gap:10px}.lk-col b{height:14px;width:60%;border-radius:6px;background:var(--muted);opacity:.5}.lk-col span{height:110px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+#projGrid{position:relative}
+.lk-over{position:absolute;left:50%;top:80px;transform:translateX(-50%);width:min(440px,90%);border:1px solid var(--line);background:var(--card);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.lk-over b{font-size:18px}.lk-over p{margin:0 0 6px;color:var(--muted);font-size:14px}
+.lk-over .primary{background:var(--gold);color:#1a1408;border:0;border-radius:999px;padding:10px 18px;font:600 14px Inter,sans-serif}
+@media (max-width:760px){.lk-board{grid-template-columns:repeat(2,1fr)}}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1709,8 +1729,8 @@ body.fv:not(.fv-nochat) #pAskThis,body.fv:not(.fv-nochat) #capSheet .acts [data-
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=d8f77c7c"></script>
-<script src="i18n.js?v=73fe0a47"></script>
-<script src="app.js?v=68667fdb"></script>
+<script src="i18n.js?v=3605597c"></script>
+<script src="app.js?v=89b8151e"></script>
 <script src="tools.js?v=65d1651b"></script>
 </body>
 </html>

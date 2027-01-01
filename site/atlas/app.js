@@ -1093,7 +1093,7 @@ async function initMap(){
  if(plotted)drawPlot();setTimeout(()=>map.resize(),50);
  Promise.all([historicReady,listingsReady]).then(()=>{if(layerOn.size||bizOn)layersChanged();else layerLegend()});
 }
-function plot(a){plotted=a;if(docked&&a&&a.rows&&a.rows.length&&view!=='map'&&ONMAP())show('map');if(map)drawPlot();if(view==='ask')placeMap()}
+function plot(a){plotted=a;setTimeout(()=>{try{mapIntroRefresh()}catch(e){}},0);if(docked&&a&&a.rows&&a.rows.length&&view!=='map'&&ONMAP())show('map');if(map)drawPlot();if(view==='ask')placeMap()}
 function drawPlot(){
  const list=(plotted?.rows||[]).slice(0,3000);
  setSrc('res',list.map((r,i)=>pt(r[F.lat],r[F.lng],{r:6,fc:'#d8a652',sc:'#8a6420',sw:1.5},i)),list.map(r=>()=>openProfile(r)));
@@ -1250,8 +1250,8 @@ function layerLegend(){
 }
 $('legendBtn').onclick=()=>{const b=$('legendBtn'),o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));$('legendBody').hidden=o};
 const safely=(name,fn)=>{try{fn()}catch(e){console.error('Atlas layers: '+name+' failed',e)}};
-function layersChanged(){computeLayers();saveLayers();safely('panel',renderLayerPanel);safely('legend',layerLegend);safely('map',drawLayers);safely('3D photo',send3dLayers);safely('3D model',modelColors);safely('count',countLine)}
-$('mAsm').onclick=()=>asmMode();
+function layersChanged(){computeLayers();setTimeout(()=>safely('intro',mapIntroRefresh),0);saveLayers();safely('panel',renderLayerPanel);safely('legend',layerLegend);safely('map',drawLayers);safely('3D photo',send3dLayers);safely('3D model',modelColors);safely('count',countLine)}
+$('mAsm').onclick=()=>{if(isFree())return memberPitch('3D view');asmMode()};
 $('mLayers').onclick=ev=>{ev.stopPropagation();const p=$('layerPanel');p.hidden=!p.hidden;$('mLayers').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){computeLayers();renderLayerPanel()}};
 document.addEventListener('click',ev=>{const p=$('layerPanel');if(p&&!p.hidden&&!p.contains(ev.target)&&!$('mLayers').contains(ev.target)){p.hidden=true;$('mLayers').setAttribute('aria-expanded','false')}});
 window.AtlasLayers={set:(keys,all=true,zone='')=>{layerOn=new Set(keys);layerAll=all;layerOne=false;layerZone=zone;layersChanged();return {hits:layerHits.length,counts:layerCounts}},
@@ -2094,7 +2094,8 @@ const AI_TOOLS=[
  {name:'neighborhood',description:'Census figures for the tract around a property compared with Trenton (population, income, rent, home value, homeownership, vacancy, poverty, unemployment).',input_schema:{type:'object',properties:{id:{type:'string'}},required:['id']}},
  {name:'program_details',description:'Full details of one funding, incentive, training or service program by its id from atlas_search: who it is for, amounts, deadlines or status, how to apply, contact and link.',input_schema:{type:'object',properties:{id:{type:'string'}},required:['id']}},
  {name:'show_on_map',description:'Show properties on the Atlas map for the person (use after finding them). Up to 3,000 ids.',input_schema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}},title:{type:'string'}},required:['ids']}},
- {name:'assemble_site',description:'Combine several parcels into one development site and return the combined land, value, buildings, zoning and incentive areas. Up to 40 ids.',input_schema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}}},required:['ids']}}];
+ {name:'assemble_site',description:'Combine several parcels into one development site and return the combined land, value, buildings, zoning and incentive areas. Up to 40 ids.',input_schema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}}},required:['ids']}},
+ {name:'on_screen',description:'The properties the person is looking at right now: those matching the map layers they switched on, or the results on the map. Returns key facts for each (address, id, use, lot acres, documented building size, assessed value, year built, City-owned, vacant, environmental flag). Use it for questions about these, them, or what they are looking at. Sort by lot, building, value or year.',input_schema:{type:'object',properties:{sort:{type:'string',enum:['lot','building','value','year']},limit:{type:'integer'}}}}];
 async function aiTool(name,inp,log){inp=inp||{};try{
  if(name==='atlas_search'){const q=String(inp.question||'').slice(0,300);log('Searching Atlas: '+q);
   if(Ask.needsLayers(q))await Ask.layersReady();if((DIRQ_NET.test(q)||DIRQ_WF.test(q))&&(!DIRN||!CAP))await Promise.all([loadDir(),loadCapital()]);if(/fund|grant|loan|capital|incentive|tax credit|abatement|financ/i.test(q)&&!CAP)await loadCapital();
@@ -2107,6 +2108,10 @@ async function aiTool(name,inp,log){inp=inp||{};try{
   if(!p)return {result:'not found'};const o={};for(const [k,v] of Object.entries(p)){if(v==null||k.startsWith('_'))continue;o[k]=typeof v==='string'?plain(v).slice(0,1200):v}return o}
  if(name==='show_on_map'){const rows=(inp.ids||[]).slice(0,3000).map(i=>Ask.byId(String(i))).filter(Boolean);log('Putting '+rows.length+' on the map');
   if(rows.length){plot({kind:'props',rows,total:rows.length,title:String(inp.title||'From Atlas').slice(0,80)});AI.lastRows=rows}return {shown:rows.length}}
+ if(name==='on_screen'){await Ask.layersReady();const s=mapState()||{names:[],rows:[],plot:[]},src=s.plot.length?s.plot:s.rows;log('Looking at what’s on your screen');
+  const key={lot:r=>Ask.lotAcres(r[F.id])||0,building:r=>r[F.sqft]||0,value:r=>r[F.av]||0,year:r=>r[F.year]||0}[inp.sort];let L=src.slice();if(key)L.sort((a,b)=>key(b)-key(a));const lim=Math.max(1,Math.min(80,+inp.limit||50));
+  AI.lastRows=L.slice(0,lim);return {showing:s.plot.length?'results on the map: '+(s.plotTitle||''):s.names.length?mapDescribe(s):'nothing filtered on the map',total:src.length,returned:Math.min(lim,L.length),sorted_by:inp.sort||'map order',
+   properties:L.slice(0,lim).map(r=>({id:r[F.id],address:r[F.addr],use:Ask.typeOf(r),lot_acres:Ask.lotAcres(r[F.id])||null,building_sqft:r[F.sqft]||null,assessed_value:r[F.av]||null,year_built:r[F.year]||null,city_owned:Ask.has(r,BIT.city),vacant:Ask.isVacant(r),environmental_check:envScreen(r).flag}))}}
  if(name==='assemble_site'){const rows=(inp.ids||[]).slice(0,40).map(i=>Ask.byId(String(i))).filter(Boolean);log('Combining '+rows.length+' parcels into a site');
   for(const r of rows)if(!ASM.ids.includes(r[F.id]))await asmToggle(r);renderAsm();const s=asmStats();
   return {parcels:s.rows.length,land_acres:s.acN?+s.ac.toFixed(3):null,land_known_for:s.acN,assessed_total:s.av,land_value:s.land,building_value:s.impr,building_sqft_low:s.lo||null,building_sqft_high:s.hi||null,zoning:s.zones,incentive_areas:s.inc,city_owned:s.city,for_sale:s.sale}}
@@ -2275,7 +2280,8 @@ function aiContext(project){const b=[...(aboutMeLine()?[aboutMeLine()]:[]),...(A
  if(focus)b.push('The person is asking about: '+focus[F.addr]+' (id '+focus[F.id]+')');
  if(progFocus)b.push('The person is asking about the program: '+(progFocus.name||progFocus.id));
  if(ASM.ids.length)b.push('Site being assembled: '+ASM.ids.length+' parcels ('+ASM.ids.slice(0,10).join(', ')+')');
- if(plotted&&plotted.rows&&plotted.rows.length&&ONMAP())b.push('On the map now: '+plotted.rows.length+' results ("'+String(plotted.title||'').slice(0,60)+'")');
+ if(plotted&&plotted.rows&&plotted.rows.length&&ONMAP())b.push('On the map now: '+plotted.rows.length+' results ("'+String(plotted.title||'').slice(0,60)+'"): '+plotted.rows.slice(0,12).map(r=>r[F.addr]+' ('+r[F.id]+')').join('; '));
+ try{const sc=screenContext();b.push(...sc);if(sc.some(x=>/^Map layers on/.test(x)))b.push('For the full list of what is on the map, with facts, use the on_screen tool.')}catch(e){}
  if(project){b.push('Project "'+project.name+'"'+(project.desc||project.goal?' — about: '+String(project.desc||project.goal).slice(0,200):''));const ps=project.props.slice(0,25).map(i=>{const r=Ask.byId(i);return r?r[F.addr]+' ('+i+')':i});if(ps.length)b.push('Project properties: '+ps.join('; '));
   const notes=(project.notes||[]).slice(0,6).map(n=>(n.title||'')+': '+String(n.body||'').slice(0,160)+(n.due&&!n.done?' (due '+n.due+')':''));if(notes.length)b.push('Project notes: '+notes.join(' | '));
   const pg=(project.progs||[]).slice(0,8);if(pg.length)b.push('Project funding programs (ids): '+pg.join(', '));const ppl=(project.people||[]).slice(0,8).map(x=>x.name||x).filter(Boolean);if(ppl.length)b.push('Project people: '+ppl.join(', '))}
@@ -2550,7 +2556,7 @@ function pjBrief(){const out=[];
   if(pjHealth(p).k==='step')out.push({w:3,kind:'Next step',c:'var(--c-blue)',t:T('Add a next step to')+' '+p.name,s:T(PJ_STAGES[pjStage(p)]),p,acts:['step']})}
  return out.sort((a,b)=>a.w-b.w)}
 let PJB=[];
-function renderProjects(){const root=$('projGrid');if(!root)return;const lede=$('pjLede');
+function renderProjects(){const root=$('projGrid');if(!root)return;if(isFree()){freeProjects();return}const lede=$('pjLede');
  const L=projects.slice().sort((a,b)=>PJ_RANK[pjHealth(a).k]-PJ_RANK[pjHealth(b).k]||(b.updated||0)-(a.updated||0));
  if(!L.length){if(lede)lede.textContent=T('Track every deal: its sites, money, people and next steps, with Atlas beside you. Private to you.');
   root.innerHTML='<div class="pj-empty"><b>'+esc(T('Start your first project'))+'</b><p>'+esc(T('Describe it in a sentence and Atlas sets it up: the sites, a stage, programs that may fit and first steps.'))+'</p><button type="button" class="primary" data-pjnew>'+esc(T('+ New project'))+'</button></div>';
@@ -2715,7 +2721,7 @@ function pjDraft(text){const t=text.trim(),rows=[],seen=new Set();
  let progs=[];if(rows.length&&CAP){const P=capAll(),nm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,'');
   progs=progsFor(rows[0]).map(x=>P.find(y=>nm(y.name)===nm(x.n))||P.find(y=>nm(y.name).includes(nm(x.n))||nm(x.n).includes(nm(y.name)))).filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,3)}
  return {name,stage,rows,budget,equity,progs,steps:PJ_FIRST[stage].map((s,i)=>({t:T(s),d:pjAdd(7*(i+1)),on:true}))}}
-async function pjNewDlg(){let d=$('pjNewDlg');if(!d){d=document.createElement('dialog');d.id='pjNewDlg';d.className='medlg pjnew';document.body.append(d)}
+async function pjNewDlg(){if(isFree())return memberPitch('Projects');let d=$('pjNewDlg');if(!d){d=document.createElement('dialog');d.id='pjNewDlg';d.className='medlg pjnew';document.body.append(d)}
  let dr=null;
  d.innerHTML='<form method="dialog"><div class="me-h"><b>'+esc(T('New project'))+'</b><button type="submit" value="x" class="fv-b" aria-label="'+esc(T('Close'))+'">'+svg('M6 6l12 12M18 6 6 18')+'</button></div>'
   +'<p class="me-lede">'+esc(T('Describe it in a sentence. Include addresses and money if you know them, and Atlas sets up the rest.'))+'</p>'
@@ -3208,7 +3214,7 @@ function mapTurn(text,html){const col=$('col'),qa=document.createElement('div');
  requestAnimationFrame(()=>{intoView(qa)})}
 const stepsHTML=(steps,acts)=>'<b class="ms-h">On the map</b><ul>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ul>'+(acts&&acts.length?'<div class="ms-acts">'+acts.join('')+'</div>':'');
 function mapCommand(text){
- const rows=(plotted&&plotted.rows)||[];
+ const rows=(plotted&&plotted.rows&&plotted.rows.length?plotted.rows:layerHits.map(h=>h[0]))||[];
  if(MAPWORDS.assemble.test(text)){if(!rows.length){mapTurn(text,stepsHTML(['Nothing is on the map to combine yet. Ask for properties first, or tap Assemble and pick parcels yourself.']));return true}
   const pick=rows.slice(0,40);Promise.all(pick.map(r=>ASM.ids.includes(r[F.id])?null:asmToggle(r))).then(()=>{asmMode(true);asmFit()});
   mapTurn(text,stepsHTML(['Added '+pick.length+' parcel'+(pick.length===1?'':'s')+' to a site'+(rows.length>40?' (the first 40 of '+rows.length+')':''),'Zoomed to the site; totals are in the site panel','Tap parcels to add or take them out']));return true}
@@ -3228,13 +3234,35 @@ function mapReport(el,a){if(!docked||!ONMAP()||!el)return;const steps=[],acts=[]
  if(!steps.length)return;const d=document.createElement('div');d.className='mapsteps';d.innerHTML=stepsHTML(steps,acts);el.prepend(d);
  d.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow))}
 
-function dockPad(){const d=$('dock').getBoundingClientRect();if(SHEET()||innerWidth<=900)return {top:110,left:40,right:40,bottom:Math.round(d.height)+24};return {top:90,right:60,bottom:60,left:Math.round(d.right)+24}}
-function dockOpen(){if(view==='ask')return;$('dockBody').append($('thread'),$('box'));$('dock').hidden=false;docked=true;document.body.classList.toggle('dock-split',DESK_MQ.matches&&!ONMAP());if(DESK_MQ.matches&&!ONMAP()&&!fvKind&&SPLITQ[view])splitIntro(T('Ask Atlas about')+' '+T({capital:'Capital',workforce:'Workforce',places:'Network',network:'Network',explore:'Atlas',projects:'your projects'}[view]),SPLITQ[view]);$('dockTitle').textContent=ONMAP()?'Atlas on the map':(dockTitle()||'Ask Atlas');document.body.classList.toggle('dock-map',ONMAP());q.placeholder=ONMAP()?'Ask Atlas to find, map or assemble…':q.placeholder;updatePill();
- if(ONMAP()&&!$('col').querySelector('.turn')&&!$('col').querySelector('.mapintro')){const m=document.createElement('div');m.className='mapintro';
-  m.innerHTML='<p>Ask for what you need and Atlas works the map: it finds the properties, puts them on the map, zooms in, and can combine parcels into a site.</p><div class="ms-acts">'+['Vacant City-owned lots in the Opportunity Zone','Commercial buildings for sale','Vacant lots on Perry St'].map(t=>'<button type="button" data-follow="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>';
-  m.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow));$('col').append(m)}
+// ---------- What's on screen, in words: Atlas starts from what the person is looking at ----------
+function mapState(){if(!ONMAP())return null;const on=LAYERS.filter(x=>layerOn.has(x.k));
+ return {names:on.map(x=>x.k==='zone'&&layerZone?T('Zoning')+' '+layerZone:T(x.label)),mode:on.length>1?(layerAll?'all':layerOne?'one':'any'):'',rows:layerHits.map(h=>h[0]),
+  plot:(plotted&&plotted.rows)||[],plotTitle:(plotted&&plotted.title)||'',biz:bizOn?((BIZ&&bizG&&(BIZ.groups.find(g=>g.key===bizG)||{}).label)||T('all businesses')):'',
+  base:view==='map'?(layerBase==='sat'?'satellite':'map'):view==='model'?'3D model':'3D photos',asm:ASM.ids.length,open:current&&$('profile').classList.contains('open')?current:null}}
+function mapDescribe(s){if(!s||!s.names.length)return '';const n=s.rows.length;
+ return n.toLocaleString('en-US')+' '+T(n===1?'property':'properties')+' '+(s.mode==='all'?T('in all of these layers'):s.mode==='one'?T('in exactly one of these layers'):s.names.length>1?T('in any of these layers'):T('in the layer'))+': '+s.names.join(', ')}
+function mapIntroFill(m){const s=mapState();let lead,chips;
+ if(s&&s.open){lead=T('You have')+' <b>'+esc(s.open[F.addr])+'</b> '+T('open. Ask about it, or about what’s around it.');chips=['What should I know about '+s.open[F.addr]+'?','What funding fits this property?','What’s for sale near here?']}
+ else if(s&&s.plot.length){const n=s.plot.length;lead=T('On the map')+': <b>'+n.toLocaleString('en-US')+'</b> '+esc(s.plotTitle||T('results'))+'. '+T('Ask about them, or narrow them down.');chips=['Which of these '+n+' are the largest?','What funding fits these?',...(n>=2&&n<=40?['Assemble these as one site']:['Which of these are City-owned?'])]}
+ else if(s&&s.names.length&&s.rows.length){const n=s.rows.length;lead=T('You’re looking at')+' <b>'+esc(mapDescribe(s))+'</b>. '+T('Ask Atlas about them.');chips=['Which of these '+n+' are the largest?','Which of these should I look at first, and why?','What funding fits these properties?',...(n<=40?['Assemble these as one site']:[])]}
+ else if(s&&s.names.length){lead=T('No property is in')+' '+esc(s.mode==='all'?T('all of'):'')+' '+esc(s.names.join(', '))+'. '+T('Try “Any of them” in Layers, or ask Atlas.');chips=['What’s the closest match to these filters?']}
+ else{lead=T('Ask for what you need and Atlas works the map: it finds the properties, puts them on the map, zooms in, and can combine parcels into a site.');chips=['Vacant City-owned lots in the Opportunity Zone','Commercial buildings for sale','Vacant lots on Perry St']}
+ m.innerHTML='<p>'+lead+'</p><div class="ms-acts">'+chips.map(t=>'<button type="button" data-follow="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>';
+ m.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>run(b.dataset.follow))}
+function mapIntroRefresh(){if(!docked||!ONMAP())return;const m=$('col').querySelector('.mapintro');if(m&&!$('col').querySelector('.turn'))mapIntroFill(m)}
+// the same picture for Claude: layers, matches (with a sample), businesses, results, the open property
+function screenContext(){const out=[],s=mapState();
+ if(s){out.push('Map view: '+s.base);if(s.names.length)out.push('Map layers on: '+s.names.join(', ')+(s.mode?' (showing properties in '+({all:'all of them',one:'exactly one of them',any:'any of them'})[s.mode]+')':'')+': '+s.rows.length+' properties match. '+(s.rows.length?'Sample: '+s.rows.slice(0,18).map(r=>r[F.addr]+' ('+r[F.id]+')').join('; '):''));
+  if(s.biz)out.push('Businesses shown on the map: '+s.biz);if(s.asm)out.push('Site being assembled on the map: '+s.asm+' parcels')}
+ if(view==='capital'&&CAP){const f=capF,L=[...f.kind,...f.uses,...f.who,...f.level,...f.certs];if(L.length||f.open||f.trenton)out.push('Capital filters on: '+[...L,f.open?'open now':'',f.trenton?'Trenton only':''].filter(Boolean).join(', '))}
+ if(view==='workforce')out.push('Workforce mode: '+(wfMode==='hire'?'hiring (employer)':'finding training or a job'));
+ if(view==='places'&&typeof plKind!=='undefined'&&plKind)out.push('Places category open: '+plKind);
+ return out}
+function dockPad(){const d=$('dock').getBoundingClientRect();if(SHEET()||innerWidth<=900)return {top:110,left:40,right:40,bottom:Math.round(d.height)+24};if(document.body.classList.contains('dock-split'))return {top:90,right:60,bottom:60,left:60};return {top:90,right:60,bottom:60,left:Math.round(d.right)+24}}
+function dockOpen(){if(view==='ask')return;$('dockBody').append($('thread'),$('box'));$('dock').hidden=false;docked=true;document.body.classList.toggle('dock-split',DESK_MQ.matches);setTimeout(()=>{try{if(map&&map.resize)map.resize()}catch(e){}},300);if(DESK_MQ.matches&&!ONMAP()&&!fvKind&&SPLITQ[view])splitIntro(T('Ask Atlas about')+' '+T({capital:'Capital',workforce:'Workforce',places:'Network',network:'Network',explore:'Atlas',projects:'your projects'}[view]),SPLITQ[view]);$('dockTitle').textContent=ONMAP()?'Atlas on the map':(dockTitle()||'Ask Atlas');document.body.classList.toggle('dock-map',ONMAP());q.placeholder=ONMAP()?'Ask Atlas to find, map or assemble…':q.placeholder;updatePill();
+ if(ONMAP()&&!$('col').querySelector('.turn')){let m=$('col').querySelector('.mapintro');if(!m){m=document.createElement('div');m.className='mapintro';$('col').append(m)}mapIntroFill(m)}
  setTimeout(()=>{const th=$('thread');th.scrollTop=th.scrollHeight;kbFocus($('q'))},60)}
-function dockClose(){if(!docked)return;document.body.classList.remove('dock-split');stopDictation();const a=$('ask');a.insertBefore($('thread'),$('mapSlot'));a.append($('box'));$('dock').hidden=true;docked=false;document.body.classList.remove('dock-map');try{setScope()}catch(e){}updatePill()}
+function dockClose(){if(!docked)return;document.body.classList.remove('dock-split');setTimeout(()=>{try{if(map&&map.resize)map.resize()}catch(e){}},300);stopDictation();const a=$('ask');a.insertBefore($('thread'),$('mapSlot'));a.append($('box'));$('dock').hidden=true;docked=false;document.body.classList.remove('dock-map');try{setScope()}catch(e){}updatePill()}
 $('dockPill').onclick=dockOpen;
 // the first screen is Ask: mark it the way show() would
 if(view==='ask'){document.body.classList.add('on-ask');document.querySelectorAll('#pnav [data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view==='ask')))}
@@ -3572,7 +3600,29 @@ window.AtlasApp={corridorCard,fundRun,fundSpecFor,capAll:()=>capAll(),loadCapita
 // ---------- members, languages, search and Places ----------
 // Membership comes from the Atlas app. Until it says otherwise, everyone signed in keeps today's full Atlas.
 const isFree=()=>!!(ME&&ME.member===false);
-function memberPitch(what){openMenu($('me'),[{title:T('Member feature')+': '+what,sub:'Members connect what they find to properties, projects and people.',icon:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',run:()=>openPanel('settings')},{title:T('See membership'),sub:'Trenton Forward',icon:'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z',run:()=>openPanel('settings')}])}
+// ---------- Free accounts see every member feature, locked: what it does, a blurred preview, and the way in ----------
+const LOCKS={
+ 'Property records':['Every property in Trenton, in one record','Size, value, zoning, sales, permits, environmental flags and the programs that fit, for all 25,000+ properties.','M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14'],
+ 'The property':['Every property in Trenton, in one record','Size, value, zoning, sales, permits, environmental flags and the programs that fit.','M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14'],
+ 'Property Explorer':['The whole city on a map','Every property with layers for what’s for sale, City-owned, vacant, zoning, Opportunity Zones and environmental flags, plus 3D.','M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14'],
+ 'Property layers':['See the city by what matters to your deal','For sale, for lease, City-owned, vacant land, zoning, Opportunity Zones, redevelopment areas, contamination and more, with counts.','M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5'],
+ '3D view':['Walk the block in 3D','See buildings, heights and lots in 3D before you visit, and assemble a site across parcels.','M12 2 3 7v10l9 5 9-5V7zM12 22V12M3 7l9 5 9-5'],
+ 'Projects':['A deal tracker with Atlas beside you','Sites, money, next steps and a plan for every deal, with a morning brief of what needs you and Atlas drafting the setup.','M3 7h6l2 2h10v11H3z'],
+ 'Publishing a project':['Put your project on the map','Show an approved project to the city: what it is, its stage and when it’s expected to finish.','M12 3v13M7 8l5-5 5 5M5 14v6h14v-6'],
+ 'Network people':['Meet the people behind the organizations','Lenders, City staff and advisors who can help, your own contacts, and introductions from Trenton Forward.','M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 20a6 6 0 0 1 12 0M17 11a2.5 2.5 0 1 0 0-5M15 20a4.5 4.5 0 0 1 6-4']};
+const LOCK_ALL=['Property Explorer','Projects','Network people','Alerts','Exports','Introductions'];
+function memberPitch(what){let d=$('lockDlg');if(!d){d=document.createElement('dialog');d.id='lockDlg';d.className='medlg lockdlg';document.body.append(d)}
+ const L=LOCKS[what]||LOCKS[Object.keys(LOCKS).find(k=>k.toLowerCase()===String(what).toLowerCase())]||[what,'Members connect what they find to properties, projects and people.','M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3'];
+ d.innerHTML='<form method="dialog"><div class="me-h"><span class="lk-ic">'+svg(L[2])+'</span><span class="lk-tag">'+svg('M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3')+esc(T('Member feature'))+'</span><span style="flex:1"></span><button type="submit" value="x" class="fv-b" aria-label="'+esc(T('Close'))+'">'+svg('M6 6l12 12M18 6 6 18')+'</button></div>'
+  +'<h3 class="lk-t">'+esc(T(L[0]))+'</h3><p class="me-lede">'+esc(T(L[1]))+'</p>'
+  +'<div class="lk-prev" aria-hidden="true">'+'<i></i><i></i><i></i><i></i><i></i><i></i>'.replace(/<i><\/i>/g,()=>'<i style="width:'+(45+Math.round(Math.random()*50))+'%"></i>')+'</div>'
+  +'<p class="lk-also">'+esc(T('Membership includes'))+': '+LOCK_ALL.map(x=>esc(T(x))).join(' · ')+'</p>'
+  +'<div class="pj-nacts"><button type="submit" value="x">'+esc(T('Not now'))+'</button><button type="submit" value="go" class="primary">'+esc(T('See membership'))+'</button></div></form>';
+ d.onclose=()=>{if(d.returnValue==='go')openPanel('settings')};d.returnValue='';d.showModal()}
+function freeProjects(){const root=$('projGrid');if(!root)return;const lede=$('pjLede');if(lede)lede.textContent=T('Track every deal: its sites, money, people and next steps, with Atlas beside you.');
+ const col=n=>'<div class="lk-col"><b></b>'+'<span></span>'.repeat(n)+'</div>';
+ root.innerHTML='<div class="lk-board" aria-hidden="true">'+col(2)+col(3)+col(1)+col(2)+col(1)+'</div><div class="lk-over"><span class="lk-tag">'+svg('M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3')+esc(T('Member feature'))+'</span><b>'+esc(T('A deal tracker with Atlas beside you'))+'</b><p>'+esc(T('Sites, money, next steps and a plan for every deal, with a morning brief of what needs you and Atlas drafting the setup.'))+'</p><button type="button" class="primary" id="lkProj">'+esc(T('See membership'))+'</button></div>';
+ $('lkProj').onclick=()=>openPanel('settings')}
 function applyTier(){const free=isFree(),nav=document.querySelector('#side .navlist');if(!nav)return;
  const set=(btn,v,label,icon)=>{btn.dataset.view=v;btn.innerHTML=svg(icon)+'<span data-t="'+label+'">'+esc(T(label))+'</span>'};
  const b=nav.querySelectorAll('[data-view]');if(b.length<3)return;
@@ -3580,7 +3630,8 @@ function applyTier(){const free=isFree(),nav=document.querySelector('#side .navl
  else{set(b[0],'map','Property Explorer','M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14');set(b[1],'capital','Capital','M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6')}
  b.forEach(x=>x.onclick=()=>show(x.dataset.view));
  const k=$('pnavKey');if(k){k.dataset.view='map';k.setAttribute('aria-label',T(free?'Map':'Property Explorer'));k.dataset.tAl=free?'Map':'Property Explorer';k.innerHTML=svg('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14');if(free&&!bizOn){bizOn=true}k.onclick=()=>show(k.dataset.view)}
- const g=document.querySelector('#side .group h4 [data-view="projects"]')?.closest('.group');if(g)g.hidden=free;
+ const g=document.querySelector('#side .group h4 [data-view="projects"]')?.closest('.group');if(g){g.hidden=false;g.classList.toggle('lk-group',free)}
+ {let x=$('lkPE');if(free&&!x){nav.insertAdjacentHTML('beforeend','<button type="button" id="lkPE" class="lk-nav">'+svg('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14')+'<span>'+esc(T('Property Explorer'))+'</span><em>'+esc(T('Members'))+'</em></button>');x=$('lkPE');x.onclick=()=>{show('map');setTimeout(()=>memberPitch('Property Explorer'),350)}}if(x)x.hidden=!free}
  if(ready&&view)show(view)}
 // keyboard hints only where there is a keyboard; ⌘ on a Mac
 {const setKb=()=>document.documentElement.classList.toggle('haskb',KB_FINE.matches);setKb();try{KB_FINE.addEventListener('change',setKb)}catch(e){}
@@ -3611,8 +3662,8 @@ function srFind(kind,q,lim){const toks=srNorm(q).split(/\s+/).filter(Boolean);if
  if(kind==='train'&&DIRW){for(const x of DIRW.programs){if(hit(x.n+' '+(x.prov||'')))if(push({kind,title:x.n,sub:[x.prov,x.where].filter(Boolean).join(' · '),go:()=>{show('workforce');openTrain(x.id)}}))break}}
  return out}
 function srRender(){const q=$('srQ').value.trim(),free=isFree();
- $('srChips').innerHTML=SRCF.filter(([l,k])=>!(k==='proj'&&free)).map(([l,k])=>'<button type="button" data-sc="'+l+'" aria-pressed="'+(l===srScope)+'"'+(free&&k==='prop'?' disabled title="'+esc(T('Members'))+'"':'')+'>'+esc(T(l))+'</button>').join('');
- $('srChips').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{srScope=b.dataset.sc;srSel=0;srRender();$('srQ').focus()});
+ $('srChips').innerHTML=SRCF.map(([l,k])=>'<button type="button" data-sc="'+l+'" aria-pressed="'+(l===srScope)+'"'+(free&&(k==='prop'||k==='proj')?' data-lock="'+(k==='prop'?'Property records':'Projects')+'" class="lk-chip"':'')+'>'+esc(T(l))+'</button>').join('');
+ $('srChips').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{if(b.dataset.lock)return memberPitch(b.dataset.lock);srScope=b.dataset.sc;srSel=0;srRender();$('srQ').focus()});
  srItems=[];let h='';
  if(!q){h='<p class="sr-empty">'+esc(T('Type to search everything in Atlas.'))+'</p>'}
  else{const kinds=srScope==='All'?['proj','prop','biz','prog','train','chat']:[SRCF.find(x=>x[0]===srScope)[1]];
@@ -3720,7 +3771,7 @@ function openPlace(x){if(!x)return;capCur=null;document.querySelector('#capSheet
  if(row)$('plProp').onclick=()=>{if(isFree())return memberPitch(T('The property'));$('capSheet').hidden=true;openProfile(row)};
  $('plMine').onclick=e=>{e.preventDefault();askHelp({})};$('plWrong').onclick=e=>{e.preventDefault();askHelp({})};
  $('capSheet').hidden=false}
-window.AtlasDebug={free:v=>{ME={name:'',email:'test@example.org',member:v===false};applyTier();return isFree()},admin:v=>{window.__atlasAdmin=v!==false;return isAdmin()},coverage:()=>coverageSheet(),pub:items=>{PUBI=items;pubOn=true;drawPub();return PUBI.length},pubCard:i=>pubMapCard(PUBI[i],PUBI[i].properties[0]),syncProjects:()=>{projects=store.get('atlas.projects',[]);return pushProjects()},openChat:id=>openChat(id),run:t=>run(t),docked:()=>docked,view:()=>view,show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
+window.AtlasDebug={tool:(n,i)=>aiTool(n,i,()=>{}),free:v=>{ME={name:'',email:'test@example.org',member:v===false};applyTier();return isFree()},admin:v=>{window.__atlasAdmin=v!==false;return isAdmin()},coverage:()=>coverageSheet(),pub:items=>{PUBI=items;pubOn=true;drawPub();return PUBI.length},pubCard:i=>pubMapCard(PUBI[i],PUBI[i].properties[0]),syncProjects:()=>{projects=store.get('atlas.projects',[]);return pushProjects()},openChat:id=>openChat(id),run:t=>run(t),docked:()=>docked,view:()=>view,show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
 Object.assign(window.AtlasDebug,{show:v=>show(v),project:{newProject,nbAdd,nbNote,openProject,touch},run:t=>run(t),newChat:()=>newChat(),view:()=>view});
 async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
