@@ -1,6 +1,6 @@
-Refresh run 2027-01-01T08:22Z  (run 53111208589)
+Refresh run 2027-01-01T08:49Z  (run 53113968051)
 --- historic: success
-{"layer57_features": 46, "layer55_features": 3409, "districts": 39, "properties": 2381, "atlasPropertiesMatched": 5762}
+{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
@@ -15,17 +15,8 @@ unmatched: Segal LaBate | 1545 Lamberton Road |  | For lease
 unmatched: Segal LaBate | 1545 Lamberton Road |  | For sale
 unmatched: Fennelly | 29 north main street | 08611 | For sale
 unmatched: Fennelly | 480 lalor street s | 08611 | For lease
---- tax-list fields: failure
-Traceback (most recent call last):
-  File "/home/runner/work/walkable-trenton/walkable-trenton/tools/refresh_modiv.py", line 77, in <module>
-    main()
-    ~~~~^^
-  File "/home/runner/work/walkable-trenton/walkable-trenton/tools/refresh_modiv.py", line 57, in main
-    recs = fetch(); byId = {}
-  File "/home/runner/work/walkable-trenton/walkable-trenton/tools/refresh_modiv.py", line 31, in fetch
-    if 'error' in d: raise RuntimeError(json.dumps(d['error']))
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: {"code": 503, "message": "Error handling service request :Wait timeout for the request exceeded.", "details": []}
+--- tax-list fields: success
+{"records": 27312, "matched": 25943, "withSqft": 1294, "withSale": 24954, "withLot": 24898}
 --- sales: success
 [{"file": "Sales2020.zip", "records": 204689, "trenton": 1343, "matched": 1265}, {"file": "Sales2021.zip", "records": 244019, "trenton": 1557, "matched": 1481}, {"file": "Sales2022.zip", "records": 246261, "trenton": 1771, "matched": 1689}, {"file": "Sales2023.zip", "records": 194389, "trenton": 1606, "matched": 1524}, {"file": "Sales2024.zip", "records": 167598, "trenton": 1265, "matched": 1199}, {"file": "Sales2025.zip", "records": 171949, "trenton": 1267, "matched": 1207}, {"file": "Sales2026.zip", "records": 170664, "trenton": 1083, "matched": 1039}, {"file": "Sales2027.zip", "error": "HTTP Error 404: Not found"}, {"file": "YTDSR1A2027.zip", "records": 66079, "trenton": 324, "matched": 305}, {"file": "YTDSR1A2028.zip", "error": "HTTP Error 404: Not found"}]
 {"properties": 7508, "sales": 9648, "usable": 2737, "withLivingSpace": 7293}
