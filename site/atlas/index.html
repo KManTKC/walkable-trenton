@@ -701,6 +701,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 .cap{border-top:1px solid var(--line);padding:8px 0;font-size:13.5px}.cap small{color:var(--muted);display:block}
 .dangerlink{border:0;background:transparent;color:var(--muted);font-size:12.5px;text-decoration:underline}
 </style>
+<section class="view" id="corridors" hidden><div class="page"><div class="col" style="max-width:1180px" id="corrBody"></div></div></section>
 <section class="view" id="explore" hidden><div class="page"><div class="col" style="max-width:1000px">
  <h1 data-t="Browse">Browse</h1>
  <p class="lede" data-t="Every tool in Atlas.">Every tool in Atlas.</p>
@@ -1671,6 +1672,26 @@ html.rail .lk-nav em{display:none}
 .lk-over b{font-size:18px}.lk-over p{margin:0 0 6px;color:var(--muted);font-size:14px}
 .lk-over .primary{background:var(--gold);color:#1a1408;border:0;border-radius:999px;padding:10px 18px;font:600 14px Inter,sans-serif}
 @media (max-width:760px){.lk-board{grid-template-columns:repeat(2,1fr)}}
+
+/* Corridors */
+.cr-search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:0 14px;height:48px;margin:6px 0 12px}.cr-search svg{width:18px;height:18px;color:var(--muted)}
+.cr-search input{flex:1;border:0;background:transparent;color:var(--ink);font:15px Inter,sans-serif;outline:none}
+.cr-bar{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}.cr-sort{margin-left:auto;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.cr-sort select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 10px;font:600 12.5px Inter,sans-serif}
+.cr-row{display:grid;grid-template-columns:2fr .9fr .9fr 1.3fr 1.3fr .9fr 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:11px 6px;color:var(--ink);font:13.5px Inter,sans-serif;cursor:pointer;border-radius:0}
+.cr-row:hover{background:var(--selbg)}.cr-row>span{min-width:0}.cr-row b{display:block;font-size:14.5px}.cr-row small{display:block;color:var(--muted);font-size:12px}
+.cr-head{font:600 11.5px Inter,sans-serif;color:var(--muted);cursor:default}.cr-head:hover{background:transparent}
+.cr-b{display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;vertical-align:middle;margin-right:6px}.cr-b i{display:block;height:100%}
+.cr-note{color:var(--muted);font-size:12px;margin-top:14px}
+.cr-cmp{display:flex;gap:10px;align-items:center;margin:6px 0 14px}.cr-cmp input{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font:14px Inter,sans-serif}.cr-cmp span{color:var(--muted)}
+.cr-ctab{display:flex;flex-direction:column}.cr-crow{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.cr-crow span{color:var(--muted)}.cr-chead b{font-size:13px}
+.cr-h{margin:6px 0 4px;font:600 32px/1.15 'Source Serif 4',Georgia,serif}
+.cr-sides{display:flex;align-items:center;gap:10px;margin:6px 0 14px;flex-wrap:wrap}.cr-sides>span{color:var(--muted);font-size:13px}
+.cr-kpi{grid-template-columns:repeat(6,1fr)}
+.cr-mix{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:8px 0 10px}.cr-mix i{display:block;height:100%}
+.cr-pl{display:grid;grid-template-columns:1fr 90px 56px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.cr-pl small{display:block;color:var(--muted);font-size:12px}.cr-pl b{text-align:right}.cr-pl .cr-b{width:90px}
+.cr-bz{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+@media (max-width:760px){#corrBody .nb-head{flex-wrap:nowrap;gap:8px}#corrBody .nb-back{white-space:nowrap}#corrBody .nb-head .acts button span{display:none}#corrBody .pj-newb{padding:8px 13px;font-size:13px;white-space:nowrap}.cr-row{grid-template-columns:1fr auto auto;grid-template-areas:none}.cr-row>span:nth-child(3),.cr-row>span:nth-child(5),.cr-row>span:nth-child(6),.cr-row>span:nth-child(7){display:none}.cr-kpi{grid-template-columns:1fr 1fr}.cr-sort{margin-left:0}}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1729,8 +1750,8 @@ html.rail .lk-nav em{display:none}
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=d8f77c7c"></script>
-<script src="i18n.js?v=3605597c"></script>
-<script src="app.js?v=89b8151e"></script>
+<script src="i18n.js?v=89e0eac4"></script>
+<script src="app.js?v=290a045a"></script>
 <script src="tools.js?v=65d1651b"></script>
 </body>
 </html>

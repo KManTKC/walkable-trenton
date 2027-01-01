@@ -33,17 +33,18 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 function show(v){if(typeof fvKind!=='undefined'&&fvKind&&v!==view){try{fvExit()}catch(e){}}
  const prev=view;if(prev&&prev!==v)saveScroll(prev);
  if(v==='ask'||v==='project')dockClose();
- view=v;for(const id of ['ask','map','walk','model','explore','projects','project','org','capital','network','workforce','places'])$(id).hidden=id!==v;closeMenu();
+ view=v;for(const id of ['ask','map','walk','model','explore','projects','project','org','capital','network','workforce','places','corridors'])$(id).hidden=id!==v;closeMenu();
  if(docked){$('dockTitle').textContent=ONMAP()?'Atlas on the map':(dockTitle()||'Ask Atlas');document.body.classList.toggle('dock-map',ONMAP())}
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v||(b.dataset.view==='map'&&(v==='walk'||v==='model'))||(b.dataset.view==='projects'&&v==='project'))));
  document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sub===v)));
  document.body.classList.remove('side-open');
  {const tn=$('topNew');if(tn){const onAsk=v==='ask';tn.setAttribute('aria-label',onAsk?'New conversation':'Ask Atlas here');tn.title=onAsk?'New conversation':(v==='map'||v==='model'||v==='walk')?'Ask Atlas: it works the map for you':'Ask Atlas';document.body.classList.toggle('on-map',v==='map'||v==='model'||v==='walk');tn.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/>'+(onAsk?'<path d="M12 8v7M8.5 11.5h7"/>':'')+'</svg>'}}
- {const t=$('topTitle');if(t)t.textContent=T(v==='capital'?'Capital':v==='network'?'Network':v==='workforce'?'Workforce':v==='places'?'Network':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?(isFree()?'Map':'Property Explorer'):v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas')}
+ {const t=$('topTitle');if(t)t.textContent=T(v==='capital'?'Capital':v==='network'?'Network':v==='workforce'?'Workforce':v==='places'?'Network':v==='org'?'My organization':v==='map'||v==='walk'||v==='model'?(isFree()?'Map':'Property Explorer'):v==='corridors'?'Corridors':v==='explore'?'Browse':v==='projects'||v==='project'?'Projects':'Atlas')}
  document.body.classList.toggle('on-ask',v==='ask');
  if(v==='map'||v==='ask')placeMap();
  if(v==='walk')initWalk();
  if(v==='model')initModel();
+ if(v==='corridors')renderCorridors();
  if(v==='projects'){renderProjects();if(!CAP)loadCapital().then(()=>{if(view==='projects')renderProjects()})}
  if(v==='capital')openCapital();else if($('capTray'))$('capTray').hidden=true;
  updatePill();
@@ -316,7 +317,7 @@ function answerHTML(a,eff){
  if(a.kind==='dir')return '<div class="dirans">'+a.html+'</div>';
  if(a.kind==='soon')return '<p class="lead">'+a.lead+'</p><ul class="quality" style="padding-left:18px">'+a.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="more"><button data-ask="'+esc(SUGGEST[0])+'">Try a property question</button></div>';
  if(a.kind==='streets')return '<p class="lead">'+a.lead+'</p><div class="stpick"><input type="search" class="stq" placeholder="Search '+Ask.streets().length.toLocaleString('en-US')+' streets…" aria-label="Search streets" value="'+esc(a.filter||'')+'"><div class="stlist"></div></div>';
- if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p>'+refineHTML(a)+'<div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more"><button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div>'
+ if(a.kind==='corridor')return '<p class="lead">'+a.lead+'</p>'+refineHTML(a)+'<div class="facts" style="max-width:640px">'+a.stats.map(([k,v,n])=>fact(k,v,n)).join('')+'</div><div class="more">'+(a.spec&&a.spec.streetKey?'<button type="button" class="primary" data-corrpage="'+esc(a.spec.streetKey)+'">'+esc(T('Open the corridor page'))+'</button>':'')+'<button class="primary" data-map>Show all '+a.total.toLocaleString('en-US')+' on the map</button><button data-street="'+esc(a.street)+'">List the properties</button></div>'
   +(a.sides&&a.sides.length>1?'<h4 class="fhd">Side by side</h4><table class="cmpq sides"><thead><tr><th></th>'+a.sides.map(x=>'<th><button class="lnkb" data-ask="'+esc(x.name)+' corridor">'+esc(x.name)+'</button></th>').join('')+'</tr></thead><tbody>'
    +[['Properties',x=>x.n.toLocaleString('en-US')],['Vacant or no building',x=>x.vacant+'%'],['City-owned',x=>x.city+'%'],['Commercial and industrial',x=>x.commercial+'%'],['Median assessed value',x=>money(x.median)],['Listed for sale',x=>x.listed]].map(([l,f])=>'<tr><th>'+l+'</th>'+a.sides.map(x=>'<td>'+f(x)+'</td>').join('')+'</tr>').join('')
    +'</tbody></table><p class="rnote">Tap a side for its own scorecard.</p>':'')+((a.others&&a.others.length)?'<p class="quality">Did you mean another street? '+a.others.map(o=>'<button class="lnkb" data-ask="'+esc(o)+' corridor">'+esc(o)+'</button>').join(' · ')+'</p>':'')+srcLine(a.sources);
@@ -870,7 +871,7 @@ fvSync();
 // Wide screens: the detail sits beside its list, so mark which row is open and make room for it
 new MutationObserver(()=>{const open=!$('capSheet').hidden;document.body.classList.toggle('detail-open',open);if(!open)document.querySelectorAll('.prow.sel').forEach(r=>r.classList.remove('sel'))}).observe($('capSheet'),{attributes:true,attributeFilter:['hidden']});
 function markRow(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;const r=e.target.closest&&e.target.closest('.prow[data-capcard],.prow[data-train],.prow[data-svc]');if(!r)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;document.querySelectorAll('.prow.sel').forEach(x=>x.classList.remove('sel'));r.classList.add('sel')}
-document.addEventListener('click',markRow,true);document.addEventListener('keydown',markRow,true);
+document.addEventListener('click',markRow,true);document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-corrpage]');if(b){e.preventDefault();if(docked)dockClose();corrOpen(b.dataset.corrpage)}});document.addEventListener('keydown',markRow,true);
 // Links to properties, programs and training: ⌘/Ctrl/Shift-click opens a new tab; a plain click opens it here
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-id],a[data-capcard],a[data-train],a[data-svc]');if(!a)return;
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0){e.stopImmediatePropagation();return}e.preventDefault()},true);
@@ -1966,7 +1967,7 @@ function pathHTML(a){
   +(x.save?'<div class="opts"><button data-saveproj>Save as a project</button></div>':'')+'</div></div>').join('')+'</div>'
 }
 // Browse: the seven places in Atlas, each with what it holds right now
-function openCorridors(){scope='navigator';setScope();newChat();run('Corridor scorecard')}
+function openCorridors(){corrCur=null;show('corridors')}
 function renderExplore(){
  if(!DIRN&&!dirP)loadDir().then(()=>{if(view==='explore')renderExplore()});
  const I={chat:'M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z',cap:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',tour:'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',bar:'M4 20V10M10 20V4M16 20v-7M22 20H2',
@@ -3203,7 +3204,7 @@ function refreshNBSections(){renderNB()}
 ['capSheet','capTray'].forEach(id=>{const e=$(id);if(e)document.body.append(e)});
 const dockTitle=()=>{const c=chats.find(x=>x.id===chatId);return c?c.title:''};
 function updatePill(){const p=$('dockPill');if(!p)return;{const mc=$('mChat');if(mc)mc.hidden=true}const on=ready&&view!=='ask'&&view!=='project'&&!docked;p.hidden=!on;if(!on)return;
- const t=dockTitle(),VN={capital:'Capital',workforce:'Workforce',places:'Places',network:'Network',map:'the map',walk:'the map',model:'the map',explore:'Atlas',projects:'your projects',org:'your organization'};$('dockPillT').textContent=t?t:T('Ask about')+' '+T(VN[view]||'Atlas');p.classList.toggle('has',!!t);p.title=t?'Back to your conversation':'Ask Atlas anything'}
+ const t=dockTitle(),VN={corridors:'Corridors',capital:'Capital',workforce:'Workforce',places:'Places',network:'Network',map:'the map',walk:'the map',model:'the map',explore:'Atlas',projects:'your projects',org:'your organization'};$('dockPillT').textContent=t?t:T('Ask about')+' '+(view==='corridors'&&corrCur&&Ask.streetInfo(corrCur)?Ask.streetInfo(corrCur).name:T(VN[view]||'Atlas'));p.classList.toggle('has',!!t);p.title=t?'Back to your conversation':'Ask Atlas anything'}
 // ---------- Atlas on the map: asked from the map, Atlas works the map for you ----------
 const ONMAP=()=>view==='map'||view==='model'||view==='walk';
 const MAPWORDS={assemble:/\b(assemble|assemblage|combine|merge)\b.*\b(these|them|parcels?|lots?|sites?|properties|all)\b|\b(make|build) (a|one) site\b/i,
@@ -3255,11 +3256,75 @@ function screenContext(){const out=[],s=mapState();
  if(s){out.push('Map view: '+s.base);if(s.names.length)out.push('Map layers on: '+s.names.join(', ')+(s.mode?' (showing properties in '+({all:'all of them',one:'exactly one of them',any:'any of them'})[s.mode]+')':'')+': '+s.rows.length+' properties match. '+(s.rows.length?'Sample: '+s.rows.slice(0,18).map(r=>r[F.addr]+' ('+r[F.id]+')').join('; '):''));
   if(s.biz)out.push('Businesses shown on the map: '+s.biz);if(s.asm)out.push('Site being assembled on the map: '+s.asm+' parcels')}
  if(view==='capital'&&CAP){const f=capF,L=[...f.kind,...f.uses,...f.who,...f.level,...f.certs];if(L.length||f.open||f.trenton)out.push('Capital filters on: '+[...L,f.open?'open now':'',f.trenton?'Trenton only':''].filter(Boolean).join(', '))}
+ if(view==='corridors'&&corrCur){const c=corrStats(corrCur);if(c)out.push('Corridor open: '+c.name+' ('+c.n+' properties, '+corrPct(c.vacant,c.n)+'% vacant, '+corrPct(c.city,c.n)+'% City-owned, '+c.sold+' sales in 2 years, median assessed '+money(c.median)+(c.biz!=null?', '+c.biz+' businesses':'')+'). Street key '+c.key+'.')}
  if(view==='workforce')out.push('Workforce mode: '+(wfMode==='hire'?'hiring (employer)':'finding training or a job'));
  if(view==='places'&&typeof plKind!=='undefined'&&plKind)out.push('Places category open: '+plKind);
  return out}
+// ---------- Corridors: every street ranked, and a report for each street (and each side of it) ----------
+let corrTab='main',corrSort='n',corrCur=null,corrAllN=60,corrQ='',corrCmp=[null,null];const CORR=new Map();
+const CORR_TC={'Commercial':'var(--gold)','Residential':'var(--c-blue)','Apartment':'var(--c-teal)','Industrial':'var(--c-orange)','Vacant land':'var(--c-red)','Public property':'var(--muted)','Church and charitable property':'var(--c-purple)'};
+function corrStats(key){if(CORR.has(key))return CORR.get(key);const si=Ask.streetInfo(key);if(!si)return null;
+ const R=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id])&&Ask.streetMatch(r[F.id],key)),n=R.length,y2=yrsAgo(2),c=f=>R.filter(f).length;
+ const av=R.map(r=>r[F.av]).filter(x=>x>0).sort((a,b)=>a-b),types={},bg={};R.forEach(r=>{const t=Ask.typeOf(r)||'Other';types[t]=(types[t]||0)+1});
+ let biz=0;if(BIZ){R.forEach(r=>(BIZBYP.get(r[F.id])||[]).forEach(x=>{biz++;const g=(BIZ.groups.find(y=>y.key===x.g)||{}).label||'Other';bg[g]=(bg[g]||0)+1}))}
+ const s={key,name:si.name,si,rows:R,n,vacant:c(Ask.isVacant),city:c(r=>Ask.has(r,BIT.city)),com:c(r=>/Commercial|Office|Retail|Mixed|Industrial/.test(Ask.typeOf(r))),uez:c(r=>Ask.has(r,BIT.uez)),
+  median:av.length?av[Math.floor(av.length/2)]:null,sold:c(r=>Ask.soldSince(r,y2)),listed:c(r=>Ask.has(r,BIT.listed)),oz:c(r=>!!Ask.layer(r[F.id]).oz2),redev:c(r=>!!Ask.layer(r[F.id]).rd),hist:c(r=>Ask.has(r,BIT.hist)||Ask.isRegister(r)),env:Ask.layers()?c(r=>envScreen(r).flag):null,
+  biz:BIZ?biz:null,bizg:Object.entries(bg).sort((a,b)=>b[1]-a[1]),types:Object.entries(types).sort((a,b)=>b[1]-a[1])};
+ if(BIZ&&Ask.layers())CORR.set(key,s);return s}
+const corrPct=(a,n)=>n?Math.round(100*a/n):0;
+function corrMain(){const L=Ask.streets(),comb=new Set(L.filter(x=>x.combined).flatMap(x=>x.parts));return L.filter(x=>!comb.has(x.key)).slice(0,16)}
+function renderCorridors(){const root=$('corrBody');if(!root)return;if(!BIZ){loadBiz().then(()=>{CORR.clear();if(view==='corridors')renderCorridors()})}if(!Ask.layers())Ask.layersReady().then(()=>{CORR.clear();if(view==='corridors')renderCorridors()});
+ if(corrCur)return corrPage(root);
+ const tabs='<div class="pj-seg" role="tablist">'+[['main','Main corridors'],['all','All streets'],['cmp','Compare']].map(([k,l])=>'<button type="button" data-ct="'+k+'" aria-pressed="'+(corrTab===k)+'">'+esc(T(l))+'</button>').join('')+'</div>';
+ const head='<div class="ptitle"><h1 style="margin:0;flex:1">'+esc(T('Corridors'))+'</h1></div><p class="lede">'+esc(T('Every street in Trenton, scored: what’s there, what’s open and what’s changing.'))+'</p>'
+  +'<label class="cr-search">'+svg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-3.5-3.5')+'<input id="crQ" type="search" placeholder="'+esc(T('Search')+' '+Ask.streets().length+' '+T('streets'))+'" value="'+esc(corrQ)+'"></label>'
+  +'<div class="cr-bar">'+tabs+(corrTab==='cmp'?'':'<label class="cr-sort">'+esc(T('Sort by'))+' <select id="crSort">'+[['n','Most properties'],['biz','Most businesses'],['vacant','Most vacant'],['city','Most City-owned'],['sold','Most sales'],['median','Highest value']].map(([k,l])=>'<option value="'+k+'"'+(k===corrSort?' selected':'')+'>'+esc(T(l))+'</option>').join('')+'</select></label>')+'</div>';
+ let body='';
+ if(corrTab==='cmp'){const opts=Ask.streets().map(x=>'<option value="'+esc(x.name)+'">').join('');
+  body='<datalist id="crList">'+opts+'</datalist><div class="cr-cmp"><input id="crA" list="crList" placeholder="'+esc(T('First street'))+'" value="'+esc(corrCmp[0]?Ask.streetInfo(corrCmp[0]).name:'')+'"><span>vs.</span><input id="crB" list="crList" placeholder="'+esc(T('Second street'))+'" value="'+esc(corrCmp[1]?Ask.streetInfo(corrCmp[1]).name:'')+'"></div>';
+  const A=corrCmp[0]&&corrStats(corrCmp[0]),B=corrCmp[1]&&corrStats(corrCmp[1]);
+  if(A&&B){const row=(k,a,b)=>'<div class="cr-crow"><span>'+esc(T(k))+'</span><b>'+a+'</b><b>'+b+'</b></div>';
+   body+='<div class="cr-ctab"><div class="cr-crow cr-chead"><span></span><b>'+esc(A.name)+'</b><b>'+esc(B.name)+'</b></div>'+row('Properties',A.n.toLocaleString('en-US'),B.n.toLocaleString('en-US'))+row('Businesses',A.biz??'…',B.biz??'…')+row('Vacant or no building',corrPct(A.vacant,A.n)+'%',corrPct(B.vacant,B.n)+'%')+row('City-owned',corrPct(A.city,A.n)+'%',corrPct(B.city,B.n)+'%')+row('Commercial and industrial',corrPct(A.com,A.n)+'%',corrPct(B.com,B.n)+'%')+row('Median assessed value',money(A.median),money(B.median))+row('Sales in the last 2 years',A.sold,B.sold)+row('Worth an environmental check',A.env??'…',B.env??'…')+'</div>'}
+  else body+='<p class="nb-empty">'+esc(T('Pick two streets to compare them side by side.'))+'</p>'}
+ else{let L=corrTab==='main'&&!corrQ?corrMain():Ask.streets();if(corrQ){const w=corrQ.toLowerCase().split(/\s+/).filter(Boolean);L=L.filter(x=>w.every(y=>x.name.toLowerCase().includes(y)))}
+  const S=L.slice(0,corrTab==='main'&&!corrQ?16:corrAllN).map(x=>corrStats(x.key)).filter(Boolean);
+  const kf={n:s=>s.n,biz:s=>s.biz||0,vacant:s=>corrPct(s.vacant,s.n),city:s=>corrPct(s.city,s.n),sold:s=>s.sold,median:s=>s.median||0}[corrSort];S.sort((a,b)=>kf(b)-kf(a));
+  const bar=(p,c)=>'<span class="cr-b"><i style="width:'+Math.min(100,p*3)+'%;background:'+c+'"></i></span>';
+  body='<div class="cr-table"><div class="cr-row cr-head" aria-hidden="true"><span>'+esc(T('Street'))+'</span><span>'+esc(T('Properties'))+'</span><span>'+esc(T('Businesses'))+'</span><span>'+esc(T('Vacant'))+'</span><span>'+esc(T('City-owned'))+'</span><span>'+esc(T('Sales, 2 yrs'))+'</span><span>'+esc(T('Median value'))+'</span></div>'
+   +S.map(s=>'<button type="button" class="cr-row" data-ck="'+esc(s.key)+'"><span><b>'+esc(s.name)+'</b>'+(s.si.combined?'<small>'+esc(s.si.sides)+'</small>':'')+'</span><span>'+s.n.toLocaleString('en-US')+'</span><span>'+(s.biz==null?'…':s.biz)+'</span><span>'+bar(corrPct(s.vacant,s.n),'var(--c-red)')+corrPct(s.vacant,s.n)+'%</span><span>'+bar(corrPct(s.city,s.n),'var(--c-blue)')+corrPct(s.city,s.n)+'%</span><span>'+s.sold+'</span><span>'+money(s.median)+'</span></button>').join('')+'</div>'
+   +(!S.length?'<p class="nb-empty">'+esc(T('No street matches that. Try fewer letters.'))+'</p>':'')+(L.length>S.length&&(corrTab==='all'||corrQ)?'<button type="button" class="nb-add" id="crMore">'+esc(T('Show more streets'))+'</button>':'')}
+ root.innerHTML=head+body+'<p class="cr-note">'+esc(T('From Atlas property records. Businesses are those linked to a property on the street.'))+'</p>';
+ root.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{corrTab=b.dataset.ct;renderCorridors()});
+ $('crSort')?.addEventListener('change',e=>{corrSort=e.target.value;renderCorridors()});
+ const q=$('crQ');let t;q.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{corrQ=q.value.trim();if(corrTab==='cmp')corrTab='all';renderCorridors();const n=$('crQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)},180)};
+ root.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>corrOpen(b.dataset.ck));
+ $('crMore')?.addEventListener('click',()=>{corrAllN+=60;renderCorridors()});
+ const pick=(id,i)=>{const el=$(id);if(el)el.onchange=()=>{const f=Ask.streets().find(x=>x.name.toLowerCase()===el.value.trim().toLowerCase());corrCmp[i]=f?f.key:null;renderCorridors()}};pick('crA',0);pick('crB',1)}
+function corrOpen(key){corrCur=key;setTimeout(()=>{try{updatePill()}catch(e){}},0);if(view!=='corridors')show('corridors');else renderCorridors();$('corrBody')?.closest('.page')?.scrollTo(0,0);try{history.replaceState(null,'','#c/'+encodeURIComponent(key))}catch(e){}}
+function corrPage(root){const s=corrStats(corrCur);if(!s){corrCur=null;return renderCorridors()}const si=s.si,n=s.n;
+ const whole=si.combined?si:Ask.streets().find(x=>x.combined&&x.parts.includes(si.key));
+ const sw=whole?'<div class="pj-seg">'+[[whole.key,'Whole street'],...whole.parts.map(k=>[k,(Ask.streetInfo(k)||{}).name||k])].map(([k,l])=>'<button type="button" data-side="'+esc(k)+'" aria-pressed="'+(k===si.key)+'">'+esc(k===whole.key?T(l):l.replace(new RegExp('\\s*'+whole.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'),'')||l)+'</button>').join('')+'</div>':'';
+ const kp=(k,v,sub)=>'<div><small>'+esc(T(k))+'</small><b>'+v+'</b><small>'+esc(sub)+'</small></div>';
+ const mix=s.types.map(([t,v])=>'<i style="width:'+(100*v/n).toFixed(1)+'%;background:'+(CORR_TC[t]||'var(--line)')+'" title="'+esc(t)+' '+v+'"></i>').join('');
+ const pl=(k,v,note)=>'<div class="cr-pl"><span>'+esc(T(k))+'<small>'+esc(T(note))+'</small></span><span class="cr-b"><i style="width:'+corrPct(v,n)+'%;background:var(--gold)"></i></span><b>'+(v==null?'…':v.toLocaleString('en-US'))+'</b></div>';
+ const sides=whole&&si.combined?whole.parts.map(k=>corrStats(k)).filter(Boolean):null;
+ root.innerHTML='<div class="nb-head"><button type="button" class="nb-back" id="crBack">‹ '+esc(T('Corridors'))+'</button><div class="nb-hacts">'+actHTML('corridor',s.key,['ask'])+'<button type="button" class="pj-newb" id="crMap">'+esc(T('Show on map'))+'</button></div></div>'
+  +'<h1 class="cr-h">'+esc(s.name)+'</h1>'+(whole?'<div class="cr-sides"><span>'+esc(si.combined?T('Sides')+': '+si.sides:T('Part of')+' '+whole.name)+'</span>'+sw+'</div>':'')
+  +'<div class="pj-kpi cr-kpi">'+kp('Properties',n.toLocaleString('en-US'),T('along the street'))+kp('Businesses',s.biz==null?'…':s.biz,T('linked to these properties'))+kp('Vacant or no building',corrPct(s.vacant,n)+'%',s.vacant+' '+T('properties'))+kp('City-owned',corrPct(s.city,n)+'%',s.city+' '+T('properties'))+kp('Median value',money(s.median),T('assessed'))+kp('Sales',s.sold,T('in the last 2 years'))+'</div>'
+  +'<div class="pj-ov"><div>'
+   +'<section class="pj-card2"><header><h2>'+esc(T('What’s on the street'))+'</h2></header><div class="cr-mix">'+mix+'</div><div class="pj-leg">'+s.types.slice(0,7).map(([t,v])=>'<span><i style="background:'+(CORR_TC[t]||'var(--line)')+'"></i>'+esc(T(t))+' '+v+'</span>').join('')+'</div></section>'
+   +'<section class="pj-card2"><header><h2>'+esc(T('Planning and incentives'))+'</h2></header>'+pl('Urban Enterprise Zone',s.uez,'Zone benefits for businesses')+pl('Opportunity Zone · 2027 list',s.oz,'Takes effect Jan 1, 2027')+pl('Redevelopment area',s.redev,'City redevelopment plans apply')+pl('Historic',s.hist,'Designated, listed or eligible')+pl('Worth an environmental check',s.env,'Known cases, risky uses, or vacant and public land near them')+'</section>'
+  +'</div><div>'
+   +'<section class="pj-card2"><header><h2>'+esc(T('Businesses'))+'</h2>'+(s.biz?'<button type="button" class="lnkb" id="crBiz">'+esc(T('Show on map'))+'</button>':'')+'</header>'+(s.bizg.length?s.bizg.slice(0,6).map(([g,v])=>'<div class="cr-bz"><span>'+esc(T(g))+'</span><b>'+v+'</b></div>').join(''):'<p class="nb-empty">'+esc(s.biz==null?T('Loading…'):T('No businesses are linked to properties on this street yet.'))+'</p>')+'</section>'
+   +(sides&&sides.length>1?'<section class="pj-card2"><header><h2>'+esc(T('Side by side'))+'</h2></header><div class="cr-ctab"><div class="cr-crow cr-chead"><span></span>'+sides.map(x=>'<b><button type="button" class="lnkb" data-side="'+esc(x.key)+'">'+esc(x.name)+'</button></b>').join('')+'</div>'
+     +[['Properties',x=>x.n.toLocaleString('en-US')],['Vacant',x=>corrPct(x.vacant,x.n)+'%'],['City-owned',x=>corrPct(x.city,x.n)+'%'],['Commercial',x=>corrPct(x.com,x.n)+'%'],['Median value',x=>money(x.median)],['Sales, 2 yrs',x=>x.sold]].map(([k,f])=>'<div class="cr-crow"><span>'+esc(T(k))+'</span>'+sides.map(x=>'<b>'+f(x)+'</b>').join('')+'</div>').join('')+'</div></section>':'')
+  +'</div></div><p class="cr-note">'+esc(T('From Atlas property records. Businesses are those linked to a property on the street.'))+'</p>';
+ $('crBack').onclick=()=>{corrCur=null;setTimeout(()=>{try{updatePill()}catch(e){}},0);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}renderCorridors()};
+ root.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>corrOpen(b.dataset.side));
+ $('crMap').onclick=()=>{plot({kind:'props',rows:s.rows,total:n,title:s.name+' corridor'});show('map')};
+ $('crBiz')?.addEventListener('click',()=>{bizOn=true;bizG='';saveLayers();plot({kind:'props',rows:s.rows,total:n,title:s.name+' corridor'});show('map');layersChanged()})}
 function dockPad(){const d=$('dock').getBoundingClientRect();if(SHEET()||innerWidth<=900)return {top:110,left:40,right:40,bottom:Math.round(d.height)+24};if(document.body.classList.contains('dock-split'))return {top:90,right:60,bottom:60,left:60};return {top:90,right:60,bottom:60,left:Math.round(d.right)+24}}
-function dockOpen(){if(view==='ask')return;$('dockBody').append($('thread'),$('box'));$('dock').hidden=false;docked=true;document.body.classList.toggle('dock-split',DESK_MQ.matches);setTimeout(()=>{try{if(map&&map.resize)map.resize()}catch(e){}},300);if(DESK_MQ.matches&&!ONMAP()&&!fvKind&&SPLITQ[view])splitIntro(T('Ask Atlas about')+' '+T({capital:'Capital',workforce:'Workforce',places:'Network',network:'Network',explore:'Atlas',projects:'your projects'}[view]),SPLITQ[view]);$('dockTitle').textContent=ONMAP()?'Atlas on the map':(dockTitle()||'Ask Atlas');document.body.classList.toggle('dock-map',ONMAP());q.placeholder=ONMAP()?'Ask Atlas to find, map or assemble…':q.placeholder;updatePill();
+function dockOpen(){if(view==='ask')return;$('dockBody').append($('thread'),$('box'));$('dock').hidden=false;docked=true;document.body.classList.toggle('dock-split',DESK_MQ.matches);setTimeout(()=>{try{if(map&&map.resize)map.resize()}catch(e){}},300);if(DESK_MQ.matches&&!fvKind&&view==='corridors'){const c=corrCur&&corrStats(corrCur);splitIntro(T('Ask Atlas about')+' '+(c?c.name:T('Trenton’s corridors')),c?['What’s the biggest opportunity on '+c.name+'?','Where are the vacant lots on '+c.name+'?','What funding fits a storefront on '+c.name+'?']:['Which corridor has the most vacant land?','Which corridors are seeing the most sales?','Compare Broad St and State St'])}else if(DESK_MQ.matches&&!ONMAP()&&!fvKind&&SPLITQ[view])splitIntro(T('Ask Atlas about')+' '+T({capital:'Capital',workforce:'Workforce',places:'Network',network:'Network',explore:'Atlas',projects:'your projects'}[view]),SPLITQ[view]);$('dockTitle').textContent=ONMAP()?'Atlas on the map':(dockTitle()||'Ask Atlas');document.body.classList.toggle('dock-map',ONMAP());q.placeholder=ONMAP()?'Ask Atlas to find, map or assemble…':q.placeholder;updatePill();
  if(ONMAP()&&!$('col').querySelector('.turn')){let m=$('col').querySelector('.mapintro');if(!m){m=document.createElement('div');m.className='mapintro';$('col').append(m)}mapIntroFill(m)}
  setTimeout(()=>{const th=$('thread');th.scrollTop=th.scrollHeight;kbFocus($('q'))},60)}
 function dockClose(){if(!docked)return;document.body.classList.remove('dock-split');setTimeout(()=>{try{if(map&&map.resize)map.resize()}catch(e){}},300);stopDictation();const a=$('ask');a.insertBefore($('thread'),$('mapSlot'));a.append($('box'));$('dock').hidden=true;docked=false;document.body.classList.remove('dock-map');try{setScope()}catch(e){}updatePill()}
@@ -4000,7 +4065,7 @@ function routeHash(){
  if(h.startsWith('p/'))openProfile(Ask.byId(h.slice(2)));
  else if(h.startsWith('prog/'))loadCapital().then(()=>openCapProgram(h.slice(5)));
  else if(h.startsWith('q/')){show('ask');run(h.slice(2))}
- else if(h.startsWith('c/')){const si=Ask.streetInfo(h.slice(2));if(si){show('ask');run((si.plain||si.name)+' corridor')}}
+ else if(h.startsWith('c/')){const k=decodeURIComponent(h.slice(2));if(Ask.streetInfo(k))corrOpen(k)}
  else if(h.startsWith('train/'))loadDir().then(()=>{show('workforce');openTrain(h.slice(6))});
  else if(h.startsWith('svc/'))loadDir().then(()=>{show('workforce');openSvc(h.slice(4))});
  else if(['walk','map','capital','network','workforce','projects','explore'].includes(h))show(h);
