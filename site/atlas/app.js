@@ -742,7 +742,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('briefView').hidden)$('br
 
 // ---------- profile ----------
 function fact(label,value,note,cls=''){return '<div class="fact '+cls+'"><span>'+label+'</span><b>'+value+'</b>'+(note?'<small>'+note+'</small>':'')+'</div>'}
-function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);
+function openProfile(r){if(window.AtlasTools)AtlasTools.noteProperty(r);document.body.classList.remove('side-open');
  if(!r)return;
  // While assembling a site, picking a property adds it to the site instead of opening its record
  if(ASM.on){asmToggle(r);return}current=r;
@@ -1693,6 +1693,7 @@ function suggestAddr(){
  mSug.querySelectorAll('[data-i]').forEach(b=>b.onmousedown=e=>{e.preventDefault();goProperty(sugRows[+b.dataset.i])});
  const ak=mSug.querySelector('[data-ask]');if(ak)ak.onmousedown=e=>{e.preventDefault();searchAsk(mQ.value.trim())};
 }
+function propOnMap(r){if(view==='map'||view==='model'||view==='walk')return goProperty(r);show('map');openProfile(r);let n=0;const t=setInterval(()=>{if(map&&mapReady){clearInterval(t);map.flyTo({center:[r[F.lng],r[F.lat]],zoom:17,duration:900});selectOnMap(r)}else if(++n>60)clearInterval(t)},75)}
 function goProperty(r){
  mSug.hidden=true;mQ.value=r[F.addr];mQ.blur();openProfile(r);
  if(view==='model'&&ml)ml.flyTo({center:[r[F.lng],r[F.lat]],zoom:18,pitch:55,duration:1400}),ml.getLayer('sel')&&ml.setFilter('sel',['==',['get','a'],r[F.id]]);
@@ -3232,7 +3233,7 @@ const SRCF=[['All','All'],['Conversations','chat'],['Projects','proj'],['Propert
 let srScope='All',srSel=0,srItems=[];
 const srIcon={chat:'M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z',proj:'M3 7h6l2 2h10v11H3z',prop:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',biz:'M4 9h16l-1.5-4h-13zM5 9v11h14V9M9 20v-5h6v5',prog:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',train:'M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5'};
 const srNorm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-function srOpen(scopeHint){$('srch').hidden=false;srScope=scopeHint||({places:'Businesses',capital:'Programs',workforce:'Training',map:'Properties',model:'Properties',walk:'Properties',projects:'Projects',project:'Projects'})[view]||'All';
+function srOpen(scopeHint){document.body.classList.remove('side-open');$('srch').hidden=false;srScope=scopeHint||({places:'Businesses',capital:'Programs',workforce:'Training',map:'Properties',model:'Properties',walk:'Properties',projects:'Projects',project:'Projects'})[view]||'All';
  if(srScope==='Projects'&&isFree())srScope='All';srSel=0;Promise.all([loadBiz().catch(()=>{}),loadCapital().catch(()=>{}),loadDir().catch(()=>{})]).then(()=>{if(!$('srch').hidden)srRender()});srRender();
  const q=$('srQ');q.value=q.value||'';setTimeout(()=>{try{q.focus({preventScroll:true});q.select()}catch(e){}},30)}
 function srClose(){$('srch').hidden=true}
@@ -3240,7 +3241,7 @@ function srFind(kind,q,lim){const toks=srNorm(q).split(/\s+/).filter(Boolean);if
  const push=(o)=>{out.push(o);return out.length>=lim};
  if(kind==='chat'){for(const c of chats){if(hit(c.title+' '+((c.turns||[]).map(t=>t.q||t.label||'').join(' '))))if(push({kind,title:c.title||'Conversation',sub:c.at?new Date(c.at).toLocaleDateString(ATLANG.get()==='en'?'en-US':ATLANG.get()==='es'?'es-US':'fr-HT',{month:'short',day:'numeric'}):'',go:()=>{show('ask');openChat(c.id)}}))break}}
  if(kind==='proj'){for(const p of projects){if(hit(p.name))if(push({kind,title:p.name,sub:(p.props||[]).length+' '+T('properties'),go:()=>openProject(p.id)}))break}}
- if(kind==='prop'){const rows=Ask.rows();for(const r of rows){const a=r[F.addr];if(a&&hit(a+' '+r[F.block]+'-'+r[F.lot]))if(push({kind,title:a,sub:Ask.typeOf(r)+' · block '+r[F.block]+', lot '+r[F.lot],go:()=>openProfile(r)}))break}}
+ if(kind==='prop'){const rows=Ask.rows();for(const r of rows){const a=r[F.addr];if(a&&hit(a+' '+r[F.block]+'-'+r[F.lot]))if(push({kind,title:a,sub:Ask.typeOf(r)+' · block '+r[F.block]+', lot '+r[F.lot],go:()=>propOnMap(r)}))break}}
  if(kind==='biz'&&BIZ){for(const x of BIZ.places){if(hit(x.n+' '+(x.c||'')+' '+(x.a||'')))if(push({kind,title:x.n,sub:[x.c,x.a].filter(Boolean).join(' · '),go:()=>{show('places');openPlace(x)}}))break}}
  if(kind==='prog'&&CAP){for(const p of capAll()){if(hit(p.name+' '+(p.provider||'')))if(push({kind,title:p.name,sub:p.provider||'',go:()=>{show('capital');openCapProgram(p.id)}}))break}}
  if(kind==='train'&&DIRW){for(const x of DIRW.programs){if(hit(x.n+' '+(x.prov||'')))if(push({kind,title:x.n,sub:[x.prov,x.where].filter(Boolean).join(' · '),go:()=>{show('workforce');openTrain(x.id)}}))break}}
