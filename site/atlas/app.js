@@ -1022,7 +1022,7 @@ function loadMapbox(){if(window.mapboxgl)return Promise.resolve(window.mapboxgl)
  return mbLoad||(mbLoad=(loadCssOnce(MB_CSS),loadScriptOnce([MB_JS])).then(()=>{mapboxgl.accessToken=(window.ATLAS_CONFIG||{}).mapboxToken||'';return mapboxgl}).catch(e=>{mbLoad=null;throw e}))}
 let map=null,mapReady=false,mapStarting=false,mapDark=null,plotted=null;
 // Each source keeps its features and a click handler per feature, so a style change (light/dark) can redraw everything.
-const MSRC={lines:[],asm:[],res:[],layer:[],biz:[],selpoly:[],sel:[]},TAP={res:[],layer:[],biz:[]};
+const MSRC={lines:[],asm:[],res:[],layer:[],biz:[],pub:[],selpoly:[],sel:[]},TAP={res:[],layer:[],biz:[],pub:[]};
 const FC=f=>({type:'FeatureCollection',features:f});
 const pt=(lat,lng,props,id)=>({type:'Feature',id,geometry:{type:'Point',coordinates:[lng,lat]},properties:props});
 function setSrc(k,feats,taps){MSRC[k]=feats;if(taps)TAP[k]=taps;if(mapReady){const s=map.getSource(k);if(s)s.setData(FC(feats))}}
@@ -1036,7 +1036,7 @@ function addOverlays(){
   paint:{'fill-extrusion-color':isDark()?'#2b3242':'#dcd6cc','fill-extrusion-height':['get','height'],'fill-extrusion-base':['get','min_height'],'fill-extrusion-opacity':.55}},below);
  for(const k in MSRC)map.addSource(k,{type:'geojson',data:FC(MSRC[k])});
  map.addLayer({id:'lines',type:'line',source:'lines',paint:{'line-color':layerBase==='sat'?'#ffe08a':(isDark()?'#a99a7a':'#6b5a3a'),'line-width':1,'line-opacity':.85}});
- for(const k of ['res','layer','biz'])map.addLayer({id:k,type:'circle',source:k,paint:DOT});
+ for(const k of ['res','layer','biz','pub'])map.addLayer({id:k,type:'circle',source:k,paint:DOT});
  map.addLayer({id:'asmfill',type:'fill',source:'asm',paint:{'fill-color':'#d8a652','fill-opacity':.38}});map.addLayer({id:'asmline',type:'line',source:'asm',paint:{'line-color':'#d8a652','line-width':2.5}});
  map.addLayer({id:'selpoly',type:'fill',source:'selpoly',paint:{'fill-color':'#d8a652','fill-opacity':.25}});
  map.addLayer({id:'selline',type:'line',source:'selpoly',paint:{'line-color':'#d8a652','line-width':3}});
@@ -1077,17 +1077,17 @@ async function initMap(){
  map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
  {const z=zoomCtl();if(z)map.addControl(z,'bottom-right')}map.addControl(camPad(),'bottom-right');
  if(mapboxgl.GeolocateControl)map.addControl(new mapboxgl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true,showUserHeading:true,fitBoundsOptions:{maxZoom:16}}),'bottom-right');
- map.on('style.load',()=>{addOverlays();mapReady=true;drawLines()});
+ map.on('style.load',()=>{addOverlays();mapReady=true;drawLines();pubAt='';safely('projects',loadPub)});
  map.on('click',async e=>{
-  const P=e.point,ids=['sel','biz','layer','res'].filter(id=>map.getLayer(id)),f=ids.length?map.queryRenderedFeatures([[P.x-10,P.y-10],[P.x+10,P.y+10]],{layers:ids})[0]:null;
+  const P=e.point,ids=['sel','pub','biz','layer','res'].filter(id=>map.getLayer(id)),f=ids.length?map.queryRenderedFeatures([[P.x-10,P.y-10],[P.x+10,P.y+10]],{layers:ids})[0]:null;
   const tap=!ASM.on&&f&&TAP[f.layer.id]&&TAP[f.layer.id][f.id];if(tap){tap();return}const pick=r=>ASM.on?asmToggle(r):openProfile(r);
   const {lat,lng}=e.lngLat;await Parcels.ensure(lat,lng);const p=Parcels.at(lat,lng),rs=Parcels.rows(p);
   if(rs&&rs.length){pick(rs[0]);return}
   let best=null,bd=35;for(const r of Ask.rows()){const d=Ask.dist(r[F.lat],r[F.lng],lat,lng);if(d<bd){bd=d;best=r}}
   if(best)pick(best);else toast(p===null?'No property here (street or open space).':'Nothing on record at that spot.')
  });
- for(const id of ['res','layer','biz']){map.on('mouseenter',id,()=>{map.getCanvas().style.cursor='pointer'});map.on('mouseleave',id,()=>{map.getCanvas().style.cursor=''})}
- map.on('moveend',drawLines);
+ for(const id of ['res','layer','biz','pub']){map.on('mouseenter',id,()=>{map.getCanvas().style.cursor='pointer'});map.on('mouseleave',id,()=>{map.getCanvas().style.cursor=''})}
+ map.on('moveend',drawLines);map.on('moveend',()=>safely('projects',loadPub));
  if(plotted)drawPlot();setTimeout(()=>map.resize(),50);
  Promise.all([historicReady,listingsReady]).then(()=>{if(layerOn.size||bizOn)layersChanged();else layerLegend()});
 }
@@ -1170,7 +1170,7 @@ function bizCard(x){const c=$('bizCard');if(!c)return;const linked=x.p?Ask.byId(
   +'<div class="bc-acts">'+(x.ph?'<a href="tel:'+esc(x.ph.replace(/\D/g,''))+'">Call '+esc(x.ph)+'</a>':'')+(x.w?'<a href="'+esc(x.w)+'" target="_blank" rel="noopener">Website ↗</a>':'')+'<a href="'+dirUrl(x.lat,x.lng)+'" target="_blank" rel="noopener">Directions ↗</a>'+(same?'<button type="button" class="bc-p">'+(linked?'See the property':'Closest property: '+esc(r[F.addr]||''))+'</button>':'')+'</div>';
  c.hidden=false;c.querySelector('.bc-x').onclick=()=>{c.hidden=true};const pb=c.querySelector('.bc-p');if(pb)pb.onclick=()=>{c.hidden=true;openProfile(r)}}
 function drawLayers(){
- safely('businesses',drawBiz);
+ safely('businesses',drawBiz);safely('projects',drawPub);
  const ds=layerOn.size?layerDots():[];
  setSrc('layer',ds.map((d,i)=>pt(d.r[F.lat],d.r[F.lng],{r:d.ring?7:5,fc:d.color,sc:d.ring?'#d8a652':'#fff',sw:d.ring?3:1,fo:.85},i)),ds.map(d=>()=>openProfile(d.r)))
 }
@@ -1216,7 +1216,7 @@ function renderLayerPanel(){
   +(in3d?'<div class="lp-seg two" role="group" aria-label="3D style"><button type="button" data-base="model" aria-pressed="'+(view==='model')+'">Model</button><button type="button" data-base="3d" aria-pressed="'+(view==='walk')+'">Photo</button></div>':'')
   +(in3d?'':'<div class="lp-list">'+row('id="lpLines" aria-pressed="'+parcelLines+'"',null,'Parcel lines',map&&mapReady&&map.getZoom()<15?'Zoom in to see':'')+'</div>')
   +matchSwitch()
-  +'<h5>Businesses</h5><div class="lp-list">'+row('id="lpBiz" aria-pressed="'+bizOn+'"',BIZC,'Businesses',BIZ?BIZ.places.length.toLocaleString('en-US'):'')+'</div>'
+  +(INAPP_SHELL&&ME?'<h5>'+esc(T('Projects in the city'))+'</h5><div class="lp-list">'+row('id="lpPub" aria-pressed="'+pubOn+'"',PUBC,T('Active projects'),PUBI.length?String(PUBI.length):'')+'</div>':'')+'<h5>Businesses</h5><div class="lp-list">'+row('id="lpBiz" aria-pressed="'+bizOn+'"',BIZC,'Businesses',BIZ?BIZ.places.length.toLocaleString('en-US'):'')+'</div>'
   +(bizOn&&BIZ?'<select id="lpBizG" aria-label="Type of business"><option value="">All types</option>'+BIZ.groups.map(g=>'<option value="'+g.key+'"'+(g.key===bizG?' selected':'')+'>'+esc(g.label)+' · '+g.n.toLocaleString('en-US')+'</option>').join('')+'</select>':'')
   +LGROUPS.map(([g,ks],gi)=>'<h5>'+esc(g)+(gi===0&&layerOn.size?'<button type="button" id="lpClear">Clear all</button>':'')+'</h5><div class="lp-list">'+ks.map(k=>tile(by[k])).join('')+'</div>'
    +(ks.includes('zone')&&layerOn.has('zone')?'<select id="lpZone" aria-label="Zoning district"><option value="">Any zoning district</option>'+zones.map(z=>'<option value="'+esc(z)+'"'+(z===layerZone?' selected':'')+'>'+esc(z)+(ZNAME[z]?' · '+esc(ZNAME[z]):'')+'</option>').join('')+'</select>':'')).join('')
@@ -1227,6 +1227,7 @@ function renderLayerPanel(){
  wireMatch(p);
  const zs=$('lpZone');if(zs)zs.onchange=()=>{layerZone=zs.value;layersChanged()};
  const cl=$('lpClear');if(cl)cl.onclick=()=>{layerOn.clear();layerZone='';layersChanged()};
+ if($('lpPub'))$('lpPub').onclick=()=>{pubOn=!pubOn;savePub();if(!pubOn&&$('bizCard'))$('bizCard').hidden=true;pubAt='';loadPub();drawPub();safely('panel',renderLayerPanel)};
  if($('lpBiz'))$('lpBiz').onclick=()=>{bizOn=!bizOn;if(!bizOn&&$('bizCard'))$('bizCard').hidden=true;if(bizOn&&!BIZ)loadBiz().then(()=>layersChanged());layersChanged()};
  const bg=$('lpBizG');if(bg)bg.onchange=()=>{bizG=bg.value;layersChanged()};
 }
@@ -2180,7 +2181,7 @@ function drawAboutNudge(){const c=$('chips');if(!c)return;let n=$('meNudge');con
  n.innerHTML='<button type="button" class="lnkb" id="meNudgeGo">'+esc(T('Tell Atlas what you’re working on'))+' →</button><button type="button" class="fv-b" id="meNudgeX" aria-label="'+esc(T('Not now'))+'">'+svg('M6 6l12 12M18 6 6 18')+'</button>';
  $('meNudgeGo').onclick=aboutMeDlg;$('meNudgeX').onclick=()=>{store.set('atlas.menudge.off',true);n.remove()}}
 // ---- Publish a project (members): a public summary other Atlas members can see, after Trenton Forward reviews it ----
-const PUB_STAGE=[['idea','Idea'],['planning','Planning'],['under_way','Under way'],['complete','Complete']];
+const PUB_STAGE=[['idea','Proposed'],['planning','In planning'],['under_way','Under way'],['complete','Complete']];
 const canPublish=()=>INAPP_SHELL&&ME&&!isFree();
 async function pubStatus(p){const el=$('nbPub');if(!el||!canPublish()){return}
  const r=await acctCall('atlas:publish','status',{pid:p.id});if(!$('nbPub')||openPid!==p.id)return;const d=r.ok&&r.data||{status:'private'};p._pub=d;
@@ -2196,36 +2197,57 @@ function publishDlg(p){if(!canPublish())return memberPitch(T('Publishing a proje
  let d=$('pubDlg');if(!d){d=document.createElement('dialog');d.id='pubDlg';d.className='medlg';document.body.append(d)}
  const sel=new Set(prev.properties?prev.properties.map(x=>x.propertyId||x):rows.map(r=>r[F.id]));
  d.innerHTML='<form method="dialog"><div class="me-h"><b>'+esc(T('Publish this project'))+'</b><button type="submit" value="x" class="fv-b" aria-label="'+esc(T('Close'))+'">'+svg('M6 6l12 12M18 6 6 18')+'</button></div>'
-  +'<p class="me-lede">'+esc(T('Other signed-in Atlas members will see only what you fill in below, after Trenton Forward reviews it. Your notes, photos, people and programs stay private.'))+'</p>'
+  +'<p class="me-lede">'+esc(T('Once Trenton Forward approves it, your project shows on the Atlas map as a project in the city. Members see only what you fill in below: what it is, where, its stage and when it should be done. Your steps, money, notes, photos and people stay private.'))+'</p>'
   +'<h5>'+esc(T('Title'))+'</h5><input id="pbT" maxlength="120" value="'+esc(prev.title||p.name||'')+'">'
   +'<h5>'+esc(T('What is it?'))+'</h5><textarea id="pbD" rows="3" maxlength="600" placeholder="'+esc(T('e.g. A café with six apartments above, on two vacant lots.'))+'">'+esc(prev.description||p.desc||p.goal||'')+'</textarea>'
-  +'<h5>'+esc(T('Stage'))+'</h5><div class="mechips">'+PUB_STAGE.map(([k,l])=>'<button type="button" class="mechip" data-st="'+k+'" aria-pressed="'+((prev.stage||'planning')===k)+'">'+esc(T(l))+'</button>').join('')+'</div>'
+  +'<h5>'+esc(T('Stage'))+'</h5><div class="mechips">'+PUB_STAGE.map(([k,l])=>'<button type="button" class="mechip" data-st="'+k+'" aria-pressed="'+((prev.stage||['idea','planning','planning','planning','under_way'][pjStage(p)])===k)+'">'+esc(T(l))+'</button>').join('')+'</div>'
+  +'<h5>'+esc(T('When should it be finished? (optional)'))+'</h5><input type="month" id="pbDone" value="'+esc(prev.expectedBy||p.finish||'')+'" min="'+todayISO().slice(0,7)+'">'
   +'<h5>'+esc(T('Properties to show'))+'</h5><div class="pb-props">'+rows.map(r=>'<label><input type="checkbox" data-pid="'+esc(r[F.id])+'"'+(sel.has(r[F.id])?' checked':'')+'> '+esc(r[F.addr])+'</label>').join('')+'</div>'
   +'<h5>'+esc(T('How people can reach you (optional)'))+'</h5><input id="pbOrg" maxlength="120" placeholder="'+esc(T('Organization'))+'" value="'+esc((prev.contact||{}).organization||'')+'"><input id="pbHow" maxlength="160" placeholder="'+esc(T('Email, phone or website'))+'" value="'+esc((prev.contact||{}).method||'')+'">'
   +'<label class="me-off"><input type="checkbox" id="pbOwner"'+(prev.showOwner?' checked':'')+'> '+esc(T('Show my name'))+'</label>'
-  +'<h5>'+esc(T('Members will see'))+'</h5><div class="pb-prev" id="pbPrev"></div>'
+  +'<h5>'+esc(T('On the map, members will see'))+'</h5><div class="pb-prev" id="pbPrev"></div>'
   +'<div class="me-f"><span class="pb-note">'+esc(T('Trenton Forward reviews every project before it appears.'))+'</span><span style="flex:1"></span><button type="submit" value="send" class="btn-pill gold">'+esc(T('Send for review'))+'</button></div></form>';
- const val=()=>({title:d.querySelector('#pbT').value.trim(),description:d.querySelector('#pbD').value.trim(),stage:(d.querySelector('[data-st][aria-pressed=true]')||{}).dataset?.st||'planning',org:d.querySelector('#pbOrg').value.trim(),how:d.querySelector('#pbHow').value.trim(),showOwner:d.querySelector('#pbOwner').checked,props:[...d.querySelectorAll('[data-pid]:checked')].map(x=>x.dataset.pid)});
- const draw=()=>{const v=val();d.querySelector('#pbPrev').innerHTML=pubCard({title:v.title||T('Untitled project'),stage:v.stage,description:v.description,owner:v.showOwner?(ME&&ME.name)||T('Your name'):'',contact:{organization:v.org,method:v.how},properties:v.props.map(id=>{const r=Ask.byId(id);return {propertyId:id,address:r&&r[F.addr]}})},true)};
+ const val=()=>({title:d.querySelector('#pbT').value.trim(),description:d.querySelector('#pbD').value.trim(),stage:(d.querySelector('[data-st][aria-pressed=true]')||{}).dataset?.st||'planning',org:d.querySelector('#pbOrg').value.trim(),how:d.querySelector('#pbHow').value.trim(),showOwner:d.querySelector('#pbOwner').checked,done:d.querySelector('#pbDone').value,props:[...d.querySelectorAll('[data-pid]:checked')].map(x=>x.dataset.pid)});
+ const draw=()=>{const v=val();d.querySelector('#pbPrev').innerHTML=pubCard({title:v.title||T('Untitled project'),stage:v.stage,expectedBy:v.done,description:v.description,owner:v.showOwner?(ME&&ME.name)||T('Your name'):'',contact:{organization:v.org,method:v.how},properties:v.props.map(id=>{const r=Ask.byId(id);return {propertyId:id,address:r&&r[F.addr]}})},true)};
  d.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{d.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()});
  d.querySelectorAll('input,textarea').forEach(x=>x.addEventListener('input',draw));draw();
  d.onclose=async()=>{if(d.returnValue!=='send')return;const v=val();if(!v.title||!v.props.length){toast(T('Add a title and at least one property.'));return}
-  toast(T('Sending…'));try{await pushProjects()}catch(e){}
+  if(v.done){p.finish=v.done;touch(p)}toast(T('Sending…'));try{await pushProjects()}catch(e){}
   const contact=v.org||v.how?{...(v.org?{organization:v.org}:{}),...(v.how?{method:v.how}:{})}:undefined;
-  const r=await acctCall('atlas:publish','request',{pid:p.id,fields:{title:v.title,description:v.description,stage:v.stage,...(contact?{contact}:{}),showOwner:v.showOwner},properties:v.props});
+  const r=await acctCall('atlas:publish','request',{pid:p.id,fields:{title:v.title,description:v.description,stage:v.stage,...(v.done?{expectedBy:v.done}:{}),...(contact?{contact}:{}),showOwner:v.showOwner},properties:v.props});
   toast(r.ok?T('Sent. Trenton Forward will review it, and you’ll get a notice.'):({not_member:T('Publishing is for members.'),not_owner:T('Only the project’s owner can publish it.'),invalid:T('Check the title and properties, then try again.')})[r.error]||T('That didn’t go through. Try again.'));pubStatus(p)};
  d.returnValue='';d.showModal()}
 const pubStageL=k=>T((PUB_STAGE.find(x=>x[0]===k)||[,k||''])[1]);
-function pubCard(x,preview){return '<div class="pubc"><div class="pubc-h"><b>'+esc(x.title)+'</b><span class="st2">'+esc(pubStageL(x.stage))+'</span></div>'+(x.description?'<p>'+esc(x.description)+'</p>':'')
+// A published project is a public showcase: what it is, where, its stage and when it should be done. Never its steps, money, notes or people.
+const pubDoneOf=x=>x.expected_by||x.expectedBy||'';
+function pubSeason(ym){const m=String(ym||'').match(/^(\d{4})-(\d{2})/);if(!m)return '';const mo=+m[2],y=+m[1],k=mo<=2?'Winter':mo<=5?'Spring':mo<=8?'Summer':mo<=11?'Fall':'Winter';return T(k)+' '+(mo===12?y+1:y)}
+function pubTrack(st){const i=Math.max(0,PUB_STAGE.findIndex(x=>x[0]===st));return '<div class="pubt" role="img" aria-label="'+esc(T('Stage')+': '+pubStageL(st))+'">'+PUB_STAGE.map((x,j)=>'<span class="'+(j<i?'d':j===i?'c':'')+'"><i></i><small>'+esc(T(x[1]))+'</small></span>').join('')+'</div>'}
+function pubCard(x,preview,noTitle){const done=pubSeason(pubDoneOf(x));
+ return '<div class="pubc">'+(noTitle?'':'<div class="pubc-h"><b>'+esc(x.title)+'</b></div>')+pubTrack(x.stage)
+ +(x.stage==='complete'?'':done?'<p class="pubc-done">'+svg('M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z')+esc(T('Expected to finish'))+' <b>'+esc(done)+'</b></p>':'')
+ +(x.description?'<p>'+esc(x.description)+'</p>':'')
  +'<ul>'+(x.properties||[]).map(pp=>'<li>'+(preview?esc(pp.address||pp.propertyId):'<button type="button" class="lnkb" data-pubprop="'+esc(pp.propertyId)+'">'+esc(pp.address||pp.propertyId)+'</button>')+'</li>').join('')+'</ul>'
  +((x.owner||(x.contact&&(x.contact.organization||x.contact.method)))?'<small>'+esc([x.owner,x.contact&&x.contact.organization,x.contact&&x.contact.method].filter(Boolean).join(' · '))+'</small>':'')
  +'<small class="pubc-b">'+esc(T('Stated by the project; not verified by Trenton Forward.'))+'</small></div>'}
+// Projects in the city, on the map: gold pins at each published project's sites, loaded for the area in view
+const PUBC='#d8a652';let pubOn=true,PUBI=[],pubAt='',pubBusy=false;
+try{const sv=JSON.parse(localStorage.getItem('atlasPub')||'null');if(sv&&sv.on===false)pubOn=false}catch(e){}
+const savePub=()=>{try{localStorage.setItem('atlasPub',JSON.stringify({on:pubOn}))}catch(e){}};
+async function loadPub(){if(!pubOn||!mapReady||!INAPP_SHELL||!ME||pubBusy)return;const b=map.getBounds(),k=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(v=>v.toFixed(3)).join(',');if(k===pubAt)return;
+ pubBusy=true;try{const r=await acctCall('atlas:published','list',{bounds:{west:b.getWest(),south:b.getSouth(),east:b.getEast(),north:b.getNorth()}});if(r.ok&&r.data&&Array.isArray(r.data.items)){PUBI=r.data.items;pubAt=k;drawPub()}}finally{pubBusy=false}}
+function drawPub(){if(!pubOn){setSrc('pub',[],[]);return}const f=[],t=[];
+ PUBI.forEach(x=>(x.properties||[]).forEach(pp=>{if(pp.latitude==null||pp.longitude==null)return;f.push(pt(pp.latitude,pp.longitude,{r:8,fc:x.stage==='complete'?'#7cc79d':PUBC,sc:'#1a1408',sw:2.5,fo:1},f.length));t.push(()=>pubMapCard(x,pp))}));
+ setSrc('pub',f,t)}
+function pubMapCard(x,pp){const c=$('bizCard');if(!c)return;const r=pp&&Ask.byId(pp.propertyId);
+ c.innerHTML='<button type="button" class="bc-x" aria-label="'+esc(T('Close'))+'">×</button><div class="eyebrow">'+esc(T('Project in the city'))+'</div><h3>'+esc(x.title)+'</h3>'+pubCard(x,true,true)
+  +'<div class="bc-acts">'+(r?'<button type="button" class="bc-p">'+esc(T('See the property'))+'</button>':'')+'</div>';
+ c.hidden=false;c.querySelector('.bc-x').onclick=()=>{c.hidden=true};const pb=c.querySelector('.bc-p');if(pb)pb.onclick=()=>{c.hidden=true;openProfile(r)}}
 function wirePub(root){root.querySelectorAll('[data-pubprop]').forEach(b=>b.onclick=()=>{const r=Ask.byId(b.dataset.pubprop);if(r){$('capSheet').hidden=true;propOnMap(r)}})}
 function openPublished(x){capCur=null;document.querySelector('#capSheet .cs-bar .acts')?.remove();$('csBody').innerHTML='<p class="eyebrow">'+esc(T('Published project'))+'</p><h2>'+esc(x.title)+'</h2>'+pubCard(x)+(x.published_at?'<p class="shnote">'+esc(T('Published'))+' '+fmtD(String(x.published_at).slice(0,10))+'</p>':'');wirePub($('csBody'));$('capSheet').hidden=false}
 // projects other members published, on the property page
 async function propPublished(r){if(!INAPP_SHELL||!ME)return;const x=await acctCall('atlas:connections','property',{id:r[F.id]});if(current!==r||!x.ok||!x.data||!x.data.publishedProjects||!x.data.publishedProjects.count)return;
  const L=x.data.publishedProjects.items||[],body=$('pbody');if(!body||body.querySelector('.pubsec'))return;
- const sec=document.createElement('div');sec.className='psec pubsec';sec.innerHTML='<h3>'+esc(T('Projects planned here'))+'</h3>'+L.map(i=>'<button type="button" class="pub-row" data-pubid="'+esc(i.id)+'"><b>'+esc(i.title)+'</b><small>'+esc(pubStageL(i.stage))+(i.owner?' · '+esc(i.owner):'')+'</small></button>').join('')+'<p class="shnote">'+esc(x.data.publishedProjects.basis||T('Stated by the project; not verified by Trenton Forward.'))+'</p>';
+ const sec=document.createElement('div');sec.className='psec pubsec';sec.innerHTML='<h3>'+esc(T('Projects planned here'))+'</h3>'+L.map(i=>'<button type="button" class="pub-row" data-pubid="'+esc(i.id)+'"><b>'+esc(i.title)+'</b><small>'+esc(pubStageL(i.stage))+(pubSeason(pubDoneOf(i))&&i.stage!=='complete'?' · '+esc(T('expected'))+' '+esc(pubSeason(pubDoneOf(i))):'')+(i.owner?' · '+esc(i.owner):'')+'</small></button>').join('')+'<p class="shnote">'+esc(x.data.publishedProjects.basis||T('Stated by the project; not verified by Trenton Forward.'))+'</p>';
  sec.querySelectorAll('[data-pubid]').forEach(b=>b.onclick=()=>openPublished(L.find(i=>i.id===b.dataset.pubid)));
  const anchor=body.querySelector('.checked')||body.querySelector('.teach');anchor?anchor.before(sec):body.append(sec)}
 // published projects in search: asked for once per query, then shown with the other results
@@ -3660,7 +3682,7 @@ function openPlace(x){if(!x)return;capCur=null;document.querySelector('#capSheet
  if(row)$('plProp').onclick=()=>{if(isFree())return memberPitch(T('The property'));$('capSheet').hidden=true;openProfile(row)};
  $('plMine').onclick=e=>{e.preventDefault();askHelp({})};$('plWrong').onclick=e=>{e.preventDefault();askHelp({})};
  $('capSheet').hidden=false}
-window.AtlasDebug={syncProjects:()=>{projects=store.get('atlas.projects',[]);return pushProjects()},openChat:id=>openChat(id),run:t=>run(t),docked:()=>docked,view:()=>view,show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
+window.AtlasDebug={pub:items=>{PUBI=items;pubOn=true;drawPub();return PUBI.length},pubCard:i=>pubMapCard(PUBI[i],PUBI[i].properties[0]),syncProjects:()=>{projects=store.get('atlas.projects',[]);return pushProjects()},openChat:id=>openChat(id),run:t=>run(t),docked:()=>docked,view:()=>view,show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
 Object.assign(window.AtlasDebug,{show:v=>show(v),project:{newProject,nbAdd,nbNote,openProject,touch},run:t=>run(t),newChat:()=>newChat(),view:()=>view});
 async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
