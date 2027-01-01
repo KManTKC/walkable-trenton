@@ -24,7 +24,7 @@ button{cursor:pointer}
 a{color:var(--gold-ink)}
 h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.app{display:grid;grid-template-columns:268px minmax(0,1fr);height:100dvh}
+.app{display:grid;grid-template-columns:var(--sw,268px) minmax(0,1fr);height:100dvh;transition:grid-template-columns .26s cubic-bezier(.32,.72,0,1)}
 .check{display:flex;gap:8px;align-items:center;margin:4px 0 12px;font-size:14px;color:var(--ink)}
 .actions .moreb{min-width:40px;justify-content:center}
 .pmore{position:relative}
@@ -244,7 +244,7 @@ details.grp{margin:8px 0;font-size:13.5px}details.grp summary{cursor:pointer;col
 #menuBox{z-index:120!important}#toast{z-index:130!important}
 #dockPill{position:fixed;z-index:55;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;max-width:min(340px,calc(100vw - 40px));padding:11px 18px;border-radius:999px;border:0;background:#0b1c32;color:#fff;box-shadow:0 8px 28px rgba(11,28,50,.28);font:600 14px Inter,sans-serif;cursor:pointer}
 #dockPill[hidden]{display:none}#dockPill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dockPill.has svg{color:#d8a652}
-#dock{position:fixed;z-index:58;left:280px;top:12px;bottom:12px;width:min(420px,calc(100vw - 300px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 48px rgba(11,28,50,.22);overflow:hidden}
+#dock{position:fixed;z-index:58;left:calc(var(--sw,268px) + 12px);top:12px;bottom:12px;width:min(420px,calc(100vw - 300px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 48px rgba(11,28,50,.22);overflow:hidden}
 #dock[hidden]{display:none}
 .dock-h{display:flex;align-items:center;gap:4px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
 .dock-h b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
@@ -418,8 +418,8 @@ a.pln,a.plfc{text-decoration:none;color:var(--ink)}.plcount2{color:var(--muted);
 .me b{display:block;font-size:13.5px;color:#fff}.me small{display:block;font-size:11.5px}
 .avatar{width:32px;height:32px;border-radius:50%;background:#b69a61;color:#0b1c32;display:grid;place-items:center;font-weight:700;flex:none}
 </style>
-<aside id="side" aria-label="Atlas navigation">
- <div class="brand"><img src="logo.png" alt="" width="34" height="34"><div><b>Atlas</b><small>Trenton Forward</small></div></div>
+<div id="rsSide" class="rs-h" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" tabindex="0"></div><aside id="side" aria-label="Atlas navigation">
+ <div class="brand"><img src="logo.png" alt="" width="34" height="34"><div><b>Atlas</b><small>Trenton Forward</small></div><button type="button" id="sideTog" class="wtog" aria-label="Hide sidebar" data-t-al="Hide sidebar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div>
  <div class="newrow"><button id="newq" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-t="Ask Atlas">Ask Atlas</span></button><button id="sideCap" type="button" class="sidecap" aria-label="Take a photo for Atlas" data-t-al="Take a photo for Atlas" title="Capture a note, photo or business card"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></button></div>
  <button id="myOrg" type="button" class="orgbtn" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg><span id="myOrgLabel">My organization</span></button>
  <nav class="navlist" aria-label="Views">
@@ -1277,7 +1277,7 @@ html:not(.desk) #capSheet .cs-in.full{height:calc(100% - env(safe-area-inset-top
 html:not(.desk) #capSheet .cs-bar{position:relative;padding-top:14px}
 html:not(.desk) #capSheet .cs-bar::before{content:'';position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
 html:not(.desk) body.detail-open #capital .page,html:not(.desk) body.detail-open #network .page,html:not(.desk) body.detail-open #workforce .page{padding-bottom:calc(56vh + 24px)}
-@media (min-width:901px){html:not(.desk) #profile{left:268px!important;right:0!important;width:auto!important}html:not(.desk) #capSheet{left:268px}}
+@media (min-width:901px){html:not(.desk) #profile{left:var(--sw,268px)!important;right:0!important;width:auto!important}html:not(.desk) #capSheet{left:var(--sw,268px)}}
 /* Computers: a program, course or service opens beside its list, like Claude and ChatGPT */
 html.desk{--paneW:clamp(440px,34vw,600px)}
 html.desk #capSheet{left:auto;width:var(--paneW);background:transparent}
@@ -1430,8 +1430,8 @@ html:not(.desk) #profile{transition:transform .34s cubic-bezier(.32,.72,0,1)}
 .fv-b svg{width:17px;height:17px}
 #capSheet .cs-bar .fv-bs{margin-left:6px;order:99}
 @media (max-width:900px){.fv-bs,.fv-sp{display:none!important}}
-body.fv #dock{left:auto!important;right:12px;width:400px}
-body.fv #profile,body.fv-sheet #capSheet .cs-in{position:fixed;left:280px;right:424px;top:12px;bottom:12px;width:auto!important;max-width:none;height:auto;border:1px solid var(--line);border-radius:18px;transform:none;box-shadow:0 16px 48px rgba(11,28,50,.22);transition:right .26s cubic-bezier(.32,.72,0,1)}
+body.fv #dock{left:auto!important;right:12px;width:var(--aw,400px)}
+body.fv #profile,body.fv-sheet #capSheet .cs-in{position:fixed;left:calc(var(--sw,268px) + 12px);right:calc(var(--aw,400px) + 24px);top:12px;bottom:12px;width:auto!important;max-width:none;height:auto;border:1px solid var(--line);border-radius:18px;transform:none;box-shadow:0 16px 48px rgba(11,28,50,.22);transition:right .26s cubic-bezier(.32,.72,0,1)}
 body.fv-nochat #profile,body.fv-nochat.fv-sheet #capSheet .cs-in{right:12px}
 body.fv-nochat #dock{display:none}
 body.fv main{visibility:hidden}.dock-new{white-space:nowrap}body.fv .dock-h b{max-width:210px}
@@ -1442,7 +1442,7 @@ body.fv #profile .phead{padding-left:max(16px,calc((100% - 900px)/2))}
 body.fv #dock .hello,body.dock-split #dock .hello,body.fv #dock .mapintro,body.dock-split #dock .mapintro{display:none!important}
 .fvintro{padding:8px 2px}.fvintro b{display:block;font-size:15px;margin:0 0 10px}.fvintro .ms-acts{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .fvintro .ms-acts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 13.5px Inter,sans-serif;text-align:left;cursor:pointer}.fvintro .ms-acts button:hover{border-color:var(--gold)}
-@media (min-width:901px){body.dock-split #dock{left:auto;right:12px;width:400px}body.dock-split main{margin-right:412px;transition:margin .26s cubic-bezier(.32,.72,0,1)}}
+@media (min-width:901px){body.dock-split #dock{left:auto;right:12px;width:var(--aw,400px)}body.dock-split main{margin-right:calc(var(--aw,400px) + 12px);transition:margin .26s cubic-bezier(.32,.72,0,1)}}
 
 /* What Atlas knows about you */
 .medlg{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:0;width:min(560px,94vw);max-height:90vh}
@@ -1571,13 +1571,7 @@ body.fv #dock .hello,body.dock-split #dock .hello,body.fv #dock .mapintro,body.d
  .pj-board{grid-template-columns:repeat(5,240px)}.pj-ov{grid-template-columns:1fr}.pj-sort{display:none}
  .pj-steps-bar span{font-size:10.5px}.pj-src{grid-template-columns:10px 1fr 112px 28px}.pj-kpi b{font-size:18px}.pj-pkpi>div{min-width:120px}.pj-pkpi>div small:not(:first-child){display:none}.pj-src .pj-ss{grid-column:2/4}.pjd-r{grid-template-columns:1fr}
  .pj-ticks,.pj-pl{}.pj-pl{width:40%}.pj-ticks{margin-left:40%}.pj-today{margin-left:40%}}
-@media (min-width:1101px) and (hover:hover) and (pointer:fine){
- #nb.pj{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:28px;align-items:start}
- #nb.pj>*{grid-column:1}
- #nb.pj>#nbAskSec{grid-column:2;grid-row:1/span 40;position:sticky;top:12px;margin-top:0;display:flex;flex-direction:column;max-height:calc(100vh - 100px);border:1px solid var(--line);border-radius:18px;background:var(--card);padding:14px 16px;box-sizing:border-box}
- #nb.pj>#nbAskSec>header h2{font-size:14px}
- #nb.pj #nbThread{flex:1;overflow:auto;min-height:0}
- #nb.pj #nbAskSec .nb-ask{position:static;margin:10px 0 0;box-shadow:none;background:var(--bg)}}
+
 
 /* Projects in the city: public showcase of a published project */
 .pubt{display:flex;gap:4px;margin:8px 0 6px}
@@ -1586,6 +1580,54 @@ body.fv #dock .hello,body.dock-split #dock .hello,body.fv #dock .mapintro,body.d
 .pubt small{font:600 11px Inter,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pubt .c small{color:var(--ink)}
 .pubc-done{display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0 6px;color:var(--ink)}.pubc-done svg{width:15px;height:15px;color:var(--gold-ink);flex:none}
 #bizCard .pubc{border:0;padding:0;background:transparent}
+
+/* Window control (computer): the sidebar folds to an icon rail; the Atlas panel shows or hides. Both remembered. */
+.wtog{margin-left:auto;border:0;background:transparent;color:#aab6c8;width:34px;height:34px;min-height:34px;border-radius:9px;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.wtog:hover{background:#ffffff14;color:#fff}
+@media (max-width:900px){.wtog{display:none}}
+@media (min-width:901px){
+ html.rail{--sw:68px}
+ html.rail #side{padding-left:10px;padding-right:10px;overflow-x:hidden;align-items:center}
+ html.rail #side .brand{flex-direction:column;gap:8px;padding:4px 0}html.rail #side .brand>div{display:none}html.rail #side .wtog{margin:0}
+ html.rail #side .brand .wtog svg{transform:scaleX(-1)}
+ html.rail #side .newrow{flex-direction:column;align-items:center}html.rail #newq{width:46px;height:46px;min-height:46px;padding:0;justify-content:center;border-radius:50%;flex:none}html.rail #newq span,html.rail #sideCap{display:none}
+ html.rail #myOrg span{display:none}html.rail #myOrg{width:46px;justify-content:center;padding:0}
+ html.rail #side .navlist{width:100%}html.rail #side .navlist button{justify-content:center;padding:0;height:44px;min-height:44px}html.rail #side .navlist button span{display:none}
+ html.rail #side .group,html.rail #dataNote,html.rail #side .sidefoot>:not(.footrow){display:none}
+ html.rail #side .sidefoot{margin-top:auto}html.rail .footrow{flex-direction:column}html.rail #sideSearch{width:46px;height:46px;min-height:46px;padding:0;justify-content:center;border-radius:50%}html.rail #sideSearch span,html.rail #sideSearch kbd{display:none}
+}
+.pj-atog[aria-pressed=false]{color:var(--muted)}
+
+/* Project: Atlas is a full-height panel on the right (Claude model); the content takes the rest */
+html.desk #project:not([hidden]){flex-direction:row}
+html.desk #project>.page{flex:1;min-width:0}
+html.desk #nb.pj{max-width:1040px;margin:0 auto}
+html.desk #project>#nbAskSec{position:relative;width:var(--aw,400px);flex:none;margin:0;height:100%;box-sizing:border-box;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--card);padding:0}
+html.desk.pj-noask #project>#nbAskSec{display:none}
+html.desk:not(.pj-noask) #pjAskTog{display:none}
+#nbAskSec .pj-ph{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line);margin:0}
+#nbAskSec .pj-ph h2{margin:0;font:700 14.5px Inter,sans-serif}#nbAskSec .pj-ph small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.pj-ph button{border:0;background:transparent;color:var(--muted);border-radius:9px;height:30px;min-height:30px;padding:0 9px;font:600 12.5px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.pj-ph button:hover{background:var(--selbg);color:var(--ink)}.pj-ph svg{width:16px;height:16px}
+html:not(.desk) #nbAskSec .pj-ph .pj-pclose{display:none}
+html.desk #project #nbThread{flex:1;overflow:auto;padding:14px 16px;min-height:0}
+html.desk #project #nbAskChips{padding:0 16px 10px}
+.pj-hello{padding:8px 0 4px;color:var(--muted);font-size:13.5px;line-height:1.5}.pj-hello b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+html.desk #project #nbAskSec .nb-ask{position:static;margin:0 12px 12px;box-shadow:none;background:var(--bg)}
+#pjAskTog{display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 12px;font:600 13px Inter,sans-serif}
+/* drag to resize: the sidebar edge and the Atlas panel edge */
+.rs-h{position:absolute;top:0;bottom:0;width:10px;cursor:col-resize;z-index:6;touch-action:none}
+.rs-h::after{content:'';position:absolute;top:0;bottom:0;left:4px;width:2px;background:transparent;transition:background .15s}
+.rs-h:hover::after,.rs-h.on::after{background:var(--gold)}
+#rsSide{position:fixed;left:calc(var(--sw,268px) - 5px);z-index:45}
+#dock>.rs-h,#project>#nbAskSec>.rs-h{left:-5px}
+html.resizing,html.resizing *{cursor:col-resize!important;user-select:none!important}
+html.resizing .app,html.resizing main,html.resizing #dock,html.resizing #profile,html.resizing #capSheet .cs-in{transition:none!important}
+@media (max-width:900px){#rsSide{display:none}}
+.brand>div{min-width:0}html.narrowside #srchKey{display:none}.brand small{white-space:nowrap}
+body:not(.dock-split):not(.fv) #dock>.rs-h{display:none}
+/* one way to ask per screen: when Atlas's chat about this item is open beside it, the item's own Ask button goes */
+body.fv:not(.fv-nochat) #pAskThis,body.fv:not(.fv-nochat) #capSheet .acts [data-a=ask]{display:none}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1644,8 +1686,8 @@ body.fv #dock .hello,body.dock-split #dock .hello,body.fv #dock .mapintro,body.d
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
 <script src="ask.js?v=d8f77c7c"></script>
-<script src="i18n.js?v=cbe5be49"></script>
-<script src="app.js?v=e30b4cdd"></script>
+<script src="i18n.js?v=350e3e55"></script>
+<script src="app.js?v=21967906"></script>
 <script src="tools.js?v=65d1651b"></script>
 </body>
 </html>

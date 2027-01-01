@@ -1193,5 +1193,18 @@
 "See the property": "Ver la propiedad",
 "When should it be finished? (optional)": "¿Cuándo debería estar terminado? (opcional)",
 "On the map, members will see": "En el mapa, los miembros verán",
-"Once Trenton Forward approves it, your project shows on the Atlas map as a project in the city. Members see only what you fill in below: what it is, where, its stage and when it should be done. Your steps, money, notes, photos and people stay private.": "Cuando Trenton Forward lo apruebe, tu proyecto aparecerá en el mapa de Atlas como un proyecto en la ciudad. Los miembros solo verán lo que llenes abajo: qué es, dónde, su etapa y cuándo debería estar listo. Tus pasos, dinero, notas, fotos y personas siguen siendo privados."
+"Once Trenton Forward approves it, your project shows on the Atlas map as a project in the city. Members see only what you fill in below: what it is, where, its stage and when it should be done. Your steps, money, notes, photos and people stay private.": "Cuando Trenton Forward lo apruebe, tu proyecto aparecerá en el mapa de Atlas como un proyecto en la ciudad. Los miembros solo verán lo que llenes abajo: qué es, dónde, su etapa y cuándo debería estar listo. Tus pasos, dinero, notas, fotos y personas siguen siendo privados.",
+"Hide sidebar": "Ocultar barra lateral",
+"Show sidebar": "Mostrar barra lateral",
+"Hide Atlas panel": "Ocultar panel de Atlas",
+"Show Atlas panel": "Mostrar panel de Atlas",
+"Close panel": "Cerrar panel",
+"Start over": "Empezar de nuevo",
+"Resize panel": "Cambiar tamaño del panel",
+"Resize sidebar": "Cambiar tamaño de la barra lateral",
+"Ask about this project": "Pregunta sobre este proyecto",
+"Atlas knows its sites, money, steps and notes.": "Atlas conoce sus sitios, dinero, pasos y notas.",
+"the map": "el mapa",
+"your organization": "tu organización",
+"Ask Atlas about this project": "Pregúntale a Atlas sobre este proyecto"
 }

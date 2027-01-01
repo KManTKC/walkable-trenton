@@ -2025,6 +2025,7 @@ $('me').onclick=e=>{const a=e.currentTarget;openMenu(a,INAPP_SHELL&&ME?[
  {title:T('Settings'),sub:T('Profile, organization, appearance and privacy'),icon:GEAR,run:()=>openPanel('settings')},
  ...(ME.admin||ME.steward?[{title:ME.admin?'Admin':'Data review',sub:'Review, sources and people',icon:'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',run:()=>openPanel('admin')}]:[]),
  {title:T('What Atlas knows about you'),sub:T('Your work and goals, so answers fit you'),icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',run:aboutMeDlg},
+ ...(DESK_MQ.matches?[{title:T(WIN.rail?'Show sidebar':'Hide sidebar'),sub:KBD()?MOD+'\\':'',icon:'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 3v18',run:()=>winSide()}]:[]),
  {title:T('Language')+': '+ATLANG.names[ATLANG.get()],sub:'English · Español · Kreyòl',icon:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',run:()=>langMenu(a)},
  {title:T('Help'),sub:T('Shortcuts, install, ask Trenton Forward'),icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>helpMenu(a)},
  {title:T('Sign out'),sub:ME.email||'Signed in',icon:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',run:()=>{try{parent.postMessage({type:'atlas:signout'},location.origin)}catch(e){}}}]
@@ -2473,6 +2474,35 @@ function nbNote(p,o){const n={id:uid(),title:o.title||'',body:o.body||'',date:o.
 const tagOf=(type,ref)=>{const it=itemOf(type,ref);return {t:type,ref,label:it?it.title:ref}};
 $('newProject').onclick=()=>pjNewDlg();$('projNewBtn').onclick=()=>pjNewDlg();
 
+
+// ---------- Window control: people choose which panels they see (Claude and Lovable model) ----------
+// Sidebar: full or an icon rail. Atlas panel: shown or hidden (the project's Ask column, or the Ask dock elsewhere). Both remembered on this device.
+const WIN=Object.assign({rail:false,noAsk:false,sw:268,aw:400},store.get('atlas.win',{}));
+const MOD=/Mac|iPhone|iPad/.test(navigator.platform||'')?'⌘':'Ctrl+';
+const KBD=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
+function winApply(){const d=document.documentElement;d.classList.toggle('rail',!!WIN.rail);d.classList.toggle('narrowside',!WIN.rail&&WIN.sw<264);d.style.setProperty('--sw',WIN.rail?'68px':WIN.sw+'px');d.style.setProperty('--aw',WIN.aw+'px');d.classList.toggle('pj-noask',!!WIN.noAsk);
+ const t=$('sideTog');if(t){const l=T(WIN.rail?'Show sidebar':'Hide sidebar');t.setAttribute('aria-label',l);t.title=l+(KBD()?' ('+MOD+'\\)':'');t.setAttribute('aria-expanded',String(!WIN.rail))}
+ document.querySelectorAll('#side .navlist button,#newq,#sideSearch,#myOrg').forEach(b=>{if(WIN.rail){const s=b.querySelector('span');if(s&&s.textContent.trim())b.title=s.textContent.trim()}else if(!b.dataset.keepTitle)b.removeAttribute('title')});
+ setTimeout(()=>{try{if(map&&map.resize)map.resize()}catch(e){}},280)}
+function winSide(v){WIN.rail=typeof v==='boolean'?v:!WIN.rail;store.set('atlas.win',WIN);winApply()}
+function winAsk(v){if(view==='project'&&DESK_MQ.matches){WIN.noAsk=typeof v==='boolean'?!v:!WIN.noAsk;store.set('atlas.win',WIN);winApply();if(!WIN.noAsk)setTimeout(()=>$('nbAskQ')?.focus(),60);return}
+ if(view==='ask'){$('q')?.focus();return}
+ if(docked)dockClose();else{dockOpen();setTimeout(()=>$('q')?.focus(),60)}}
+$('sideTog')?.addEventListener('click',()=>winSide());
+// drag an edge to resize: the sidebar (drag it narrow and it folds to the rail) and the Atlas panel (one width everywhere). Double-click resets.
+$('dock')?.insertAdjacentHTML('afterbegin','<div class="rs-h" data-rs="aw" role="separator" aria-label="Resize panel"></div>');
+$('rsSide').dataset.rs='sw';
+document.addEventListener('pointerdown',e=>{const hd=e.target.closest&&e.target.closest('.rs-h[data-rs]');if(!hd||!DESK_MQ.matches||e.button!==0)return;e.preventDefault();
+ const k=hd.dataset.rs,d=document.documentElement;hd.classList.add('on');d.classList.add('resizing');try{hd.setPointerCapture(e.pointerId)}catch(_){}
+ const mv=ev=>{if(k==='sw'){const x=ev.clientX;if(x<150){if(!WIN.rail){WIN.rail=true;winApply()}}else{WIN.rail=false;WIN.sw=Math.round(Math.max(240,Math.min(380,x)));d.classList.remove('rail');d.classList.toggle('narrowside',WIN.sw<264);d.style.setProperty('--sw',WIN.sw+'px')}}
+  else{WIN.aw=Math.round(Math.max(320,Math.min(Math.min(720,innerWidth-560),innerWidth-ev.clientX-(hd.closest('#dock')?12:0))));d.style.setProperty('--aw',WIN.aw+'px')}};
+ const up=()=>{hd.classList.remove('on');d.classList.remove('resizing');removeEventListener('pointermove',mv);removeEventListener('pointerup',up);store.set('atlas.win',WIN);winApply()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+document.addEventListener('dblclick',e=>{const hd=e.target.closest&&e.target.closest('.rs-h[data-rs]');if(!hd)return;if(hd.dataset.rs==='sw'){WIN.rail=false;WIN.sw=268}else WIN.aw=400;store.set('atlas.win',WIN);winApply()});
+$('rsSide').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();if(WIN.rail&&e.key==='ArrowRight'){winSide(false);return}WIN.sw=Math.max(240,Math.min(380,WIN.sw+(e.key==='ArrowRight'?16:-16)));if(e.key==='ArrowLeft'&&WIN.sw<=240&&!WIN.rail){winSide(true);return}store.set('atlas.win',WIN);winApply()});
+addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||!DESK_MQ.matches)return;
+ if(e.key==='\\'){e.preventDefault();winSide()}else if(e.key.toLowerCase()==='j'&&!e.shiftKey){e.preventDefault();winAsk()}});
+winApply();
 // ---------- Projects: a deal tracker (stage, next steps, money, plan) with Atlas beside it ----------
 const PJ_STAGES=['Idea','Finding a site','Lining up money','Approvals','Under way'];
 const PJ_MST={committed:['Committed','var(--c-green)'],approved:['Approved','var(--c-teal)'],applying:['Applying','var(--gold)'],could:['Could fit','var(--c-blue)']};
@@ -2589,15 +2619,15 @@ function renderNB(){const p=proj(openPid);if(!p)return;const root=$('nb');stopDi
  const body=nbTab==='overview'?pjOverviewH(p,rows):nbTab==='plan'?pjPlanH(p):nbTab==='sites'?sec('props','Properties',rows.length,props+(rows.length?'<button type="button" class="nb-csv" data-csv>Download for Excel</button>':''),'prop')
   :nbTab==='money'?pjMoneyH(p,progs)+sec('progs','Programs',progs.length,progH,'prog'):nbTab==='people'?sec('people','People and organizations',p.people.length,ppl,'person'):quick+sec('notes','Notes',p.notes.length,notesH,'note')+savedH;
  root.classList.add('pj');
- root.innerHTML='<div class="nb-head"><button type="button" class="nb-back" id="nbBack">‹ '+esc(T('Projects'))+'</button><div class="nb-hacts">'+actHTML('project',p.id,['save'])+'<button type="button" class="nb-more" id="nbMore" aria-label="More">•••</button></div></div>'
+ root.innerHTML='<div class="nb-head"><button type="button" class="nb-back" id="nbBack">‹ '+esc(T('Projects'))+'</button><div class="nb-hacts">'+actHTML('project',p.id,['save','ask'])+'<button type="button" class="nb-more" id="nbMore" aria-label="More">•••</button>'+(DESK_MQ.matches?'<button type="button" class="nb-more pj-atog" id="pjAskTog" title="'+esc(T('Show Atlas panel'))+(KBD()?' ('+MOD+'J)':'')+'">'+svg('M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.7A8 8 0 1 1 21 12z')+'<span>'+esc(T('Ask Atlas'))+'</span></button>':'')+'</div></div>'
   +'<input id="nbTitle" class="nb-title" value="'+esc(p.name)+'" aria-label="Project name" placeholder="Untitled project">'
   +'<p class="nb-meta">'+pjHealthH(hl)+'<span>'+esc(pjSite(p)?pjSite(p)+' · ':'')+esc(T('Updated'))+' '+esc(pjAgo(p.updated||Date.now()))+' · <span id="nbPub">'+esc(T('private to you'))+'</span></span></p>'
   +'<div class="pj-steps-bar" role="group" aria-label="'+esc(T('Stage'))+'">'+PJ_STAGES.map((s,i)=>'<button type="button" data-stage="'+i+'" class="'+(i<st?'d':i===st?'c':'')+'" aria-pressed="'+(i===st)+'"><i></i><span>'+esc(T(s))+'</span></button>').join('')+'</div>'
   +(conn.length?'<div class="pj-conn">'+conn.map(c=>'<button type="button" data-tab="'+c[0]+'">'+svg(c[1])+c[2]+' '+esc(T(c[2]===1?c[3]:c[4]))+'</button>').join('')+'</div>':'')
   +'<div class="pj-tabs" role="tablist">'+TABS.map(([k,l])=>'<button type="button" role="tab" data-tab="'+k+'" aria-selected="'+(nbTab===k)+'">'+esc(T(l))+'</button>').join('')+'</div>'
   +'<div class="pj-body">'+body+'</div>';
- if(keepA){root.append(oldA,oldF)}else buildAsk(p);
- if(DESK_MQ.matches){const s=$('nbAskSec'),f=$('nbAskForm');if(s&&f&&f.parentNode!==s)s.append(f)}
+ if(keepA){root.append(oldA,oldF)}else{oldA?.remove();oldF?.remove();buildAsk(p)}
+ if(DESK_MQ.matches){const s=$('nbAskSec'),f=$('nbAskForm');if(s&&f){if(f.parentNode!==s)s.append(f);if(s.parentNode!==$('project'))$('project').append(s);if(!s.querySelector('.rs-h'))s.insertAdjacentHTML('afterbegin','<div class="rs-h" data-rs="aw" role="separator" aria-label="'+esc(T('Resize panel'))+'"></div>')}}
  wireNB(p);wirePJ(p);pubStatus(p)}
 function pjOverviewH(p,rows){const open=pjOpen(p),m=pjMoney(p),dls=pjDeadlines(p);
  const B=[[rows.length>0,'A site',rows.length?rows.length+' '+T(rows.length===1?'property':'properties'):T('Add a property from the map or by address'),'prop'],
@@ -2710,12 +2740,14 @@ async function pjNewDlg(){let d=$('pjNewDlg');if(!d){d=document.createElement('d
   p.log=[];pjLog(p,T('Project created with Atlas'),'stage');touch(p);d.close();nbTab='overview';openProject(p.id)};
  d.showModal();setTimeout(()=>q.focus(),30)}
 function buildAsk(p){const root=$('nb');
- root.insertAdjacentHTML('beforeend','<section class="nbs nb-asks" id="nbAskSec" data-pid="'+esc(p.id)+'"><header><h2>Ask Atlas about this project</h2></header><div id="nbThread"></div>'+((p.thread||[]).length?'':'<div class="pa-chips" id="nbAskChips">'+nbProjChips(p).map(c=>'<button type="button" class="chip" data-pchip>'+esc(c)+'</button>').join('')+'</div>')+'</section>'
+ root.insertAdjacentHTML('beforeend','<section class="nbs nb-asks" id="nbAskSec" data-pid="'+esc(p.id)+'" aria-label="'+esc(T('Ask Atlas about this project'))+'"><header class="pj-ph"><h2>'+esc(T('Ask Atlas'))+'</h2><small>'+esc(p.name)+'</small>'+((p.thread||[]).length?'<button type="button" id="pjNewChat" title="'+esc(T('Start over'))+'">'+svg('M12 5v14M5 12h14')+esc(T('New chat'))+'</button>':'')+'<button type="button" class="pj-pclose" id="pjPClose" aria-label="'+esc(T('Close panel'))+'" title="'+esc(T('Close panel'))+(KBD()?' ('+MOD+'J)':'')+'">'+svg('M6 6l12 12M18 6 6 18')+'</button></header><div id="nbThread">'+((p.thread||[]).length?'':'<div class="pj-hello"><b>'+esc(T('Ask about this project'))+'</b>'+esc(T('Atlas knows its sites, money, steps and notes.'))+'</div>')+'</div>'+((p.thread||[]).length?'':'<div class="pa-chips" id="nbAskChips">'+nbProjChips(p).map(c=>'<button type="button" class="chip" data-pchip>'+esc(c)+'</button>').join('')+'</div>')+'</section>'
   +'<form class="nb-ask" id="nbAskForm"><textarea id="nbAskQ" rows="1" placeholder="'+esc(T('Ask about this project…'))+'" aria-label="Ask about this project"></textarea>'+micBtn('#nbAskQ')+'<button class="nb-send" aria-label="Ask"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>');
  const f=$('nbAskForm'),ta=$('nbAskQ'),grow=()=>{ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight)+'px'};
  ta.addEventListener('input',grow);ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}};
  f.onsubmit=e=>{e.preventDefault();if(AI.busy)return;const t=ta.value;ta.value='';grow();projAsk(proj(openPid),t)};
  $('nbAskSec').querySelectorAll('[data-pchip]').forEach(b=>b.onclick=()=>projAsk(p,b.textContent));
+ $('pjPClose').onclick=()=>winAsk(false);
+ $('pjNewChat')?.addEventListener('click',()=>{const P=proj(openPid);if(!P)return;const keep=P.thread||[];P.thread=[];touch(P);$('nbAskSec')?.remove();$('nbAskForm')?.remove();renderNB();undoToast(T('New chat'),()=>{P.thread=keep;touch(P);$('nbAskSec')?.remove();$('nbAskForm')?.remove();renderNB()})});
  (async()=>{for(const x of (p.thread||[]))await projAsk(p,x.q,true)})()}
 function noteCard(n){const fl=(n.body||'').split('\n')[0].slice(0,80),ttl=n.title||fl||(n.imgs.length?'Photo':'Untitled note'),bd=n.title?n.body:(n.body||'').split('\n').slice(1).join('\n').trim();const tg=n.tags.map(g=>'<span class="nb-tag t-'+g.t+'">'+esc(g.label||'')+'</span>').join('');
  return '<article class="nb-note" data-nid="'+n.id+'" tabindex="0"><div class="nn-h"><b>'+esc(ttl)+'</b><time>'+esc(fmtD(n.date))+'</time></div>'
@@ -2731,7 +2763,7 @@ function noteEditor(p,n){const opts=[...p.props.map(id=>['property',id]),...p.pr
   +(opts.length?'<select class="ne-link" aria-label="Link to"><option value="">+ Link to…</option>'+opts.map(o=>'<option value="'+o.t+'|'+esc(o.ref)+'">'+esc(o.label||'')+'</option>').join('')+'</select>':'')+'</div>'
   +'<div class="ne-foot"><button type="button" class="dangerlink ne-del">Delete note</button><button type="button" class="primary ne-done">Done</button></div></article>'}
 function wireNB(p){const root=$('nb'),re=()=>renderNB();
- $('nbBack').onclick=()=>show('projects');
+ $('nbBack').onclick=()=>show('projects');$('pjAskTog')?.addEventListener('click',()=>winAsk());
  $('nbTitle').onchange=()=>{p.name=$('nbTitle').value.trim()||'Untitled project';touch(p)};
  $('nbTitle').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
  $('nbMore').onclick=e=>{const rows=p.props.map(Ask.byId).filter(Boolean);openMenu(e.currentTarget,[...(canPublish()?[{title:T('Publish this project'),sub:T('Share a summary with Atlas members, after review'),icon:'M12 3v13M7 8l5-5 5 5M5 14v6h14v-6',run:()=>publishDlg(p)}]:[]),
@@ -3160,7 +3192,7 @@ function refreshNBSections(){renderNB()}
 ['capSheet','capTray'].forEach(id=>{const e=$(id);if(e)document.body.append(e)});
 const dockTitle=()=>{const c=chats.find(x=>x.id===chatId);return c?c.title:''};
 function updatePill(){const p=$('dockPill');if(!p)return;{const mc=$('mChat');if(mc)mc.hidden=true}const on=ready&&view!=='ask'&&view!=='project'&&!docked;p.hidden=!on;if(!on)return;
- const t=dockTitle();$('dockPillT').textContent=t?t:T('Ask Atlas');p.classList.toggle('has',!!t);p.title=t?'Back to your conversation':'Ask Atlas anything'}
+ const t=dockTitle(),VN={capital:'Capital',workforce:'Workforce',places:'Places',network:'Network',map:'the map',walk:'the map',model:'the map',explore:'Atlas',projects:'your projects',org:'your organization'};$('dockPillT').textContent=t?t:T('Ask about')+' '+T(VN[view]||'Atlas');p.classList.toggle('has',!!t);p.title=t?'Back to your conversation':'Ask Atlas anything'}
 // ---------- Atlas on the map: asked from the map, Atlas works the map for you ----------
 const ONMAP=()=>view==='map'||view==='model'||view==='walk';
 const MAPWORDS={assemble:/\b(assemble|assemblage|combine|merge)\b.*\b(these|them|parcels?|lots?|sites?|properties|all)\b|\b(make|build) (a|one) site\b/i,
