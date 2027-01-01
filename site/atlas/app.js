@@ -187,7 +187,7 @@ function fitChips(pool){const box=$('chips');if(!box||getComputedStyle(box).flex
   if(alt){long.dataset.q=alt[0];long.textContent=TQ(alt[0]);long.classList.toggle('mine',!!alt[1])}else if(kids.length>2)long.remove();else break}}
 function paintHome({mine,fresh}){const c=chats[0];const pool=[...mine.map(q=>[q,1]),...fresh.map(q=>[q,0])];mine=mine.slice(0,3);fresh=fresh.slice(0,3-mine.length);
  $('chips').innerHTML=mine.map(q=>'<button class="chip mine" type="button" data-q="'+esc(q)+'" title="'+esc(T('Based on what you’ve been looking at'))+'"><span class="cdot"></span>'+esc(TQ(q))+'</button>').join('')+fresh.map(q=>'<button class="chip" type="button" data-q="'+esc(q)+'">'+esc(TQ(q))+'</button>').join('');
- fitChips(pool);
+ fitChips(pool);drawAboutNudge();
  let cont=$('contLine');if(!cont){cont=document.createElement('div');cont.id='contLine';$('chips').before(cont)}
  cont.innerHTML=c?'<button type="button" class="cont" data-chat="'+esc(c.id)+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>'+esc(T('Pick up where you left off'))+': <b>'+esc(c.title)+'</b></button>':'';
  cont.querySelector('[data-chat]')?.addEventListener('click',()=>openChat(c.id))}
@@ -1449,7 +1449,8 @@ function renderCapHome(){const P=capAll().filter(p=>(p.uses||[]).length),rank=L=
  let h=feat?'<div class="plsec plh"><h3>'+esc(T(closing.length?'Closing soon':'Open now'))+'</h3>'+(closing.length>2?see('topic','closing',closing.length):'')+'</div><div class="plfeat">'+feat+'</div>':'';
  h+=exSec('Open now in Trenton',local.map(capRowX),local.length>6?see('topic','local',local.length):'');
  h+=exSec('Free help to get started',help.map(capRowX),help.length>6?see('topic','help',help.length):'');
- for(const [k,t] of [['construction','Build or renovate'],['startup','Start or grow a business']]){const L=goal(k);h+=exSec(t,L.map(capRowX),L.length>6?see('goal',k,L.length):'')}
+ const mw=aboutMe().off?[]:(aboutMe().who||[]);const GS=mw.includes('starting')||mw.includes('owner')?[['startup','Start or grow a business'],['construction','Build or renovate']]:mw.includes('employer')?[['workforce','Hire and train'],['startup','Start or grow a business']]:mw.includes('developer')?[['construction','Build or renovate'],['real_estate','Buy or lease']]:[['construction','Build or renovate'],['startup','Start or grow a business']];
+ for(const [k,t] of GS){const L=goal(k);h+=exSec(t,L.map(capRowX),L.length>6?see('goal',k,L.length):'')}
  h+=AI.ready?askAtlasCard(ASKCAP,'Not sure which one fits? Ask Atlas'):'';
  $('capShelves').innerHTML=h;
  document.querySelectorAll('#capShelves [data-topic]').forEach(b=>b.onclick=()=>capTopic(b.dataset.topic));
@@ -2022,6 +2023,7 @@ const GEAR='M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.
 $('me').onclick=e=>{const a=e.currentTarget;openMenu(a,INAPP_SHELL&&ME?[
  {title:T('Settings'),sub:T('Profile, organization, appearance and privacy'),icon:GEAR,run:()=>openPanel('settings')},
  ...(ME.admin||ME.steward?[{title:ME.admin?'Admin':'Data review',sub:'Review, sources and people',icon:'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',run:()=>openPanel('admin')}]:[]),
+ {title:T('What Atlas knows about you'),sub:T('Your work and goals, so answers fit you'),icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',run:aboutMeDlg},
  {title:T('Language')+': '+ATLANG.names[ATLANG.get()],sub:'English · Español · Kreyòl',icon:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',run:()=>langMenu(a)},
  {title:T('Help'),sub:T('Shortcuts, install, ask Trenton Forward'),icon:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',run:()=>helpMenu(a)},
  {title:T('Sign out'),sub:ME.email||'Signed in',icon:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',run:()=>{try{parent.postMessage({type:'atlas:signout'},location.origin)}catch(e){}}}]
@@ -2141,15 +2143,54 @@ async function aiPaint(wrap,rec,opts){opts=opts||{};const steps=wrap.querySelect
  const bar=document.createElement('div');bar.className='aiact';
  bar.innerHTML='<button type="button" data-m="copy" title="Copy" aria-label="Copy answer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>'
   +'<button type="button" data-m="retry" title="Try again" aria-label="Try again"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button>'
+  +'<button type="button" data-m="share" title="Share" aria-label="Share answer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button>'
   +'<button type="button" data-m="up" title="Helpful" aria-label="Helpful"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7"/></svg></button>'
   +'<button type="button" data-m="down" title="Not helpful" aria-label="Not helpful"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(180deg)"><path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7"/></svg></button>';
  out.append(bar);
  bar.querySelector('[data-m=copy]').onclick=()=>{const t=rec.text||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied')).catch(()=>toast('Couldn’t copy on this device'))};
  bar.querySelector('[data-m=retry]').onclick=()=>{if(opts.retry)opts.retry()};
+ bar.querySelector('[data-m=share]').onclick=e=>shareAnswer(e.currentTarget,rec,out);
  const fb=v=>{const L=store.get('atlas.aifeedback',[]);L.unshift({at:Date.now(),q:rec.q.slice(0,200),v});store.set('atlas.aifeedback',L.slice(0,200));bar.querySelectorAll('[data-m=up],[data-m=down]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===v)));toast(v==='up'?'Thanks':'Thanks — Atlas will learn from this')};
  bar.querySelector('[data-m=up]').onclick=()=>fb('up');bar.querySelector('[data-m=down]').onclick=()=>fb('down')}
+// ---- What Atlas knows about you (Claude and ChatGPT's personal preferences / memory): set once, used in every answer, visible and editable ----
+const ME_WHO=[['owner','I run a business'],['starting','I’m starting a business'],['developer','I develop or invest in property'],['nonprofit','I work at a nonprofit'],['broker','I’m a broker or agent'],['job','I’m looking for work or training'],['employer','I’m hiring'],['public','I work in government']];
+const ME_STAGE=[['exploring','Just exploring'],['planning','Planning something'],['ready','Ready to act']];
+const aboutMe=()=>store.get('atlas.aboutme',{});
+function aboutMeLine(){const m=aboutMe();if(m.off||!(m.who||[]).length&&!m.work&&!m.hoods)return '';
+ return 'About the person (they told Atlas this; use it to tailor the answer, do not repeat it back): '+[(m.who||[]).map(k=>(ME_WHO.find(x=>x[0]===k)||[])[1]).filter(Boolean).join('; '),m.stage?'stage: '+(ME_STAGE.find(x=>x[0]===m.stage)||[])[1]:'',m.work?'working on: '+String(m.work).slice(0,240):'',m.hoods?'areas they care about: '+String(m.hoods).slice(0,120):''].filter(Boolean).join(' · ')}
+function aboutMeDlg(){let d=$('meDlg');if(!d){d=document.createElement('dialog');d.id='meDlg';d.className='medlg';document.body.append(d)}
+ const m=aboutMe(),chip=(k,l,on,g)=>'<button type="button" class="mechip" data-g="'+g+'" data-k="'+k+'" aria-pressed="'+!!on+'">'+esc(T(l))+'</button>';
+ d.innerHTML='<form method="dialog"><div class="me-h"><b>'+esc(T('What Atlas knows about you'))+'</b><button type="submit" value="x" class="fv-b" aria-label="'+esc(T('Close'))+'">'+svg('M6 6l12 12M18 6 6 18')+'</button></div>'
+  +'<p class="me-lede">'+esc(T('Tell Atlas a little about you, and answers, programs and training start with what fits. Only you see this, and you can change it anytime.'))+'</p>'
+  +'<h5>'+esc(T('I am…'))+'</h5><div class="mechips">'+ME_WHO.map(([k,l])=>chip(k,l,(m.who||[]).includes(k),'who')).join('')+'</div>'
+  +'<h5>'+esc(T('Where I am'))+'</h5><div class="mechips">'+ME_STAGE.map(([k,l])=>chip(k,l,m.stage===k,'stage')).join('')+'</div>'
+  +'<h5>'+esc(T('What I’m working on'))+'</h5><textarea id="meWork" rows="2" maxlength="240" placeholder="'+esc(T('e.g. opening a café on South Broad, or fixing up a vacant storefront'))+'">'+esc(m.work||'')+'</textarea>'
+  +'<h5>'+esc(T('Neighborhoods or streets I care about'))+'</h5><input id="meHoods" maxlength="120" placeholder="'+esc(T('e.g. Downtown, Chambersburg, Perry St'))+'" value="'+esc(m.hoods||'')+'">'
+  +'<label class="me-off"><input type="checkbox" id="meUse"'+(m.off?'':' checked')+'> '+esc(T('Use this in Ask Atlas answers'))+'</label>'
+  +'<div class="me-f"><button type="button" class="btn-pill" id="meClear">'+esc(T('Clear'))+'</button><span style="flex:1"></span><button type="submit" value="save" class="btn-pill gold">'+esc(T('Save'))+'</button></div></form>';
+ d.querySelectorAll('.mechip').forEach(b=>b.onclick=()=>{if(b.dataset.g==='stage')d.querySelectorAll('[data-g=stage]').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))});
+ d.querySelector('#meClear').onclick=()=>{store.set('atlas.aboutme',{});d.close();toast(T('Cleared'));drawAboutNudge()};
+ d.onclose=()=>{if(d.returnValue!=='save')return;const v={who:[...d.querySelectorAll('[data-g=who][aria-pressed=true]')].map(b=>b.dataset.k),stage:(d.querySelector('[data-g=stage][aria-pressed=true]')||{}).dataset?.k||'',work:d.querySelector('#meWork').value.trim(),hoods:d.querySelector('#meHoods').value.trim(),off:!d.querySelector('#meUse').checked,at:Date.now()};
+  store.set('atlas.aboutme',v);toast(T('Saved. Atlas will use this.'));drawAboutNudge();try{if(view==='capital')renderCapHome();if(view==='workforce')openWorkforce()}catch(e){}};
+ d.returnValue='';d.showModal()}
+// one quiet line on the home screen until someone sets it up or dismisses it
+function drawAboutNudge(){const c=$('chips');if(!c)return;let n=$('meNudge');const m=aboutMe(),set=(m.who||[]).length||m.work;
+ if(set||store.get('atlas.menudge.off',false)){n&&n.remove();return}
+ if(!n){n=document.createElement('div');n.id='meNudge';c.after(n)}
+ n.innerHTML='<button type="button" class="lnkb" id="meNudgeGo">'+esc(T('Tell Atlas what you’re working on'))+' →</button><button type="button" class="fv-b" id="meNudgeX" aria-label="'+esc(T('Not now'))+'">'+svg('M6 6l12 12M18 6 6 18')+'</button>';
+ $('meNudgeGo').onclick=aboutMeDlg;$('meNudgeX').onclick=()=>{store.set('atlas.menudge.off',true);n.remove()}}
+// Share an answer like Claude and ChatGPT: the phone's share sheet, copy, or a clean one-page PDF
+function shareAnswer(anchor,rec,out){const title='Atlas: '+String(rec.q||'').slice(0,80),text=(rec.q?'Q: '+rec.q+'\n\n':'')+(rec.text||out.innerText||'')+'\n\nFrom Trenton Forward Atlas',url=location.origin+location.pathname;
+ openMenu(anchor,[...(navigator.share?[{title:T('Share…'),sub:T('Messages, email, AirDrop'),run:()=>navigator.share({title,text}).catch(()=>{})}]:[]),
+  {title:T('Copy answer'),sub:T('With the question, ready to paste'),run:()=>(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast(T('Copied'))).catch(()=>toast(T('Couldn’t copy on this device')))},
+  {title:T('Save as PDF'),sub:T('A clean one-page copy to print or send'),run:()=>printAnswer(rec,out)}])}
+function printAnswer(rec,out){const c=out.cloneNode(true);c.querySelectorAll('button,.aiact,.pa-acts,.more,input,textarea,svg').forEach(x=>x.remove());
+ const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.append(f);
+ const w=f.contentWindow,dt=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+ w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc('Atlas: '+String(rec.q||'').slice(0,60))+'</title><style>body{font:11.5pt/1.5 -apple-system,Segoe UI,Inter,sans-serif;color:#111;margin:18mm}h1{font:600 18pt Georgia,serif;margin:0 0 4px}.q{color:#555;margin:0 0 14px}.f{margin-top:24px;padding-top:8px;border-top:1px solid #ccc;color:#666;font-size:9pt}a{color:#111}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:4px 6px}</style></head><body><h1>Trenton Forward Atlas</h1><p class="q"><b>'+esc(rec.q||'')+'</b></p>'+c.innerHTML+'<p class="f">From Trenton Forward Atlas · '+esc(dt)+' · Check dates and deadlines with the program or office before you act.</p></body></html>');w.document.close();
+ setTimeout(()=>{try{w.focus();w.print()}catch(e){toast(T('Printing isn’t available here'))}setTimeout(()=>f.remove(),60000)},250)}
 // what Claude should know about where the person is (the screen, the open record, the project)
-function aiContext(project){const b=[...(ATLANG.get()!=='en'?['Language: the person uses Atlas in '+({es:'Spanish',ht:'Haitian Creole'})[ATLANG.get()]+'. Write the whole answer in that language, keeping names of places, programs and organizations as they are.']:[]),'Screen: '+({ask:'Ask Atlas',map:'Property Explorer map',model:'3D model',walk:'Google 3D photos',capital:'Capital',network:'Network',workforce:'Workforce',projects:'Projects',project:'a project',explore:'Browse'})[view]||view];
+function aiContext(project){const b=[...(aboutMeLine()?[aboutMeLine()]:[]),...(ATLANG.get()!=='en'?['Language: the person uses Atlas in '+({es:'Spanish',ht:'Haitian Creole'})[ATLANG.get()]+'. Write the whole answer in that language, keeping names of places, programs and organizations as they are.']:[]),'Screen: '+({ask:'Ask Atlas',map:'Property Explorer map',model:'3D model',walk:'Google 3D photos',capital:'Capital',network:'Network',workforce:'Workforce',projects:'Projects',project:'a project',explore:'Browse'})[view]||view];
  if(current&&$('profile').classList.contains('open'))b.push('Property open on screen: '+current[F.addr]+' (id '+current[F.id]+')');
  if(focus)b.push('The person is asking about: '+focus[F.addr]+' (id '+focus[F.id]+')');
  if(progFocus)b.push('The person is asking about the program: '+(progFocus.name||progFocus.id));
@@ -2664,7 +2705,7 @@ function renderNet(){const box=$('netBody');
  box.querySelectorAll('[data-orgintro]').forEach(b=>b.onclick=()=>askHelp({org:b.dataset.orgintro}));
  $('netAdd').onclick=e=>addPersonFlow(e.currentTarget,false);$('netScan').onclick=e=>addPersonFlow(e.currentTarget,true);
  if($('netIntro'))$('netIntro').onclick=()=>askHelp({});if($('netToPlaces'))$('netToPlaces').onclick=()=>{plHelp=true;plKind='';show('places')}}
-let wfMode='seek';
+let wfMode=(()=>{try{const m=JSON.parse(localStorage.getItem('atlas.aboutme')||'{}');return !m.off&&(m.who||[]).includes('employer')&&!(m.who||[]).includes('job')?'hire':'seek'}catch(e){return 'seek'}})();
 const wfCost=x=>typeof x.cost==='number'?(x.cost?'$'+x.cost.toLocaleString('en-US'):'No cost listed'):'Ask for cost';
 function trainRow(x){const F2=DIRW.fields.find(f=>f.key===x.f);
  return '<a class="prow" href="'+esc(linkFor('train/'+x.id))+'" data-train="'+esc(x.id)+'"><div class="pr-amt'+(typeof x.cost==='number'?'':' na')+'">'+esc(wfCost(x))+'<small>'+esc(x.hours?x.hours.toLocaleString('en-US')+' hours':(F2?F2.label:'Training'))+'</small></div>'
