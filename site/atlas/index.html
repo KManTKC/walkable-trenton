@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://api.mapbox.com https://cdn.jsdelivr.net https://browser.sentry-cdn.com; worker-src 'self' blob: https://cdn.jsdelivr.net; child-src 'self' blob:; frame-src 'self'; connect-src 'self' https: blob: data:; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.mapbox.com; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>/* Atlas only runs on its own site or inside the Atlas app: if another website tries to frame it, stop */try{if(parent!==window)void parent.location.href}catch(e){document.documentElement.style.display='none';try{top.location=location.href}catch(_){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* start Atlas's data downloads at once, before the app's code has loaded */(()=>{const d=new Date().toISOString().slice(0,10);for(const u of['props.json','programs.json?v=2','taxlist.json?'+d,'sales.json?'+d,'flood.json?'+d,'citylist.json?'+d]){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.appendChild(l)}})()</script>
 <title>Atlas · Trenton Forward</title>
@@ -535,7 +538,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0;isolation
  <button type="button" id="scope" class="tool scope" aria-haspopup="menu"><span id="scopeName">Properties</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
  <span style="flex:1"></span><button type="button" id="mic" class="tool" aria-label="Voice typing" data-mic="#q" aria-pressed="false" title="Voice typing"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
  <button id="send" type="submit" aria-label="Ask" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
- <p class="hint" data-t="Atlas answers from public records and tells you what it doesn’t know.">Atlas answers from public records and tells you what it doesn’t know.</p></form>
+ <p class="hint"><span data-t="Atlas answers from public records and tells you what it doesn’t know.">Atlas answers from public records and tells you what it doesn’t know.</span> <a href="#trust" class="hint-a" data-t="How Atlas works">How Atlas works</a></p></form>
 </section>
 
 <style>
@@ -701,6 +704,7 @@ body.touring #ctl3d{bottom:auto;top:64px}body.touring #layerLegend{bottom:auto;t
 .cap{border-top:1px solid var(--line);padding:8px 0;font-size:13.5px}.cap small{color:var(--muted);display:block}
 .dangerlink{border:0;background:transparent;color:var(--muted);font-size:12.5px;text-decoration:underline}
 </style>
+<section class="view" id="trust" hidden><div class="page"><div class="col" style="max-width:880px" id="trustBody"></div></div></section>
 <section class="view" id="corridors" hidden><div class="page"><div class="col" style="max-width:1180px" id="corrBody"></div></div></section>
 <section class="view" id="explore" hidden><div class="page"><div class="col" style="max-width:1000px">
  <h1 data-t="Browse">Browse</h1>
@@ -1692,6 +1696,22 @@ html.rail .lk-nav em{display:none}
 .cr-pl{display:grid;grid-template-columns:1fr 90px 56px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.cr-pl small{display:block;color:var(--muted);font-size:12px}.cr-pl b{text-align:right}.cr-pl .cr-b{width:90px}
 .cr-bz{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
 @media (max-width:760px){#corrBody .nb-head{flex-wrap:nowrap;gap:8px}#corrBody .nb-back{white-space:nowrap}#corrBody .nb-head .acts button span{display:none}#corrBody .pj-newb{padding:8px 13px;font-size:13px;white-space:nowrap}.cr-row{grid-template-columns:1fr auto auto;grid-template-areas:none}.cr-row>span:nth-child(3),.cr-row>span:nth-child(5),.cr-row>span:nth-child(6),.cr-row>span:nth-child(7){display:none}.cr-kpi{grid-template-columns:1fr 1fr}.cr-sort{margin-left:0}}
+.boot-fail{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:9999;max-width:min(560px,92vw);background:#3a1d1d;color:#fff;border:1px solid #a54a4a;border-radius:14px;padding:12px 16px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}.boot-fail .pill{margin-left:6px}
+/* WCAG 2.2 target size: small text links get a 24px tap area without moving the layout */.lnkb,.ghd,#meNudgeGo,#plHelpAll{padding-block:4px;margin-block:-4px;min-height:24px}
+#pnav button:focus-visible,.pnav button:focus-visible{outline:2px solid #e8b34b;outline-offset:-4px;border-radius:12px}
+.tr-toc{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 8px}.tr-toc a{font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none}.tr-toc a:hover{background:var(--card)}
+.tr-sec{border-top:1px solid var(--line);padding:22px 0 8px;scroll-margin-top:70px}.tr-sec h2{display:flex;align-items:center;gap:10px;font-size:19px;margin:0 0 10px}.tr-sec h2 svg{width:20px;height:20px;color:var(--gold);flex:none}.tr-sec p{color:var(--muted);line-height:1.55;margin:0 0 12px}
+.tr-tw{overflow-x:auto}.tr-t{width:100%;border-collapse:collapse;font-size:14px}.tr-t th,.tr-t td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}.tr-t thead th{font-size:12px;color:var(--muted);font-weight:600}.tr-t tbody th b{display:block;font-weight:600}.tr-t tbody th small{display:block;color:var(--muted);font-weight:400;margin-top:2px;max-width:320px}.tr-t td .fchip{margin-left:4px}
+.tr-cov{display:grid;grid-template-columns:minmax(0,1fr) 160px 44px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.tr-cov b{display:block;font-size:14px}.tr-cov small{color:var(--muted);font-size:12.5px}.tr-cov span{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.tr-list{list-style:none;margin:0;padding:0}.tr-list li{padding:10px 0;border-bottom:1px solid var(--line)}.tr-list b{display:block;font-size:14.5px}.tr-list span{color:var(--muted);font-size:14px;line-height:1.5}.tr-acts{margin:6px 0 14px}.tr-acts .pj-newb{display:inline-block;text-decoration:none}
+.hint-a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:760px){.tr-cov{grid-template-columns:minmax(0,1fr) 70px 40px}.tr-t thead{display:none}.tr-t tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.tr-t th,.tr-t td{display:block;border:0;padding:2px 0}}
+.tr-bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.tr-bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+.since{display:flex;align-items:center;gap:8px;margin:14px auto 0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;cursor:pointer;max-width:100%;text-align:left}.since b{color:var(--ink);font-weight:600}.since:hover{background:var(--card)}
+.since-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none;box-shadow:0 0 0 3px var(--gold-soft)}
+.since-l{list-style:none;margin:0 0 8px;padding:0}.since-i{display:flex;width:100%;gap:12px;align-items:center;justify-content:space-between;padding:10px 4px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.since-i:hover{background:var(--card)}.since-i b{display:block;font-size:14px}.since-i small{color:var(--muted);font-size:12.5px}.since-i em{font-style:normal;font-weight:600;font-size:13px;white-space:nowrap}
+#sinceDlg h5{margin:14px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.since-i>span{flex:1;min-width:0}
 </style>
 <dialog id="fbDlg"><form method="dialog"><h2>What was wrong?</h2><p id="fbQ"></p>
  <label class="chk"><input type="checkbox" name="fbr" value="misunderstood">Atlas misunderstood my question</label>
@@ -1749,9 +1769,9 @@ html.rail .lk-nav em{display:none}
 </div></div>
 <script src="config.js?v=3"></script>
 <script src="../parcels.js?v=32"></script>
-<script src="ask.js?v=d8f77c7c"></script>
-<script src="i18n.js?v=89e0eac4"></script>
-<script src="app.js?v=290a045a"></script>
+<script src="ask.js?v=b6826786"></script>
+<script src="i18n.js?v=980b3f15"></script>
+<script src="app.js?v=db6bd378"></script>
 <script src="tools.js?v=65d1651b"></script>
 </body>
 </html>

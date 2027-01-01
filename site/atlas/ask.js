@@ -247,6 +247,8 @@ async function load(){
   if(f.sort==='high')return list.sort((a,b)=>(b[F.av]||0)-(a[F.av]||0));
   if(f.sort==='old')return list.sort((a,b)=>(a[F.year]||9999)-(b[F.year]||9999));
   if(f.sort==='new')return list.sort((a,b)=>(b[F.year]||0)-(a[F.year]||0));
+  // a sales question: most recent sale first
+  if(f.soldFrom){const last=r=>{const L=realSales(r[F.id]);const ls=sales[r[F.id]];let d='';for(const x of L)if(x.date>d&&x.date>=f.soldFrom&&(!f.soldTo||x.date<=f.soldTo))d=x.date;if(!d&&ls&&ls.date)d=ls.date;return d};return list.sort((a,b)=>last(b)<last(a)?-1:last(b)>last(a)?1:0)}
   // default: listed first, then City-owned, then documented size, then size
   const score=r=>(has(r,BIT.listed)?4e9:0)+(has(r,BIT.city)?2e9:0)+(r[F.sqft]?1e9:0)+s(r);
   return list.sort((a,b)=>score(b)-score(a))
