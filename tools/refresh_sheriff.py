@@ -80,6 +80,32 @@ def parse(txt):
                          status=status, statusAmount=status_amt, upset=upset, plaintiff=plaintiff))
     return recs
 
+def parse_layout(txt):
+    """A sale list saved or printed from a browser: each sale is a block that starts with 'Original Sale Date:'."""
+    blocks = re.split(r'\n(?=\s*Original Sale Date:)', txt)
+    recs = []
+    for b in blocks:
+        if 'Original Sale Date:' not in b: continue
+        case = CASE.search(b)
+        if not case: continue
+        od = re.search(r'Original Sale Date:\s*(\d{2})/(\d{2})/(\d{4})', b); cd = re.search(r'Current Sale Date:\s*(\d{2})/(\d{2})/(\d{4})', b)
+        st = re.search(r'^\s*(SOLD|MINIMUM BID|REDEMPTION|REDEEMED|BANKRUPTCY|ADJOURNED|CANCELL?ED|STAYED|WITHDRAWN|POSTPONED|SCHEDULED|ON HOLD|VACATED|DISMISSED)\b\s*([\d,]+\.\d{2})?', b, re.M)
+        loc = re.search(r'Location:\s*([^\n]+)', b)
+        a = None
+        if loc:
+            l = loc.group(1).strip()
+            a = ADDR_T.search(l) or ADDR_C.search(l)
+        if not a: continue
+        pl = re.search(r'Plaintiff\s+([^\n]+)', b)
+        cand = re.sub(r'\s{2,}.*$', '', pl.group(1).strip()) if pl else ''
+        plaintiff = cand[:140] if cand and ORG.search(cand.upper()) and not re.search(r';|\bHUSBAND\b|\bWIFE\b|\bHEIRS?\b|\bESTATE OF\b|\bEXECUT', cand.upper()) else ''
+        status = (st.group(1).capitalize() if st else 'Scheduled').replace('Minimum bid','Minimum bid')
+        amt = float(st.group(2).replace(',', '')) if st and st.group(2) else None
+        recs.append(dict(case=case.group(0), addr=re.sub(r'\s+', ' ', a.group(1)).strip(), city=a.group(2).strip().title(), zip=a.group(3),
+                         firstDate=iso(od.groups()) if od else None, saleDate=iso(cd.groups()) if cd else (iso(od.groups()) if od else None),
+                         status=status, statusAmount=amt, upset=None, plaintiff=plaintiff))
+    return recs
+
 def main():
     today = datetime.date.today().isoformat()
     # A sale list PDF saved from the county's page in a browser can be read directly: python3 tools/refresh_sheriff.py list.pdf
@@ -92,7 +118,10 @@ def main():
     with tempfile.NamedTemporaryFile(suffix='.pdf') as f:
         f.write(pdf); f.flush()
         txt = subprocess.run(['pdftotext', f.name, '-'], capture_output=True, text=True, check=True).stdout
+        lay = subprocess.run(['pdftotext', '-layout', f.name, '-'], capture_output=True, text=True, check=True).stdout
     recs = parse(txt)
+    alt = parse_layout(lay)
+    if len(alt) > len(recs): recs = alt   # a browser-saved copy reads better from its layout
     print('records read:', len(recs))
     idx = build_index(); tr = []
     for r in recs:
