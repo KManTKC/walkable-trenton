@@ -1,6 +1,6 @@
-Refresh run 2027-01-02T01:00Z  (run 53223207307)
+Refresh run 2027-01-02T15:35Z  (run 53317355414)
 --- historic: success
-{"layer57_features": 46, "layer55_features": 3418, "districts": 39, "properties": 2388, "atlasPropertiesMatched": 5771}
+{"layer57_features": 47, "layer55_features": 3418, "districts": 40, "properties": 2388, "atlasPropertiesMatched": 5778}
 statuses (districts): [None]
 statuses (properties): [None]
 --- tax rate: success
@@ -27,7 +27,7 @@ redevelopment ok 6789
 opportunity zones (current) ok 6116
 flood zones (FEMA via NJDEP) ok 1028
 census tracts ok 25983
-demographics (ACS) FAILED ACS not available: 2025: HTTP Error 404: Not Found; 2024: HTTP Error 503: Service Unavailable; 2023: HTTP Error 503: Service Unavailable
+demographics (ACS) ok 84
 contaminated sites (NJDEP KCSL) ok 136
 dry cleaners (NJDEP) ok 5
 gas stations (NJDEP) ok 19
@@ -41,7 +41,7 @@ brownfields (EPA) ok 78
 deed notice areas (NJDEP) ok 125
 groundwater restriction areas (NJDEP) ok 128
 construction permits (NJ DCA) ok 4654
-[{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "flood zones (FEMA via NJDEP)", "ok": true, "matched": 1028}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": false, "error": "ACS not available: 2025: HTTP Error 404: Not Found; 2024: HTTP Error 503: Service Unavailable; 2023: HTTP Error 503: Service Unavailable"}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "dry cleaners (NJDEP)", "ok": true, "matched": 5}, {"layer": "gas stations (NJDEP)", "ok": true, "matched": 19}, {"layer": "auto body shops (NJDEP)", "ok": true, "matched": 3}, {"layer": "underground storage tanks (NJDEP)", "ok": true, "matched": 386}, {"layer": "immediate environmental concerns (NJDEP)", "ok": true, "matched": 1}, {"layer": "cleanup program sites (NJDEP)", "ok": true, "matched": 531}, {"layer": "Superfund (EPA)", "ok": true, "matched": 1}, {"layer": "hazardous waste handlers (EPA)", "ok": true, "matched": 273}, {"layer": "brownfields (EPA)", "ok": true, "matched": 78}, {"layer": "deed notice areas (NJDEP)", "ok": true, "matched": 125}, {"layer": "groundwater restriction areas (NJDEP)", "ok": true, "matched": 128}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
+[{"layer": "zoning", "ok": true, "matched": 25943}, {"layer": "redevelopment", "ok": true, "matched": 6789}, {"layer": "opportunity zones (current)", "ok": true, "matched": 6116}, {"layer": "flood zones (FEMA via NJDEP)", "ok": true, "matched": 1028}, {"layer": "census tracts", "ok": true, "matched": 25983}, {"layer": "demographics (ACS)", "ok": true, "matched": 84}, {"layer": "contaminated sites (NJDEP KCSL)", "ok": true, "matched": 136}, {"layer": "dry cleaners (NJDEP)", "ok": true, "matched": 5}, {"layer": "gas stations (NJDEP)", "ok": true, "matched": 19}, {"layer": "auto body shops (NJDEP)", "ok": true, "matched": 3}, {"layer": "underground storage tanks (NJDEP)", "ok": true, "matched": 386}, {"layer": "immediate environmental concerns (NJDEP)", "ok": true, "matched": 1}, {"layer": "cleanup program sites (NJDEP)", "ok": true, "matched": 531}, {"layer": "Superfund (EPA)", "ok": true, "matched": 1}, {"layer": "hazardous waste handlers (EPA)", "ok": true, "matched": 273}, {"layer": "brownfields (EPA)", "ok": true, "matched": 78}, {"layer": "deed notice areas (NJDEP)", "ok": true, "matched": 125}, {"layer": "groundwater restriction areas (NJDEP)", "ok": true, "matched": 128}, {"layer": "construction permits (NJ DCA)", "ok": true, "matched": 4654}]
 --- footprints: success
 osm buildings 45871
 parcels 27312
