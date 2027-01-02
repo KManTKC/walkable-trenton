@@ -49,6 +49,11 @@ def deed(d):
     try: return datetime.date(yy, mm, dd).isoformat()
     except ValueError: return None
 
+def implausible_acres(e):
+    a, l, c = e.get('acres'), e.get('land') or 0, e.get('cls')
+    if not a: return False
+    return a > 500 or (c == '2' and a > 3) or (c in ('4A', '4B', '4C', '1') and l > 0 and a > 2 and l / (a * 43560) < 0.05)
+
 def main():
     rows = json.load(open(PROPS))['rows']
     pin2id = {}
@@ -63,6 +68,7 @@ def main():
              'sale': a.get('SALE_PRICE') or None, 'saleDate': deed(a.get('DEED_DATE')), 'saleCode': (a.get('SALES_CODE') or '').strip() or None,
              'land': a.get('LAND_VAL'), 'impr': a.get('IMPRVT_VAL'), 'net': a.get('NET_VALUE'), 'lastTax': a.get('LAST_YR_TX'),
              'acres': (round(a['CALC_ACRE'], 3) if isinstance(a.get('CALC_ACRE'), (int, float)) and a['CALC_ACRE'] > 0 else None)}  # lot area from the State's parcel map; never a building size
+        if implausible_acres(e): e['acres'] = None   # the State's computed lot area is garbled for some lots (e.g. 8922 acres); unknown stays blank
         byId[pid] = {k: v for k, v in e.items() if v not in (None, '', 0)}
     out = {'asOf': datetime.date.today().isoformat(), 'source': 'NJ Office of GIS, Parcels and MOD-IV Composite (owner names redacted by the State)',
            'byId': byId, 'counts': {'records': len(recs), 'matched': len(byId), 'withSqft': sum(1 for v in byId.values() if v.get('sqft')),

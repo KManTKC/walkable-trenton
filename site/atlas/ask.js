@@ -42,11 +42,12 @@ async function load(){
   // No building described means no building size: a bare "9228 SF" on an empty lot is land area, or a building that is gone.
   // The number stays on record as an area note, never as floor area (Blueprint: parcel area is not gross building area).
   rows.forEach(r=>{if(r[F.sqft]&&/^No building/i.test(r[F.bldg]||'')){sizeNote[r[F.id]]={state:'not-building',area:r[F.sqft],from:r[F.src]};r[F.sqft]=null;r[F.src]=0;r[F.lo]=null;r[F.hi]=null}});
+  // (applyCorrections is declared below and hoisted)
   // Year built: impossible values (before 1700, after this year) and the placeholder 1700 are not shown as fact.
   // Approved corrections in corrections.json replace them, always keeping the original value.
   const YR=new Date().getFullYear(),byIdx=new Map(rows.map(r=>[r[F.id],r]));
   rows.forEach(r=>{const y=r[F.year];if(!y)return;if(y<1800||y>YR){yearNote[r[F.id]]={raw:y,state:'unconfirmed'};r[F.year]=null}});
-  try{const c=await fetch('corrections.json?v=2').then(r=>r.json());(c.corrections||[]).forEach(x=>{const r=byIdx.get(x.id);if(!r||x.field!=='year')return;if(x.approved){r[F.year]=x.to;yearNote[x.id]={raw:x.from,state:'corrected',to:x.to,by:x.approvedBy||'Trenton Forward'}}else if(yearNote[x.id])yearNote[x.id].proposed=x.to})}catch(e){}
+  try{const c=await fetch('corrections.json?v=3').then(r=>r.json());applyCorrections(c.corrections||[])}catch(e){}
   // Every recorded sale since 2020 (state SR1A files) and living space from those sales
   if(sl&&sl.byId){salesAsOf=sl.asOf;Object.assign(hist,sl.byId);const LS=(sl.livingSpace||{}).byId||{};
    rows.forEach(r=>{const l=LS[r[F.id]];if(l&&l[0]>=300&&!r[F.sqft]){r[F.sqft]=l[0];r[F.src]=1;sizeNote[r[F.id]]={state:'living',date:l[2]}}})}
@@ -492,6 +493,18 @@ async function load(){
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  let IDX=null,IDXOF=null;function byId(id){if(IDXOF!==rows){IDX=new Map();for(const r of rows)IDX.set(r[F.id],r);IDXOF=rows}return IDX.get(id)}
  const needsLayers=t=>{if(LY||layersTried)return false;const f=understand(t);return !!(f.oz||f.zone||f.redev||f.kcs||f.permitFrom)};
- return {sameAddress,findAddress,looseAddress,fixStreet,specOf,runSpec,countSpec,pillsOf,dropPill,USE,OWN,SORTS,zoneList,landmarks:()=>Object.entries(LAND).map(([n,v])=>({name:n,lat:v[0],lng:v[1],r:v[2]})),zips:()=>[...new Set(rows.map(r=>r[F.zip]).filter(z=>/^086/.test(z)))].sort(),streetMatch,streetInfo:k=>STREETS.find(x=>x.key===k)||null,streets:()=>(ix(),STREETS),warm:()=>warmIx(),dv:()=>DV,streetCount:()=>IDXR===rows?STREETS.length:null,streetKey:id=>SK.get(id)||'',findStreets,layersReady:()=>layersReady,layersFailed:()=>layersTried&&!LY,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],lotAcres:id=>lotAc[id]||null,floodZone:id=>floodZone[id]||null,floodAsOf:()=>floodAsOf,cityFrom:id=>cityFrom[id]||null,cityList:()=>cityList,reviewed:id=>reviewed[id]||null,
+
+ // Approved corrections: year built, building size, stories and lot size. The original value is always kept; a pending one only notes the proposal.
+ const lotNote={};
+ function applyCorrections(list,local){const by=new Map(rows.map(r=>[r[F.id],r]));let n=0;
+  for(const x of list||[]){const r=by.get(x.id);if(!r||x.to==null||x.to==='')continue;const who=x.approvedBy||'Trenton Forward';
+   if(x.field==='year'){if(x.approved){r[F.year]=+x.to;yearNote[x.id]={raw:x.from,state:'corrected',to:+x.to,by:who,local:!!local};n++}else if(yearNote[x.id])yearNote[x.id].proposed=x.to}
+   else if(!x.approved)continue;
+   else if(x.field==='sqft'){r[F.sqft]=+x.to;r[F.src]=3;r[F.lo]=null;r[F.hi]=null;sizeNote[x.id]={state:'corrected',from:x.from,by:who,source:x.source||'',local:!!local};n++}
+   else if(x.field==='stories'){r[F.stories]=+x.to;n++}
+   else if(x.field==='acres'){lotAc[x.id]=+x.to;lotNote[x.id]={by:who,source:x.source||'',from:x.from,local:!!local};n++}
+   if(x.approved){const rv=reviewed[x.id]||(reviewed[x.id]={fields:[],at:null});const lbl={year:'year built',sqft:'building size',stories:'stories',acres:'lot size'}[x.field]||x.field;if(!rv.fields.includes(lbl))rv.fields.push(lbl);rv.at=x.approvedOn||rv.at}}
+  return n}
+ return {applyCorrections:(l,loc)=>applyCorrections(l,loc),lotNote:id=>lotNote[id]||null,sameAddress,findAddress,looseAddress,fixStreet,specOf,runSpec,countSpec,pillsOf,dropPill,USE,OWN,SORTS,zoneList,landmarks:()=>Object.entries(LAND).map(([n,v])=>({name:n,lat:v[0],lng:v[1],r:v[2]})),zips:()=>[...new Set(rows.map(r=>r[F.zip]).filter(z=>/^086/.test(z)))].sort(),streetMatch,streetInfo:k=>STREETS.find(x=>x.key===k)||null,streets:()=>(ix(),STREETS),warm:()=>warmIx(),dv:()=>DV,streetCount:()=>IDXR===rows?STREETS.length:null,streetKey:id=>SK.get(id)||'',findStreets,layersReady:()=>layersReady,layersFailed:()=>layersTried&&!LY,needsLayers,soldSince:(r,d)=>soldBetween(r,d),layer:L,layers:()=>LY,history:id=>hist[id]||[],comps,salesAsOf:()=>salesAsOf,linkedListing,sale:id=>sales[id],sizeNote:id=>sizeNote[id],taxAsOf:()=>taxAsOf,setListings,listingsFor,isLease,setRate,rate,setHistoric,histInfo,isRegister,isLocal,isIndiv,yearNote:id=>yearNote[id],lotAcres:id=>lotAc[id]||null,floodZone:id=>floodZone[id]||null,floodAsOf:()=>floodAsOf,cityFrom:id=>cityFrom[id]||null,cityList:()=>cityList,reviewed:id=>reviewed[id]||null,
   reviewedReady:()=>reviewedReady,reviewedAsOf:()=>reviewedAsOf,load,ask,byId,isVacant,understand,F,BIT,typeOf,has,size,tax,money,esc,exempt,rows:()=>rows,SRC,dist}
 })();

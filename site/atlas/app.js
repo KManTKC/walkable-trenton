@@ -759,7 +759,7 @@ if(window.AtlasTools)AtlasTools.noteProperty(r);document.body.classList.remove('
  const s=Ask.size(r),tax=Ask.tax(r),type=Ask.typeOf(r),inProj=projects.find(p=>p.props.includes(r[F.id]));
  const owner=Ask.has(r,BIT.city)?'City of Trenton':/^Public|school/i.test(type)?'Public owner':'Private owner';
  const sizeVal=r[F.sqft]?r[F.sqft].toLocaleString('en-US')+' sq ft<span class="badge b-ver">DOCUMENTED</span>':(r[F.lo]&&r[F.hi])?r[F.lo].toLocaleString('en-US')+'–'+r[F.hi].toLocaleString('en-US')+' sq ft<span class="badge b-est">ESTIMATE</span>':'Not on record<span class="badge b-unk">UNKNOWN</span>';
- const sizeNote=r[F.sqft]?''+(Ask.sizeNote(r[F.id])?.state==='living'?'Living space reported with the '+fmtD(Ask.sizeNote(r[F.id]).date)+' sale':Ask.sizeNote(r[F.id])?.state==='updated'?'Updated from '+Ask.sizeNote(r[F.id]).from.toLocaleString('en-US')+' sq ft to the current tax list':T('Documented size')):(Ask.sizeNote(r[F.id])?.state==='not-building'?'No building is described here. The records show an area of '+Ask.sizeNote(r[F.id]).area.toLocaleString('en-US')+' sq ft, which is most likely land, so Atlas does not use it as floor area.':r[F.lo]?'Atlas estimate from building code and lot; verify before relying on it.':'No documented building size yet.');
+ const sizeNote=r[F.sqft]?''+(Ask.sizeNote(r[F.id])?.state==='living'?'Living space reported with the '+fmtD(Ask.sizeNote(r[F.id]).date)+' sale':Ask.sizeNote(r[F.id])?.state==='corrected'?T('Corrected by')+' '+Ask.sizeNote(r[F.id]).by+(Ask.sizeNote(r[F.id]).source?' ('+Ask.sizeNote(r[F.id]).source+')':'')+(Ask.sizeNote(r[F.id]).from?'; '+T('the record said')+' '+(+Ask.sizeNote(r[F.id]).from).toLocaleString('en-US')+' sq ft':'')+(Ask.sizeNote(r[F.id]).local?' · '+T('not yet on the record for everyone'):''):Ask.sizeNote(r[F.id])?.state==='updated'?'Updated from '+Ask.sizeNote(r[F.id]).from.toLocaleString('en-US')+' sq ft to the current tax list':T('Documented size')):(Ask.sizeNote(r[F.id])?.state==='not-building'?'No building is described here. The records show an area of '+Ask.sizeNote(r[F.id]).area.toLocaleString('en-US')+' sq ft, which is most likely land, so Atlas does not use it as floor area.':r[F.lo]?'Atlas estimate from building code and lot; verify before relying on it.':'No documented building size yet.');
  const incentives=[Ask.has(r,BIT.uez)?'Urban Enterprise Zone':'',Ask.has(r,BIT.hist)?'Historic district':'',Ask.has(r,BIT.flood)?'Flood zone'+(Ask.floodZone(r[F.id])?' '+Ask.floodZone(r[F.id]):''):''].filter(Boolean);
  const sv='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r[F.lat]+'%2C'+r[F.lng];
  $('pcrumb').innerHTML='<b>'+esc(r[F.addr]||'')+'</b> · '+esc(type);
@@ -772,7 +772,7 @@ if(window.AtlasTools)AtlasTools.noteProperty(r);document.body.classList.remove('
   +'<div class="psec" data-key="1"><h3>Key facts</h3><div class="facts">'
   +(r[F.ask]?fact('Asking price',money(r[F.ask]),'Reported listing in Atlas'+asof('listing'),'wide'):'')
   +fact('Building size',sizeVal,sizeNote+asof(r[F.sqft]?(r[F.src]===1?'sr1a':'tax'):r[F.lo]?'est':null),'wide')
-  +fact('Lot size',lotTxt(r),Ask.lotAcres(r[F.id])?'NJ parcel map'+asof('tax'):'Not on the parcel map')
+  +fact('Lot size',lotTxt(r),Ask.lotAcres(r[F.id])?(Ask.lotNote&&Ask.lotNote(r[F.id])?T('Corrected by')+' '+Ask.lotNote(r[F.id]).by+(Ask.lotNote(r[F.id]).source?' ('+Ask.lotNote(r[F.id]).source+')':'')+(Ask.lotNote(r[F.id]).local?' · '+T('not yet on the record for everyone'):''):'NJ parcel map'+asof('tax')):'Not on the parcel map')
   +fact('Assessed value',money(r[F.av]),(r[F.land]!=null?'Land '+money(r[F.land])+' · building '+money(r[F.impr]):'')+asof('tax'))
   +saleFact(r)
   +fact('Estimated tax',tax?money(tax)+'/yr':Ask.exempt(r)?'Exempt':'—',(tax?rateNote()+asof('rate'):Ask.exempt(r)?'Tax-exempt class'+asof('tax'):''))
@@ -796,7 +796,7 @@ if(window.AtlasTools)AtlasTools.noteProperty(r);document.body.classList.remove('
  $('pShare').onclick=$('pShare2').onclick=()=>share(r);$('pCapt2').onclick=()=>captureMenu($('pMore'),{type:'property',ref:r[F.id]});$('pCapt').onclick=e=>captureMenu(e.currentTarget,{type:'property',ref:r[F.id]});$('pProj').onclick=()=>addToProject(r);$('pFix').onclick=()=>suggest(r);
  {const mb=$('pMore'),mm=$('pMenu');mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden));if(!mm.hidden)fitMenu(mm)};mm.onclick=()=>{mm.hidden=true;mb.setAttribute('aria-expanded','false')};}
  {const pf=$('profile');if(SHEET()&&!pf.classList.contains('open'))pf.classList.add('half');if(!SHEET())pf.classList.remove('half');pf.classList.add('open')}$('profile').setAttribute('aria-hidden','false');
- selectOnMap(r);wireEnv(r);$('recAll')?.addEventListener('click',coverageSheet);fillBizHere(r);
+ selectOnMap(r);wireEnv(r);$('recAll')?.addEventListener('click',coverageSheet);wireRecEdit(r);fillBizHere(r);
  try{history.replaceState(null,'','#p/'+encodeURIComponent(r[F.id]))}catch(e){}
 }
 // Profile sections: a jump bar and open/close sections, so a thorough card stays easy to move through.
@@ -818,7 +818,9 @@ function sectionize(body){
   items.push([short,d])
  });
  const teach=body.querySelector('.teach');if(teach){teach.id='secFix';items.push(['Suggest a fix',teach])}
- const GRP=t=>/^(Market|Capital)$/.test(t)?1:/^(Sales|Nearby sales|Permits|Sheriff sales)$/.test(t)?2:/^(Next steps|Suggest a fix|Your suggestions)/.test(t)?3:0;
+ const GRP=t=>/^(Market|Capital)$/.test(t)?1:/^(Sales|Nearby sales|Permits|Sheriff sales|Environment)$/.test(t)?2:/^(Next steps|Suggest a fix|Your suggestions)/.test(t)?3:0;
+ // the environmental screen reads as part of the property's history, after its sales and permits
+ {const ev=items.find(x=>x[0]==='Environment'),hs=items.filter(x=>GRP(x[0])===2&&x!==ev);if(ev&&hs.length){hs[hs.length-1][1].after(ev[1]);items.splice(items.indexOf(ev),1);items.splice(items.indexOf(hs[hs.length-1])+1,0,ev)}}
  const TABS=['Overview','Money','History','Next steps'].map((l,g)=>[l,items.filter(x=>GRP(x[0])===g)]).filter(x=>x[1].length);
  bar.className='jump jtabs';bar.innerHTML=TABS.map(([l],i)=>'<button type="button" data-j="'+i+'">'+esc(T(l))+'</button>').join('');
  const first=body.querySelector('.sx');first.before(bar);
@@ -1568,14 +1570,14 @@ let capProp=null;
 function openCapProgram(id,prop){capProp=prop||null;{const bar=document.querySelector('#capSheet .cs-bar');bar.querySelector('.acts')?.remove();const box=document.createElement('span');box.innerHTML=actHTML('program',id);bar.append(box.firstChild)}
  const p=capAll().find(x=>x.id===id);if(!p)return;capCur=p;const st=p.availability||'unknown',row=(k,v)=>v?'<dt>'+k+'</dt><dd>'+v+'</dd>':'';
  const live=st!=='closed',days=p.deadline?Math.ceil((new Date(p.deadline+'T23:59')-new Date())/864e5):null;
- const when=st==='closed'?'This round is closed. Watch for the next one.':st==='upcoming'?'Opens soon. Get your documents ready now.':days!=null&&days>=0?'Apply by '+fmtD(p.deadline)+' ('+days+' day'+(days===1?'':'s')+' left).':st==='rolling'?'Apply anytime.':st==='open'?'Open now.':'Check with the program that it’s taking applications.';
+ const when=st==='closed'?'This round is closed. Watch for the next one.':st==='upcoming'?'Opens soon. Get your documents ready now.':days!=null&&days>=0?'Apply by '+fmtD(p.deadline)+' ('+days+' day'+(days===1?'':'s')+' left).':st==='rolling'?'Apply anytime.':st==='open'?'Applications are open. Start on the program’s own page.':'Check with the program that it’s taking applications.';
  $('csBody').innerHTML='<div class="eyebrow">'+esc(CAPK[p.kind]||p.kind)+' · '+esc(p.provider||'')+'</div><h2>'+esc(p.name)+'</h2>'
   +'<div class="cs-amt">'+esc(capAmtShort(p))+'</div><p class="cs-st">'+capStatusChip(p)+'</p>'
   +'<p class="cs-sum">'+esc(p.summary||'')+'</p>'
   +'<div class="cs-acts">'+(p.url?'<a class="primary" href="'+sHref(p.url)+'" target="_blank" rel="noopener">'+(live?(p.source==='grants.gov'?'Apply on Grants.gov':'Start application'):'Official page')+' ↗</a>':'')+'<button type="button" id="pnTrack">Save to project</button><button type="button" id="pnHelp">Ask Trenton Forward</button></div>'
-  +'<div class="cs-steps"><h4>How to apply</h4><ol><li><b>Check you qualify.</b> '+esc((p.applicants||'Each program sets who qualifies.').slice(0,220))+((p.applicants||'').length>220?'…':'')+'</li><li><b>Apply.</b> '+esc(when)+(p.mail?' Questions: <a href="mailto:'+esc(p.mail)+'">'+esc(p.mail)+'</a>.':'')+'</li><li><b>Get help if you need it.</b> Trenton Forward can introduce you to the program’s staff, or to a lender who has used it.</li></ol></div>'
-  +'<details class="cs-more"><summary>Program details</summary><dl>'+row('Who qualifies',esc(p.applicants||''))+row('Eligible uses',esc(p.activities||''))+row('Amount and terms',p.amount&&!/^Unknown|unknown from/i.test(p.amount)?esc(p.amount):'')+row('Conditions',esc(p.conditions||''))+row('Timing',esc(p.deadlineNote||''))
-  +row('Where',esc({trenton:'Trenton',county:'Mercer County',statewide:'New Jersey',national:'United States',regional:'New York and New Jersey region'}[p.geo]||p.geo||''))+row('Used for',(p.uses||[]).map(u=>esc(CAPU[u]||u)).join(', '))+row('Certifications',(p.certs||[]).map(u=>esc(CAPC[u]||u)).join(', '))+row('Contact',p.mail?esc(p.mail):'')+'</dl>'
+  +progCoverageHTML(p)+'<div class="cs-steps"><h4>How to apply</h4><ol><li><b>Check you qualify.</b> '+esc((p.applicants||'Each program sets who qualifies.').slice(0,220))+((p.applicants||'').length>220?'…':'')+'</li><li><b>Apply.</b> '+esc(when)+(p.mail?' Questions: <a href="mailto:'+esc(p.mail)+'">'+esc(p.mail)+'</a>.':'')+'</li><li><b>Get help if you need it.</b> Trenton Forward can introduce you to the program’s staff, or to a lender who has used it.</li></ol></div>'
+  +'<details class="cs-more"><summary>Program details</summary><dl>'+((p.applicants||'').length>220?row('Who qualifies',esc(p.applicants)):'')+row('Eligible uses',esc(p.activities||''))+row('Amount and terms',p.amount&&!/^Unknown|unknown from/i.test(p.amount)?esc(p.amount):'')+row('Conditions',esc(p.conditions||''))+row('Timing',esc(p.deadlineNote||''))
+  +row('Used for',(p.uses||[]).map(u=>esc(CAPU[u]||u)).join(', '))+row('Certifications',(p.certs||[]).map(u=>esc(CAPC[u]||u)).join(', '))+row('Contact',p.mail?esc(p.mail):'')+'</dl>'
   +'<p class="cs-cmp"><label><input type="checkbox" id="csCmp"'+(capCmp.includes(p.id)?' checked':'')+'> Compare with other programs</label></p></details>'
   +(p.partner?'<p class="src">Submitted by your organization. Only you can see it until Trenton Forward reviews it.</p>':'<p class="src"><button type="button" class="lnkb" id="csFix">Something out of date? Tell Trenton Forward</button></p>');
  $('csCmp').onchange=e=>{const id=p.id;if(e.target.checked){if(capCmp.length>=3){e.target.checked=false;toast('Compare up to 3 programs.');return}capCmp.push(id)}else capCmp=capCmp.filter(x=>x!==id);capTray()};
@@ -1583,6 +1585,7 @@ function openCapProgram(id,prop){capProp=prop||null;{const bar=document.querySel
  $('pnHelp').onclick=()=>askHelp({prog:p,prop:capProp,need:'intro-program'});
  if(p.deadline&&p.availability!=='closed'&&p.deadline>=todayISO()){$('csBody').querySelector('.cs-st')?.insertAdjacentHTML('beforeend',' <button type="button" class="nb-cal" id="csCal">'+CAL_SVG+' Add to calendar</button>');$('csCal')?.addEventListener('click',()=>icsDownload([{title:'Deadline: '+p.name,date:p.deadline,note:p.provider,url:p.url||''}],p.name))}
  $('pnTrack').onclick=()=>trackStep({prop:capProp,text:'Apply to '+p.name+' ('+p.provider+')',next:p.url?'Start the application: '+p.url:'',due:p.deadline&&p.availability!=='closed'?p.deadline:'',kind:'Next step'});
+ $('csCovMap')?.addEventListener('click',e=>showProgArea(e.currentTarget.dataset.area,p));
  $('capSheet').hidden=false}
 $('csClose').onclick=()=>{if(fvKind==='sheet')fvExit();$('capSheet').hidden=true;capTray()};$('capSheet').onclick=e=>{if(e.target===$('capSheet')){$('capSheet').hidden=true;capTray()}};
 $('csSave').hidden=true;
@@ -1591,13 +1594,30 @@ $('capQ').oninput=()=>{capShown=40;renderCap()};$('capSort').onchange=renderCap;
  $('capAsk').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>{if(!$('capAsk').value.trim()){capReset();renderCapFilters();renderCap()}else capAskRun()},600)});
  $('capAskGo').onclick=()=>{clearTimeout(tmr);capAskRun()};$('capBack').onclick=()=>{capReset();renderCapFilters();renderCapHome();renderCap();window.scrollTo&&intoView($('capital'))}}
 $('capFilt').onclick=()=>{const f=$('capFilters');f.hidden=!f.hidden;$('capFilt').setAttribute('aria-expanded',String(!f.hidden))};
+// Where a program funds: its coverage area, with the properties inside it on the map when Atlas has the boundary
+const PROG_AREAS={
+ uez:{name:'Trenton’s Urban Enterprise Zone',t:r=>Ask.has(r,BIT.uez)},
+ oz:{name:'Opportunity Zones',t:r=>{const l=Ask.layer(r[F.id]);return !!(l.oz||l.oz2)}},
+ historic:{name:'Historic properties and districts',t:r=>Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)},
+ contaminated:{name:'Properties with environmental records',t:r=>{const l=Ask.layer(r[F.id]);return !!((l.ks||[]).length||(l.kn||0)>0)}},
+ capital_district:{name:'Capital District (CCRC), downtown Trenton',official:'https://www.nj.gov/ccrc/pdf/boundary.pdf',officialLabel:'CCRC’s official boundary map'},
+ sid:{name:'Downtown special improvement district'},npp:{name:'Neighborhood Preservation Program area'}};
+const GEO_NAME={trenton:'Anywhere in Trenton',county:'Anywhere in Mercer County',statewide:'Anywhere in New Jersey',national:'Anywhere in the United States',regional:'New York and New Jersey region'};
+function progArea(p){const ks=(p.match||[]).filter(k=>PROG_AREAS[k]);const m=ks.find(k=>!PROG_AREAS[k].t)||ks[0];return m?{key:m,...PROG_AREAS[m]}:null}   // a boundary Atlas lacks (e.g. the Capital District) is the one that decides
+function progCoverageHTML(p){const a=progArea(p);
+ if(!a)return '<div class="cs-cov"><h4>'+esc(T('Where it funds'))+'</h4><p>'+esc(T(GEO_NAME[p.geo]||'Check with the program where it funds'))+'</p></div>';
+ if(!a.t)return '<div class="cs-cov"><h4>'+esc(T('Where it funds'))+'</h4><p><b>'+esc(T(a.name))+'</b></p><p class="cs-covn">'+esc(T('Atlas doesn’t have this boundary on its map yet, so it won’t suggest this program for specific properties.'))+(a.official?' <a href="'+sHref(a.official)+'" target="_blank" rel="noopener">'+esc(T(a.officialLabel))+' ↗</a>':'')+'</p></div>';
+ const R=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id])&&a.t(r)),vac=R.filter(r=>Ask.isVacant(r)).length,city=R.filter(r=>Ask.has(r,BIT.city)).length;
+ return '<div class="cs-cov"><h4>'+esc(T('Where it funds'))+'</h4><p><b>'+esc(T(a.name))+'</b></p><div class="cs-covk"><span><b>'+R.length.toLocaleString()+'</b>'+esc(T('properties'))+'</span><span><b>'+vac.toLocaleString()+'</b>'+esc(T('vacant lots'))+'</span><span><b>'+city.toLocaleString()+'</b>'+esc(T('City-owned'))+'</span></div><button type="button" class="pill" id="csCovMap" data-area="'+a.key+'">'+svg('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14')+' '+esc(T('Show the area on the map'))+'</button></div>'}
+function showProgArea(key,p){const a=PROG_AREAS[key];if(!a||!a.t)return;const rows=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id])&&a.t(r));$('capSheet').hidden=true;
+ plot({kind:'props',rows,total:rows.length,title:T('Where')+' '+p.name+' '+T('funds')});show('map')}
 // Programs that may fit a property (shown on its profile)
 function capFor(r){
  if(!CAP)return [];const l=Ask.layer(r[F.id]),want=new Set(),match=new Set();
  if(Ask.has(r,BIT.uez))match.add('uez');if(Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)){match.add('historic');want.add('historic')}
  if((l.ks||[]).length||(l.kn||0)>0){match.add('contaminated');want.add('environmental')}if(l.oz||l.oz2)match.add('oz');
  if(Ask.isVacant(r)){want.add('real_estate');want.add('construction');want.add('housing')}else{want.add('construction');want.add('real_estate')}
- return capAll().filter(p=>p.availability!=='closed'&&p.source!=='grants.gov'&&((p.match||[]).some(m=>match.has(m))||(p.uses||[]).some(u=>want.has(u)&&(u==='historic'||u==='environmental'))||(p.geo==='trenton'&&(p.uses||[]).some(u=>want.has(u)))))
+ return capAll().filter(p=>p.availability!=='closed'&&p.source!=='grants.gov'&&(p.match||[]).filter(k=>PROG_AREAS[k]).every(m=>match.has(m))&&((p.match||[]).some(m=>match.has(m))||(p.uses||[]).some(u=>want.has(u)&&(u==='historic'||u==='environmental'))||(p.geo==='trenton'&&(p.uses||[]).some(u=>want.has(u)))))
   .sort((a,b)=>((b.match||[]).filter(m=>match.has(m)).length-(a.match||[]).filter(m=>match.has(m)).length)||capRank(a)-capRank(b)).slice(0,6)}
 function capHTML(r){const L=capFor(r);if(!L.length)return '';
  return '<div class="psec"><h3>Capital that may fit</h3><ul class="hl">'+L.map(p=>'<li><button type="button" class="lnk" data-capopen="'+esc(p.id)+'"><b>'+esc(p.name)+'</b></button><small>'+esc(CAPK[p.kind]||p.kind)+' · '+esc(p.provider)+' · '+esc(CAPS[p.availability]||'')+'</small></li>').join('')+'</ul><em class="asof">Based on this property’s location and records (zone, historic status, contamination, vacancy). Eligibility depends on the applicant: confirm with each program. <button type="button" class="lnkb" id="capAllBtn">Browse all programs</button></em></div>'}
@@ -2078,7 +2098,7 @@ function aiCall(payload,live){return new Promise(res=>{const id='c'+(++AI.seq);l
  AI.wait.set(id,d=>{clearTimeout(t);res(d)});if(live)AI.live.set(id,{delta:x=>{arm();live.delta(x)},tool:x=>{arm();live.tool(x)}});
  if(!aiPost({type:'atlas:claude',id,payload,stream:!!live})){clearTimeout(t);AI.wait.delete(id);AI.live.delete(id);res({ok:false,error:'unavailable'})}})}
 // conversations saved to the account, so they follow the person to any device
-function acctCall(type,op,extra){return new Promise(res=>{if(!INAPP_SHELL||!ME)return res({ok:false});const reqId='s'+(++AI.seq);const t=setTimeout(()=>{AI.wait.delete(reqId);res({ok:false})},15000);AI.wait.set(reqId,d=>{clearTimeout(t);res(d)});if(!aiPost(Object.assign({type,reqId},op?{op}:{},extra||{}))){clearTimeout(t);AI.wait.delete(reqId);res({ok:false})}})}
+function acctCall(type,op,extra,ms){return new Promise(res=>{if(!INAPP_SHELL||!ME)return res({ok:false});const reqId='s'+(++AI.seq);const t=setTimeout(()=>{AI.wait.delete(reqId);res({ok:false})},ms||15000);AI.wait.set(reqId,d=>{clearTimeout(t);res(d)});if(!aiPost(Object.assign({type,reqId},op?{op}:{},extra||{}))){clearTimeout(t);AI.wait.delete(reqId);res({ok:false})}})}
 const chatsCall=(op,extra)=>acctCall('atlas:chats',op,extra);
 // problems people hit go to Admin → Health, so they get fixed before anyone has to report them
 function sendProblems(){if(!INAPP_SHELL||!ME)return;let L=[];try{L=JSON.parse(localStorage.getItem('atlas.problems')||'[]')}catch(e){return}const last=store.get('atlas.problemsSent','');
@@ -2299,6 +2319,16 @@ function aiContext(project){const b=[...(aboutMeLine()?[aboutMeLine()]:[]),...(A
  return b.join('\n').slice(0,1990)}
 // conversation memory for Claude, rebuilt from what's saved (text only, plus the result ids so "those" works)
 function aiHistFrom(turns){const h=[];for(const t of turns||[]){if(t.type==='ai'&&t.text){h.push({role:'user',content:t.q+(t.imgs?' [with '+t.imgs+' photo'+(t.imgs>1?'s':'')+']':'')},{role:'assistant',content:t.text.slice(0,3500)+(t.ids&&t.ids.length?'\n[Results shown: '+t.ids.slice(0,40).join(', ')+(t.ids.length>40?' …':'')+']':'')})}}return h.slice(-12)}
+// Requests to Claude stay under the server's size limit: long lookups are shortened, oldest first, never the question itself
+const aiBytes=m=>new TextEncoder().encode(JSON.stringify(m)).length;
+const aiClip=(t,n)=>t.length<=n?t:t.slice(0,n)+'…[shortened: ask for fewer results or a narrower lookup for the rest]';
+function aiFit(msgs,target){target=target||150000;for(let pass=0;pass<40&&aiBytes(msgs)>target;pass++){let big=null;
+ for(const m of msgs)if(Array.isArray(m.content))for(const b of m.content)if(b.type==='tool_result'&&typeof b.content==='string'&&b.content.length>900&&(!big||b.content.length>big.content.length))big=b;
+ if(big){big.content=aiClip(big.content,Math.max(800,Math.floor(big.content.length/2)));continue}
+  // web search results come back as large sealed blocks: drop them from the oldest step first, keeping what Atlas already wrote from them
+ const web=msgs.find(m=>m.role==='assistant'&&Array.isArray(m.content)&&m.content.some(b=>b.type==='web_search_tool_result'||b.type==='server_tool_use'));
+ if(web){web.content=web.content.filter(b=>b.type!=='web_search_tool_result'&&b.type!=='server_tool_use').map(b=>b.type==='text'&&b.citations?{type:'text',text:b.text}:b);if(!web.content.length)web.content=[{type:'text',text:'(Searched the web.)'}];continue}
+ for(const m of msgs)if(typeof m.content==='string'&&m.content.length>1200&&m.role==='assistant')m.content=m.content.slice(0,1200)+'…';break}}
 // One question to Claude. Returns false if Claude can't answer, so Atlas's standard search answers instead.
 async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
  const qa=document.createElement('div');qa.className=opts.project?'pa-turn':'turn';
@@ -2320,9 +2350,10 @@ async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
  try{for(let step=0;step<7;step++){
    const out=wrap.querySelector('.aiout');let acc='',paintT=0;
    const paint=()=>{paintT=0;out.innerHTML=aiHTML(acc)+'<span class="aicaret" aria-hidden="true"></span>'};
-   const r=await aiCall({messages:msgs,tools:AI_TOOLS,context:aiContext(opts.project),web:AI.web,turn},{delta:x=>{if(AI.stop)return;acc+=x;streamed=true;if(!paintT)paintT=setTimeout(paint,60)},tool:d=>{if(d.name==='web_search')log('Searching the web'+(d.query?': '+d.query:''));}});
+   aiFit(msgs);let r=await aiCall({messages:msgs,tools:AI_TOOLS,context:aiContext(opts.project),web:AI.web,turn},{delta:x=>{if(AI.stop)return;acc+=x;streamed=true;if(!paintT)paintT=setTimeout(paint,60)},tool:d=>{if(d.name==='web_search')log('Searching the web'+(d.query?': '+d.query:''));}});
    clearTimeout(paintT);
    if(AI.stop)throw Object.assign(new Error('stopped'),{code:'stopped'});
+   if(!r.ok&&r.error==='invalid'&&!AI.stop){aiFit(msgs,60000);logProblem('ai','invalid, retried smaller','turn');r=await aiCall({messages:msgs,tools:AI_TOOLS,context:aiContext(opts.project).slice(0,1500),web:AI.web,turn},{delta:x=>{if(AI.stop)return;acc+=x;streamed=true;if(!paintT)paintT=setTimeout(paint,60)},tool:()=>{}})}
    if(!r.ok)throw Object.assign(new Error(r.error||'unavailable'),{code:r.error});
    const blocks=(r.data&&r.data.content)||[];msgs.push({role:'assistant',content:blocks});
    const uses=blocks.filter(b=>b.type==='tool_use');
@@ -2338,13 +2369,16 @@ async function aiTurn(text,opts){opts=opts||{};const host=opts.host||$('col');
     if(ONMAP()&&!opts.project){const rows=AI.lastRows||[];if(rows.length>1&&!(plotted&&plotted.rows===rows))plot({kind:'props',rows,total:rows.length,title:text.slice(0,80)});else if(rows.length===1)try{selectOnMap(rows[0])}catch(e){}}
     await aiPaint(wrap,rec,{project:opts.project,retry,instant:streamed});return true}
    {const pre=blocks.filter(b=>b.type==='text').map(b=>b.text).join('').trim();if(pre&&pre.length<240)log(pre);wrap.querySelector('.aiout').innerHTML='<p class="aithink">Working…</p>'}
-   const results=[];for(const u of uses){if(AI.stop)break;const res=await aiTool(u.name,u.input,log);results.push({type:'tool_result',tool_use_id:u.id,content:JSON.stringify(res).slice(0,24000)})}
+   const results=[],room=Math.max(1500,Math.floor((150000-aiBytes(msgs))/Math.max(1,uses.length)));for(const u of uses){if(AI.stop)break;const res=await aiTool(u.name,u.input,log);results.push({type:'tool_result',tool_use_id:u.id,content:aiClip(JSON.stringify(res===undefined?{error:'no result'}:res),Math.min(24000,room))})}
    if(AI.stop)throw Object.assign(new Error('stopped'),{code:'stopped'});
    msgs.push({role:'user',content:results})}
   throw new Error('too many steps')}
  catch(e){if(e.code==='stopped'){wrap.querySelector('.aiout').innerHTML='<p class="aithink">Stopped.</p>';steps.classList.add('done');return true}
   qa.remove();if(e.code==='allowance')toast('You’ve used this month’s Atlas Navigator questions, so Atlas search is answering this one.');else if(e.code==='limit')toast('Atlas Navigator is paused for the rest of the month, so Atlas search is answering this one.');else if(e.code==='rate')toast('Lots of questions at once. Atlas search is answering this one.');
-  else if(e.code==='not_configured')AI.ready=false;else toast('Atlas Navigator didn’t answer in time, so Atlas search is answering this one.');logProblem('ai',e.message,'turn');return false}
+  else if(e.code==='not_configured')AI.ready=false;else{logProblem('ai',e.message,'turn');let none=false;try{none=!opts.project&&Ask.ask(text).kind==='none'}catch(_){}
+   if(none){const fw=document.createElement('div');fw.className='turn aiwrap';fw.innerHTML='<div class="aiout"><p>'+esc(T('Atlas Navigator couldn’t finish this answer.'))+' '+esc(T('Your question is saved here, so you can try it again.'))+'</p><div class="chips"><button type="button" class="chip" data-airetry>'+esc(T('Try again'))+'</button></div></div>';host.append(fw);fw.querySelector('[data-airetry]').onclick=()=>{fw.remove();run(text)};try{fw.scrollIntoView({block:'nearest'})}catch(_){}return true}
+   toast('Atlas Navigator didn’t answer in time, so Atlas search is answering this one.')}
+  if(['allowance','limit','rate','not_configured'].includes(e.code))logProblem('ai',e.message,'turn');return false}
  finally{AI.busy=false;setBusy(false)}}
 // Photos in a question: shrunk on the device (longest side 1600px) and sent with the question only; never saved
 function renderAttach(){const row=$('attachRow');if(!row)return;row.hidden=!AI.imgs.length;
@@ -3582,8 +3616,11 @@ function suggest(r,opt={}){
   const f=$('sgField'),c={ref:'s'+Date.now().toString(36),id:r?r[F.id]:null,addr:r?r[F.addr]:null,question:opt.question||null,field:f.value,label:f.options[f.selectedIndex].text,value,source:$('sgSource').value.trim(),relationship:$('sgRel').value,file:$('sgFile').files[0]?.name||'',shareCredit:$('sgShare').checked,when:new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}),status:'Pending review'};
   contrib=[c,...contrib];store.set('atlas.contrib',contrib);
   if(!consent.asked){consent.asked=true;store.set('atlas.consent',consent)}
-  toast('Thanks. Sent for review: it changes the record only after Trenton Forward verifies it.');
-  if(r)openProfile(r)
+  // the suggestion goes to Trenton Forward's review queue; if that service isn't reachable it stays on this device and says so
+  acctCall('atlas:corrections','propose',{items:[{id:c.id,addr:c.addr,question:c.question,field:c.field,label:c.label,to:c.value,source:c.source,relationship:c.relationship,shareCredit:c.shareCredit,approved:false}]},7000).then(res=>{
+   if(res&&res.ok){c.status='Sent for review';toast(T('Thanks. Sent for review: it changes the record only after Trenton Forward verifies it.'))}
+   else{c.status='Saved on this device';toast(T('Saved on this device. It reaches Trenton Forward when the review service is connected.'))}
+   store.set('atlas.contrib',contrib);if(r)openProfile(r)})
  };
  $('sgDlg').returnValue='';$('sgDlg').showModal()
 }
@@ -4072,9 +4109,37 @@ function recordChecks(r){const id=r[F.id],l=Ask.layer(id),vac=Ask.isVacant(r),t=
   ...(com?[['Businesses',!!(BIZBYP.get(id)||[]).length,'Add the businesses here, or mark it empty']]:[]),
   ['Reviewed by Trenton Forward',!!Ask.reviewed(id),'Review the record and confirm the key facts']]}
 function recordScore(r){const C=recordChecks(r),d=C.filter(c=>c[1]).length;return {pct:Math.round(100*d/C.length),done:d,of:C.length,miss:C.filter(c=>!c[1])}}
-function recordHTML(r){if(!isAdmin())return '';const s=recordScore(r),col=s.pct>=90?'var(--c-green)':s.pct>=60?'var(--gold)':'var(--c-red)';
- return '<div class="psec rec-card"><div class="rec-h"><span class="rec-ring" style="--p:'+s.pct+'%;--c:'+col+'"><span>'+s.pct+'%</span></span><div><b>'+esc(T('Record'))+' '+s.pct+'% '+esc(T('complete'))+'</b><small>'+s.done+' '+esc(T('of'))+' '+s.of+' · '+esc(T('admins only'))+'</small></div><button type="button" class="lnkb" id="recAll">'+esc(T('Citywide coverage'))+'</button></div>'
-  +(s.miss.length?'<ul class="rec-miss">'+s.miss.map(m=>'<li><b>'+esc(T(m[0]))+'</b><small>'+esc(T(m[2]))+'</small></li>').join('')+'</ul>':'<p class="small">'+esc(T('Everything Atlas tracks is filled in.'))+'</p>')+'</div>'}
+const REC_EDIT=[['year','Year built','e.g. 1925',r=>r[F.year]],['sqft','Building size (sq ft)','e.g. 4200',r=>r[F.sqft]],['stories','Stories','e.g. 3',r=>r[F.stories]],['acres','Lot size (acres)','e.g. 0.08',r=>Ask.lotAcres(r[F.id])]];
+const REC_MAP={'Year built':'year','Building size':'sqft','Stories':'stories','Lot size':'acres'};
+function recordHTML(r){if(!isAdmin())return '';const s=recordScore(r),col=s.pct>=90?'var(--c-green)':s.pct>=60?'var(--gold)':'var(--c-red)',vac=Ask.isVacant(r);
+ const fields=REC_EDIT.filter(f=>!vac||f[0]==='acres');
+ return '<div class="psec rec-card"><div class="rec-h"><span class="rec-ring" style="--p:'+s.pct+'%;--c:'+col+'"><span>'+s.pct+'%</span></span><div><b>'+esc(T('Record'))+' '+s.pct+'% '+esc(T('complete'))+'</b><small>'+s.done+' '+esc(T('of'))+' '+s.of+' · '+esc(T('admins only'))+'</small></div><button type="button" class="lnkb" id="recEditB" aria-expanded="false">'+esc(T('Update record'))+'</button><button type="button" class="lnkb" id="recAll">'+esc(T('Citywide coverage'))+'</button></div>'
+  +(s.miss.length?'<ul class="rec-miss">'+s.miss.map(m=>'<li><b>'+esc(T(m[0]))+'</b><small>'+esc(T(m[2]))+'</small>'+(REC_MAP[m[0]]?'<button type="button" class="lnkb rec-add" data-recf="'+REC_MAP[m[0]]+'">'+esc(T('Add'))+'</button>':'')+'</li>').join('')+'</ul>':'<p class="small">'+esc(T('Everything Atlas tracks is filled in.'))+'</p>')
+  +'<form class="rec-edit" id="recEdit" hidden><div class="rec-grid">'+fields.map(([k,l,ph,get])=>{const v=get(r);return '<label><span>'+esc(T(l))+'</span><input name="'+k+'" inputmode="decimal" autocomplete="off" placeholder="'+esc(T(ph))+'" value="'+(v!=null&&v!==''?esc(String(v)):'')+'" data-was="'+(v!=null?esc(String(v)):'')+'"></label>'}).join('')+'</div>'
+  +'<label class="rec-src"><span>'+esc(T('Source'))+'</span><input name="source" autocomplete="off" placeholder="'+esc(T('e.g. site visit Jan 2027, deed, City permit'))+'" required></label>'
+  +'<p class="rec-note">'+esc(T('Saved as an approved correction in your name. The original value is kept and shown on the record.'))+'</p><div class="rec-acts"><button type="button" class="pill" id="recCancel">'+esc(T('Cancel'))+'</button><button type="submit" class="pj-newb">'+esc(T('Save to record'))+'</button></div></form></div>'}
+// Quick record updates for admins: each change is a documented correction (field, old value, new value, source, who, when)
+const REC_OK={year:v=>Number.isInteger(v)&&v>=1700&&v<=new Date().getFullYear(),sqft:v=>Number.isInteger(v)&&v>=100&&v<=5e6,stories:v=>Number.isInteger(v)&&v>=1&&v<=60,acres:v=>v>=0.001&&v<=500};
+const REC_BAD={year:'Year built must be between 1700 and this year.',sqft:'Building size must be a whole number of square feet, 100 or more.',stories:'Stories must be a whole number from 1 to 60.',acres:'Lot size must be in acres, between 0.001 and 500.'};
+let CORR_PENDING=store.get('atlas.corrPending',[]);
+async function sendCorrections(items){const r=await acctCall('atlas:corrections','save',{items},7000);return !!(r&&r.ok)}
+function wireRecEdit(r){const f=$('recEdit'),b=$('recEditB');if(!f||!b)return;
+ const open=(on,focus)=>{f.hidden=!on;b.setAttribute('aria-expanded',on);b.textContent=T(on?'Close':'Update record');if(on)(f.querySelector('[name="'+(focus||'')+'"]')||f.querySelector('input'))?.focus()};
+ b.onclick=()=>open(f.hidden);$('recCancel').onclick=()=>open(false);
+ document.querySelectorAll('.rec-add').forEach(x=>x.onclick=()=>open(true,x.dataset.recf));
+ f.onsubmit=async e=>{e.preventDefault();const src=f.source.value.trim(),today=new Date().toISOString().slice(0,10),who=(ME&&ME.name)||'Trenton Forward admin',items=[];
+  for(const inp of f.querySelectorAll('.rec-grid input')){const raw=inp.value.replace(/[, ]/g,'').trim();if(raw===''||raw===inp.dataset.was)continue;const k=inp.name,v=k==='acres'?+raw:Math.round(+raw);
+   if(!isFinite(v)||!REC_OK[k](k==='acres'?v:+raw)){toast(T(REC_BAD[k]));inp.focus();return}
+   items.push({id:r[F.id],addr:r[F.addr],field:k,from:inp.dataset.was===''?null:+inp.dataset.was,to:v,source:src,reason:src,approved:true,proposedBy:who,approvedBy:who,approvedOn:today})}
+  if(!items.length){toast(T('Nothing changed.'));return}
+  if(!src){toast(T('Add where the numbers come from.'));f.source.focus();return}
+  const sb=f.querySelector('[type=submit]');sb.disabled=true;sb.textContent=T('Saving…');const ok=await sendCorrections(items);Ask.applyCorrections(items,!ok);
+  if(!ok){CORR_PENDING=[...CORR_PENDING,...items].slice(-200);store.set('atlas.corrPending',CORR_PENDING)}
+  toast(ok?T('Saved to the record.'):T('Saved on this device. It goes on the record for everyone when the corrections service is connected.'));
+  openProfile(Ask.byId(r[F.id]))}}
+// at start: approved corrections from the server apply for everyone; this device's unsent ones apply here and are sent again
+async function loadCorrections(){try{const r=await acctCall('atlas:corrections','list');if(r&&r.ok&&Array.isArray(r.data))Ask.applyCorrections(r.data.map(x=>({...x,approved:x.approved??x.status==='approved'})),false)}catch(e){}
+ if(CORR_PENDING.length){Ask.applyCorrections(CORR_PENDING,true);if(await sendCorrections(CORR_PENDING)){CORR_PENDING=[];store.set('atlas.corrPending',[])}}}
 // Citywide coverage: how complete Atlas's property records are, by category, and the records to work on first
 function coverageSheet(){if(!isAdmin())return;const R=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id])),agg={};let sum=0,under=0,env=0;const low=[];
  for(const r of R){const C=recordChecks(r),d=C.filter(c=>c[1]).length,p=Math.round(100*d/C.length);sum+=p;if(p<50)under++;C.forEach(c=>{const a=agg[c[0]]||(agg[c[0]]={y:0,n:0});a.n++;if(c[1])a.y++});if(envScreen(r).flag)env++;
@@ -4116,7 +4181,7 @@ renderLists();
 // spare-time work: runs after the screen is drawn and between taps, so Atlas never freezes while it gets ready
 const idle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:2000}):setTimeout(f,50));
 setTimeout(()=>idle(()=>loadSheriff()),2500);
-Ask.load().then(info=>{try{syncSources(info)}catch(e){}
+Ask.load().then(info=>{try{syncSources(info)}catch(e){}setTimeout(()=>{try{loadCorrections()}catch(e){}},1500);
  ready=true;Parcels.index(Ask.rows());renderExplore();setScope();drawHome();loadCapital().then(()=>{if(document.body.contains(hello)){drawGoals();try{drawSince()}catch(e){}}}).catch(()=>{});listingsReady.then(()=>idle(()=>{if(document.body.contains(hello))drawHome()})).catch(()=>{});
  Ask.layersReady().then(()=>idle(()=>{try{layersChanged();if(current)openProfile(current)}catch(e){}}));
  idle(()=>Ask.warm().then(()=>{if(view==='explore')renderExplore()}));
