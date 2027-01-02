@@ -1,0 +1,1050 @@
+{
+ "summary": {
+  "total": 172,
+  "n": 343,
+  "pct": 50.1,
+  "wrong": 59,
+  "by": {
+   "address": "17/28",
+   "atlas": "5/12",
+   "explain": "5/15",
+   "fact": "14/35",
+   "find": "48/61",
+   "funding": "32/59",
+   "howto": "7/23",
+   "jobs": "12/31",
+   "places": "16/50",
+   "stats": "6/10",
+   "streets": "5/8",
+   "typos": "5/11"
+  }
+ },
+ "fails": [
+  [
+   "address",
+   "show me 120 n warren st",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "address",
+   "look up 120 north warren",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "address",
+   "15 W Front St",
+   "none",
+   "I could not find 15 W Front St in Atlas records. Check the number and street, or ask about the street, for example \"properties on W Front St\". Know th"
+  ],
+  [
+   "address",
+   "15 west front street",
+   "none",
+   "I could not find 15 West Front Street in Atlas records. Check the number and street, or ask about the street, for example \"properties on West Front St"
+  ],
+  [
+   "address",
+   "what’s at 15 w front",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "address",
+   "100 E State St",
+   "none",
+   "I could not find 100 E State St in Atlas records. Check the number and street, or ask about the street, for example \"properties on E State St\". Know t"
+  ],
+  [
+   "address",
+   "100 east state street",
+   "none",
+   "I could not find 100 East State Street in Atlas records. Check the number and street, or ask about the street, for example \"properties on East State S"
+  ],
+  [
+   "address",
+   "what is 100 e state st",
+   "none",
+   "I could not find 100 E State St in Atlas records. Check the number and street, or ask about the street, for example \"properties on E State St\". Know t"
+  ],
+  [
+   "address",
+   "one west state street",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "address",
+   "900 Lalor St",
+   "none",
+   "I could not find 900 Lalor St in Atlas records. Check the number and street, or ask about the street, for example \"properties on Lalor St\". Know the a"
+  ],
+  [
+   "address",
+   "900 lalor street",
+   "none",
+   "I could not find 900 Lalor Street in Atlas records. Check the number and street, or ask about the street, for example \"properties on Lalor Street\". Kn"
+  ],
+  [
+   "fact",
+   "when was 120 n warren built",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "fact",
+   "year built 120 n warren",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "fact",
+   "how old is 120 N Warren St",
+   "property",
+   "Here is 120 N Warren St . Its full profile is open. 120 N Warren St 14,080 sq ft UEZ Historic Business here Commercial · 4-story brick Ask about this "
+  ],
+  [
+   "fact",
+   "building size 120 north warren",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "fact",
+   "what is 120 n warren worth",
+   "property",
+   "Here is 120 N Warren St . Its full profile is open. 120 N Warren St 14,080 sq ft UEZ Historic Business here Commercial · 4-story brick Ask about this "
+  ],
+  [
+   "fact",
+   "assessed value of 120 n warren",
+   "property",
+   "Here is 120 N Warren St . Its full profile is open. 120 N Warren St 14,080 sq ft UEZ Historic Business here Commercial · 4-story brick Ask about this "
+  ],
+  [
+   "fact",
+   "what is the assessment on 120 N Warren St",
+   "property",
+   "Here is 120 N Warren St . Its full profile is open. 120 N Warren St 14,080 sq ft UEZ Historic Business here Commercial · 4-story brick Ask about this "
+  ],
+  [
+   "fact",
+   "what did 120 n warren sell for",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "fact",
+   "when did 120 n warren last sell",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "fact",
+   "last sale 120 N Warren St",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "fact",
+   "zoning for 120 n warren",
+   "property",
+   "Here is 120 N Warren St . Its full profile is open. 120 N Warren St 14,080 sq ft UEZ Historic Business here Commercial · 4-story brick Ask about this "
+  ],
+  [
+   "fact",
+   "what is 120 n warren zoned",
+   "property",
+   "Here is 120 N Warren St . Its full profile is open. 120 N Warren St 14,080 sq ft UEZ Historic Business here Commercial · 4-story brick Ask about this "
+  ],
+  [
+   "fact",
+   "can i build apartments at 120 n warren",
+   "guide",
+   "Develop a site. Narrow down sites, then line up capital. What kind of site? Homes and apartments Change Question 2 of 4 Who should own it today? City-"
+  ],
+  [
+   "fact",
+   "taxes on 120 n warren",
+   "property",
+   "Here is 120 N Warren St . Its full profile is open. 120 N Warren St 14,080 sq ft UEZ Historic Business here Commercial · 4-story brick Ask about this "
+  ],
+  [
+   "fact",
+   "property tax for 120 N Warren St",
+   "property",
+   "Here is 120 N Warren St . Its full profile is open. 120 N Warren St 14,080 sq ft UEZ Historic Business here Commercial · 4-story brick Ask about this "
+  ],
+  [
+   "fact",
+   "lot size of 120 n warren",
+   "property",
+   "Here is 120 N Warren St . Its full profile is open. 120 N Warren St 14,080 sq ft UEZ Historic Business here Commercial · 4-story brick Ask about this "
+  ],
+  [
+   "fact",
+   "how much land at 120 N Warren St",
+   "props",
+   "2,212 vacant lots in Trenton. Vacant land × Refine Use Size Value Year built Ownership Status Area Sort 700-702 S Clinton Ave $900,000 asking For sale"
+  ],
+  [
+   "fact",
+   "environmental issues near 120 n warren",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "fact",
+   "what redevelopment area is 120 n warren in",
+   "props",
+   "6,789 properties in a redevelopment area in Trenton. redevelopment area × Refine Use Size Value Year built Ownership Status Area Sort 21 Muirhead Ave "
+  ],
+  [
+   "fact",
+   "is 15 w front st for sale",
+   "props",
+   "16 properties listed for sale in Trenton. for sale × Refine Use Size Value Year built Ownership Status Area Sort 25 S Montgomery St $4,300,000 asking "
+  ],
+  [
+   "fact",
+   "is 120 n warren for sale",
+   "props",
+   "16 properties listed for sale in Trenton. for sale × Refine Use Size Value Year built Ownership Status Area Sort 25 S Montgomery St $4,300,000 asking "
+  ],
+  [
+   "find",
+   "largest buildings in trenton",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "find",
+   "biggest lots in trenton",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "find",
+   "properties with environmental records",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "find",
+   "commercial sales this year",
+   "props",
+   "1,780 commercial properties in Trenton. Commercial, office and retail × Refine Use Size Value Year built Ownership Status Area Sort 25 S Montgomery St"
+  ],
+  [
+   "find",
+   "sales on hamilton ave",
+   "props",
+   "322 properties on Hamilton Ave in Trenton. on Hamilton × Refine Use Size Value Year built Ownership Status Area Sort 81 Hamilton Ave 104,448 sq ft UEZ"
+  ],
+  [
+   "find",
+   "what sold on state st",
+   "props",
+   "729 properties on State St in Trenton. on State × Refine Use Size Value Year built Ownership Status Area Sort 495 W State St $990,000 asking For sale "
+  ],
+  [
+   "find",
+   "sheriff sales",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "find",
+   "foreclosures",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "find",
+   "upcoming sheriff sales",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "find",
+   "foreclosed properties",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "find",
+   "buildings under 200k",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "find",
+   "abandoned buildings",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "find",
+   "empty buildings downtown",
+   "props",
+   "1,439 properties near the downtown core in Trenton. near the downtown × Refine Use Size Value Year built Ownership Status Area Sort 25 S Montgomery St"
+  ],
+  [
+   "places",
+   "restaurants downtown",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list restaurants. Public records describe the property, not the business insi"
+  ],
+  [
+   "places",
+   "restaurants in trenton",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list restaurants. Public records describe the property, not the business insi"
+  ],
+  [
+   "places",
+   "coffee shops",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list coffee shops. Public records describe the property, not the business ins"
+  ],
+  [
+   "places",
+   "cafes near the train station",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list cafes. Public records describe the property, not the business inside it."
+  ],
+  [
+   "places",
+   "bars in trenton",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list bars. Public records describe the property, not the business inside it. "
+  ],
+  [
+   "places",
+   "barbershops",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list barbershops. Public records describe the property, not the business insi"
+  ],
+  [
+   "places",
+   "hair salons",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list salons. Public records describe the property, not the business inside it"
+  ],
+  [
+   "places",
+   "laundromats",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "pharmacies",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list pharmacies. Public records describe the property, not the business insid"
+  ],
+  [
+   "places",
+   "grocery stores",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list grocery. Public records describe the property, not the business inside i"
+  ],
+  [
+   "places",
+   "banks in trenton",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list banks. Public records describe the property, not the business inside it."
+  ],
+  [
+   "places",
+   "gyms",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list gyms. Public records describe the property, not the business inside it. "
+  ],
+  [
+   "places",
+   "hotels in trenton",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list hotels. Public records describe the property, not the business inside it"
+  ],
+  [
+   "places",
+   "daycares",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list daycares. Public records describe the property, not the business inside "
+  ],
+  [
+   "places",
+   "auto repair shops",
+   "props",
+   "1,774 retail and commercial properties in Trenton. Commercial, office and retail × Refine Use Size Value Year built Ownership Status Area Sort 25 S Mo"
+  ],
+  [
+   "places",
+   "car dealers",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "hardware stores",
+   "props",
+   "1,774 retail and commercial properties in Trenton. Commercial, office and retail × Refine Use Size Value Year built Ownership Status Area Sort 25 S Mo"
+  ],
+  [
+   "places",
+   "museums in trenton",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "food banks",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list banks. Public records describe the property, not the business inside it."
+  ],
+  [
+   "places",
+   "community centers",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "youth programs",
+   "guide",
+   "Find funding. Four questions, then the programs that fit. Question 1 of 4 What is the money for? Buying a property 45 programs Building or renovating "
+  ],
+  [
+   "places",
+   "senior centers",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "small business development center",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "free business advice",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "business counseling",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "help starting a business",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "SCORE mentor",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "capital city redevelopment corporation",
+   "guide",
+   "Find funding. Four questions, then the programs that fit. What is the money for? Build or renovate Change Question 2 of 4 Who is applying? A small bus"
+  ],
+  [
+   "places",
+   "trenton downtown association",
+   "props",
+   "1,439 properties near the downtown core in Trenton. near the downtown × Refine Use Size Value Year built Ownership Status Area Sort 25 S Montgomery St"
+  ],
+  [
+   "places",
+   "isles inc",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "mercer county workforce development board",
+   "dir",
+   "Here’s training and hiring help in and around Trenton: 8 training programs matched. $7,935 535 hours Heating Refrigeration and Air Conditioning Mercer"
+  ],
+  [
+   "places",
+   "contact the city",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "city hall",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "places",
+   "who do i call at the city",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "microloans",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "help paying for a roof",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "home repair help",
+   "props",
+   "19,929 residential properties in Trenton. Homes and apartments × Refine Use Size Value Year built Ownership Status Area Sort 559 Lamberton St ~1,200 s"
+  ],
+  [
+   "funding",
+   "money to fix my house",
+   "guide",
+   "Find funding. Four questions, then the programs that fit. What is the money for? Build or renovate Change Question 2 of 4 Who is applying? A small bus"
+  ],
+  [
+   "funding",
+   "home repair grants",
+   "guide",
+   "Find funding. Four questions, then the programs that fit. What is the money for? Housing or Build or renovate Change Question 2 of 4 Who is applying? "
+  ],
+  [
+   "funding",
+   "emergency home repair",
+   "props",
+   "19,929 residential properties in Trenton. Homes and apartments × Refine Use Size Value Year built Ownership Status Area Sort 559 Lamberton St ~1,200 s"
+  ],
+  [
+   "funding",
+   "help fixing my furnace",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "first time home buyer help",
+   "props",
+   "19,929 residential properties in Trenton. Homes and apartments × Refine Use Size Value Year built Ownership Status Area Sort 559 Lamberton St ~1,200 s"
+  ],
+  [
+   "funding",
+   "down payment assistance",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "help buying a house",
+   "props",
+   "19,929 residential properties in Trenton. Homes and apartments × Refine Use Size Value Year built Ownership Status Area Sort 559 Lamberton St ~1,200 s"
+  ],
+  [
+   "funding",
+   "homebuyer programs",
+   "guide",
+   "Find funding. Four questions, then the programs that fit. Question 1 of 4 What is the money for? Buying a property 45 programs Building or renovating "
+  ],
+  [
+   "funding",
+   "lead paint help",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "lead abatement",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "lead pipe replacement",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "weatherization",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "energy efficiency rebates",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "help with energy bills",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "heating assistance",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "facade grants",
+   "guide",
+   "Find funding. Four questions, then the programs that fit. What is the money for? Build or renovate Change Question 2 of 4 Who is applying? A small bus"
+  ],
+  [
+   "funding",
+   "storefront improvement grant",
+   "guide",
+   "Find funding. Four questions, then the programs that fit. What is the money for? Build or renovate Change Question 2 of 4 Who is applying? A small bus"
+  ],
+  [
+   "funding",
+   "tax abatement trenton",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "five year tax abatement",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "PILOT",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "property tax break for renovation",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "equity for a downtown building",
+   "props",
+   "1,439 properties near the downtown core in Trenton. near the downtown × Refine Use Size Value Year built Ownership Status Area Sort 25 S Montgomery St"
+  ],
+  [
+   "funding",
+   "T-RIF",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "funding",
+   "capital city redevelopment fund",
+   "guide",
+   "Find funding. Four questions, then the programs that fit. What is the money for? Build or renovate Change Question 2 of 4 Who is applying? A small bus"
+  ],
+  [
+   "jobs",
+   "medical billing and coding course",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "hvac training",
+   "dir",
+   "Here’s training and hiring help in and around Trenton: 13 training programs matched. $8,560 510 hours Advanced Manufacturing Technology Mercer County "
+  ],
+  [
+   "jobs",
+   "pharmacy technician program",
+   "guide",
+   "Find funding. Four questions, then the programs that fit. Question 1 of 4 What is the money for? Buying a property 45 programs Building or renovating "
+  ],
+  [
+   "jobs",
+   "welding classes",
+   "dir",
+   "Here’s training and hiring help in and around Trenton: 13 training programs matched. $1,950 72 hours Certified Manufacturing Associate Certification P"
+  ],
+  [
+   "jobs",
+   "dental assistant program",
+   "guide",
+   "Find funding. Four questions, then the programs that fit. Question 1 of 4 What is the money for? Buying a property 45 programs Building or renovating "
+  ],
+  [
+   "jobs",
+   "i need a job",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "looking for work",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "help finding a job",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "resume help",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "job search help",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "jobs in trenton",
+   "props",
+   "Showing Joes (you typed “jobs”). 83 properties on Joes in Trenton. on Joes × Refine Use Size Value Year built Ownership Status Area Sort 332 St Joes A"
+  ],
+  [
+   "jobs",
+   "construction jobs",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "healthcare jobs",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "trades training",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "tech training",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "computer classes",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "GED classes",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "ESL classes",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "jobs",
+   "find employees",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "how do i start a business in trenton",
+   "guide",
+   "Open a business. Tell Atlas about the business, and it finds places that fit. Question 1 of 4 What kind of business? Retail, restaurant or personal se"
+  ],
+  [
+   "howto",
+   "i want to open a barbershop",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "how do i open a daycare",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "how do i start a food truck",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "how do i get a building permit",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "do i need a permit to renovate",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "how do i get a certificate of occupancy",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "zoning variance process",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "report a problem property",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "illegal dumping report",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "how do i appeal my property taxes",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "when are property taxes due",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "pay property taxes",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "how do i buy at a sheriff sale",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "how do tax lien sales work",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "howto",
+   "how do i get a business license",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "explain",
+   "what does c-mx zoning mean",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "explain",
+   "what is a pilot",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "explain",
+   "what is a tax abatement",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "explain",
+   "what is a brownfield",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "explain",
+   "what is a deed notice",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "explain",
+   "what is a sheriff sale",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "explain",
+   "what is assessed value",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "explain",
+   "what is mod-iv",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "explain",
+   "what is ccrc",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "explain",
+   "what is a special improvement district",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "stats",
+   "how many properties does the city own",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "stats",
+   "how many properties are in trenton",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "stats",
+   "median assessed value",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "stats",
+   "how many businesses are in trenton",
+   "reply",
+   "Atlas doesn’t track which businesses operate in Trenton yet, so it can’t list businesses. Public records describe the property, not the business insid"
+  ],
+  [
+   "atlas",
+   "what is atlas",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "atlas",
+   "how do i use this",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "atlas",
+   "who made this",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "atlas",
+   "is this free",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "atlas",
+   "how current is the data",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "atlas",
+   "where does the data come from",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "atlas",
+   "is my information private",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "streets",
+   "tell me about broad street",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "streets",
+   "tell me about north warren street",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "streets",
+   "compare broad st and state st",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "typos",
+   "vacent lots",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "typos",
+   "vaccant lots on perry",
+   "props",
+   "93 properties on Perry in Trenton. on Perry × Refine Use Size Value Year built Ownership Status Area Sort 147 Perry St $21,900 assessed City-owned UEZ"
+  ],
+  [
+   "typos",
+   "hamiltion ave",
+   "props",
+   "Showing Hamilton Ave (you typed “hamiltion ave”). 322 properties on Hamilton Ave in Trenton. on Hamilton Ave × Refine Use Size Value Year built Owners"
+  ],
+  [
+   "typos",
+   "warrren st",
+   "props",
+   "Showing Warren St (you typed “warrren st”). 100 properties on Warren St in Trenton. on Warren St × Refine Use Size Value Year built Ownership Status A"
+  ],
+  [
+   "typos",
+   "opertunity zone",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ],
+  [
+   "typos",
+   "resturants",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ]
+ ]
+}

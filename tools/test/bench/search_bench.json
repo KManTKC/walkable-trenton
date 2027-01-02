@@ -1,0 +1,2790 @@
+{
+"global_bad": [
+"doesn’t list any",
+"I can answer questions about Trenton properties",
+"you typed “",
+"couldn’t find a street called",
+"doesn’t track which businesses",
+"Showing <b>(Rear|Park|Howard)"
+],
+"questions": [
+{
+"cat": "address",
+"q": "120 N Warren St",
+"ok": [
+"120 N Warren St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "120 north warren street",
+"ok": [
+"120 N Warren St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "120 n warren",
+"ok": [
+"120 N Warren St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "120 N. Warren St.",
+"ok": [
+"120 N Warren St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "120 warren st north",
+"ok": [
+"120 N Warren St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "what is at 120 n warren st",
+"ok": [
+"120 N Warren St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "tell me about 120 N Warren St",
+"ok": [
+"120 N Warren St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "show me 120 n warren st",
+"ok": [
+"120 N Warren St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "look up 120 north warren",
+"ok": [
+"120 N Warren St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "15 W Front St",
+"ok": [
+"W Front St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "15 west front street",
+"ok": [
+"W Front St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "what’s at 15 w front",
+"ok": [
+"W Front St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "100 E State St",
+"ok": [
+"E State St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "100 east state street",
+"ok": [
+"E State St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "what is 100 e state st",
+"ok": [
+"E State St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "1 W State St",
+"ok": [
+"1 W State St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "one west state street",
+"ok": [
+"1 W State St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "551 S Broad St",
+"ok": [
+"551 S Broad St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "551 south broad",
+"ok": [
+"551 S Broad St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "551 s broad street trenton",
+"ok": [
+"551 S Broad St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "115 Humboldt St",
+"ok": [
+"115 Humboldt St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "115 humboldt street",
+"ok": [
+"115 Humboldt St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "137 E State St",
+"ok": [
+"13[79](-139)? E State St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "137-139 e state st",
+"ok": [
+"13[79](-139)? E State St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "20 S Montgomery St",
+"ok": [
+"20 S Montgomery St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "20 south montgomery",
+"ok": [
+"20 S Montgomery St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "900 Lalor St",
+"ok": [
+"900 Lalor St|Lalor St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "900 lalor street",
+"ok": [
+"900 Lalor St|Lalor St"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "when was 120 n warren built",
+"ok": [
+"1911"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "year built 120 n warren",
+"ok": [
+"1911"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "how old is 120 N Warren St",
+"ok": [
+"1911"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "how big is 120 n warren",
+"ok": [
+"14,080"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "square feet of 120 n warren st",
+"ok": [
+"14,080"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "building size 120 north warren",
+"ok": [
+"14,080"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "what is 120 n warren worth",
+"ok": [
+"\\$400,000"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "assessed value of 120 n warren",
+"ok": [
+"\\$400,000"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "what is the assessment on 120 N Warren St",
+"ok": [
+"\\$400,000"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "what did 120 n warren sell for",
+"ok": [
+"\\$450,000|2003"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "when did 120 n warren last sell",
+"ok": [
+"\\$450,000|2003"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "last sale 120 N Warren St",
+"ok": [
+"\\$450,000|2003"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "zoning for 120 n warren",
+"ok": [
+"Mixed-Use Flex|C-MX"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "what is 120 n warren zoned",
+"ok": [
+"Mixed-Use Flex|C-MX"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "can i build apartments at 120 n warren",
+"ok": [
+"Mixed-Use Flex|C-MX"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "is 120 n warren in an opportunity zone",
+"ok": [
+"Opportunity Zone|Enterprise Zone"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "is 120 N Warren St in the UEZ",
+"ok": [
+"Opportunity Zone|Enterprise Zone"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "what zones is 120 n warren in",
+"ok": [
+"Opportunity Zone|Enterprise Zone"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "who owns 120 n warren",
+"ok": [
+"privately owned|does not show owner|doesn’t show owner"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "owner of 120 N Warren St",
+"ok": [
+"privately owned|does not show owner|doesn’t show owner"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "is 120 n warren in a flood zone",
+"ok": [
+"flood"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "flood risk at 120 N Warren St",
+"ok": [
+"flood"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "taxes on 120 n warren",
+"ok": [
+"\\$23,204|tax"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "property tax for 120 N Warren St",
+"ok": [
+"\\$23,204|tax"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "how many stories is 120 n warren",
+"ok": [
+"4[- ]stor"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "how tall is 120 n warren",
+"ok": [
+"4[- ]stor"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "lot size of 120 n warren",
+"ok": [
+"0\\.14 acres|6,1\\d\\d sq ft"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "how much land at 120 N Warren St",
+"ok": [
+"0\\.14 acres|6,1\\d\\d sq ft"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "environmental issues near 120 n warren",
+"ok": [
+"environmental|record"
+],
+"bad": [
+"is contaminated"
+]
+},
+{
+"cat": "fact",
+"q": "is 120 n warren contaminated",
+"ok": [
+"environmental|record"
+],
+"bad": [
+"is contaminated"
+]
+},
+{
+"cat": "fact",
+"q": "is 120 n warren historic",
+"ok": [
+"historic"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "historic status 120 N Warren St",
+"ok": [
+"historic"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "what redevelopment area is 120 n warren in",
+"ok": [
+"Canal Banks"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "is 15 w front st for sale",
+"ok": [
+"for sale|not listed|No active listing|isn’t listed|not on the market|no property at"
+],
+"bad": [
+"\\b16 properties\\b"
+]
+},
+{
+"cat": "fact",
+"q": "is 120 n warren for sale",
+"ok": [
+"for sale|not listed|No active listing|isn’t listed|not on the market|no property at"
+],
+"bad": [
+"\\b16 properties\\b"
+]
+},
+{
+"cat": "find",
+"q": "vacant lots on perry st",
+"ok": [
+"Perry St"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "empty lots on perry street",
+"ok": [
+"Perry St"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "vacant land on Perry St",
+"ok": [
+"Perry St"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "vacant lots downtown",
+"ok": [
+"vacant"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "vacant lots near the train station",
+"ok": [
+"vacant"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "city owned vacant lots",
+"ok": [
+"vacant"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "vacant lots in the opportunity zone",
+"ok": [
+"vacant"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "vacant lots in the UEZ",
+"ok": [
+"vacant"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "city owned lots",
+"ok": [
+"City"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties owned by the city",
+"ok": [
+"City"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "city-owned buildings",
+"ok": [
+"City"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "what does the city own on broad st",
+"ok": [
+"City"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "buildings for sale",
+"ok": [
+"for sale|listed"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties for sale",
+"ok": [
+"for sale|listed"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "what is for sale downtown",
+"ok": [
+"for sale|listed"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "commercial buildings for sale",
+"ok": [
+"for sale|listed"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "warehouses for sale",
+"ok": [
+"for sale|listed"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "historic buildings for sale",
+"ok": [
+"for sale|listed"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "commercial space for lease",
+"ok": [
+"lease|for rent"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "storefronts for rent",
+"ok": [
+"lease|for rent"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "office space for rent",
+"ok": [
+"lease|for rent"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "retail space for lease downtown",
+"ok": [
+"lease|for rent"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "space for lease on broad st",
+"ok": [
+"lease|for rent"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "buildings over 10000 square feet",
+"ok": [
+"sq ft|acre|largest|biggest"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "buildings over 5000 sq ft",
+"ok": [
+"sq ft|acre|largest|biggest"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "big warehouses",
+"ok": [
+"sq ft|acre|largest|biggest"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "largest buildings in trenton",
+"ok": [
+"sq ft|acre|largest|biggest"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "biggest lots in trenton",
+"ok": [
+"sq ft|acre|largest|biggest"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "apartment buildings",
+"ok": [
+"properties|buildings|propert|churches|schools"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "apartment buildings on state st",
+"ok": [
+"properties|buildings|propert|churches|schools"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "mixed use buildings on state st",
+"ok": [
+"properties|buildings|propert|churches|schools"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "churches in trenton",
+"ok": [
+"properties|buildings|propert|churches|schools"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "schools",
+"ok": [
+"properties|buildings|propert|churches|schools"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "industrial properties",
+"ok": [
+"properties|buildings|propert|churches|schools"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "warehouses in north trenton",
+"ok": [
+"properties|buildings|propert|churches|schools"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties in the opportunity zone",
+"ok": [
+"properties"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties in the uez",
+"ok": [
+"properties"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties in a flood zone",
+"ok": [
+"properties"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "historic properties",
+"ok": [
+"properties"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties in a redevelopment area",
+"ok": [
+"properties"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties with environmental records",
+"ok": [
+"properties"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "houses sold recently",
+"ok": [
+"sold"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "what sold in 2026",
+"ok": [
+"sold"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "commercial sales this year",
+"ok": [
+"sold"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "sales on hamilton ave",
+"ok": [
+"sold"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "what sold on state st",
+"ok": [
+"sold"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties on hamilton ave",
+"ok": [
+"Hamilton|Broad|Perry|Warren"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "what’s on broad street",
+"ok": [
+"Hamilton|Broad|Perry|Warren"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties on perry st",
+"ok": [
+"Hamilton|Broad|Perry|Warren"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "buildings on n warren st",
+"ok": [
+"Hamilton|Broad|Perry|Warren"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "sheriff sales",
+"ok": [
+"sheriff|foreclos"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "foreclosures",
+"ok": [
+"sheriff|foreclos"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "upcoming sheriff sales",
+"ok": [
+"sheriff|foreclos"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "foreclosed properties",
+"ok": [
+"sheriff|foreclos"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "lots under $50,000",
+"ok": [
+"for sale|under|\\$"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "buildings under 200k",
+"ok": [
+"for sale|under|\\$"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "cheap properties for sale",
+"ok": [
+"for sale|under|\\$"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties for sale under 300000",
+"ok": [
+"for sale|under|\\$"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "vacant buildings",
+"ok": [
+"vacant|empty|no building|abandon"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "abandoned buildings",
+"ok": [
+"vacant|empty|no building|abandon"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "empty buildings downtown",
+"ok": [
+"vacant|empty|no building|abandon"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "restaurants downtown",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "restaurants in trenton",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "coffee shops",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "cafes near the train station",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "bars in trenton",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "barbershops",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "hair salons",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "laundromats",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "pharmacies",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "grocery stores",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "banks in trenton",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "credit unions",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "gyms",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "hotels in trenton",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "daycares",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "auto repair shops",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "car dealers",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "hardware stores",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "churches near 120 n warren",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "museums in trenton",
+"ok": [
+"restaurant|caf|coffee|bar|barber|salon|hair|beauty|laund|pharm|grocer|food|bank|credit|gym|fitness|hotel|lodg|daycare|preschool|child|auto|car|hardware|church|worship|museum"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "lawyers in trenton",
+"ok": [
+"law|attorney|legal|real estate|account|architect|design|contract|construct|propert|insur|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "real estate agents",
+"ok": [
+"law|attorney|legal|real estate|account|architect|design|contract|construct|propert|insur|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "accountants",
+"ok": [
+"law|attorney|legal|real estate|account|architect|design|contract|construct|propert|insur|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "architects",
+"ok": [
+"law|attorney|legal|real estate|account|architect|design|contract|construct|propert|insur|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "contractors",
+"ok": [
+"law|attorney|legal|real estate|account|architect|design|contract|construct|propert|insur|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "property managers",
+"ok": [
+"law|attorney|legal|real estate|account|architect|design|contract|construct|propert|insur|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "insurance agents",
+"ok": [
+"law|attorney|legal|real estate|account|architect|design|contract|construct|propert|insur|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "food banks",
+"ok": [
+"food|community|youth|senior|nonprofit|organization"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "community centers",
+"ok": [
+"food|community|youth|senior|nonprofit|organization"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "youth programs",
+"ok": [
+"food|community|youth|senior|nonprofit|organization"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "senior centers",
+"ok": [
+"food|community|youth|senior|nonprofit|organization"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "nonprofits in trenton",
+"ok": [
+"food|community|youth|senior|nonprofit|organization"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "community organizations",
+"ok": [
+"food|community|youth|senior|nonprofit|organization"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "small business development center",
+"ok": [
+"business|counsel|advice|SBDC|Development Center"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "who can help me write a business plan",
+"ok": [
+"business|counsel|advice|SBDC|Development Center"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "free business advice",
+"ok": [
+"business|counsel|advice|SBDC|Development Center"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "business counseling",
+"ok": [
+"business|counsel|advice|SBDC|Development Center"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "help starting a business",
+"ok": [
+"business|counsel|advice|SBDC|Development Center"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "SCORE mentor",
+"ok": [
+"business|counsel|advice|SBDC|Development Center"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "trenton urban enterprise zone office",
+"ok": [
+"Enterprise Zone|Capital City|Downtown Association|Isles|One-Stop|Workforce"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "capital city redevelopment corporation",
+"ok": [
+"Enterprise Zone|Capital City|Downtown Association|Isles|One-Stop|Workforce"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "trenton downtown association",
+"ok": [
+"Enterprise Zone|Capital City|Downtown Association|Isles|One-Stop|Workforce"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "isles inc",
+"ok": [
+"Enterprise Zone|Capital City|Downtown Association|Isles|One-Stop|Workforce"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "one-stop career center",
+"ok": [
+"Enterprise Zone|Capital City|Downtown Association|Isles|One-Stop|Workforce"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "mercer county workforce development board",
+"ok": [
+"Enterprise Zone|Capital City|Downtown Association|Isles|One-Stop|Workforce"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "contact the city",
+"ok": [
+"City|Trenton|office|permit"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "city hall",
+"ok": [
+"City|Trenton|office|permit"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "who do i call at the city",
+"ok": [
+"City|Trenton|office|permit"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "city planning office",
+"ok": [
+"City|Trenton|office|permit"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "building permits office",
+"ok": [
+"City|Trenton|office|permit"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "grants for small business",
+"ok": [
+"program|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "loans for small business",
+"ok": [
+"program|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "money to start a business",
+"ok": [
+"program|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "startup loans",
+"ok": [
+"program|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "microloans",
+"ok": [
+"program|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "business grants in trenton",
+"ok": [
+"program|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "help paying for a roof",
+"ok": [
+"Urgent Rehab|repair|Weatheriz|rehab"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "home repair help",
+"ok": [
+"Urgent Rehab|repair|Weatheriz|rehab"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "money to fix my house",
+"ok": [
+"Urgent Rehab|repair|Weatheriz|rehab"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "home repair grants",
+"ok": [
+"Urgent Rehab|repair|Weatheriz|rehab"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "emergency home repair",
+"ok": [
+"Urgent Rehab|repair|Weatheriz|rehab"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "help fixing my furnace",
+"ok": [
+"Urgent Rehab|repair|Weatheriz|rehab"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "first time home buyer help",
+"ok": [
+"home ?buyer|down payment|purchase"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "down payment assistance",
+"ok": [
+"home ?buyer|down payment|purchase"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "help buying a house",
+"ok": [
+"home ?buyer|down payment|purchase"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "homebuyer programs",
+"ok": [
+"home ?buyer|down payment|purchase"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "lead paint help",
+"ok": [
+"lead"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "lead abatement",
+"ok": [
+"lead"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "lead pipe replacement",
+"ok": [
+"lead"
+],
+"bad": [
+"residential properties"
+]
+},
+{
+"cat": "funding",
+"q": "weatherization",
+"ok": [
+"energy|weatheriz|solar|heat|utility"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "energy efficiency rebates",
+"ok": [
+"energy|weatheriz|solar|heat|utility"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "solar incentives",
+"ok": [
+"energy|weatheriz|solar|heat|utility"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "help with energy bills",
+"ok": [
+"energy|weatheriz|solar|heat|utility"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "heating assistance",
+"ok": [
+"energy|weatheriz|solar|heat|utility"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "funding for historic buildings",
+"ok": [
+"historic|fa[cç]ade|storefront|improvement"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "historic tax credits",
+"ok": [
+"historic|fa[cç]ade|storefront|improvement"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "facade grants",
+"ok": [
+"historic|fa[cç]ade|storefront|improvement"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "storefront improvement grant",
+"ok": [
+"historic|fa[cç]ade|storefront|improvement"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "grants for nonprofits",
+"ok": [
+"nonprofit|arts|church|garden|park|recreation|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "arts funding",
+"ok": [
+"nonprofit|arts|church|garden|park|recreation|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "funding for churches",
+"ok": [
+"nonprofit|arts|church|garden|park|recreation|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "community garden grants",
+"ok": [
+"nonprofit|arts|church|garden|park|recreation|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "park funding",
+"ok": [
+"nonprofit|arts|church|garden|park|recreation|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "tax credits for hiring",
+"ok": [
+"hir|tax credit|training|employer"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "hiring incentives",
+"ok": [
+"hir|tax credit|training|employer"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "training grants for employers",
+"ok": [
+"hir|tax credit|training|employer"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "on the job training funding",
+"ok": [
+"hir|tax credit|training|employer"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "brownfield funding",
+"ok": [
+"brownfield|cleanup|remediation|Hazardous"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "environmental cleanup grants",
+"ok": [
+"brownfield|cleanup|remediation|Hazardous"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "money to clean up contaminated land",
+"ok": [
+"brownfield|cleanup|remediation|Hazardous"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "affordable housing funding",
+"ok": [
+"housing|LIHTC|tax credit"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "money to build apartments",
+"ok": [
+"housing|LIHTC|tax credit"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "housing development loans",
+"ok": [
+"housing|LIHTC|tax credit"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "low income housing tax credits",
+"ok": [
+"housing|LIHTC|tax credit"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "what programs are open now",
+"ok": [
+"open|deadline|closing|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "funding deadlines this month",
+"ok": [
+"open|deadline|closing|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "programs closing soon",
+"ok": [
+"open|deadline|closing|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "new funding programs",
+"ok": [
+"open|deadline|closing|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "women owned business grants",
+"ok": [
+"women|minority|Black|veteran|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "minority business grants",
+"ok": [
+"women|minority|Black|veteran|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "black owned business funding",
+"ok": [
+"women|minority|Black|veteran|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "veteran business loans",
+"ok": [
+"women|minority|Black|veteran|program"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "tax abatement trenton",
+"ok": [
+"abatement|PILOT|tax"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "five year tax abatement",
+"ok": [
+"abatement|PILOT|tax"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "PILOT",
+"ok": [
+"abatement|PILOT|tax"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "property tax break for renovation",
+"ok": [
+"abatement|PILOT|tax"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "equity for a downtown building",
+"ok": [
+"T-RIF|Revitalization Investment|Capital City"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "T-RIF",
+"ok": [
+"T-RIF|Revitalization Investment|Capital City"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "capital city redevelopment fund",
+"ok": [
+"T-RIF|Revitalization Investment|Capital City"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "cna training",
+"ok": [
+"CNA|Nurse Aide|CDL|Commercial Driver|Phlebotom|Billing|Coding|Heating|HVAC|Pharmacy|Home Health|Weld|welding|EKG|Electrocardio|Dental"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "cdl training",
+"ok": [
+"CNA|Nurse Aide|CDL|Commercial Driver|Phlebotom|Billing|Coding|Heating|HVAC|Pharmacy|Home Health|Weld|welding|EKG|Electrocardio|Dental"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "phlebotomy classes",
+"ok": [
+"CNA|Nurse Aide|CDL|Commercial Driver|Phlebotom|Billing|Coding|Heating|HVAC|Pharmacy|Home Health|Weld|welding|EKG|Electrocardio|Dental"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "medical billing and coding course",
+"ok": [
+"CNA|Nurse Aide|CDL|Commercial Driver|Phlebotom|Billing|Coding|Heating|HVAC|Pharmacy|Home Health|Weld|welding|EKG|Electrocardio|Dental"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "hvac training",
+"ok": [
+"CNA|Nurse Aide|CDL|Commercial Driver|Phlebotom|Billing|Coding|Heating|HVAC|Pharmacy|Home Health|Weld|welding|EKG|Electrocardio|Dental"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "pharmacy technician program",
+"ok": [
+"CNA|Nurse Aide|CDL|Commercial Driver|Phlebotom|Billing|Coding|Heating|HVAC|Pharmacy|Home Health|Weld|welding|EKG|Electrocardio|Dental"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "home health aide training",
+"ok": [
+"CNA|Nurse Aide|CDL|Commercial Driver|Phlebotom|Billing|Coding|Heating|HVAC|Pharmacy|Home Health|Weld|welding|EKG|Electrocardio|Dental"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "welding classes",
+"ok": [
+"CNA|Nurse Aide|CDL|Commercial Driver|Phlebotom|Billing|Coding|Heating|HVAC|Pharmacy|Home Health|Weld|welding|EKG|Electrocardio|Dental"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "ekg technician",
+"ok": [
+"CNA|Nurse Aide|CDL|Commercial Driver|Phlebotom|Billing|Coding|Heating|HVAC|Pharmacy|Home Health|Weld|welding|EKG|Electrocardio|Dental"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "dental assistant program",
+"ok": [
+"CNA|Nurse Aide|CDL|Commercial Driver|Phlebotom|Billing|Coding|Heating|HVAC|Pharmacy|Home Health|Weld|welding|EKG|Electrocardio|Dental"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "i need a job",
+"ok": [
+"job|training|career|One-Stop|work"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "looking for work",
+"ok": [
+"job|training|career|One-Stop|work"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "job training programs",
+"ok": [
+"job|training|career|One-Stop|work"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "free job training",
+"ok": [
+"job|training|career|One-Stop|work"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "help finding a job",
+"ok": [
+"job|training|career|One-Stop|work"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "resume help",
+"ok": [
+"job|training|career|One-Stop|work"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "job search help",
+"ok": [
+"job|training|career|One-Stop|work"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "jobs in trenton",
+"ok": [
+"job|training|career|One-Stop|work"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "construction jobs",
+"ok": [
+"job|training|career|One-Stop|work"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "healthcare jobs",
+"ok": [
+"job|training|career|One-Stop|work"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "training for construction",
+"ok": [
+"training|construction|trade|tech|computer|equivalency|ESL|English|apprentice"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "trades training",
+"ok": [
+"training|construction|trade|tech|computer|equivalency|ESL|English|apprentice"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "tech training",
+"ok": [
+"training|construction|trade|tech|computer|equivalency|ESL|English|apprentice"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "computer classes",
+"ok": [
+"training|construction|trade|tech|computer|equivalency|ESL|English|apprentice"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "GED classes",
+"ok": [
+"training|construction|trade|tech|computer|equivalency|ESL|English|apprentice"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "ESL classes",
+"ok": [
+"training|construction|trade|tech|computer|equivalency|ESL|English|apprentice"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "apprenticeships",
+"ok": [
+"training|construction|trade|tech|computer|equivalency|ESL|English|apprentice"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "hire workers",
+"ok": [
+"hir|employ|worker|training"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "find employees",
+"ok": [
+"hir|employ|worker|training"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "hiring help for employers",
+"ok": [
+"hir|employ|worker|training"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "on the job training for my business",
+"ok": [
+"hir|employ|worker|training"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i start a business in trenton",
+"ok": [
+"step|license|register|permit|space|program"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "i want to open a restaurant",
+"ok": [
+"step|license|register|permit|space|program"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "i want to open a barbershop",
+"ok": [
+"step|license|register|permit|space|program"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i open a daycare",
+"ok": [
+"step|license|register|permit|space|program"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i start a food truck",
+"ok": [
+"step|license|register|permit|space|program"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "steps to open a store",
+"ok": [
+"step|license|register|permit|space|program"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i buy a city owned lot",
+"ok": [
+"City|lot|auction|redevelop|buy"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how can i buy land from the city",
+"ok": [
+"City|lot|auction|redevelop|buy"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "buy a vacant lot from trenton",
+"ok": [
+"City|lot|auction|redevelop|buy"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i get a building permit",
+"ok": [
+"permit|occupancy|zoning|variance|office"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "do i need a permit to renovate",
+"ok": [
+"permit|occupancy|zoning|variance|office"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i get a certificate of occupancy",
+"ok": [
+"permit|occupancy|zoning|variance|office"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "zoning variance process",
+"ok": [
+"permit|occupancy|zoning|variance|office"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i report an abandoned house",
+"ok": [
+"report|City|call|vacant|abandon|dump"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "who do i call about a vacant building",
+"ok": [
+"report|City|call|vacant|abandon|dump"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "report a problem property",
+"ok": [
+"report|City|call|vacant|abandon|dump"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "illegal dumping report",
+"ok": [
+"report|City|call|vacant|abandon|dump"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i appeal my property taxes",
+"ok": [
+"appeal|tax|County Board|due|pay"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "when are property taxes due",
+"ok": [
+"appeal|tax|County Board|due|pay"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "pay property taxes",
+"ok": [
+"appeal|tax|County Board|due|pay"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i buy at a sheriff sale",
+"ok": [
+"sheriff|lien|license|auction|step"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do tax lien sales work",
+"ok": [
+"sheriff|lien|license|auction|step"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i get a business license",
+"ok": [
+"sheriff|lien|license|auction|step"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is the uez",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is an urban enterprise zone",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is an opportunity zone",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is a redevelopment area",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what does c-mx zoning mean",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is a pilot",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is a tax abatement",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is a brownfield",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is a deed notice",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is a sheriff sale",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is assessed value",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is mod-iv",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is the capital district",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is ccrc",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is a special improvement district",
+"ok": [
+"zone|Zone|area|zoning|PILOT|payment|abatement|brownfield|contamin|deed|sheriff|assess|tax|district|Capital|Redevelopment|Improvement"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many vacant lots are there",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many properties does the city own",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many properties are in trenton",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "average home value in trenton",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "median assessed value",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many homes sold last year",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many businesses are in trenton",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many historic properties",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many properties are for sale",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many funding programs are open",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "what is atlas",
+"ok": [
+"Atlas|help|ask|data|record|Trenton Forward|welcome|Hi|Hello|private|glad"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "how do i use this",
+"ok": [
+"Atlas|help|ask|data|record|Trenton Forward|welcome|Hi|Hello|private|glad"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "help",
+"ok": [
+"Atlas|help|ask|data|record|Trenton Forward|welcome|Hi|Hello|private|glad"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "what can you do",
+"ok": [
+"Atlas|help|ask|data|record|Trenton Forward|welcome|Hi|Hello|private|glad"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "hi",
+"ok": [
+"Atlas|help|ask|data|record|Trenton Forward|welcome|Hi|Hello|private|glad"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "hello",
+"ok": [
+"Atlas|help|ask|data|record|Trenton Forward|welcome|Hi|Hello|private|glad"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "thanks",
+"ok": [
+"Atlas|help|ask|data|record|Trenton Forward|welcome|Hi|Hello|private|glad"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "who made this",
+"ok": [
+"Atlas|help|ask|data|record|Trenton Forward|welcome|Hi|Hello|private|glad"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "is this free",
+"ok": [
+"Atlas|help|ask|data|record|Trenton Forward|welcome|Hi|Hello|private|glad"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "how current is the data",
+"ok": [
+"Atlas|help|ask|data|record|Trenton Forward|welcome|Hi|Hello|private|glad"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "where does the data come from",
+"ok": [
+"Atlas|help|ask|data|record|Trenton Forward|welcome|Hi|Hello|private|glad"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "is my information private",
+"ok": [
+"Atlas|help|ask|data|record|Trenton Forward|welcome|Hi|Hello|private|glad"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "tell me about broad street",
+"ok": [
+"Broad|Warren|State|Hamilton|corridor|street|St\\b|Ave"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "tell me about north warren street",
+"ok": [
+"Broad|Warren|State|Hamilton|corridor|street|St\\b|Ave"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "state street corridor",
+"ok": [
+"Broad|Warren|State|Hamilton|corridor|street|St\\b|Ave"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "compare broad st and state st",
+"ok": [
+"Broad|Warren|State|Hamilton|corridor|street|St\\b|Ave"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "which street has the most vacant lots",
+"ok": [
+"Broad|Warren|State|Hamilton|corridor|street|St\\b|Ave"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "busiest commercial street",
+"ok": [
+"Broad|Warren|State|Hamilton|corridor|street|St\\b|Ave"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "corridor scorecard",
+"ok": [
+"Broad|Warren|State|Hamilton|corridor|street|St\\b|Ave"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "hamilton ave corridor",
+"ok": [
+"Broad|Warren|State|Hamilton|corridor|street|St\\b|Ave"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "vacent lots",
+"ok": [
+"vacant|for sale|program|Hamilton|Warren|CNA|Nurse|Opportunity|restaurant|Restaurant|zoning|Zoning|Mixed"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "vaccant lots on perry",
+"ok": [
+"vacant|for sale|program|Hamilton|Warren|CNA|Nurse|Opportunity|restaurant|Restaurant|zoning|Zoning|Mixed"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "propertys for sale",
+"ok": [
+"vacant|for sale|program|Hamilton|Warren|CNA|Nurse|Opportunity|restaurant|Restaurant|zoning|Zoning|Mixed"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "bussiness grants",
+"ok": [
+"vacant|for sale|program|Hamilton|Warren|CNA|Nurse|Opportunity|restaurant|Restaurant|zoning|Zoning|Mixed"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "hamiltion ave",
+"ok": [
+"vacant|for sale|program|Hamilton|Warren|CNA|Nurse|Opportunity|restaurant|Restaurant|zoning|Zoning|Mixed"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "warrren st",
+"ok": [
+"vacant|for sale|program|Hamilton|Warren|CNA|Nurse|Opportunity|restaurant|Restaurant|zoning|Zoning|Mixed"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "cna trainning",
+"ok": [
+"vacant|for sale|program|Hamilton|Warren|CNA|Nurse|Opportunity|restaurant|Restaurant|zoning|Zoning|Mixed"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "opertunity zone",
+"ok": [
+"vacant|for sale|program|Hamilton|Warren|CNA|Nurse|Opportunity|restaurant|Restaurant|zoning|Zoning|Mixed"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "resturants",
+"ok": [
+"vacant|for sale|program|Hamilton|Warren|CNA|Nurse|Opportunity|restaurant|Restaurant|zoning|Zoning|Mixed"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "buidings for sale",
+"ok": [
+"vacant|for sale|program|Hamilton|Warren|CNA|Nurse|Opportunity|restaurant|Restaurant|zoning|Zoning|Mixed"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "zonning for 120 n warren",
+"ok": [
+"vacant|for sale|program|Hamilton|Warren|CNA|Nurse|Opportunity|restaurant|Restaurant|zoning|Zoning|Mixed"
+],
+"bad": []
+}
+]
+}

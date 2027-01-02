@@ -18,7 +18,10 @@ with sync_playwright() as p:
     time.sleep(.5)
   f.wait_for_function("typeof Ask!=='undefined'&&Ask.rows().length>0",timeout=30000);pg.wait_for_timeout(1500)
   r={}
-  f.evaluate("AtlasDebug.run('vacant lots on Perry St')")
+  # Atlas answers an everyday question from its records with no call to Claude, and offers Ask Atlas for more
+  f.evaluate("AtlasDebug.run('vacant lots on Perry St')");pg.wait_for_timeout(1500)
+  r['local_first']=len(pg.evaluate("window.calls"))==0;r['ask_more_btn']=f.evaluate("!!document.querySelector('[data-aimore]')")
+  f.evaluate("document.querySelector('[data-aimore]').click()")
   r['caret_mid_stream']=False
   for _ in range(40):
     pg.wait_for_timeout(100)
@@ -29,17 +32,17 @@ with sync_playwright() as p:
   r['answer']=f.evaluate("(document.querySelector('.aiwrap .aiout')||{}).innerHTML||''")[:160]
   r['table']=f.evaluate("!!document.querySelector('.aiwrap table')");r['link_safe']=f.evaluate("[...document.querySelectorAll('.aiwrap a')].every(a=>a.href.startsWith('https://')&&a.rel==='noopener')")
   r['actions']=f.evaluate("[...document.querySelectorAll('.aiact button')].length")
-  f.evaluate("AtlasDebug.run('and the property details for 147 Perry St property')");pg.wait_for_timeout(2500)
+  f.evaluate("AtlasDebug.runAI('and the property details for 147 Perry St property')");pg.wait_for_timeout(2500)
   c=pg.evaluate("window.calls");r['calls']=len(c);r['followup_has_history']=any('Results shown' in json.dumps(x['messages']) for x in c[-2:])
   r['saved_turns']=f.evaluate("JSON.parse(localStorage.getItem('atlas.chats'))[0].turns.map(t=>t.type)")
   n=len(c);cid=f.evaluate("JSON.parse(localStorage.getItem('atlas.chats'))[0].id")
   f.evaluate(f"AtlasDebug.openChat('{cid}')");pg.wait_for_timeout(1500)
   r['replay_no_new_calls']=len(pg.evaluate("window.calls"))==n;r['replay_answers']=f.evaluate("document.querySelectorAll('.aiwrap .aiout p, .aiwrap .aiout li').length>0")
   # an open question that makes Atlas look up a lot must still fit the server's size limit and get an answer
-  f.evaluate("AtlasDebug.run('What would you turn 120 N Warren St into, and what team would you bring together?')");pg.wait_for_timeout(9000)
+  f.evaluate("AtlasDebug.runAI('What would you turn 120 N Warren St into, and what team would you bring together?')");pg.wait_for_timeout(9000)
   r['big_refused']=pg.evaluate("window.refused||0");r['big_answered']=f.evaluate("[...document.querySelectorAll('.aiwrap')].pop().innerText.includes('vacant lots')")
   r['big_max_kb']=max(len(json.dumps(x['messages']).encode())//1000 for x in pg.evaluate("window.calls"))
-  pg.evaluate("window.delay=3000");f.evaluate("AtlasDebug.run('vacant lots on Perry St again')");pg.wait_for_timeout(300)
+  pg.evaluate("window.delay=3000");f.evaluate("AtlasDebug.runAI('vacant lots on Perry St again')");pg.wait_for_timeout(300)
   r['stop_shown']=f.evaluate("document.getElementById('send').getAttribute('aria-label')");f.click('#send');pg.wait_for_timeout(3500)
   r['stopped']=f.evaluate("[...document.querySelectorAll('.aiwrap')].pop().innerText.includes('Stopped')");r['send_back']=f.evaluate("document.getElementById('send').getAttribute('aria-label')")
   r['sync_ops']=pg.evaluate('window.chatOps||[]')
@@ -66,5 +69,5 @@ with sync_playwright() as p:
   bad=[x for x in (_valid(c) for c in pg.evaluate('window.calls')) if x]
   r['server_rules']=bad[:3] or 'all pass'
   r['errs']=errs;print(json.dumps(r,indent=1))
-  ok=r['big_refused']==0 and r['big_answered'] and r['big_max_kb']<200 and r['server_rules']=='all pass' and r['caret_mid_stream'] and r['web_sources'].startswith('1 web source') and r['web_step'] and 'save' in r['sync_ops'] and r['proj_pulled'] and r['photo_loaded'] and any(o.startswith('put:') for o in r['photo_ops']) and 'save' in r['proj_ops'] and 'list' in r['proj_ops'] and r['problems_sent'] and r['table'] and r['link_safe'] and r['actions']>=4 and r['followup_has_history'] and r['replay_no_new_calls'] and r['replay_answers'] and r['stop_shown']=='Stop' and r['stopped'] and r['send_back']=='Ask' and not errs
+  ok=r['local_first'] and r['ask_more_btn'] and r['big_refused']==0 and r['big_answered'] and r['big_max_kb']<200 and r['server_rules']=='all pass' and r['caret_mid_stream'] and r['web_sources'].startswith('1 web source') and r['web_step'] and 'save' in r['sync_ops'] and r['proj_pulled'] and r['photo_loaded'] and any(o.startswith('put:') for o in r['photo_ops']) and 'save' in r['proj_ops'] and 'list' in r['proj_ops'] and r['problems_sent'] and r['table'] and r['link_safe'] and r['actions']>=4 and r['followup_has_history'] and r['replay_no_new_calls'] and r['replay_answers'] and r['stop_shown']=='Stop' and r['stopped'] and r['send_back']=='Ask' and not errs
   print('AI CHAT OK' if ok else 'AI CHAT FAILED');b.close()

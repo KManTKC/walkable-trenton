@@ -1,0 +1,691 @@
+{
+"global_bad": [
+"doesn’t list any",
+"I can answer questions about Trenton properties",
+"you typed “",
+"couldn’t find a street called",
+"doesn’t track which businesses"
+],
+"questions": [
+{
+"cat": "address",
+"q": "info on 551 south broad st",
+"ok": [
+"551 S Broad|137-139 E State|20 S Montgomery"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "551 S. Broad",
+"ok": [
+"551 S Broad|137-139 E State|20 S Montgomery"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "can you pull up 137-139 east state",
+"ok": [
+"551 S Broad|137-139 E State|20 S Montgomery"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "details for 20 s montgomery street",
+"ok": [
+"551 S Broad|137-139 E State|20 S Montgomery"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "what year was 551 s broad st built",
+"ok": [
+"\\d{4}|sq ft|\\$|historic|zoned|flood|tax"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "how many square feet is 137-139 e state st",
+"ok": [
+"\\d{4}|sq ft|\\$|historic|zoned|flood|tax"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "what’s the assessed value of 20 s montgomery st",
+"ok": [
+"\\d{4}|sq ft|\\$|historic|zoned|flood|tax"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "when was 137-139 e state st last sold",
+"ok": [
+"\\d{4}|sq ft|\\$|historic|zoned|flood|tax"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "is 551 s broad st historic",
+"ok": [
+"\\d{4}|sq ft|\\$|historic|zoned|flood|tax"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "what is 137-139 e state zoned",
+"ok": [
+"\\d{4}|sq ft|\\$|historic|zoned|flood|tax"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "is 20 s montgomery in a flood zone",
+"ok": [
+"\\d{4}|sq ft|\\$|historic|zoned|flood|tax"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "property taxes on 551 s broad",
+"ok": [
+"\\d{4}|sq ft|\\$|historic|zoned|flood|tax"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "show me vacant land on clinton ave",
+"ok": [
+"Clinton|Perry|Broad|lease|commercial|sold|acre|1900|State House|downtown|office|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "city owned property on perry street",
+"ok": [
+"Clinton|Perry|Broad|lease|commercial|sold|acre|1900|State House|downtown|office|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "what’s listed for sale on broad st",
+"ok": [
+"Clinton|Perry|Broad|lease|commercial|sold|acre|1900|State House|downtown|office|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "any warehouses for lease",
+"ok": [
+"Clinton|Perry|Broad|lease|commercial|sold|acre|1900|State House|downtown|office|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "cheap commercial buildings",
+"ok": [
+"Clinton|Perry|Broad|lease|commercial|sold|acre|1900|State House|downtown|office|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "homes sold on hamilton ave this year",
+"ok": [
+"Clinton|Perry|Broad|lease|commercial|sold|acre|1900|State House|downtown|office|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "lots bigger than an acre",
+"ok": [
+"Clinton|Perry|Broad|lease|commercial|sold|acre|1900|State House|downtown|office|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "buildings built before 1900",
+"ok": [
+"Clinton|Perry|Broad|lease|commercial|sold|acre|1900|State House|downtown|office|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties near the state house",
+"ok": [
+"Clinton|Perry|Broad|lease|commercial|sold|acre|1900|State House|downtown|office|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "office buildings downtown",
+"ok": [
+"Clinton|Perry|Broad|lease|commercial|sold|acre|1900|State House|downtown|office|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "where can i get a haircut",
+"ok": [
+"barber|beauty|hair|restaurant|eat|laund|pharm|coffee|caf|law|attorney|gym|fitness|grocer|food|tax|account|financial|auto|hotel|lodg|preschool|child|day"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "where can i eat downtown",
+"ok": [
+"barber|beauty|hair|restaurant|eat|laund|pharm|coffee|caf|law|attorney|gym|fitness|grocer|food|tax|account|financial|auto|hotel|lodg|preschool|child|day"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "is there a laundromat near perry st",
+"ok": [
+"barber|beauty|hair|restaurant|eat|laund|pharm|coffee|caf|law|attorney|gym|fitness|grocer|food|tax|account|financial|auto|hotel|lodg|preschool|child|day"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "where’s the nearest pharmacy",
+"ok": [
+"barber|beauty|hair|restaurant|eat|laund|pharm|coffee|caf|law|attorney|gym|fitness|grocer|food|tax|account|financial|auto|hotel|lodg|preschool|child|day"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "coffee near the state house",
+"ok": [
+"barber|beauty|hair|restaurant|eat|laund|pharm|coffee|caf|law|attorney|gym|fitness|grocer|food|tax|account|financial|auto|hotel|lodg|preschool|child|day"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "find a lawyer",
+"ok": [
+"barber|beauty|hair|restaurant|eat|laund|pharm|coffee|caf|law|attorney|gym|fitness|grocer|food|tax|account|financial|auto|hotel|lodg|preschool|child|day"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "places to work out",
+"ok": [
+"barber|beauty|hair|restaurant|eat|laund|pharm|coffee|caf|law|attorney|gym|fitness|grocer|food|tax|account|financial|auto|hotel|lodg|preschool|child|day"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "where can i buy groceries",
+"ok": [
+"barber|beauty|hair|restaurant|eat|laund|pharm|coffee|caf|law|attorney|gym|fitness|grocer|food|tax|account|financial|auto|hotel|lodg|preschool|child|day"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "tax preparers",
+"ok": [
+"barber|beauty|hair|restaurant|eat|laund|pharm|coffee|caf|law|attorney|gym|fitness|grocer|food|tax|account|financial|auto|hotel|lodg|preschool|child|day"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "where to get my car fixed",
+"ok": [
+"barber|beauty|hair|restaurant|eat|laund|pharm|coffee|caf|law|attorney|gym|fitness|grocer|food|tax|account|financial|auto|hotel|lodg|preschool|child|day"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "hotels near the train station",
+"ok": [
+"barber|beauty|hair|restaurant|eat|laund|pharm|coffee|caf|law|attorney|gym|fitness|grocer|food|tax|account|financial|auto|hotel|lodg|preschool|child|day"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "daycare centers in trenton",
+"ok": [
+"barber|beauty|hair|restaurant|eat|laund|pharm|coffee|caf|law|attorney|gym|fitness|grocer|food|tax|account|financial|auto|hotel|lodg|preschool|child|day"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "my roof is leaking and i can’t afford it",
+"ok": [
+"program|repair|rehab|fa[cç]ade|storefront|home ?buyer|minority|brownfield|energy|heat|church|historic|loan|veteran|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "grants to fix up a storefront",
+"ok": [
+"program|repair|rehab|fa[cç]ade|storefront|home ?buyer|minority|brownfield|energy|heat|church|historic|loan|veteran|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "money for a new business",
+"ok": [
+"program|repair|rehab|fa[cç]ade|storefront|home ?buyer|minority|brownfield|energy|heat|church|historic|loan|veteran|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "is there help for first time buyers",
+"ok": [
+"program|repair|rehab|fa[cç]ade|storefront|home ?buyer|minority|brownfield|energy|heat|church|historic|loan|veteran|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "programs for minority owned businesses",
+"ok": [
+"program|repair|rehab|fa[cç]ade|storefront|home ?buyer|minority|brownfield|energy|heat|church|historic|loan|veteran|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "funding to clean up a brownfield",
+"ok": [
+"program|repair|rehab|fa[cç]ade|storefront|home ?buyer|minority|brownfield|energy|heat|church|historic|loan|veteran|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "help paying my heating bill",
+"ok": [
+"program|repair|rehab|fa[cç]ade|storefront|home ?buyer|minority|brownfield|energy|heat|church|historic|loan|veteran|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "grants for historic churches",
+"ok": [
+"program|repair|rehab|fa[cç]ade|storefront|home ?buyer|minority|brownfield|energy|heat|church|historic|loan|veteran|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "loans to buy a building",
+"ok": [
+"program|repair|rehab|fa[cç]ade|storefront|home ?buyer|minority|brownfield|energy|heat|church|historic|loan|veteran|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "incentives to hire veterans",
+"ok": [
+"program|repair|rehab|fa[cç]ade|storefront|home ?buyer|minority|brownfield|energy|heat|church|historic|loan|veteran|hir"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "where can i get cna certified",
+"ok": [
+"CNA|Nurse|CDL|Commercial Driver|training|One-Stop|job|Medical|hir|employ|ESL|English|computer|digital"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "i want to become a truck driver",
+"ok": [
+"CNA|Nurse|CDL|Commercial Driver|training|One-Stop|job|Medical|hir|employ|ESL|English|computer|digital"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "free training for unemployed",
+"ok": [
+"CNA|Nurse|CDL|Commercial Driver|training|One-Stop|job|Medical|hir|employ|ESL|English|computer|digital"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "how do i find work in trenton",
+"ok": [
+"CNA|Nurse|CDL|Commercial Driver|training|One-Stop|job|Medical|hir|employ|ESL|English|computer|digital"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "medical assistant classes near me",
+"ok": [
+"CNA|Nurse|CDL|Commercial Driver|training|One-Stop|job|Medical|hir|employ|ESL|English|computer|digital"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "my company needs to hire 10 people",
+"ok": [
+"CNA|Nurse|CDL|Commercial Driver|training|One-Stop|job|Medical|hir|employ|ESL|English|computer|digital"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "english classes for adults",
+"ok": [
+"CNA|Nurse|CDL|Commercial Driver|training|One-Stop|job|Medical|hir|employ|ESL|English|computer|digital"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "computer skills class",
+"ok": [
+"CNA|Nurse|CDL|Commercial Driver|training|One-Stop|job|Medical|hir|employ|ESL|English|computer|digital"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "what do i need to open a nail salon",
+"ok": [
+"license|register|step|permit|appeal|Board of Taxation|report|City|child care|Children and Families|health"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "steps to start a cleaning business",
+"ok": [
+"license|register|step|permit|appeal|Board of Taxation|report|City|child care|Children and Families|health"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how can i open a restaurant downtown",
+"ok": [
+"license|register|step|permit|appeal|Board of Taxation|report|City|child care|Children and Families|health"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how to get a permit for a fence",
+"ok": [
+"license|register|step|permit|appeal|Board of Taxation|report|City|child care|Children and Families|health"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "my property taxes are too high what can i do",
+"ok": [
+"license|register|step|permit|appeal|Board of Taxation|report|City|child care|Children and Families|health"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i report a vacant house",
+"ok": [
+"license|register|step|permit|appeal|Board of Taxation|report|City|child care|Children and Families|health"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i get land from the city",
+"ok": [
+"license|register|step|permit|appeal|Board of Taxation|report|City|child care|Children and Families|health"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "what’s the process to open a child care center",
+"ok": [
+"license|register|step|permit|appeal|Board of Taxation|report|City|child care|Children and Families|health"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what does uez mean",
+"ok": [
+"zone|Zone|PILOT|payment|brownfield|redevelopment|sheriff|auction"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "explain opportunity zones",
+"ok": [
+"zone|Zone|PILOT|payment|brownfield|redevelopment|sheriff|auction"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what’s a pilot agreement",
+"ok": [
+"zone|Zone|PILOT|payment|brownfield|redevelopment|sheriff|auction"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "define brownfield",
+"ok": [
+"zone|Zone|PILOT|payment|brownfield|redevelopment|sheriff|auction"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what does redevelopment area mean",
+"ok": [
+"zone|Zone|PILOT|payment|brownfield|redevelopment|sheriff|auction"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is a sheriff’s sale",
+"ok": [
+"zone|Zone|PILOT|payment|brownfield|redevelopment|sheriff|auction"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many vacant lots does trenton have",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many homes are in trenton",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "what’s the typical home value",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many properties are for sale right now",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "number of city owned properties",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "what is this app",
+"ok": [
+"Atlas|help|Hi|Trenton Forward|week|data"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "can you help me",
+"ok": [
+"Atlas|help|Hi|Trenton Forward|week|data"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "hey",
+"ok": [
+"Atlas|help|Hi|Trenton Forward|week|data"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "who runs atlas",
+"ok": [
+"Atlas|help|Hi|Trenton Forward|week|data"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "how often is data updated",
+"ok": [
+"Atlas|help|Hi|Trenton Forward|week|data"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "how’s state street doing",
+"ok": [
+"State|Clinton|Hamilton|Perry|corridor|properties"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "tell me about clinton avenue",
+"ok": [
+"State|Clinton|Hamilton|Perry|corridor|properties"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "compare hamilton ave and clinton ave",
+"ok": [
+"State|Clinton|Hamilton|Perry|corridor|properties"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "what’s happening on perry st",
+"ok": [
+"State|Clinton|Hamilton|Perry|corridor|properties"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "vacnt lots",
+"ok": [
+"vacant|restaurant|Restaurant|Hamilton|CDL|Commercial Driver|loan|program"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "restraunts downtown",
+"ok": [
+"vacant|restaurant|Restaurant|Hamilton|CDL|Commercial Driver|loan|program"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "hamilon ave properties",
+"ok": [
+"vacant|restaurant|Restaurant|Hamilton|CDL|Commercial Driver|loan|program"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "cdl trainig",
+"ok": [
+"vacant|restaurant|Restaurant|Hamilton|CDL|Commercial Driver|loan|program"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "buisness loans",
+"ok": [
+"vacant|restaurant|Restaurant|Hamilton|CDL|Commercial Driver|loan|program"
+],
+"bad": []
+}
+]
+}

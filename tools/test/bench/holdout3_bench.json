@@ -1,0 +1,435 @@
+{
+"global_bad": [
+"doesn’t list any",
+"I can answer questions about Trenton properties",
+"you typed “",
+"couldn’t find a street called",
+"doesn’t track which businesses"
+],
+"questions": [
+{
+"cat": "address",
+"q": "137-139 east state street trenton",
+"ok": [
+"137-139 E State|551 S Broad"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "whats the deal with 551 s broad",
+"ok": [
+"137-139 E State|551 S Broad"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "how old is the building at 20 s montgomery",
+"ok": [
+"\\d{4}|\\$|acre|sq ft|City|zon|Downtown|district"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "price 137-139 e state st sold for",
+"ok": [
+"\\d{4}|\\$|acre|sq ft|City|zon|Downtown|district"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "acreage of 551 s broad st",
+"ok": [
+"\\d{4}|\\$|acre|sq ft|City|zon|Downtown|district"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "is 1 w state st owned by the city",
+"ok": [
+"\\d{4}|\\$|acre|sq ft|City|zon|Downtown|district"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "zoning district for 20 s montgomery st",
+"ok": [
+"\\d{4}|\\$|acre|sq ft|City|zon|Downtown|district"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "vacant land in the enterprise zone",
+"ok": [
+"vacant|sale|lease|industrial|City|Clinton|19\\d\\d|built|sq ft|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties for sale in south trenton",
+"ok": [
+"vacant|sale|lease|industrial|City|Clinton|19\\d\\d|built|sq ft|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "industrial buildings for lease",
+"ok": [
+"vacant|sale|lease|industrial|City|Clinton|19\\d\\d|built|sq ft|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "lots owned by the city on clinton ave",
+"ok": [
+"vacant|sale|lease|industrial|City|Clinton|19\\d\\d|built|sq ft|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "homes over 100 years old",
+"ok": [
+"vacant|sale|lease|industrial|City|Clinton|19\\d\\d|built|sq ft|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "big buildings for sale",
+"ok": [
+"vacant|sale|lease|industrial|City|Clinton|19\\d\\d|built|sq ft|properties|buildings"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "chinese food",
+"ok": [
+"restaurant|food|bak|print|shoe|apparel|bike|bicycle|tattoo|beauty|flor|furniture|car wash|auto|thrift|discount|vet|animal|pet|plumb|home service|shop|store|Places"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "a bakery",
+"ok": [
+"restaurant|food|bak|print|shoe|apparel|bike|bicycle|tattoo|beauty|flor|furniture|car wash|auto|thrift|discount|vet|animal|pet|plumb|home service|shop|store|Places"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "where can i print something",
+"ok": [
+"restaurant|food|bak|print|shoe|apparel|bike|bicycle|tattoo|beauty|flor|furniture|car wash|auto|thrift|discount|vet|animal|pet|plumb|home service|shop|store|Places"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "shoe stores",
+"ok": [
+"restaurant|food|bak|print|shoe|apparel|bike|bicycle|tattoo|beauty|flor|furniture|car wash|auto|thrift|discount|vet|animal|pet|plumb|home service|shop|store|Places"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "bike shop",
+"ok": [
+"restaurant|food|bak|print|shoe|apparel|bike|bicycle|tattoo|beauty|flor|furniture|car wash|auto|thrift|discount|vet|animal|pet|plumb|home service|shop|store|Places"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "tattoo shops",
+"ok": [
+"restaurant|food|bak|print|shoe|apparel|bike|bicycle|tattoo|beauty|flor|furniture|car wash|auto|thrift|discount|vet|animal|pet|plumb|home service|shop|store|Places"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "a florist",
+"ok": [
+"restaurant|food|bak|print|shoe|apparel|bike|bicycle|tattoo|beauty|flor|furniture|car wash|auto|thrift|discount|vet|animal|pet|plumb|home service|shop|store|Places"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "furniture stores",
+"ok": [
+"restaurant|food|bak|print|shoe|apparel|bike|bicycle|tattoo|beauty|flor|furniture|car wash|auto|thrift|discount|vet|animal|pet|plumb|home service|shop|store|Places"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "car wash",
+"ok": [
+"restaurant|food|bak|print|shoe|apparel|bike|bicycle|tattoo|beauty|flor|furniture|car wash|auto|thrift|discount|vet|animal|pet|plumb|home service|shop|store|Places"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "thrift stores",
+"ok": [
+"restaurant|food|bak|print|shoe|apparel|bike|bicycle|tattoo|beauty|flor|furniture|car wash|auto|thrift|discount|vet|animal|pet|plumb|home service|shop|store|Places"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "veterinarian",
+"ok": [
+"restaurant|food|bak|print|shoe|apparel|bike|bicycle|tattoo|beauty|flor|furniture|car wash|auto|thrift|discount|vet|animal|pet|plumb|home service|shop|store|Places"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "plumbers",
+"ok": [
+"restaurant|food|bak|print|shoe|apparel|bike|bicycle|tattoo|beauty|flor|furniture|car wash|auto|thrift|discount|vet|animal|pet|plumb|home service|shop|store|Places"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "grants for youth programs",
+"ok": [
+"program|youth|landlord|rental|repair|food|energy|nonprofit|tech|start|training|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "help for small landlords to fix rentals",
+"ok": [
+"program|youth|landlord|rental|repair|food|energy|nonprofit|tech|start|training|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "loans for food trucks",
+"ok": [
+"program|youth|landlord|rental|repair|food|energy|nonprofit|tech|start|training|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "green energy grants for nonprofits",
+"ok": [
+"program|youth|landlord|rental|repair|food|energy|nonprofit|tech|start|training|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "funding for a tech startup",
+"ok": [
+"program|youth|landlord|rental|repair|food|energy|nonprofit|tech|start|training|hir"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "money for job training at my company",
+"ok": [
+"program|youth|landlord|rental|repair|food|energy|nonprofit|tech|start|training|hir"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "medical billing classes",
+"ok": [
+"Billing|forklift|warehouse|training|Pharmacy|job|record|One-Stop|career|Bonding"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "forklift training",
+"ok": [
+"Billing|forklift|warehouse|training|Pharmacy|job|record|One-Stop|career|Bonding"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "become a pharmacy tech",
+"ok": [
+"Billing|forklift|warehouse|training|Pharmacy|job|record|One-Stop|career|Bonding"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "jobs for people with a record",
+"ok": [
+"Billing|forklift|warehouse|training|Pharmacy|job|record|One-Stop|career|Bonding"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "career help for adults",
+"ok": [
+"Billing|forklift|warehouse|training|Pharmacy|job|record|One-Stop|career|Bonding"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i open a daycare at home",
+"ok": [
+"license|register|Division of Revenue|permit|City|sheriff|step|Children and Families|ABC|Alcoholic"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i register my business",
+"ok": [
+"license|register|Division of Revenue|permit|City|sheriff|step|Children and Families|ABC|Alcoholic"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i get a liquor license",
+"ok": [
+"license|register|Division of Revenue|permit|City|sheriff|step|Children and Families|ABC|Alcoholic"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "do i need a permit to paint my house",
+"ok": [
+"license|register|Division of Revenue|permit|City|sheriff|step|Children and Families|ABC|Alcoholic"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i buy a foreclosed house",
+"ok": [
+"license|register|Division of Revenue|permit|City|sheriff|step|Children and Families|ABC|Alcoholic"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is an abatement",
+"ok": [
+"abatement|tax|deed|restrict|Main Street|C-MS|Downtown Association|district"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what’s a deed restriction",
+"ok": [
+"abatement|tax|deed|restrict|Main Street|C-MS|Downtown Association|district"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what does c-ms zoning mean",
+"ok": [
+"abatement|tax|deed|restrict|Main Street|C-MS|Downtown Association|district"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is the trenton downtown association",
+"ok": [
+"abatement|tax|deed|restrict|Main Street|C-MS|Downtown Association|district"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many buildings were built before 1950",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many vacant lots are city owned",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "total number of restaurants in trenton",
+"ok": [
+"\\d"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "how does atlas work",
+"ok": [
+"Atlas|free|member|address"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "who can use atlas",
+"ok": [
+"Atlas|free|member|address"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "buisness grants",
+"ok": [
+"program|grant|restaurant|Hamilton|vacant"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "rstaurants near state st",
+"ok": [
+"program|grant|restaurant|Hamilton|vacant"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "hamilton avenu vacant lots",
+"ok": [
+"program|grant|restaurant|Hamilton|vacant"
+],
+"bad": []
+}
+]
+}

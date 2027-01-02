@@ -1,0 +1,675 @@
+{
+"global_bad": [
+"doesn’t list any",
+"I can answer questions about Trenton properties",
+"you typed “",
+"couldn’t find a street called",
+"doesn’t track which businesses"
+],
+"questions": [
+{
+"cat": "address",
+"q": "1 w state st trenton nj",
+"ok": [
+"1 W State|20 S Montgomery|115 Humboldt|551 S Broad|Broad St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "what can you tell me about 20 south montgomery",
+"ok": [
+"1 W State|20 S Montgomery|115 Humboldt|551 S Broad|Broad St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "pull up 115 humboldt",
+"ok": [
+"1 W State|20 S Montgomery|115 Humboldt|551 S Broad|Broad St"
+],
+"bad": []
+},
+{
+"cat": "address",
+"q": "551 broad st south",
+"ok": [
+"1 W State|20 S Montgomery|115 Humboldt|551 S Broad|Broad St"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "how much did 137-139 e state sell for",
+"ok": [
+"\\$|\\d{4}|exempt|tax|stor|Opportunity|Zone|acre|sq ft|environmental|record|listed|sale|flags"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "what year is 20 s montgomery from",
+"ok": [
+"\\$|\\d{4}|exempt|tax|stor|Opportunity|Zone|acre|sq ft|environmental|record|listed|sale|flags"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "is 1 w state st tax exempt",
+"ok": [
+"\\$|\\d{4}|exempt|tax|stor|Opportunity|Zone|acre|sq ft|environmental|record|listed|sale|flags"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "how many floors does 137-139 e state st have",
+"ok": [
+"\\$|\\d{4}|exempt|tax|stor|Opportunity|Zone|acre|sq ft|environmental|record|listed|sale|flags"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "is 551 s broad in an opportunity zone",
+"ok": [
+"\\$|\\d{4}|exempt|tax|stor|Opportunity|Zone|acre|sq ft|environmental|record|listed|sale|flags"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "how large is the lot at 20 s montgomery",
+"ok": [
+"\\$|\\d{4}|exempt|tax|stor|Opportunity|Zone|acre|sq ft|environmental|record|listed|sale|flags"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "environmental problems at 20 s montgomery st",
+"ok": [
+"\\$|\\d{4}|exempt|tax|stor|Opportunity|Zone|acre|sq ft|environmental|record|listed|sale|flags"
+],
+"bad": []
+},
+{
+"cat": "fact",
+"q": "is 115 humboldt st listed for sale",
+"ok": [
+"\\$|\\d{4}|exempt|tax|stor|Opportunity|Zone|acre|sq ft|environmental|record|listed|sale|flags"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "empty lots for sale",
+"ok": [
+"vacant|City|Clinton|Opportunity|sale|lease|retail|State|Perry|sold|historic|properties|lots|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "who owns the most property downtown",
+"ok": [
+"vacant|City|Clinton|Opportunity|sale|lease|retail|State|Perry|sold|historic|properties|lots|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "vacant lots on north clinton",
+"ok": [
+"vacant|City|Clinton|Opportunity|sale|lease|retail|State|Perry|sold|historic|properties|lots|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "commercial properties in the opportunity zone",
+"ok": [
+"vacant|City|Clinton|Opportunity|sale|lease|retail|State|Perry|sold|historic|properties|lots|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "buildings for sale under a million",
+"ok": [
+"vacant|City|Clinton|Opportunity|sale|lease|retail|State|Perry|sold|historic|properties|lots|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "retail space near the train station",
+"ok": [
+"vacant|City|Clinton|Opportunity|sale|lease|retail|State|Perry|sold|historic|properties|lots|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "brick buildings on state st",
+"ok": [
+"vacant|City|Clinton|Opportunity|sale|lease|retail|State|Perry|sold|historic|properties|lots|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "properties the city owns near perry st",
+"ok": [
+"vacant|City|Clinton|Opportunity|sale|lease|retail|State|Perry|sold|historic|properties|lots|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "recent sales downtown",
+"ok": [
+"vacant|City|Clinton|Opportunity|sale|lease|retail|State|Perry|sold|historic|properties|lots|buildings"
+],
+"bad": []
+},
+{
+"cat": "find",
+"q": "historic homes for sale",
+"ok": [
+"vacant|City|Clinton|Opportunity|sale|lease|retail|State|Perry|sold|historic|properties|lots|buildings"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "where can i get my nails done",
+"ok": [
+"nail|beauty|pizza|restaurant|auto|bank|financial|check|health|medical|clinic|dent|grocer|food|child|preschool|gas|real estate|law|attorney|legal|notary|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "best pizza",
+"ok": [
+"nail|beauty|pizza|restaurant|auto|bank|financial|check|health|medical|clinic|dent|grocer|food|child|preschool|gas|real estate|law|attorney|legal|notary|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "auto body shops",
+"ok": [
+"nail|beauty|pizza|restaurant|auto|bank|financial|check|health|medical|clinic|dent|grocer|food|child|preschool|gas|real estate|law|attorney|legal|notary|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "where can i cash a check",
+"ok": [
+"nail|beauty|pizza|restaurant|auto|bank|financial|check|health|medical|clinic|dent|grocer|food|child|preschool|gas|real estate|law|attorney|legal|notary|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "urgent care near downtown",
+"ok": [
+"nail|beauty|pizza|restaurant|auto|bank|financial|check|health|medical|clinic|dent|grocer|food|child|preschool|gas|real estate|law|attorney|legal|notary|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "dentists in trenton",
+"ok": [
+"nail|beauty|pizza|restaurant|auto|bank|financial|check|health|medical|clinic|dent|grocer|food|child|preschool|gas|real estate|law|attorney|legal|notary|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "places to get groceries near hamilton ave",
+"ok": [
+"nail|beauty|pizza|restaurant|auto|bank|financial|check|health|medical|clinic|dent|grocer|food|child|preschool|gas|real estate|law|attorney|legal|notary|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "child care near me",
+"ok": [
+"nail|beauty|pizza|restaurant|auto|bank|financial|check|health|medical|clinic|dent|grocer|food|child|preschool|gas|real estate|law|attorney|legal|notary|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "gas stations",
+"ok": [
+"nail|beauty|pizza|restaurant|auto|bank|financial|check|health|medical|clinic|dent|grocer|food|child|preschool|gas|real estate|law|attorney|legal|notary|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "realtors in trenton",
+"ok": [
+"nail|beauty|pizza|restaurant|auto|bank|financial|check|health|medical|clinic|dent|grocer|food|child|preschool|gas|real estate|law|attorney|legal|notary|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "immigration lawyers",
+"ok": [
+"nail|beauty|pizza|restaurant|auto|bank|financial|check|health|medical|clinic|dent|grocer|food|child|preschool|gas|real estate|law|attorney|legal|notary|professional"
+],
+"bad": []
+},
+{
+"cat": "places",
+"q": "a notary",
+"ok": [
+"nail|beauty|pizza|restaurant|auto|bank|financial|check|health|medical|clinic|dent|grocer|food|child|preschool|gas|real estate|law|attorney|legal|notary|professional"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "i need money to renovate my store",
+"ok": [
+"program|fa[cç]ade|storefront|repair|rehab|housing|garden|minority|contractor|energy|historic|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "grants for a food business",
+"ok": [
+"program|fa[cç]ade|storefront|repair|rehab|housing|garden|minority|contractor|energy|historic|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "help for seniors to repair their home",
+"ok": [
+"program|fa[cç]ade|storefront|repair|rehab|housing|garden|minority|contractor|energy|historic|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "money to build affordable apartments",
+"ok": [
+"program|fa[cç]ade|storefront|repair|rehab|housing|garden|minority|contractor|energy|historic|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "is there funding for a community garden",
+"ok": [
+"program|fa[cç]ade|storefront|repair|rehab|housing|garden|minority|contractor|energy|historic|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "loans for minority contractors",
+"ok": [
+"program|fa[cç]ade|storefront|repair|rehab|housing|garden|minority|contractor|energy|historic|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "energy upgrades for my business",
+"ok": [
+"program|fa[cç]ade|storefront|repair|rehab|housing|garden|minority|contractor|energy|historic|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "funding",
+"q": "funding to restore a historic house",
+"ok": [
+"program|fa[cç]ade|storefront|repair|rehab|housing|garden|minority|contractor|energy|historic|loan|grant"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "nursing classes",
+"ok": [
+"Nurs|CDL|Commercial Driver|job|One-Stop|training|career|veteran|youth|electric|apprentice|trade"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "how can i get a commercial drivers license",
+"ok": [
+"Nurs|CDL|Commercial Driver|job|One-Stop|training|career|veteran|youth|electric|apprentice|trade"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "job openings in trenton",
+"ok": [
+"Nurs|CDL|Commercial Driver|job|One-Stop|training|career|veteran|youth|electric|apprentice|trade"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "i just got laid off",
+"ok": [
+"Nurs|CDL|Commercial Driver|job|One-Stop|training|career|veteran|youth|electric|apprentice|trade"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "training for warehouse jobs",
+"ok": [
+"Nurs|CDL|Commercial Driver|job|One-Stop|training|career|veteran|youth|electric|apprentice|trade"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "where can veterans find jobs",
+"ok": [
+"Nurs|CDL|Commercial Driver|job|One-Stop|training|career|veteran|youth|electric|apprentice|trade"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "summer jobs for teens",
+"ok": [
+"Nurs|CDL|Commercial Driver|job|One-Stop|training|career|veteran|youth|electric|apprentice|trade"
+],
+"bad": []
+},
+{
+"cat": "jobs",
+"q": "how do i become an electrician",
+"ok": [
+"Nurs|CDL|Commercial Driver|job|One-Stop|training|career|veteran|youth|electric|apprentice|trade"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i open a bar",
+"ok": [
+"license|permit|register|step|appeal|Board of Taxation|City Hall|\\(609\\)|nonprofit|health|City|Open a business"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "what permits do i need to renovate a house",
+"ok": [
+"license|permit|register|step|appeal|Board of Taxation|City Hall|\\(609\\)|nonprofit|health|City|Open a business"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how can i sell food from my home",
+"ok": [
+"license|permit|register|step|appeal|Board of Taxation|City Hall|\\(609\\)|nonprofit|health|City|Open a business"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i open a thrift store",
+"ok": [
+"license|permit|register|step|appeal|Board of Taxation|City Hall|\\(609\\)|nonprofit|health|City|Open a business"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i get my property taxes lowered",
+"ok": [
+"license|permit|register|step|appeal|Board of Taxation|City Hall|\\(609\\)|nonprofit|health|City|Open a business"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "who do i call about a broken streetlight",
+"ok": [
+"license|permit|register|step|appeal|Board of Taxation|City Hall|\\(609\\)|nonprofit|health|City|Open a business"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i start a nonprofit",
+"ok": [
+"license|permit|register|step|appeal|Board of Taxation|City Hall|\\(609\\)|nonprofit|health|City|Open a business"
+],
+"bad": []
+},
+{
+"cat": "howto",
+"q": "how do i open a gym",
+"ok": [
+"license|permit|register|step|appeal|Board of Taxation|City Hall|\\(609\\)|nonprofit|health|City|Open a business"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is a certificate of occupancy",
+"ok": [
+"certificate|inspection|Enterprise|sales tax|exempt|tax|PILOT|payment|land bank|historic|district"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "whats an enterprise zone",
+"ok": [
+"certificate|inspection|Enterprise|sales tax|exempt|tax|PILOT|payment|land bank|historic|district"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what does tax exempt mean",
+"ok": [
+"certificate|inspection|Enterprise|sales tax|exempt|tax|PILOT|payment|land bank|historic|district"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "explain pilots",
+"ok": [
+"certificate|inspection|Enterprise|sales tax|exempt|tax|PILOT|payment|land bank|historic|district"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is a land bank",
+"ok": [
+"certificate|inspection|Enterprise|sales tax|exempt|tax|PILOT|payment|land bank|historic|district"
+],
+"bad": []
+},
+{
+"cat": "explain",
+"q": "what is a historic district",
+"ok": [
+"certificate|inspection|Enterprise|sales tax|exempt|tax|PILOT|payment|land bank|historic|district"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many businesses does trenton have",
+"ok": [
+"\\d|No Trenton sheriff"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many properties are vacant",
+"ok": [
+"\\d|No Trenton sheriff"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "what percentage of properties does the city own",
+"ok": [
+"\\d|No Trenton sheriff"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "how many sheriff sales are scheduled",
+"ok": [
+"\\d|No Trenton sheriff"
+],
+"bad": []
+},
+{
+"cat": "stats",
+"q": "average assessed value in trenton",
+"ok": [
+"\\d|No Trenton sheriff"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "what does atlas do",
+"ok": [
+"Atlas|free|Hi|morning|Trenton Forward|private|safe|data"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "is atlas free to use",
+"ok": [
+"Atlas|free|Hi|morning|Trenton Forward|private|safe|data"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "good morning",
+"ok": [
+"Atlas|free|Hi|morning|Trenton Forward|private|safe|data"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "who is trenton forward",
+"ok": [
+"Atlas|free|Hi|morning|Trenton Forward|private|safe|data"
+],
+"bad": []
+},
+{
+"cat": "atlas",
+"q": "is my data safe",
+"ok": [
+"Atlas|free|Hi|morning|Trenton Forward|private|safe|data"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "what’s on clinton ave",
+"ok": [
+"Clinton|Hamilton|State|Broad|Perry|corridor|properties"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "how is hamilton avenue doing",
+"ok": [
+"Clinton|Hamilton|State|Broad|Perry|corridor|properties"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "compare state street and broad street",
+"ok": [
+"Clinton|Hamilton|State|Broad|Perry|corridor|properties"
+],
+"bad": []
+},
+{
+"cat": "streets",
+"q": "tell me about perry street",
+"ok": [
+"Clinton|Hamilton|State|Broad|Perry|corridor|properties"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "vaccant land",
+"ok": [
+"vacant|for sale|Opportunity|pharm|resume|One-Stop|job"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "buildngs for sale",
+"ok": [
+"vacant|for sale|Opportunity|pharm|resume|One-Stop|job"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "opprtunity zone properties",
+"ok": [
+"vacant|for sale|Opportunity|pharm|resume|One-Stop|job"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "pharmasies",
+"ok": [
+"vacant|for sale|Opportunity|pharm|resume|One-Stop|job"
+],
+"bad": []
+},
+{
+"cat": "typos",
+"q": "resume hlp",
+"ok": [
+"vacant|for sale|Opportunity|pharm|resume|One-Stop|job"
+],
+"bad": []
+}
+]
+}

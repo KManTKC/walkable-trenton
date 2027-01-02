@@ -1,0 +1,35 @@
+{
+ "summary": {
+  "total": 51,
+  "n": 53,
+  "pct": 96.2,
+  "wrong": 1,
+  "by": {
+   "address": "2/2",
+   "atlas": "2/2",
+   "explain": "4/4",
+   "fact": "4/5",
+   "find": "6/6",
+   "funding": "6/6",
+   "howto": "5/5",
+   "jobs": "5/5",
+   "places": "11/12",
+   "stats": "3/3",
+   "typos": "3/3"
+  }
+ },
+ "fails": [
+  [
+   "fact",
+   "how old is the building at 20 s montgomery",
+   "know",
+   "20 S Montgomery St has no year built on record. From the State tax list. Full record What funding fits 20 S Montgomery St"
+  ],
+  [
+   "places",
+   "veterinarian",
+   "none",
+   "I can answer questions about Trenton properties from Atlas records: kinds of property, streets, size, City ownership, the Urban Enterprise Zone, histo"
+  ]
+ ]
+}

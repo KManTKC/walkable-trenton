@@ -221,6 +221,14 @@ function run(text){
  hello.remove();$('col').querySelectorAll('.mapintro').forEach(x=>x.remove());
  if(compareTurn(text))return;
  if(docked&&ONMAP()&&mapCommand(text))return;
+ // Atlas answers first, from its own records; the AI is for what records can't answer, or when asked for more
+ const forceAI=AI.force;AI.force=false;
+ if(!forceAI&&window.AtlasKnow){const kt=AtlasKnow.fix(text);
+  if(!focus&&!progFocus){const kn=AtlasKnow.answer(kt);if(kn){lastQ=text;if(!replaying)recordTurn({type:'ask',text});dirTurn(text,{kind:'know',html:kn.html+askMoreHTML(text)});return}}
+  const rw=AtlasKnow.rewrite(kt);if(rw&&rw!==text){text=rw}else if(kt!==text)text=kt}
+ if(AI.ready&&!AI.busy&&!replaying&&!aiSkip&&!forceAI&&!focus&&!progFocus&&!docked){let la=null;try{la=scopedAsk(text)}catch(e){}if(la&&!yieldsToSearch(la,text)){aiSkip=true;try{run(text)}finally{aiSkip=false}return}
+  // short questions: search everything Atlas holds before asking the AI; long, open questions go to the AI
+  if(la&&yieldsToSearch(la,text)&&text.split(/\s+/).length<=8&&window.AtlasKnow){const sa=AtlasKnow.search(text);if(sa){lastQ=text;if(!replaying)recordTurn({type:'ask',text});dirTurn(text,{kind:'know',html:sa.html+askMoreHTML(text)});return}}}
  if(AI.ready&&!AI.busy&&!replaying&&!aiSkip){if(!focus&&!progFocus&&current&&$('profile').classList.contains('open')&&/\b(this|that|the) (property|building|site|place|lot|parcel|address)\b|\b(it|here)\b/i.test(text))setFocus(current,true);
   lastQ=text;aiTurn(text).then(ok=>{if(!ok){aiSkip=true;try{recordTurn({type:'ask',text});run(text)}finally{aiSkip=false}}});return}
  // "this property" means the one whose profile is open
@@ -235,10 +243,17 @@ function run(text){
  {const pj=!focus&&!progFocus&&projectMentioned(text);if(pj){if(!replaying)recordTurn({type:'ask',text});projAsk(pj,text,false,$('col'));return}}
  if(!focus&&!progFocus&&(DIRQ_NET.test(text)||DIRQ_WF.test(text)||scope==='network'||scope==='workforce')){if(!DIRN||!CAP){Promise.all([loadDir(),loadCapital()]).then(()=>run(text));return}const d=dirAnswer(text);if(d){lastQ=text;if(!replaying)recordTurn({type:'ask',text});dirTurn(text,d);return}}
  if(Ask.needsLayers(text)){toast('Loading zoning and planning layers…');Ask.layersReady().then(()=>run(text));return}
+ {let la=null;try{la=scopedAsk(text)}catch(e){}if(yieldsToSearch(la,text)&&window.AtlasKnow){const sa=AtlasKnow.search(text);if(sa){lastQ=text;if(!replaying)recordTurn({type:'ask',text});dirTurn(text,{kind:'know',html:sa.html+askMoreHTML(text)});return}}}
  lastQ=text;CUR_TURN=recordTurn(CUR_TURN&&replaying?CUR_TURN:{type:'ask',text});const {eff,a}=answerFor(text);if(!a)return;lastAnswer=a;
  renderTurn(text,eff,a);
+ if(a.kind!=='none'&&AI.ready){const last=$('col').lastElementChild;last&&last.querySelector('.areg')?.insertAdjacentHTML('beforeend',askMoreHTML(text))}
 }
 // Draw one question and its answer in the conversation (typed questions and Refine turns both come here)
+// the property engine reads "shoe stores" as retail property and has an old "no businesses" reply: those go to the everything-search instead
+function yieldsToSearch(a,text){if(!a)return false;if(a.kind==='none')return true;if(a.kind==='reply'&&/track which businesses/.test(a.lead||''))return true;
+ return a.kind==='props'&&/\b(stores?|shops?|places?|services?|centers?|companies|company)\b/i.test(text)&&!/\b(for (sale|lease|rent)|vacant|lots?|buildings?|propert(y|ies)|space|sq ?ft|zon|own(ed)?|city.owned|acres?)\b/i.test(text)}
+function askMoreHTML(q){return AI.ready?'<button type="button" class="kn-more" data-aimore="'+esc(q)+'">'+svg('M12 3l2.2 5.3L20 10l-5.8 1.7L12 17l-2.2-5.3L4 10l5.8-1.7z')+'<span><b>'+esc(T('Ask Atlas for more'))+'</b><small>'+esc(T('A longer, written answer that pulls this together'))+'</small></span></button>':''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aimore]');if(!b)return;AI.force=true;run(b.dataset.aimore)});
 function renderTurn(text,eff,a){
  const col=$('col'),qa=document.createElement('div');qa.className='turn';
  qa.innerHTML='<div class="q"><span>'+esc(text)+'</span></div>'+(eff!==text?'<p class="refining">Building on your last question: <b>'+esc(eff)+'</b></p>':'')+'<div class="a areg" data-turn="1"></div>';
@@ -3948,7 +3963,18 @@ function openPlace(x){if(!x)return;capCur=null;document.querySelector('#capSheet
  $('plMine').onclick=e=>{e.preventDefault();askHelp({})};$('plWrong').onclick=e=>{e.preventDefault();askHelp({})};
  $('capSheet').hidden=false}
 window.AtlasDebug={tool:(n,i)=>aiTool(n,i,()=>{}),free:v=>{ME={name:'',email:'test@example.org',member:v===false};applyTier();return isFree()},admin:v=>{window.__atlasAdmin=v!==false;return isAdmin()},coverage:()=>coverageSheet(),pub:items=>{PUBI=items;pubOn=true;drawPub();return PUBI.length},pubCard:i=>pubMapCard(PUBI[i],PUBI[i].properties[0]),syncProjects:()=>{projects=store.get('atlas.projects',[]);return pushProjects()},openChat:id=>openChat(id),run:t=>run(t),docked:()=>docked,view:()=>view,show:v=>show(v),asm:id=>asmToggle(Ask.byId(id)),asmState:()=>({ids:ASM.ids.slice(),on:ASM.on}),sel:id=>selectOnMap(Ask.byId(id)),compare:ids=>{cmp=ids;renderTray();openCompare()},profile:id=>openProfile(Ask.byId(id)),ask:(t,sc)=>{if(sc){scope=sc;setScope()}ctx.q=null;const r=answerFor(t);return {kind:r.a.kind,lead:(r.a.lead||'').replace(/<[^>]+>/g,''),total:r.a.total}}};
-Object.assign(window.AtlasDebug,{safeUrl,sImg,show:v=>show(v),project:{newProject,nbAdd,nbNote,openProject,touch},run:t=>run(t),newChat:()=>newChat(),view:()=>view});
+Object.assign(window.AtlasDebug,{
+ runAI(q){AI.force=true;run(q)},
+ // the answer Atlas gives with no AI, through the same route as the chat, for the search benchmark
+ async prepLocal(){await Promise.all([window.AtlasKnow&&AtlasKnow.prep(),loadDir(),loadCapital(),Ask.layersReady(),historicReady,listingsReady].map(p=>Promise.resolve(p).catch(()=>{})));try{await loadBiz()}catch(e){}return true},
+ localAnswer(text){const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  if(window.AtlasKnow){const kt=AtlasKnow.fix(text),kn=AtlasKnow.answer(kt);if(kn)return {kind:'know',text:strip(kn.html).slice(0,600)};const rw=AtlasKnow.rewrite(kt);text=rw||kt}
+  if(DIRQ_NET.test(text)||DIRQ_WF.test(text)){const d=dirAnswer(text);if(d)return {kind:'dir',text:strip(d.html).slice(0,600)}}
+  const a=scopedAsk(text);if(!a)return {kind:'null',text:''};
+  if(yieldsToSearch(a,text)&&window.AtlasKnow){const sa=AtlasKnow.search(text);if(sa)return {kind:'search',text:strip(sa.html).slice(0,600)}}
+  let body='';try{body=strip(answerHTML(a,text))}catch(e){body=strip(a.lead)}
+  return {kind:a.kind,text:body.slice(0,600),n:a.rows?a.rows.length:a.programs?a.programs.length:null}},
+ safeUrl,sImg,show:v=>show(v),project:{newProject,nbAdd,nbNote,openProject,touch},run:t=>run(t),newChat:()=>newChat(),view:()=>view});
 async function showHealth(){
  $('hcBody').innerHTML='<p>Running the golden questions…</p>';if(!$('hcDlg').open)$('hcDlg').showModal();
  try{const h=await healthCheck();
@@ -4183,7 +4209,7 @@ renderLists();
 // spare-time work: runs after the screen is drawn and between taps, so Atlas never freezes while it gets ready
 const idle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:2000}):setTimeout(f,50));
 setTimeout(()=>idle(()=>loadSheriff()),2500);
-Ask.load().then(info=>{try{syncSources(info)}catch(e){}setTimeout(()=>{try{loadCorrections()}catch(e){}},1500);
+Ask.load().then(info=>{try{syncSources(info)}catch(e){}setTimeout(()=>{try{loadCorrections()}catch(e){}},1500);setTimeout(()=>{try{window.AtlasKnow&&AtlasKnow.prep()}catch(e){}},2500);
  ready=true;Parcels.index(Ask.rows());renderExplore();setScope();drawHome();loadCapital().then(()=>{if(document.body.contains(hello)){drawGoals();try{drawSince()}catch(e){}}}).catch(()=>{});listingsReady.then(()=>idle(()=>{if(document.body.contains(hello))drawHome()})).catch(()=>{});
  Ask.layersReady().then(()=>idle(()=>{try{layersChanged();if(current)openProfile(current)}catch(e){}}));
  idle(()=>Ask.warm().then(()=>{if(view==='explore')renderExplore()}));
@@ -4209,5 +4235,313 @@ function routeHash(){
  else if(h.startsWith('train/'))loadDir().then(()=>{show('workforce');openTrain(h.slice(6))});
  else if(h.startsWith('svc/'))loadDir().then(()=>{show('workforce');openSvc(h.slice(4))});
  else if(['walk','map','capital','network','workforce','projects','explore'].includes(h))show(h);
+}
+
+// ================= Atlas answers first (no AI) =================
+{
+const K=window.AtlasKnow={};
+const E=s=>Ask.esc(String(s==null?'':s)),M=n=>Ask.money(n),F=Ask.F,BIT=Ask.BIT;
+const num=n=>Number(n).toLocaleString('en-US');
+const lead=t=>'<p class="lead">'+t+'</p>';
+const ask=(label,q)=>'<button type="button" class="kn-b" data-askatlas="'+E(q||label)+'">'+E(label)+'</button>';
+const btns=a=>a.length?'<div class="kn-bs">'+a.join('')+'</div>':'';
+const src=t=>'<p class="kn-src">'+E(t)+'</p>';
+const ans=html=>({kind:'know',html});
+
+// ---- words people use, fixed before anything reads them ----
+const TYPO=[[/\bvac+[ae]nt\b/g,'vacant'],[/\bpropert(y|ie)s\b/g,'properties'],[/\bbus+i?nes+\b/g,'business'],[/\bbus+i?nes+es\b/g,'businesses'],[/\bhamiltion\b/g,'hamilton'],[/\bwar+ren\b/g,'warren'],[/\btrain+ing\b/g,'training'],[/\bop+[eo]r?t[ou]nity\b/g,'opportunity'],[/\bresturants?\b/g,m=>m.endsWith('s')?'restaurants':'restaurant'],[/\bbuid?ings?\b/g,m=>m.endsWith('s')?'buildings':'building'],[/\bzon+ing\b/g,'zoning'],[/\bprogrames\b/g,'programs'],[/\bgrunts?\b/g,'grants'],[/\bvacnt\b/g,'vacant'],[/\brest[a-z]{0,2}r?aunts?\b/g,'restaurants'],[/\bbuis?ness\b/g,'business'],[/\btrainig\b/g,'training'],[/\bhamil?ton\b|\bhamilon\b/g,'hamilton']];
+// everyday wording mapped to what Atlas calls it
+const SYN=[[/\b(get a )?hair ?cuts?\b/g,'barbershops'],[/\bwhere can i eat\b|\bplaces to eat\b|\bsomewhere to eat\b/g,'restaurants'],[/\b(work out|working out|exercise)\b/g,'gyms'],[/\btax (preparers?|prep|preparation|filing help)\b/g,'accountants'],
+ [/\b(get|got) my car (fixed|repaired)\b|\bcar (fixed|repair)\b|\bmechanic\b/g,'auto repair shops'],[/\b(heating|heat|gas|electric|power|utility) bills?\b/g,'energy bills'],[/\bhire \d+ (people|workers|employees|staff)\b|\bneeds? to hire\b/g,'hire workers'],
+ [/\bcomputer skills?( class(es)?)?\b/g,'computer classes'],[/\b(cleaning|landscaping|lawn care|moving|delivery|trucking|consulting|hvac|plumbing) (business|company)\b/g,'business'],[/\bpermit for an? (fence|deck|shed|porch|roof|addition|garage)\b/g,'building permit'],
+ [/\bpilot agreements?\b/g,'pilot'],[/\bcan you help( me)?\b|\bi need help\b/g,'help'],[/\bhow often (is|does) (the )?data (get )?updated\b|\bwhen (is|was) (the )?data updated\b/g,'how current is the data'],
+ [/\bbigger than (an|one|1) acre\b|\bover (an|one) acre\b/g,'over 1 acre']];
+const VOCAB='vacant lots restaurants restaurant business businesses loans grants training hamilton clinton broad state warren perry properties property buildings building warehouses storefronts opportunity enterprise historic funding programs pharmacy pharmacies barbershops barbershop salons laundromats groceries grocery coffee lawyers accountants contractors daycare daycares churches schools sheriff foreclosures zoning assessed abatement brownfield apartments commercial industrial residential lease rent sale sold permit license certificate variance'.split(' ');
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const KNOWN=new Set(VOCAB.concat('estate agents agent sales parks salon salons stores market office offices owner owners taxes the and for with near from what where when how who which that this about show tell find need want help open start have does cost much many city trenton downtown street avenue north south east west money home house homes houses help cna cdl jobs job work'.split(' ')));
+function spell(w){if(w.length<6||KNOWN.has(w)||/\d/.test(w))return w;let best=w,bd=w.length>=8?2:1;for(const v of VOCAB){if(v.includes(w)||w.includes(v))return w;const d=lev(w,v);if(d<=bd&&d>0){best=v;bd=d-1e-9}}return best}
+K.fix=t=>{let s=String(t||'').replace(/[’‘]/g,"'");const low=s.toLowerCase();let out=low;TYPO.forEach(([re,r])=>{out=out.replace(re,r)});SYN.forEach(([re,r])=>{out=out.replace(re,r)});out=out.replace(/[a-z]+/g,w=>{const f=spell(w);return f}).replace(/\s+/g,' ').trim();return out===low.trim()?s:out};
+
+// ---- an address anywhere in the question ----
+const WORDNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+const LEADIN=/^(?:what(?:'s| is)?(?: at| on)?|whats at|tell me about|show me|look up|find|open|is|the|about|when was|how old is|how big is|how much is|who owns|owner of|year built|building size|lot size|assessed value of|assessment on|zoning for|taxes on|property tax for|last sale|flood risk at|historic status|environmental issues near|what did|when did|what redevelopment area is|how many stories is|how tall is|how much land at|square feet of|what zones is|is there|can i build [a-z ]+ at)\s+/i;
+function addrIn(text){
+ let t=' '+String(text).replace(/[?.!,]/g,' ').replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\s+(?=(north|south|east|west|n|s|e|w)\b)/gi,(m,w)=>WORDNUM[w.toLowerCase()]+' ')+' ';
+ const m=t.match(/\s(\d+[a-z]?(?:-\d+)?)\s+([a-z][a-z .'-]*)/i);if(!m)return null;
+ let words=m[2].trim().split(/\s+/);
+ // drop trailing words until an address matches (question words after the address)
+ const NAMEW=w=>!/^(n|s|e|w|north|south|east|west|st|street|ave|avenue|rd|road|blvd|pl|place|ct|dr|ln|the|is|in|at|of|a|an)$/.test(w);
+ for(let n=Math.min(words.length,6);n>=1;n--){if(!words.slice(0,n).some(NAMEW))break;const cand=m[1]+' '+words.slice(0,n).join(' ');const hits=Ask.findAddress(cand);if(hits.length)return {q:cand,hits,num:m[1],street:words.slice(0,n).join(' ')}}
+ // a number on a real street that has no parcel: the nearest numbers on that street
+ for(let n=Math.min(words.length,5);n>=1;n--){if(!words.slice(0,n).some(NAMEW))break;const st=words.slice(0,n).join(' ');const sm=(Ask.findStreets(st)||[])[0];if(sm&&sm.key&&!sm.fixed){return {q:m[1]+' '+st,hits:[],num:m[1],street:st,streetKey:sm.key,streetName:sm.name||st}}}
+ return null}
+function nearest(num,streetKey){const n=parseInt(num,10),R=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id])&&Ask.streetKey(r[F.id])===streetKey);
+ return R.map(r=>[Math.abs((parseInt(r[F.addr],10)||1e9)-n),r]).sort((a,b)=>a[0]-b[0]).slice(0,4).map(x=>x[1])}
+
+// ---- one fact about one property ----
+const FACTS=[
+ ['year',/\b(built|year|how old|age of)\b/],
+ ['stories',/\b(stor(y|ies)|floors|how tall)\b/],
+ ['lot',/\b(lot size|land|acre|acreage|how much land|parcel size)\b/],
+ ['size',/\b(how big|square (feet|footage)|sq ?ft|building size|floor area|size)\b/],
+ ['forsale',/\b(for sale|on the market|listed|for lease|for rent|available)\b/],
+ ['sale',/\b(sell|sold|sale|paid|purchase price|bought)\b/],
+ ['value',/\b(worth|assess\w*|value)\b/],
+ ['tax',/\btax(es)?\b/],
+ ['flood',/\bflood/],
+ ['zones',/\b(opportunity zones?|uez|enterprise zones?|zones)\b/],
+ ['redev',/\bredevelopment\b/],
+ ['zoning',/\b(zoning|zoned|build apartments|allowed|can i build|what can (i|we) build|use is allowed)\b/],
+ ['env',/\b(environment\w*|contaminat\w*|brownfield|pollut\w*|toxic)\b/],
+ ['hist',/\bhistoric\w*\b/],
+ ['owner',/\b(own|owns|owner|owned)\b/]];
+function factAnswer(r,t){const k=(FACTS.find(([k,re])=>re.test(t))||[])[0];if(!k)return null;
+ const a=r[F.addr],L=Ask.layer(r[F.id])||{},more=btns([ask('Full record','Open '+a),ask('What funding fits '+a)]);
+ const B=s=>'<b>'+E(a)+'</b> '+s;
+ switch(k){
+ case 'year':return ans(lead(r[F.year]?B('was built in <b>'+r[F.year]+'</b>, about '+(new Date().getFullYear()-r[F.year])+' years ago.'):B('has no year built on record'+(Ask.isVacant(r)?', because it’s vacant land.':'.')))+src('From the State tax list.')+more);
+ case 'stories':return ans(lead(r[F.stories]?B('is <b>'+r[F.stories]+' stor'+(r[F.stories]==1?'y':'ies')+'</b>'+(r[F.bldg]?' ('+E(r[F.bldg])+')':'')+'.'):B('has no number of stories on record.'))+more);
+ case 'lot':{const ac=Ask.lotAcres(r[F.id]);return ans(lead(ac?B('sits on <b>'+(ac<0.1?ac.toFixed(3):ac.toFixed(2))+' acres</b>, about '+num(Math.round(ac*43560))+' sq ft of land.'):B('has no lot size on record.'))+more)}
+ case 'size':{const s=r[F.sqft];return ans(lead(s?B('has <b>'+num(s)+' sq ft</b> of building.'):r[F.lo]?B('is estimated at <b>'+num(r[F.lo])+'–'+num(r[F.hi])+' sq ft</b>. That’s an estimate; no documented size is on record.'):B(Ask.isVacant(r)?'is vacant land, so it has no building size.':'has no building size on record.'))+more)}
+ case 'sale':{const s=Ask.sale(r[F.id]);if(!s)return ans(lead(B('has no recorded sale in Atlas.'))+more);
+  const d=new Date(s.date+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  return ans(lead(s.price>100?B('last sold for <b>'+M(s.price)+'</b> on '+d+'.'):B('last changed hands on '+d+(s.price>0?' for a nominal '+M(s.price)+' (not a market sale).':', with no price recorded.')))+src('From the recorded deed.')+more)}
+ case 'forsale':{const Ls=(Ask.listingsFor&&Ask.listingsFor(r[F.id]))||[],act=Ls.filter(x=>x.active!==false);
+  return ans(lead(act.length?B('is <b>listed '+(Ask.isLease&&Ask.isLease(act[0])?'for lease':'for sale')+'</b>'+(act[0].price?' at '+M(act[0].price):'')+'.'):B('isn’t listed for sale or lease on any broker site Atlas checks. The owner might still sell; listings change weekly.'))+more)}
+ case 'value':return ans(lead(r[F.av]?B('is assessed at <b>'+M(r[F.av])+'</b>'+(r[F.land]!=null&&r[F.impr]!=null?' ('+M(r[F.land])+' land, '+M(r[F.impr])+' building)':'')+'. Assessed value is for taxes; it isn’t a sale price.'):B('has no assessed value on record'+(Ask.exempt(r)?'; it’s tax-exempt.':'.')))+more);
+ case 'tax':{const x=Ask.tax(r);return ans(lead(x?B('pays about <b>'+M(x)+' a year</b> in property tax: its assessed value times Trenton’s tax rate. The actual bill can differ.'):Ask.exempt(r)?B('is tax-exempt.'):B('has no tax estimate on record.'))+more)}
+ case 'zoning':return ans(lead(L.z?B('is zoned <b>'+E(L.z)+'</b>.')+' What you can build depends on that district’s rules, and on any redevelopment plan for the area'+(L.rd&&L.rd.length?' (it’s in <b>'+E(L.rd[0])+'</b>).':'.'):B('has no zoning district on record in Atlas.'))+btns([ask('Full record','Open '+a),ask('What is a redevelopment area?')]));
+ case 'zones':{const z=[Ask.has(r,BIT.uez)?'the <b>Urban Enterprise Zone</b>':'',(L.oz||L.oz2)?'an <b>Opportunity Zone</b>':'',L.rd&&L.rd.length?'the <b>'+E(L.rd[0])+'</b> redevelopment area':'',Ask.has(r,BIT.hist)?'a <b>historic</b> listing':''].filter(Boolean);
+  return ans(lead(z.length?B('is in '+z.join(', ').replace(/, ([^,]*)$/,' and $1')+'.'):B('isn’t in the Enterprise Zone, an Opportunity Zone or a redevelopment area.'))+btns([ask('What is the UEZ?'),ask('What is an opportunity zone?')]))}
+ case 'redev':return ans(lead(L.rd&&L.rd.length?B('is in the <b>'+E(L.rd[0])+'</b> redevelopment area.'):B('isn’t in a redevelopment area.'))+btns([ask('What is a redevelopment area?')]));
+ case 'flood':{const fz=Ask.floodZone&&Ask.floodZone(r[F.id]);return ans(lead(Ask.has(r,BIT.flood)||fz?B('is in a <b>flood zone</b>'+(fz?' (FEMA zone '+E(fz)+')':'')+'. Lenders usually require flood insurance there.'):B('isn’t in a mapped FEMA flood zone.'))+src('From FEMA flood maps.')+more)}
+ case 'env':{const s=envScreen(r);return ans(lead(s.level==='known'?B('has a <b>known contamination case</b> on the property.'):s.flag?B('is <b>worth an environmental check</b>: '+E(s.why.join('; ').toLowerCase())+'.'):B('has no environmental flags in State or federal records. That doesn’t prove it’s clean; sites are listed only once reported.'))+more)}
+ case 'hist':return ans(lead(Ask.has(r,BIT.hist)||Ask.isRegister(r)||Ask.isLocal(r)?B('is <b>historic</b>: designated, listed or eligible.')+' Historic properties can use historic tax credits, and exterior changes may need review.':B('has no historic designation in Atlas records.'))+btns([ask('Historic tax credits'),ask('Full record','Open '+a)]));
+ case 'owner':return null}   // the property answer already handles ownership without names
+ return null}
+
+// ---- places, businesses and offices ----
+const PLACE=[
+ [/\brestaurants?\b|\bplaces? to eat\b|\bfood places?\b/,/Restaurant|eatery|Fast food/],[/\bcoffee( shops?)?\b|\bcafes?\b/,/Coffee|Cafe/],[/\bbars?\b|\bpubs?\b/,/^Bar$/],
+ [/\bbarber( ?shops?)?s?\b/,/beauty|Barber/],[/\bnails?\b( done| salons?)?/,/beauty/],[/\bpizza\b/,/Restaurant|eatery|Fast food|Pizza/],[/\bgas stations?\b/,/Gas|Convenience|Automotive/],[/\bcash (a )?checks?\b|check cashing|money transfer/,/Financial|Bank/],[/\burgent care\b/,/Health care|Medical|Outpatient|clinic/],[/\bhair salons?|\bsalons?\b|nail salons?/,/beauty/],[/\blaundr\w*/,/Laundry/],[/\bpharmac\w*|drug ?stores?/,/Pharmacy/],
+ [/\bgrocer\w*|supermarkets?|food stores?/,/Food and beverage store|Convenience/],[/\bfood banks?|food pantr\w*/,/Food bank|Social/],[/\bcredit unions?\b/,/Bank|Financial/],[/(?<!food |land )\bbanks?\b(?! (for|of)\b)/,/Bank|Financial/],[/\bgyms?\b|fitness/,/Gym|fitness|Sport/],
+ [/\bhotels?\b|motels?|lodging/,/Lodging/],[/\bday ?cares?\b|child ?care|preschools?/,/Preschool|Family service/],[/\bauto (repair|shops?|body)|mechanics?\b|car repair/,/Automotive/],
+ [/\bcar dealer\w*|auto dealer\w*/,/Auto dealer/],[/\bhardware\b/,/Hardware/],[/\bchurch\w*|places? of worship|mosques?|synagogues?/,/worship|Religious/],[/\bmuseums?\b/,/Museum/],
+ [/\bdentists?\b|dental/,/Dental/],[/\bdoctors?\b|clinics?|health care\b|urgent care/,/Health care|Medical|Outpatient|clinic/],[/\bschools?\b(?! (of|property))/,/school|Preschool|learning/],
+ [/\bshipping|post office|mail/,/Shipping/],[/\bclothing|apparel|fashion/,/Fashion/],[/\bsenior (centers?|living|housing)/,/Senior/],[/\bcommunity cent(er|re)s?\b/,/Community center|Social/],
+ [/\bfood banks?|food pantr\w*/,/Food bank|Social/],[/\byouth (programs?|organizations?|centers?)/,/Youth/],[/\bmanufactur\w*/,/Manufacturer/]];
+K.placeQ=t=>PLACE.find(([re])=>re.test(t));
+function placeAnswer(t,pq,near){if(!BIZ||!BIZ.places)return null;const re=pq[1],seenN=new Set();let P=[...BIZ.places,...((DIRN&&DIRN.places)||[])].filter(x=>{if(!re.test(x.c||''))return false;const k=(x.n||'').toLowerCase()+'|'+(x.a||'').toLowerCase();if(seenN.has(k))return false;seenN.add(k);return true});
+ if(/\bbarber/.test(t))P=P.filter(x=>/barber|hair|cut|fade|groom/i.test(x.n)||/Barber/i.test(x.c));
+ if(/\bbanks?\b/.test(t)&&!/credit union|food bank|land bank/.test(t))P=P.filter(x=>/Bank/.test(x.c)||/bank/i.test(x.n));
+ let where='in Trenton';
+ if(near){P=P.map(x=>[Ask.dist(x.lat,x.lng,near[F.lat],near[F.lng]),x]).sort((a,b)=>a[0]-b[0]).filter(x=>x[0]<1200).map(x=>x[1]);where='near '+E(near[F.addr])}
+ const nearDown=!near&&/\bdowntown|near (the )?(train|station|state house)\b/.test(t);
+ if(nearDown){const c=/train|station/.test(t)?[40.2178,-74.7552]:[40.2206,-74.7640];P=P.map(x=>[Ask.dist(x.lat,x.lng,c[0],c[1]),x]).filter(x=>x[0]<900).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);where=/train|station/.test(t)?'near the train station':'downtown'}
+ if(!P.length)return ans(lead('Atlas doesn’t list any '+E(pq[0].source.replace(/\\b|\?|\(|\)|\|.*$/g,''))+' '+where+' yet.')+btns([ask('See all places','Places')]));
+ const label=(t.match(pq[0])||[''])[0].replace(/^\w/,c=>c.toUpperCase());
+ return ans(lead('<b>'+num(P.length)+'</b> '+E(label.toLowerCase().replace(/s?$/,P.length===1?'':'s'))+' '+where+' in Atlas.')
+  +'<div class="kn-list">'+P.slice(0,8).map(x=>'<div class="kn-row"><span><b>'+E(x.n)+'</b><small>'+E(x.c)+(x.a?' · '+E(x.a):'')+'</small></span>'+(x.ph?'<a class="kn-ph" href="tel:'+E(x.ph.replace(/[^\d+]/g,''))+'">'+E(x.ph)+'</a>':'')+'</div>').join('')+'</div>'
+  +src('Business locations from open map data, reviewed by Trenton Forward. Hours and details can change; call ahead.'))}
+
+// ---- offices and organizations named in Atlas ----
+const OFFICE=[[/one.?stop|career center/,'Mercer County One-Stop Career Center'],[/workforce development board/,'Mercer County Workforce Development Board'],[/enterprise zone office|\buez office|trenton urban enterprise zone/,'Trenton Urban Enterprise Zone'],
+ [/capital city redevelopment corp|\bccrc\b(?!.*fund)/,'Capital City Redevelopment Corporation'],[/office of economic development|mercer.*economic development/,'Mercer County Office of Economic Development'],[/sheriff'?s office/,'Mercer County Sheriff’s Office, sales'],
+ [/\bisles\b/,'Isles, Inc.'],[/downtown association|\btda\b/,'Trenton Downtown Association'],[/i am trenton/,'I Am Trenton Community Foundation']];
+function officeAnswer(t){if(!DIRN)return null;const o=OFFICE.find(([re])=>re.test(t));if(!o)return null;const x=DIRN.offices.find(y=>y.n===o[1]);if(!x)return null;
+ return ans('<div class="dgrid">'+officeCard(x)+'</div>')}
+const CITYHALL={n:'Trenton City Hall',a:'319 E State St',ph:'(609) 989-3000'};
+function cityAnswer(t){if(!/\b(streetlights?|potholes?|trash pickup|garbage|who do i call|city hall|contact the city|call the city|city of trenton|city offices?|who do i call at the city|city planning|planning office|building permits? office|zoning office|tax collector|city clerk)\b/.test(t))return null;
+ return ans(lead('Most City of Trenton offices are at <b>City Hall, 319 E State St</b>. The main number is <a href="tel:6099893000">(609) 989-3000</a>; ask for the office you need (planning and zoning, construction permits, tax collection, the City Clerk).')
+  +src('Address and phone from Atlas’s directory of Trenton offices.')+btns([ask('How do I get a building permit?'),ask('How do I appeal my property taxes?')]))}
+
+// ---- needs mapped to funding programs ----
+const NEED=[
+ [/\b(roof|furnace|boiler|home repair|repairs? (help|grants?|programs?)|fix (my|our|the) (house|home)|emergency (home )?repair|rehab (my|our) (house|home)|seniors? to repair)\b/,/urgent.?rehab|weatheriz|repair|lead remediation|rehabilitat/i,'help Trenton homeowners pay for repairs','Most are for owners who live in the home and check household income.',/homeowner|owner-occupant|household|owners of (homes|pre-1978)/i],
+ [/\b(first.time (home ?)?buyers?|down ?payment|help buying a (house|home)|home ?buyer)\b/,/first.time|home ?buyer|down.?payment|homeownership/i,'help people buy a home in Trenton',''],
+ [/\blead (paint|abatement|pipes?|hazards?|remediation|service lines?)\b|\blead\b.*\b(help|grant|program)/,/\blead\b/i,'help with lead hazards',''],
+ [/\b(weatheriz\w*|energy (efficiency|bills?|audit|rebates?|assistance|upgrades?|savings)|heating (help|assistance)|utility (bills?|help)|solar)\b/,/energy|weatheriz|solar|utility|heating/i,'help with energy costs and efficiency',''],
+ [/\b(historic tax credits?|historic (buildings?|preservation) (funding|grants?|money)|funding for historic)\b/,/historic/i,'fund historic buildings',''],
+ [/\b(fa[cç]ade|storefront) (grants?|improvement|program|loans?)\b|\b(fa[cç]ade|storefront)s?\b.*\b(grant|fund|money)/,/fa[cç]ade|storefront|business improvement|commercial building/i,'help improve storefronts and façades',''],
+ [/\b(micro ?loans?|small loans?)\b/,/micro|loan/i,'lend smaller amounts to small businesses',''],
+ [/\b(tax abatement|five.year (tax )?(abatement|exemption)|tax break|pilot|payment in lieu)\b/,/abatement|exemption|pilot/i,'lower property taxes on new work',''],
+ [/\bt-?rif\b|capital city redevelopment fund|equity for a downtown building/,/t-rif|revitalization investment/i,'invest in downtown buildings',''],
+ [/\b(brownfield|environmental cleanup|clean ?up contaminated|remediation) ?(funding|grants?|money|loans?)?\b/,/brownfield|remediation|hazardous discharge|cleanup/i,'pay for environmental cleanup',''],
+ [/\b(affordable housing|low.income housing|lihtc|build apartments|housing development)\b/,/housing|lihtc|multifamily|apartment/i,'fund housing development',''],
+ [/\b(grants?|funding|money) for (a )?non.?profits?\b|\bnon.?profit (grants?|funding)\b/,/nonprofit|non-profit|501|community organization/i,'fund nonprofits',''],
+ [/\b(women.owned|woman.owned|minority.owned|black.owned|veteran.owned|veteran business|minority business|disadvantaged business)\b/,/women|minority|black|veteran|disadvantaged|dbe/i,'support women-, minority- and veteran-owned businesses',''],
+ [/\b(hiring (incentives?|tax credits?)|tax credits? for hiring|on.the.job training (funding|for my business)|training grants? for employers)\b/,/hir|on.the.job|training|bonding/i,'help employers hire and train',''],
+ [/\b(arts? (funding|grants?)|funding for (artists|the arts))\b/,/\barts?\b|cultur/i,'fund the arts',''],
+ [/\b(churches?|congregations?) ?(funding|grants?)?\b.*\b(fund|grant)|funding for churches/,/church|congregation|faith|historic/i,'fund churches and congregations',''],
+ [/\b(community garden|park) ?(grants?|funding)\b/,/garden|park|recreation|green acres/i,'fund parks and gardens','']];
+function bizHelp(t){if(!/\b(small business development cent(er|re)|sbdc|business (advice|advisors?|counsel\w*|mentors?|coach\w*)|score mentors?|help (starting|with starting|to start) a business|write a business plan|business plan help)\b/.test(t)||!CAP)return null;
+ const P=capAll().filter(p=>p.kind==='technical_assistance'&&p.availability!=='closed').sort((a,b)=>(['trenton','county'].includes(a.geo)?0:1)-(['trenton','county'].includes(b.geo)?0:1));
+ return ans(lead('<b>Free business advice near Trenton:</b> one-on-one help with a plan, costs, loans and permits.')+'<div class="plist">'+P.slice(0,5).map(progRow).join('')+'</div>'+btns([ask('How do I start a business in Trenton?'),ask('Grants for small business')]))}
+function needAnswer(t){const n=NEED.find(([re])=>re.test(t));if(!n||!CAP)return null;
+ const P=capAll().filter(p=>p.availability!=='closed'&&n[1].test([p.name,p.summary,(p.uses||[]).join(' '),p.applicants,p.kind].join(' '))&&(!n[4]||n[4].test(p.applicants||'')))
+  .sort((a,b)=>(n[1].test(b.name)?1:0)-(n[1].test(a.name)?1:0)||(['trenton','county'].includes(a.geo)?0:1)-(['trenton','county'].includes(b.geo)?0:1)||((a.availability==='open'||a.availability==='rolling')?0:1)-((b.availability==='open'||b.availability==='rolling')?0:1));
+ if(!P.length)return null;
+ return ans(lead('<b>'+P.length+' program'+(P.length===1?'':'s')+'</b> in Atlas '+n[2]+'.'+(n[3]?' '+n[3]:''))+'<div class="plist">'+P.slice(0,6).map(progRow).join('')+'</div>'
+  +src('Eligibility is set by each program. Check the program’s own page before you apply.')+btns([ask('Find funding that fits my project','Find funding')]))}
+
+// ---- jobs: people looking for work, and employers hiring ----
+function jobAnswer(t){if(!DIRN||!DIRW)return null;
+ const seek=/\b(laid off|lost my job|job openings?|open jobs|hiring near|summer jobs?|teen jobs?|youth jobs?|veterans? (jobs?|find (jobs?|work))|i need a job|looking for (a )?(job|work)|find(ing)? (a )?(job|work)|help finding a job|job search|resume|jobs? in trenton|(construction|healthcare|health care|warehouse|retail|city) jobs|unemploy\w*|job fairs?)\b/.test(t);
+ const emp=/\b(find (employees|workers|staff)|hire (workers|staff|people|employees)|hiring help|employers?)\b/.test(t);
+ const cls=/\b(ged|high school equivalency|esl|english (classes|as a second language)|computer classes|digital literacy)\b/.test(t);
+ const trade=/\b(trades? training|construction training|training for construction|tech training|computer training|apprenticeships?|free job training|job training programs?)\b/.test(t);
+ if(!seek&&!emp&&!cls&&!trade)return null;
+ const one=DIRN.offices.find(o=>/One-Stop/.test(o.n));
+ if(seek||cls){const sv=(DIRW.services||[]).filter(s=>s.who==='seekers');
+  return ans(lead(cls?'The <b>Mercer County One-Stop Career Center</b> offers high school equivalency prep, ESL and computer skills, along with job search help.':'Start with the <b>Mercer County One-Stop Career Center</b>: career counseling, job search and resume help, and money for training.')
+   +'<div class="dgrid">'+(one?officeCard(one):'')+'</div>'+(sv.length?'<div class="plist">'+sv.slice(0,3).map(svcRow).join('')+'</div>':'')+btns([ask('Job training programs','job training programs in Trenton'),ask('CNA training'),ask('CDL training')]))}
+ if(emp){const sv=(DIRW.services||[]).filter(s=>s.who==='employers');const P=capAll(),hr=(DIRW.hire||[]).map(id=>P.find(p=>p.id===id)).filter(Boolean);
+  return ans(lead('Help for employers hiring in Trenton: free recruiting through the One-Stop, and programs that pay part of new workers’ training.')+'<div class="plist">'+[...sv.slice(0,2).map(svcRow),...hr.slice(0,4).map(progRow)].join('')+'</div>')}
+ const f=/construction|trade|apprentice/.test(t)?'trades':/tech|computer/.test(t)?'tech':'';const R=(DIRW.programs||[]).filter(x=>!f||x.f===f);
+ return ans(lead('<b>'+R.length+' approved training program'+(R.length===1?'':'s')+'</b>'+(f?' in '+E((DIRW.fields.find(x=>x.key===f)||{}).label||f).toLowerCase():'')+' in and around Trenton. The One-Stop can help pay for many of them.')+'<div class="plist">'+R.slice(0,8).map(trainRow).join('')+'</div>')}
+const TRAIN=[[/\bcna\b|nurse aide|nursing assistant/,/Nurse Aide|Nursing Assistant|CNA/i],[/\bcdl\b|commercial drivers?'?s? licen[cs]e|commercial driver|truck driv/,/CDL|Commercial Driver/i],[/\bnurs(e|ing)\b/,/Nurs/i],[/phlebotom/,/Phlebotom/i],[/billing|coding/,/Billing|Coding/i],[/\bhvac\b|heating|refrigeration|air condition/,/Heating|HVAC/i],[/pharmacy tech/,/Pharmacy/i],[/home health/,/Home Health/i],[/\bweld/,/Weld/i],[/\bekg\b|electrocardio/,/EKG|Electrocardio/i],[/dental assist/,/Dental/i],[/medical assist/,/Medical Assist|Medical Office|Medical Admin/i],[/automotive|auto tech|mechanic training/,/Automotive/i],[/servsafe|food safety|food service/,/ServSafe|Food Service/i],[/\bcpr\b|basic life support/,/CPR|Basic Life/i],[/teacher|teaching/,/Teacher/i],[/accounting|bookkeep/,/Accounting/i]];
+function trainAnswer(t){if(!DIRW)return null;const k=TRAIN.find(([re])=>re.test(t));if(!k)return null;if(!/\b(train|training|class|classes|course|courses|program|programs|certif\w*|school|become|learn|get|licen[cs]e)\b/.test(t)&&t.split(/\s+/).length>3)return null;
+ let R=DIRW.programs.filter(x=>k[1].test(x.n));if(!R.length&&/weld/.test(t)){R=DIRW.programs.filter(x=>/Manufactur|Industrial/i.test(x.n));if(R.length)return ans(lead('No welding program is on the State’s approved list near Trenton right now. The closest are in manufacturing:')+'<div class="plist">'+R.slice(0,6).map(trainRow).join('')+'</div>')}if(!R.length)return null;
+ return ans(lead('<b>'+R.length+' approved training program'+(R.length===1?'':'s')+'</b> for '+E(R[0].n.replace(/\s*\(.*\)$/,''))+' near Trenton.')+'<div class="plist">'+R.slice(0,8).map(trainRow).join('')+'</div>'+src('From the State’s list of approved training providers. The One-Stop Career Center can help pay for approved programs.'))}
+
+// ---- what things mean ----
+const EXPLAIN=[
+ [/\b(uez|urban enterprise zone|enterprise zone)\b/,'The Urban Enterprise Zone (UEZ)','is a State program for parts of Trenton. Certified businesses in the zone can charge half the normal sales tax on most in-store sales, and can use UEZ loans and incentives.',['Properties in the UEZ','Programs for UEZ businesses','uez business loans']],
+ [/\bopportunity zones?\b|\boz\b/,'An Opportunity Zone','is a census tract where investors who put capital gains into a qualified Opportunity Fund can defer and reduce federal taxes on those gains. Trenton has tracts on the 2018 list and on the new 2027 list.',['Properties in an opportunity zone']],
+ [/\bredevelopment (area|plan|zone)s?\b/,'A redevelopment area','is a part of the city the City has designated under State law. A redevelopment plan sets what can be built there and can allow tax agreements (PILOTs) with a chosen developer.',['Properties in a redevelopment area']],
+ [/\bpilots?\b|payment in lieu of taxes/,'A PILOT (payment in lieu of taxes)','is an agreement where a project pays a yearly fee instead of regular property taxes for a set number of years, usually to make a redevelopment project work.',['Tax abatement in Trenton','tax abatement trenton']],
+ [/\btax abatements?\b|\babatement\b/,'A tax abatement','lowers or phases in the property tax on new construction or improvements for a set period. Trenton offers a five-year exemption and abatement for qualifying work.',['Trenton five-year abatement','five year tax abatement']],
+ [/\bbrownfields?\b/,'A brownfield','is a former industrial or commercial property where contamination, known or suspected, makes reuse harder. State and federal programs help pay to investigate and clean them up.',['Brownfield funding','Properties with environmental records']],
+ [/\bdeed notices?\b/,'A deed notice','is a record filed with a property’s deed saying contamination was left in place under a cap or other control, with limits on how the land can be used.',[]],
+ [/\bsheriff'?s?'? sales?\b/,'A sheriff sale','is a public auction of a foreclosed property, run by the Mercer County Sheriff’s Office. Sales are often postponed; the listing shows the current date.',['Upcoming sheriff sales','sheriff sales']],
+ [/\bassessed value\b|\bassessment\b/,'Assessed value','is the value the City’s tax assessor puts on a property to figure its property tax (assessed value times the tax rate). It often differs from what the property would sell for.',[]],
+ [/\bmod.?iv\b/,'MOD-IV','is New Jersey’s statewide property tax list. Atlas uses it for each parcel’s assessed value, building class and year built; owner names are removed.',[]],
+ [/\b(capital district|ccrc)\b/,'The Capital City Redevelopment Corporation (CCRC)','is a State agency that plans and invests in redevelopment in the Capital District of downtown Trenton. It runs the Trenton Revitalization Investment Fund (T-RIF).',['T-RIF']],
+ [/\bspecial improvement district\b|\bsid\b/,'A special improvement district (SID)','is an area where property owners pay an extra assessment for services like cleaning, safety and marketing. Downtown Trenton’s is run by the Trenton Downtown Association.',[]],
+ [/\bcertificates? of occupancy\b|\bc\.?o\.? mean/,'A certificate of occupancy (CO)','is the City’s approval that a building, or new work on it, passed final inspection and can be used. Some sales and rentals also need one.',['How do I get a certificate of occupancy?']],
+ [/\btax.exempt\b/,'Tax-exempt','means a property pays no property tax, usually because a government, church, school or nonprofit owns and uses it. Atlas marks exempt properties on their records.',['Churches and nonprofits','properties owned by churches and nonprofits']],
+ [/\bland banks?\b/,'A land bank','is a public or nonprofit body that acquires vacant and abandoned properties and gets them back into use. Ask City Hall how Trenton handles surplus land today.',['City owned vacant lots','city owned vacant lots']],
+ [/\bhistoric districts?\b/,'A historic district','is an area whose buildings are protected together; exterior changes usually need review, and owners can use historic tax credits.',['Historic properties','historic properties']],
+ [/\bzoning\b(?!.*\d)/,'Zoning','is the City’s rules for what can be built and how it can be used on each lot. Ask about an address to see its district.',[]]];
+function explainAnswer(t){if(!/^(what('| i)s|whats|what are|what does|define|meaning of|explain)\b/.test(t)&&t.split(/\s+/).length>3)return null;
+ const z=t.match(/\b([a-z]{1,3}-?[a-z0-9]{1,4})\s+zoning\b|zoning\s+([a-z]-?[a-z0-9]+)/);if(z&&Ask.zoneList){const code=(z[1]||z[2]).toUpperCase(),hit=(Ask.zoneList()||[]).find(x=>String(x.code).toUpperCase()===code||String(x.code).toUpperCase().replace('-','')===code.replace('-',''));if(hit)return ans(lead('<b>'+E(hit.code)+'</b> is Trenton’s <b>'+E(hit.name)+'</b> zoning district.')+btns([ask('Properties zoned '+hit.code,'properties in '+hit.code+' zoning')]))}
+ const e=EXPLAIN.find(([re])=>re.test(t));if(!e)return null;
+ return ans(lead('<b>'+E(e[1])+'</b> '+E(e[2]))+btns(e[3].map(x=>Array.isArray(x)?ask(x[0],x[1]):ask(x))))}
+
+// ---- how to get something done ----
+const HOWTO=[
+ [/\b(barber|barbershop|hair salon|salon|nail salon)\b/,'Opening a barbershop or salon in Trenton',[['Get licensed','Barbers, stylists and shops are licensed by the NJ State Board of Cosmetology and Hairstyling.'],['Find a space','Look for a storefront zoned for retail; Atlas shows what’s for lease now.'],['Register the business','Register with the State, then ask City Hall which permits your space needs.'],['Get free help and money','Free advisors can help with the plan; UEZ programs can help with the space.']],['Commercial space for lease','Free business advice','grants for small business']],
+ [/\b(daycare|day care|child ?care (center)?)\b/,'Opening a child care center in Trenton',[['Get licensed','Child care centers are licensed by the NJ Department of Children and Families, Office of Licensing.'],['Find a space','The space has to pass licensing, fire and building inspections; ask City Hall about zoning first.'],['Register the business','Register with the State.'],['Get free help and money','Free advisors and programs can help.']],['Commercial space for lease','Free business advice']],
+ [/\b(restaurant|food truck|cafe|bakery|catering)\b/,'Opening a food business in Trenton',[['Plan the space or truck','Food businesses need a health license; a truck also needs approval for where it parks.'],['Get the health license','Food permits come from the City’s Department of Health and Human Services (27 Fell St, (609) 989-3464).'],['Register the business','Register with the State, then ask City Hall which permits your space needs.'],['Get free help and money','Free advisors and UEZ programs can help.']],['Commercial space for lease','Free business advice','ServSafe training']],
+ [/\b(start|open|starting|opening|launch) (a |my |an )?(new )?(business|store|shop|company)\b|\bsteps to open\b|\bhow do i open a store\b/,'Starting a business in Trenton',[['Shape the idea','A free advisor can help with the plan, costs and loans.'],['Register with the State','Register the business and get a tax ID through the NJ Division of Revenue.'],['Find a space','Atlas shows space for lease, and which streets are in the Enterprise Zone.'],['Check permits','Ask City Hall (319 E State St) which zoning and construction permits your space needs.'],['Line up money','Atlas lists the loans and grants that fit new businesses.']],['Free business advice','Commercial space for lease','grants for small business']],
+ [/\b(building permit|construction permit|permit to (renovate|build|remodel)|need a permit)\b/,'Getting a building permit in Trenton',[['Check zoning first','Make sure the use is allowed; ask about the address in Atlas to see its district.'],['Apply to the construction office','Permits under New Jersey’s construction code are issued by the City’s construction office at City Hall.'],['Pass inspections','Work is inspected as it goes; keep the permit posted.'],['Get a certificate','When work passes final inspection, the City issues a certificate of occupancy or approval.']],['Contact the city']],
+ [/\bcertificate of occupancy\b|\b\bc\.?o\.?\b/,'Getting a certificate of occupancy',[['Finish permitted work','The certificate comes after all permitted work passes final inspection.'],['Request final inspections','Ask the City’s construction office at City Hall to schedule them.'],['Resale and rentals','Some sales and rentals also need a City inspection; ask City Hall before closing.']],['Contact the city']],
+ [/\b(variance|zoning board)\b/,'Asking for a zoning variance',[['Confirm what the rules allow','Ask about the address in Atlas to see its zoning district.'],['Apply to the board','Variances are heard by the City’s Zoning Board of Adjustment (or the Planning Board for some projects).'],['Notify neighbors','Applicants notify nearby owners and publish notice before the hearing.'],['Attend the hearing','The board votes after public comment.']],['Contact the city']],
+ [/\b(buy|purchase|get) (a |an )?(vacant )?(city.owned )?(lot|land|property) from (the )?(city|trenton)\b|\bbuy (a |an )?city.owned\b|\bcity.owned (lot|land)s? for sale\b/,'Buying land from the City of Trenton',[['See what the City owns','Atlas shows 1,058 City-owned properties; open one to check its size and zoning.'],['Contact the City','Ask the City’s Department of Housing and Economic Development at City Hall how that property is being offered.'],['Expect a process','The City sells through public auctions, requests for proposals or redevelopment agreements, often with a plan for what you’ll build.']],['City owned vacant lots','city owned vacant lots']],
+ [/\b(report|call about|complain about) (an? )?(abandoned|vacant|problem|unsafe) (house|home|building|property)\b|\billegal dumping\b|\bwho do i call about (an? )?(abandoned|vacant|problem)\b/,'Reporting a problem property',[['Call City Hall','(609) 989-3000, and ask for code enforcement (housing and property maintenance).'],['Give the address','An exact address or the block and lot helps. Atlas shows both on every record.'],['Illegal dumping','Report dumping to the City as well; it’s handled by public works and code enforcement.']],[]],
+ [/\b(appeal|lower|challenge|reduce) (my |the |our )?(property )?tax(es)?\b|\btax(es)? (lowered|reduced|too high)\b|\btax appeal\b/,'Appealing your property taxes',[['Check the assessment','Compare your assessed value with similar nearby properties in Atlas.'],['File with the County','File a petition with the Mercer County Board of Taxation, normally by April 1 (or 45 days after your assessment notice, if later).'],['Bring evidence','Recent sales of similar properties are the strongest evidence.']],[]],
+ [/\b(pay|when are|due date for) (my |the )?(property )?tax(es)?\b|\btaxes due\b/,'Paying property taxes in Trenton',[['Due dates','New Jersey property taxes are due quarterly: February 1, May 1, August 1 and November 1.'],['Where to pay','Pay the City of Trenton Tax Collector at City Hall, 319 E State St.']],[]],
+ [/\b(buy|bid) (at|on) (a )?sheriff'?s? sale\b|\bhow do sheriff sales work\b/,'Buying at a sheriff sale',[['Find the sale','Atlas lists upcoming Mercer County sheriff sales in Trenton, with the current date.'],['Research first','Check the property, its taxes and any liens before bidding; sales are as-is.'],['Come ready to pay','The winning bidder pays a deposit, typically 20%, at the sale and the rest within about 30 days.']],['Upcoming sheriff sales','sheriff sales']],
+ [/\btax liens?\b|\btax sale certificates?\b/,'How tax lien sales work',[['The City sells liens','When taxes go unpaid, the City holds a yearly tax sale; investors bid on the lien, not the property.'],['The owner can pay off','The owner can redeem by paying the taxes plus interest and costs.'],['Foreclosure is possible later','If the lien isn’t paid off, the holder can eventually foreclose.']],[]],
+ [/\bbusiness licen[cs]e\b|\bmercantile licen[cs]e\b/,'Licenses for a Trenton business',[['Register with the State','Every business registers with the NJ Division of Revenue.'],['Check your trade','Some trades need a State license (barbers, contractors, child care).'],['Ask the City','City Hall can tell you which local licenses or permits your business and space need.']],['Contact the city']]];
+function howtoAnswer(t){if(!/\b(when|due|how|steps|want to|wanna|plan to|need to|process|open|start|report|pay|appeal|buy|bid|get|licen|permit|what do i need)\b/.test(t))return null;
+ const h=HOWTO.find(([re])=>re.test(t));if(!h)return null;
+ return ans(lead('<b>'+E(h[1])+'</b>')+'<ol class="kn-steps">'+h[2].map(([a,b])=>'<li><b>'+E(a)+'.</b> '+E(b)+'</li>').join('')+'</ol>'+btns(h[3].map(x=>ask(x))))}
+
+// ---- city numbers ----
+function statAnswer(t){if(!/\b(how many|number of|count of|total|average|median|typical|percent|percentage|share of)\b/.test(t))return null;const R=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id]));
+ const med=a=>{a=a.filter(x=>x>0).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0};
+ if(/\bsheriff\b/.test(t)&&SHL){const today=new Date().toISOString().slice(0,10),n=(SHL.sales||[]).filter(s=>s.status!=='Sold'&&s.saleDate>=today).length;return ans(lead(n?'<b>'+n+' Trenton sheriff sales</b> are scheduled ahead on the latest list.':'No Trenton sheriff sales are scheduled ahead on the latest list.')+btns([ask('See the list','sheriff sales')]))}
+ if(/\bbusinesses\b/.test(t)&&BIZ)return ans(lead('Atlas lists <b>'+num(BIZ.places.length)+' businesses and organizations</b> in Trenton.')+btns([ask('See all places','Places')]));
+ if(/\b(homes?|houses?|residential)\b/.test(t)&&/\b(value|worth|price)\b/.test(t)){const v=med(R.filter(r=>/Residential/.test(Ask.typeOf(r)||'')).map(r=>r[F.av]));return ans(lead('The median assessed value of a Trenton home is <b>'+M(v)+'</b>. Assessed value is for taxes and often differs from sale prices.')+btns([ask('Homes sold recently','houses sold recently')]))}
+ if(/\b(median|average|typical)\b/.test(t)&&/\b(value|assess)/.test(t)){const v=med(R.map(r=>r[F.av]));return ans(lead('The median assessed value of a Trenton property is <b>'+M(v)+'</b>.'))}
+ if(/\bproperties\b.*\b(in trenton|are there|total)\b|\bhow many properties are\b/.test(t)&&!/\b(city|vacant|sale|historic|own)\b/.test(t))return ans(lead('Atlas has <b>'+num(R.length)+' properties</b>: every tax parcel in Trenton.'));
+ if(/\bcity\b.*\bown|\bown(ed)? by the city\b/.test(t)){const n=R.filter(r=>Ask.has(r,BIT.city)).length;return ans(lead('The City of Trenton owns <b>'+num(n)+' properties</b>, '+Math.round(100*n/R.length)+'% of the '+num(R.length)+' in Trenton.')+btns([ask('Show them','city owned lots')]))}
+ if(/\b(funding )?programs?\b.*\bopen\b/.test(t)&&CAP){const n=capAll().filter(p=>p.availability==='open'||p.availability==='rolling').length;return ans(lead('<b>'+n+' funding programs</b> in Atlas are open or take applications year-round.')+btns([ask('See them','what programs are open now')]))}
+ return null}
+
+// ---- Atlas itself ----
+const SELF=[
+ [/^(hi|hello|hey|good (morning|afternoon|evening))\b/,'Hi. Ask about an address, a street, or what you need, like “vacant lots on Perry St” or “help paying for a roof”.'],
+ [/^(thanks|thank you|thx|ty)\b/,'Glad to help. Ask anything else about Trenton.'],
+ [/\b(what is atlas|how does atlas work|who can use atlas|what does atlas do|what('| i)s this( app)?|what can (you|atlas) do|how do i use (this|atlas)|^help$|help me use)\b/,'Atlas is Trenton Forward’s guide to Trenton: every property, the funding programs, businesses, training and the offices that help. Type an address, a street, or what you need. For a longer written answer, tap Ask Atlas for more.'],
+ [/\bwho is trenton forward\b|\bwhat is trenton forward\b/,'Trenton Forward is a Trenton nonprofit working on the city’s economic growth. It builds and runs Atlas.'],
+ [/\b(who made|who built|who runs) (this|atlas)\b/,'Atlas is built by Trenton Forward, a Trenton nonprofit working on the city’s economic growth.'],
+ [/\bis (this|atlas) free\b|\bhow much does (this|atlas) cost\b/,'Searching Atlas is free. Members get more tools, like full property records, projects and saved work.'],
+ [/\b(how current|how old|where does|where do you get|source of) (is )?(the |your )?data\b|\bdata come from\b/,'Atlas is built on public records, refreshed every week. See Data and trust for each source and how current it is.'],
+ [/\b(private|privacy|my information|my data)\b/,'Your questions and projects are private to you. Atlas shows no homeowner names and follows New Jersey’s Daniel’s Law. See Data and trust for details.']];
+function selfAnswer(t){const s=SELF.find(([re])=>re.test(t));if(!s)return null;return ans(lead(E(s[1]))+(/Data and trust/.test(s[1])?'<p><a class="kn-b" href="#trust">Data and trust</a></p>':''))}
+
+// ---- sheriff sales (no defendant names, ever) ----
+let SHL=null;K.loadSheriff=()=>SHL?Promise.resolve(SHL):fetch('sheriff.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>SHL=d).catch(()=>SHL={sales:[]});
+function sheriffAnswer(t){if(!/\b(sheriff'?s? sales?|foreclos\w*)\b/.test(t)||/\bhow\b|\bwhat is\b/.test(t))return null;if(!SHL)return null;
+ const today=new Date().toISOString().slice(0,10),up=(SHL.sales||[]).filter(s=>s.status!=='Sold'&&s.saleDate>=today).sort((a,b)=>a.saleDate<b.saleDate?-1:1),sold=(SHL.sales||[]).filter(s=>s.status==='Sold');
+ const row=s=>'<div class="kn-row"><span><b>'+E(s.atlasAddr||s.addr)+'</b><small>'+E(s.status)+(s.saleDate?' · '+E(fmtD(s.saleDate)):'')+'</small></span>'+(s.id?'<button type="button" class="kn-b" data-askatlas="'+E('Open '+(s.atlasAddr||s.addr))+'">'+E(T('Record'))+'</button>':'')+'</div>';
+ return ans(lead(up.length?'<b>'+up.length+' Trenton properties</b> are on the Mercer County sheriff sale list with a date ahead.':'No Trenton sheriff sales are scheduled ahead on the latest list'+(SHL.listThrough?' (through '+E(fmtD(SHL.listThrough))+')':'')+'. '+sold.length+' sold on recent lists.')
+  +'<div class="kn-list">'+(up.length?up:(SHL.sales||[]).slice().sort((a,b)=>a.saleDate<b.saleDate?1:-1)).slice(0,8).map(row).join('')+'</div>'+src('From the Mercer County Sheriff’s sale list. Dates often move; confirm with the Sheriff’s Office, (609) 989-6102.')+btns([ask('How do I buy at a sheriff sale?')]))}
+
+// ---- streets and property lists worded differently ----
+function rewrite(t){let m;
+ if((m=t.match(/^(?:tell me about|what about|how is|how's|describe|what's happening on|what is happening on|what's going on (?:on|with))\s+(.+?)\s*(street|st|avenue|ave|road|rd|boulevard|blvd)?\s*(?:doing)?\s*$/))&&!/\d/.test(m[1])){const sm=(Ask.findStreets(m[1]+(m[2]?' '+m[2]:''))||[])[0];if(sm&&sm.key)return (sm.name||m[1])+' corridor'}
+ if((m=t.match(/^(?:what|which properties|what properties|homes|houses|properties)?\s*(?:sold|sales)\s+(?:on|along)\s+(.+?)(?:\s+(?:this year|last year|recently|lately))?$/)))return (/^homes|^houses/.test(t)?'homes':'properties')+' sold in the last 12 months on '+m[1];
+ if(/\b(commercial|industrial|residential) sales (this year|recently)\b/.test(t))return t.replace(/ sales (this year|recently)/,' properties sold in the last 12 months');
+ if(/\bproperties with (environmental|contamination) (records?|issues?|problems?)\b/.test(t))return 'contaminated sites';
+ if((m=t.match(/^(largest|biggest) (buildings|properties|lots)\b/)))return m[2]==='lots'?'largest lots':'largest buildings';
+ if(/\bunder \$?\d+k\b/.test(t))return t.replace(/\$?(\d+)k\b/,'$$$1,000');
+ return null}
+function cmpStreets(t){const m=t.match(/^compare\s+(.+?)\s+(?:and|vs\.?|versus|with|to)\s+(.+)$/);if(!m)return null;
+ const a=(Ask.findStreets(m[1])||[])[0],b=(Ask.findStreets(m[2])||[])[0];if(!a||!b||a.fixed||b.fixed)return null;const A=corrStats(a.key),B=corrStats(b.key);if(!A||!B)return null;
+ const pc=(x,n)=>n?Math.round(100*x/n)+'%':'—',row=(l,f)=>'<tr><th>'+E(T(l))+'</th><td>'+f(A)+'</td><td>'+f(B)+'</td></tr>';
+ return ans(lead('<b>'+E(A.name)+'</b> and <b>'+E(B.name)+'</b>, side by side.')+'<table class="cmpq"><thead><tr><th></th><th>'+E(A.name)+'</th><th>'+E(B.name)+'</th></tr></thead><tbody>'
+  +row('Properties',x=>num(x.n))+row('Businesses',x=>x.biz==null?'—':num(x.biz))+row('Vacant or no building',x=>pc(x.vacant,x.n))+row('City-owned',x=>pc(x.city,x.n))+row('Sales, 2 yrs',x=>num(x.sold))+row('Median value',x=>x.median?M(x.median):'—')
+  +'</tbody></table>'+btns([ask('Open '+A.name,A.name+' corridor'),ask('Open '+B.name,B.name+' corridor')]))}
+function bigAnswer(t){const m=t.match(/^(largest|biggest) (buildings|lots|properties)/);if(!m)return null;const lots=m[2]==='lots',R=Ask.rows().filter(r=>!/^TFP-/.test(r[F.id]));
+ const L=(lots?R.map(r=>[Ask.lotAcres(r[F.id])||0,r]):R.map(r=>[r[F.sqft]||0,r])).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,8);
+ return ans(lead('The <b>'+(lots?'largest lots':'largest buildings')+'</b> in Trenton, by '+(lots?'land area':'documented floor area')+'.')+'<div class="results">'+L.map(x=>card(x[1])).join('')+'</div>')}
+function vacantBldg(t){if(!/\b(abandoned|empty|vacant) (buildings?|houses?|homes?|storefronts?)\b/.test(t))return null;
+ return ans(lead('Public records don’t say which buildings are empty, so Atlas can’t list vacant or abandoned buildings. It can show <b>vacant lots</b> and <b>City-owned buildings</b>, which often overlap.')+btns([ask('Vacant lots','vacant lots'),ask('City-owned buildings','city owned buildings'),ask('Report an abandoned house','how do i report an abandoned house')]))}
+
+
+// ---- search everything Atlas holds, when no specific route fits (Spotlight-style) ----
+const STOP=new Set('a an the and or of for to in on at by with near me my our i we you is are be can do does how what where who which when why find show get need want looking look best good some any there here about from into this that it its trenton nj please help'.split(' '));
+const stem=w=>w.replace(/'s$/,'').replace(/(ies)$/,'y').replace(/(ing|ers|er|es|s)$/,'').replace(/(.)\1$/,'$1');
+const toks=t=>String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&w.length>1&&!STOP.has(w)).map(stem);
+let IDX=null;
+function buildIdx(){const D=[];const add=(type,title,body,item)=>D.push({type,tt:toks(title),bt:toks(body),item});
+ (BIZ&&BIZ.places||[]).forEach(x=>add('place',x.n+' '+x.c,x.a,x));
+ (DIRN&&DIRN.places||[]).forEach(x=>add('place',x.n+' '+x.c,x.a,x));
+ (DIRN&&DIRN.offices||[]).forEach(x=>add('office',x.n,x.what+' '+(x.tags||[]).join(' '),x));
+ (CAP?capAll():[]).filter(p=>p.availability!=='closed').forEach(p=>add('program',p.name,[p.summary,(p.uses||[]).join(' '),p.provider,p.applicants,p.kind].join(' '),p));
+ (DIRW&&DIRW.programs||[]).forEach(x=>add('train',x.n,[x.prov,x.cred,x.desc].join(' '),x));
+ (DIRW&&DIRW.services||[]).forEach(x=>add('svc',x.n,[x.by,x.what].join(' '),x));
+ EXPLAIN.forEach(e=>add('know',e[1],e[2],{q:'what is '+e[1].replace(/^(The |An? )/,'').replace(/\s*\(.*\)/,'')}));
+ HOWTO.forEach(h=>add('how',h[1],h[2].map(x=>x.join(' ')).join(' '),{q:h[1]}));
+ const df=new Map();D.forEach(d=>new Set([...d.tt,...d.bt]).forEach(w=>df.set(w,(df.get(w)||0)+1)));
+ IDX={D,df,N:D.length};return IDX}
+function searchAll(t){if(!BIZ||!DIRN||!DIRW||!CAP)return null;if(!IDX)buildIdx();const q=[...new Set(toks(t))];if(!q.length)return null;
+ const idf=w=>Math.log(1+IDX.N/(1+(IDX.df.get(w)||0)));
+ const sc=IDX.D.map(d=>{let s=0,hit=0;for(const w of q){const inT=d.tt.includes(w),inB=!inT&&d.bt.includes(w);if(inT||inB){hit++;s+=idf(w)*(inT?3:1)}}return [hit?s*(hit/q.length):0,d]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);
+ if(!sc.length||sc[0][0]<3.5)return null;const top=sc[0][0],keep=sc.filter(x=>x[0]>=top*0.45);
+ const by=k=>keep.filter(x=>x[1].type===k).map(x=>x[1].item),seen=new Set(),uniq=a=>a.filter(x=>{const k=(x.n||x.name||x.q)+(x.a||'');if(seen.has(k))return false;seen.add(k);return true});
+ const P=uniq(by('place')),O=uniq(by('office')),G=uniq(by('program')),W=uniq(by('train')),S=uniq(by('svc')),KN=uniq([...by('know'),...by('how')]);
+ if(!P.length&&!O.length&&!G.length&&!W.length&&!S.length&&!KN.length)return null;
+ const order=[['know',KN.length?keep.find(x=>x[1].type==='know'||x[1].type==='how')[0]:0],['office',O.length?keep.find(x=>x[1].type==='office')[0]:0],['program',G.length?keep.find(x=>x[1].type==='program')[0]:0],['train',W.length||S.length?keep.find(x=>x[1].type==='train'||x[1].type==='svc')[0]:0],['place',P.length?keep.find(x=>x[1].type==='place')[0]:0]].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+ const part={know:()=>btns(KN.slice(0,3).map(x=>ask(x.q.replace(/^what is /,'What is '),x.q))),office:()=>'<div class="dgrid">'+O.slice(0,2).map(officeCard).join('')+'</div>',
+  program:()=>'<h4 class="fhd">'+E(T('Programs'))+'</h4><div class="plist">'+G.slice(0,4).map(progRow).join('')+'</div>',train:()=>'<h4 class="fhd">'+E(T('Training and job help'))+'</h4><div class="plist">'+[...S.slice(0,2).map(svcRow),...W.slice(0,4).map(trainRow)].join('')+'</div>',
+  place:()=>'<h4 class="fhd">'+E(T('Places'))+'</h4><div class="kn-list">'+P.slice(0,6).map(x=>'<div class="kn-row"><span><b>'+E(x.n)+'</b><small>'+E(x.c||'')+(x.a?' · '+E(x.a):'')+'</small></span>'+(x.ph?'<a class="kn-ph" href="tel:'+E(String(x.ph).replace(/[^\d+]/g,''))+'">'+E(x.ph)+'</a>':'')+'</div>').join('')+'</div>'};
+ return ans(lead('Here’s what Atlas has for <b>“'+E(t)+'”</b>.')+order.map(([k])=>part[k]()).join(''))}
+K.search=t=>searchAll(K.fix(t).toLowerCase());
+// ---- the router ----
+K.answer=function(text){const t=K.fix(text).toLowerCase().trim().replace(/\s+/g,' ');if(!t)return null;
+ const ad=addrIn(t);
+ if(ad&&ad.hits.length===1&&K.placeQ(t)&&!FACTS.some(([k,re])=>re.test(t.replace(ad.q.toLowerCase(),' ')))){const r0=ad.hits[0];return placeAnswer(t,K.placeQ(t),r0)}
+ if(ad&&ad.hits.length===1){const f=factAnswer(ad.hits[0],t.replace(ad.q.toLowerCase(),' '));if(f)return f;return null}
+ if(ad&&!ad.hits.length&&ad.streetKey){const N=nearest(ad.num,ad.streetKey);
+  return ans(lead('Atlas has no property at <b>'+E(ad.num)+' '+E(ad.streetName)+'</b>. The nearest numbers on record:')+'<div class="results">'+N.map(card).join('')+'</div>'+src('Some buildings use a range of numbers, like 137-139.'))}
+ if(ad)return null;
+ const what=/^(what('| i)s|whats|what are|what does|define|meaning of|explain)\b/.test(t);
+ return selfAnswer(t)||(what?explainAnswer(t):null)||howtoAnswer(t)||sheriffAnswer(t)||officeAnswer(t)||cityAnswer(t)||bizHelp(t)||trainAnswer(t)||jobAnswer(t)||needAnswer(t)||statAnswer(t)||explainAnswer(t)||cmpStreets(t)||vacantBldg(t)||bigAnswer(t)||(K.placeQ(t)&&!/\b(for sale|for lease|vacant|property|properties|lots?|buildings?)\b/.test(t)?placeAnswer(t,K.placeQ(t)):null)};
+K.rewrite=t=>{const x=K.fix(t).toLowerCase().trim();const ad=addrIn(x);if(ad&&ad.hits.length===1)return ad.hits[0][F.addr];return rewrite(x)};
+K.prep=()=>Promise.all([K.loadSheriff(),typeof loadDir==='function'?loadDir():0,typeof loadCapital==='function'?loadCapital():0,typeof loadBiz==='function'?loadBiz():0].map(p=>Promise.resolve(p).catch(()=>{})));
 }
 }
