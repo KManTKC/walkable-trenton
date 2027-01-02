@@ -19,6 +19,7 @@ step "the page never moves or gets stuck (computer, iPad, phone)" bash -c "pytho
 step "Spanish and Kreyòl translate the whole platform; English restores" bash -c "python3 translate.py | grep -q 'TRANSLATION OK'"
 step "Atlas stays fast (computer and slowed phone, English and Spanish)" bash -c "python3 speed.py | grep -q 'SPEED OK'"
 step "hostile input never runs; unsafe links blocked; page can't be framed (security)" bash -c "python3 security.py | grep -q 'SECURITY OK'"
+step "no screen scrolls or pans sideways on phones and iPads (native feel)" bash -c "python3 sideways.py | grep -q 'SIDEWAYS OK'"
 step "accessibility basics on every screen (WCAG 2.2 AA)" bash -c "python3 a11y.py | grep -q 'A11Y OK'"
 step "Ask Atlas with Claude (chat, memory, replay, Stop)" bash -c "python3 ai_chat.py | grep -q 'AI CHAT OK'"
 [ $fail = 0 ] && echo "ALL CHECKS PASSED" || { echo "RELEASE BLOCKED"; exit 1; }

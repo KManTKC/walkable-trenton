@@ -142,7 +142,7 @@ function observe(){if(obs)return;obs=new MutationObserver(recs=>{for(const r of 
   else if(r.type==='attributes'){if(!r.target.__shown||r.target.__shown[r.attributeName]!==r.target.getAttribute(r.attributeName))trEl(r.target)}
   else r.addedNodes.forEach(walk)}});
  obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS})}
-function loadBig(l){if(BIG[l]||l==='en')return Promise.resolve();return fetch('lang-'+l+'.json?v=bec4bc98').then(r=>r.ok?r.json():{}).then(d=>{BIG[l]=d;DONE=null}).catch(()=>{BIG[l]={}})}
+function loadBig(l){if(BIG[l]||l==='en')return Promise.resolve();return fetch('lang-'+l+'.json?v=1440c6be').then(r=>r.ok?r.json():{}).then(d=>{BIG[l]=d;DONE=null}).catch(()=>{BIG[l]={}})}
 function page(){if(!document.body)return;if(LANG==='en'){walk(document.body);if(obs){obs.disconnect();obs=null}return}
  loadBig(LANG).then(()=>{if(LANG==='en')return;walk(document.body);observe()})}
 const _set=window.ATLANG.set;window.ATLANG.set=function(l,quiet){_set.call(this,l,quiet);page()};
